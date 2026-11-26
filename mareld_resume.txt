@@ -27560,3 +27560,132 @@ remain open exactly as described in 71.9 / 71.11.
       outside 0-1 refuses the save). Help texts spawn_random, spawn_mix_share.
       tests/test_fgconfig_spawn_random.py (4), tests/test_spawn_mix.py (+3: project share and set, the
       flag's override, the loader's refusals, the CLI's None).
+308.11 The corner clump after 308.8-308.10, and box-wide bed drawdown worlds (2026-11-26; user: "Nu ar
+      klumpningen i nedre vanstra hornet varre an nagonsin for bottenfisken", then "Ja, bygg det").
+      Run: fix110 restarted at u1368 (308.6 code) and u1528 (308.8 + 308.9 + 308.10, --edge-starts 0.5,
+      spawn mix 0.5 from the manifest); by u1702 only ~175 updates of the new starts, 45 with a
+      benthivore edge start. Frozen u1702 against u1350, 60x60, trawl maps removed, 10 years, seeds
+      123 and 1 (same rig as 308.5): the clump has the same shape - years 5-10 ring/area 2.45-2.60
+      (u1350 2.68-2.69), share in the SW 10x10 cells 0.22-0.24 (0.21-0.22), Lloyd 68-76 (68-71), onset
+      year 4.0-4.2 (3.7-3.8) - but more tonnes: the group holds 7 600 t (5 500), the largest cell ~850 t
+      (~630), and whiting falls to ~430 t (900-980). Wall probe u1702 (180 d): a start on the wall
+      leaves it faster (sw day 30 ring 1.4, u1350 7.2; ne and se starts stay off the wall), but the nw
+      and sw starts are back on the west wall at day 180 (ring 8.3-8.6, top cell 2.1-2.4 kt).
+      The drift is state-driven: started at 1.7x benthivores (9 350 t) with epifauna and Nephrops at
+      0.6x (the year-3 state of the ten-year runs), frozen u1702 drifts west in year 1 (centre column
+      26.8 -> 22.4, ring ~1 by day 315) and holds the SW corner clump from day ~630; from the normal
+      start it does not drift in two years. The block south-west of the centre is all < 100 m beds.
+      The training worlds draw benthivores 0.5-2x (1.7x covered) but epifauna and Nephrops only
+      0.75-1.25x (the depleted patches: 5-30 % of the cells), so a dense group on eaten beds over the
+      whole box was never met; the edge starts teach leaving the wall, not staying off it.
+      Built: train_gpu.py --depleted-beds SHARE (default 0 = off, 0.25 suggested). In that share of
+      the worlds the benthic groups (infauna, epifauna, Nephrops: model.benthic_mask) start at one
+      level per world, log-uniform 0.4-0.8 of the drawn start, over every cell
+      (WorldSpawner.bed_drawdown, stream fold_in(world_keys, 93001)); applied through model.deplete
+      like the patches (a refuge group loses accessible tonnes), multiplied with the patches and the
+      edge bands' prey factor; the benthivore total keeps its own 0.5-2x draw. training.jsonl
+      bed_levels (per world, 1 = none); startup line "Depleted beds: ...". Training-world design, not
+      biology; no observation or action change, checkpoints stay valid. tests/test_depleted_beds.py (8).
+      Measured on the training worlds themselves (frozen u1702, 30x30, the trainer's refresh and
+      60-day warm-up, then the scored year with the unperturbed policies; 128 worlds with and
+      without --depleted-beds 1, patches, edge starts and spawn mix off; scratchpad meas_beds.py):
+      the warm-up keeps the cut - epifauna 0.58 and Nephrops 0.60 of the control after it at a mean
+      drawn level 0.59, infauna 0.93 (only its accessible part is cut). The wall clump does not form
+      inside the training year: the benthivores' centre moves west in both arms (control 13.7 -> 11.9,
+      drawdown 15.4 -> 13.5 cells; the denser half of the worlds 3.3 and 4.2 cells), ring/area at day
+      365 0.40 and 0.44 (1 = even), SW 5x5 share 0.005 and 0.008, 2 and 5 of 128 worlds above 0.1;
+      the deepest levels (0.4-0.55) add 1.2 cells of west shift. So the drawdown alone adds little to
+      the one-year world; the trap state (on the wall, on eaten beds) is met where it coincides with an
+      edge start (0.25 x 0.5 x 0.5 of the worlds at the run's settings).
+308.12 Open-edge test (2026-11-26; user: "Ja, kor testet med oppen kant"). Test only, nothing in the
+      library or the engines: scratchpad inf_open.py patches TensorEcosystem so the listed fish get an
+      ABSORBING edge (the edge moves of 266.16 unmasked, the off-grid outflow not re-entered, booked
+      per group). Frozen u1702 (trained on closed edges), 60x60, trawl maps removed, seed 123, 10 years,
+      warm-up on the same edge. Benthivores open: 5500 -> 3330 t at half a year, 41 t at year 1 and
+      ~46 t after (the recruit import alone); 10.4 kt crossed the edge in ten years. Their prey
+      recover (epifauna 12.9 -> 22.8 kt, Nephrops 16.5 -> 23.9 kt) and the seals starve (15 -> 1.9 t);
+      whiting 1605 -> 1945 t. All five fish open: the same for the benthivores, seals extinct by year
+      4, whiting 1013 t at half a year then 1595; the planktivores, water column and mackerel lose
+      112, 81 and 162 kt over the edge, refilled by their open-pool exchange (box totals 0.8-1.0 of
+      closed). Reading: the frozen policies leave through the edge as soon as it is open - an edge
+      cell's off-grid neighbour reads 0 in every channel, an empty cell with no predators and no
+      crowding - and the closed wall turns the same intent into the corner clump. An open edge is not
+      usable without retraining, and then only with the edge outflow counted against the group's
+      reward (booked as exchange, leaving would cost the policy nothing and the box would empty).
+308.13 Off-grid reading test (2026-11-26; user: "Hur skulle policyn kunna lara sig att inte ga over kanten
+      om den inte vet att den befinner sig vid en kant?", then "Ja, kor testet"). Same open benthivore
+      edge as 308.12, frozen u1702, 60-day warm-up + 73 days, the outflow booked per side; an off-grid
+      neighbour slot either reads 0 (today) or like the own cell (obs_valid set to 1: the clipped index
+      already points at the own cell, and the encounter draw treats it as a neighbour). Outflow
+      4.67-4.73 kt in the warm-up and 2.20-2.35 kt in the 73 days with either reading: the two runs
+      differ by the run-to-run noise (~1.5 %), so the zero reading is not what takes them out. 99 % of
+      it leaves through the NORTH edge (warm-up N 4650-4714 t, E 8-15, S 0, W 2-11), where the group
+      starts (centre row 9 of 60 in the inference spawn): ordinary movement - the policies move N/S
+      0.13-0.21 per tick each (308.5) and a north move from row 0 leaves. The policy neither knows of
+      the edge nor reacts to it (the user's point), so the open-edge exodus says nothing about the SW
+      clump, which needs the directed south-west drift of a dense group against the closed wall.
+308.14 Mirror-cell edge test (2026-11-26; user: "Du menar torusvarldar?" - no: inflow enters the same
+      edge cell from the same side, not the opposite edge - then "Ja, kor testet med spegelcell").
+      Benthivores, frozen u1702, the open edge of 308.12 plus an inflow per off-grid side (scratchpad
+      inf_open.py MIRROR_EDGE=1), 60-day warm-up + 73 days. (a) Zero-gradient mirror: the cell outside
+      is a copy of the edge cell with the same policy, its inward move = the cell's own move in the
+      opposite direction. Unstable: 5 500 t -> 10^20 t in 70 days. At the S and W edges the policies
+      move inward more than outward, the copy pours in and grows with the cell it copies. (b) Fixed
+      outside density 1.528 t per cell (the field 1.53 t/km2) moving in with the edge cell's own inward
+      fraction: no feedback, but the box fills, 5 500 -> 26 400 t in 73 days; in the scored part
+      20 kt enter through the south edge (out 0.9 kt), where the group is thin and the policies still
+      move north from the edge cells ~0.2 per tick. The policies' movement (N/S 0.13-0.21 per tick
+      each) exchanges the whole stock through a 240-cell perimeter in weeks, so under any open
+      boundary the box level is set by untrained edge movement, not biology. Not run for ten years.
+      Conclusion: keep the closed wall (266.16); an open boundary would need retraining under it and
+      its exchange booked outside the reward, and would still tie the stock to movement rates.
+308.15 What drives the west drift (2026-11-26; user: "Ja, gor det"). Frozen u1702, 60x60 unfished
+      inference world, seed 123, from the dense start of 308.11 (benthivores 1.7x, epifauna and Nephrops
+      0.6x) and from the normal start; at days 50, 150, 250, 350 the tensor state is mirrored into the
+      CPU env and the benthivores' move probabilities are read with their observation edited one input
+      at a time (scratchpad drift_attr.py): a channel's neighbour slots set to its own-cell value
+      (gradient removed), or a channel scaled. Intent = biomass-weighted E - W and S - N per tick.
+      Base E - W: dense start -0.008 / -0.014 / -0.002 / -0.012 (west at every date), normal start
+      -0.006 / +0.012 / +0.005 / -0.007 (no net direction). Dense start, edits (change in E - W):
+      every gradient removed +0.009 / +0.015 / +0.005 / +0.014 (the west intent gone at every date:
+      it is a response to neighbour differences); the own juveniles' (J) gradient alone +0.009 /
+      +0.015 / +0.003 / -0.006 (the largest single input; the own biomass +0.001 / +0.008 / -0.002 /
+      -0.001; the water column +0.012 at day 350 only; every prey, seal and other gradient < 0.003);
+      own biomass scaled to the normal level (x 1/1.7) +0.008 / +0.020 / +0.009 / +0.009 (the west
+      intent gone); every benthic prey restored (x 1/0.6) -0.001 / -0.005 / -0.013 / -0.009 (more
+      west, not less). S - N is larger, noisier and set mainly by the own density (x 1/1.7: -0.09 to
+      -0.16, i.e. north). Reading: the west drift is density-triggered and follows the own juveniles'
+      neighbour readings; it is not a search for food (restoring the prey does not remove it) and not
+      flight from seals. The juveniles arrive mostly over beds < 100 m (recruit_depth_table 2.71,
+      section 270), the south-west block, so J marks shallow ground and the dense adults move up its
+      gradient - into the block that ends at the west wall. One seed, one state per date; single-input
+      effects are not additive.
+308.16 Causal test of the juvenile gradient (2026-11-26; user: "Ja, kor orsakstestet"). The dense start of
+      308.11 (benthivores 1.7x, epifauna and Nephrops 0.6x), frozen u1702, 60x60 unfished, two years,
+      seeds 123 and 1, with the benthivores' four neighbour slots of their own J channel pointed at the
+      own cell (scratchpad inf_open.py NOJGRAD; the J gradient invisible, every other input as is)
+      against controls run alongside. Year-2 second-half means, control / no J gradient: seed 123 ring
+      1.90 / 3.07, SW 10x10 share 0.20 / 0.31, Lloyd 36 / 151, top cell 743 / 1932 t, centre column
+      16.7 / 13.8; seed 1 ring 1.95 / 1.69, SW 0.13 / 0.11, Lloyd 35 / 22, top cell 752 / 566 t,
+      column 17.4 / 18.2. The drift and the corner clump remain (worse with one seed, about equal with
+      the other); without the J gradient the year-1 drift starts later in seed 123 (column 25.3 vs 22.4
+      at day 365) and catches up in year 2. 308.15's largest single input is not the cause: the west
+      intent is carried by the neighbour readings together and is triggered by the own density, and
+      removing one input lets the others carry it. Hypothesis rejected; nothing changed in the model.
+308.17 Dense edge starts (2026-11-26; user: "Den modifierade spawningen skapar ju det klumptillstand som
+      eftersoks via langre rollouts. Varfor ar langre rollouts battre an den forcerade spawningen?",
+      then "Ja, bygg kopplingen"). Longer scored rollouts dropped: from a normal start the clump forms
+      after 1.5-4 years, so even two-year worlds would rarely reach it, at twice the cost; the edge
+      starts already give the state. The signal is there: in fix110's log since u1528 the benthivores'
+      reward is 0.180 (+-0.0015, 174 worlds) without an edge start, 0.173 (+-0.006, 30) after a side
+      start and 0.160 (+-0.007, 31) after a corner start; whiting -0.051 / -0.077 / -0.185. Only ~30
+      corner worlds had been met at lr 0.015. Built: train_gpu.py --edge-dense P (default 0.5): a group
+      moved by --edge-starts also starts dense with probability P, its total raised to at least a draw
+      log-uniform in the upper half of its start range (sqrt(lo hi) - hi, 1-2x the centre; never
+      lowered), before the patch is formed (WorldSpawner.edge_starts dense_share, streams 5 and 6 of the
+      group key, so P = 0 leaves every draw unchanged; flags in last_edge_dense, training.jsonl
+      edge_start_dense; the startup line names P). The warm-up re-anchors to the raised total.
+      TensorARSTrainer(edge_dense=0.0) by default (library code and tests unchanged), the CLI 0.5.
+      Suggested restart: --edge-starts 1.0 (half the worlds move each fish group) with --edge-dense 0.5,
+      and the wall probe every ~200 updates to follow the return to the wall. tests/test_edge_starts.py
+      (+3).

@@ -872,7 +872,16 @@ probability 0.5, in a patch at a corner or a drawn point along a side
 top cells up to the corner clump's density), half of them on drawn-down benthic prey, so the
 policies meet the wall; fix110's benthivores drifted into the south-west
 corner over years 2-4 of an unfished run and never moved east off it;
-checkpoints stay valid; sections 308.5-308.8),
+checkpoints stay valid; sections 308.5-308.8; `--edge-dense P`, default
+0.5: a moved group also starts dense, its total raised to at least a draw in
+the upper half of its range, 1-2x the centre - the drift to the wall is
+density-triggered, section 308.17),
+`--depleted-beds SHARE` (train_gpu.py, default 0 = off, 0.25 suggested:
+in that share of the worlds the benthic prey (infauna, epifauna, Nephrops)
+start at one level per world, log-uniform 0.4-0.8, over the whole box,
+multiplied with the patches and edge bands; frozen fix110 drifts to the
+south-west wall from a dense group on eaten beds, a state the prey's
+0.75-1.25x start range never reached; checkpoints stay valid; section 308.11),
 `--spawn-mix SHARE` (train_gpu.py; absent = the manifest's
 `simulation_settings.spawn_mix.share`, 0.5 in `mareld2.yaml`; given, it
 overrides it; 0 = off): in that share of

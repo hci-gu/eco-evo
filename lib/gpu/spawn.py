@@ -449,6 +449,28 @@ class WorldSpawner:
         factor = torch.where(patch, level[:, None], torch.ones_like(noise))
         return factor[:, None, :].float()
 
+    def bed_drawdown(self, world_keys, share, level=(0.4, 0.8)):
+        """Box-wide drawdown of the benthic prey per world (section 308.11):
+        a factor [world, 1, cell], one level for every cell of a world.
+
+        A share ``share`` of the worlds gets a level log-uniform in
+        ``level`` (1 elsewhere), applied like the depleted patches
+        (``model.deplete``: a refuge group loses accessible tonnes). It
+        puts the training worlds in the state where fix110's benthivores
+        drift west and pile on the wall - their group dense, its beds
+        eaten down over the whole box (resume 308.11) - which the prey's
+        start range (0.75-1.25 of today) never reached. Training-world
+        design, not biology; keyed by the world.
+        """
+        lo, hi = (float(v) for v in level)
+        if not 0.0 < lo <= hi <= 1.0:
+            raise ValueError("bed drawdown levels must satisfy 0 < lo <= hi <= 1")
+        keys = fold_in(world_keys, 93001)
+        on = uniform(keys, (), 0, self.wide) < float(share)
+        drawn = torch.exp(math.log(lo) + uniform(keys, (), 1, self.wide) * (math.log(hi) - math.log(lo)))
+        factor = torch.where(on, drawn, torch.ones_like(drawn))
+        return factor[:, None, None].expand(-1, 1, self.C).float()
+
     # Section 308.6: the eight edge-start places, (side or corner) - the
     # band's distance is to that side's cells or that corner's cell.
     EDGE_PLACES = ("n", "e", "s", "w", "nw", "ne", "sw", "se")
@@ -478,7 +500,7 @@ class WorldSpawner:
 
     def edge_starts(self, biomass, world_keys, share, rows, group_share=0.5,
                     length=(0.7, 2.0), mix=(0.75, 1.0), prey_share=0.5,
-                    prey_level=(0.3, 0.8)):
+                    prey_level=(0.3, 0.8), dense_share=0.0):
         """Edge starts of the training worlds (sections 308.6, 308.8).
 
         A share ``share`` of the worlds is an edge world. In it each group
@@ -496,7 +518,12 @@ class WorldSpawner:
         benthic prey under the patches is drawn down too: a factor
         1 - (1 - level) exp(-d / lambda) (the lowest over the moved groups),
         level uniform in ``prey_level`` - the state of fix110's ten-year
-        corner (prey 0.6-0.8 of the other shallow beds). Training-world
+        corner (prey 0.6-0.8 of the other shallow beds). With probability
+        ``dense_share`` a moved group is also dense (section 308.17): its
+        total raised to at least a draw log-uniform in the upper half of its
+        start range (sqrt(lo hi) - hi, 1 - 2x the centre), since fix110's
+        benthivores drift to the wall only when dense (308.15); the flags
+        are kept in ``last_edge_dense`` [world, len(rows)]. Training-world
         design: a policy that never meets the wall cannot learn to turn
         there (fix110 benthivores, section 308). Keyed by the world, so
         every candidate on a world sees the same start.
@@ -514,6 +541,7 @@ class WorldSpawner:
         prey = on & (uniform(keys, (), 1, self.wide) < float(prey_share))
         level = prey_level[0] + (prey_level[1] - prey_level[0]) * uniform(keys, (), 2, self.wide)
         places = torch.full((batch, len(rows)), -1, dtype=torch.long, device=self.device)
+        dense = torch.zeros((batch, len(rows)), dtype=torch.bool, device=self.device)
         log_lo, log_hi = math.log(float(length[0])), math.log(float(length[1]))
         for k, g in enumerate(rows):
             gk = fold_in(keys, 100 + int(g))
@@ -527,12 +555,25 @@ class WorldSpawner:
             w = w / w.sum(-1, keepdim=True).clamp_min(1e-30)
             b = biomass[:, g].to(self.wide)
             total = b.sum(-1, keepdim=True)
+            if dense_share > 0.0:
+                lo, hi = (float(v) for v in self.spec.ranges[self.model.ids[int(g)]])
+                if lo > 0 and hi > lo:
+                    mid = math.sqrt(lo * hi)
+                    target = torch.exp(math.log(mid) + uniform(gk, (), 6, self.wide)
+                                       * (math.log(hi) - math.log(mid)))
+                    is_dense = moved & (uniform(gk, (), 5, self.wide) < float(dense_share))
+                    raised = torch.where(is_dense[:, None],
+                                         torch.maximum(total, target[:, None]), total)
+                    b = b * (raised / total.clamp_min(1e-30))
+                    total = raised
+                    dense[:, k] = is_dense
             new = (1 - m[:, None]) * b + m[:, None] * total * w
             out[:, g] = torch.where(moved[:, None], new, b).to(out.dtype)
             drawn = 1 - (1 - level[:, None]) * band
             factor = torch.minimum(factor, torch.where((moved & prey)[:, None], drawn,
                                                        torch.ones_like(drawn))[:, None, :])
             places[:, k] = torch.where(moved, place, places[:, k])
+        self.last_edge_dense = dense
         return out, factor.float(), places
 
     def light_starts(self, world_keys):

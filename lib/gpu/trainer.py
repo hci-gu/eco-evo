@@ -86,7 +86,8 @@ class TensorARSTrainer:
                  entropy_coef=0.0, argmax_penalty=0.0,
                  execution=None, graph_ticks=32, pairs_per_batch=None,
                  population_stability=None, local_reward=None, warmup_ticks=0,
-                 depleted_patches=0.0, edge_starts=0.0, spawn_mix=0.0, spawn_mix_groups=None):
+                 depleted_patches=0.0, edge_starts=0.0, spawn_mix=0.0, spawn_mix_groups=None,
+                 depleted_beds=0.0, edge_dense=0.0):
         if n_deltas < 1 or worlds < 1:
             raise ValueError("n_deltas and worlds must be positive")
         if sigma <= 0 or not math.isfinite(sigma) or lr < 0 or not math.isfinite(lr):
@@ -120,11 +121,21 @@ class TensorARSTrainer:
         self.depleted_patches = float(depleted_patches)
         if not 0.0 <= self.depleted_patches <= 1.0:
             raise ValueError("depleted_patches must be in [0, 1]")
+        # Section 308.11: share of the training worlds whose benthic prey
+        # start drawn down over the whole box (0 = off).
+        self.depleted_beds = float(depleted_beds)
+        if not 0.0 <= self.depleted_beds <= 1.0:
+            raise ValueError("depleted_beds must be in [0, 1]")
         # Section 308.6: share of the training worlds whose closed-edge
         # groups start in bands along a side or corner (0 = off).
         self.edge_starts = float(edge_starts)
         if not 0.0 <= self.edge_starts <= 1.0:
             raise ValueError("edge_starts must be in [0, 1]")
+        # Section 308.17: probability that a group moved to the edge also
+        # starts dense (its total in the upper half of its range).
+        self.edge_dense = float(edge_dense)
+        if not 0.0 <= self.edge_dense <= 1.0:
+            raise ValueError("edge_dense must be in [0, 1]")
         # Section 308.9: share of the training worlds in which each group
         # of the random set draws its start pattern from the project's
         # spawn templates (0 = off). None = the project's
@@ -175,8 +186,11 @@ class TensorARSTrainer:
         self.world_biomass = torch.zeros((self.worlds, m.G, m.C), device=m.device)
         self.world_light_start = torch.zeros(self.worlds, device=m.device, dtype=torch.int64)
         self.world_depletion = torch.ones((self.worlds, 1, m.C), device=m.device)
+        self.bed_levels = torch.ones(self.worlds, device=m.device)
         self.world_edge = torch.full((self.worlds, len(self.edge_rows)), -1, dtype=torch.long,
                                      device=m.device)
+        self.world_edge_dense = torch.zeros((self.worlds, len(self.edge_rows)), dtype=torch.bool,
+                                            device=m.device)
         if m.has_impacts:
             self.world_impact_loss = torch.zeros((self.worlds, m.impact_rows, m.C), device=m.device)
             self.world_impact_cost = torch.zeros((self.worlds, m.D, m.C), device=m.device)
@@ -270,16 +284,23 @@ class TensorARSTrainer:
         # of the between-pair variance), which randomised the top-b
         # selection and inflated sigma_f (section 150).
         self.world_light_start.copy_(self.spawner.light_starts(keys))
+        # The benthic prey factor: the product of the depleted patches
+        # (223.12), the box-wide drawdown (308.11) and the prey under the
+        # edge bands (308.6).
+        if self.depletes:
+            self.world_depletion.fill_(1.0)
         if self.depleted_patches > 0.0:
             self.world_depletion.copy_(self.spawner.depletion(keys, self.depleted_patches))
+        if self.depleted_beds > 0.0:
+            beds = self.spawner.bed_drawdown(keys, self.depleted_beds)
+            self.bed_levels.copy_(beds[:, 0, 0])
+            self.world_depletion.mul_(beds)
         if self.edge_starts > 0.0 and self.edge_rows:
             b, prey, places = self.spawner.edge_starts(self.world_biomass, keys, self.edge_starts,
-                                                       self.edge_rows)
+                                                       self.edge_rows, dense_share=self.edge_dense)
             self.world_biomass.copy_(b)
-            if self.depleted_patches > 0.0:
-                self.world_depletion.mul_(prey)
-            else:
-                self.world_depletion.copy_(prey)
+            self.world_edge_dense.copy_(self.spawner.last_edge_dense)
+            self.world_depletion.mul_(prey)
             self.world_edge.copy_(places)
         if self.model.n_obs_imp:
             self._refresh_impacts(self.iterations_completed if epoch is None else epoch)
@@ -320,8 +341,10 @@ class TensorARSTrainer:
     @property
     def depletes(self):
         """Whether the worlds' benthic prey factor is applied: depleted
-        patches (223.12) or the prey under the edge bands (308.6)."""
-        return self.depleted_patches > 0.0 or (self.edge_starts > 0.0 and bool(self.edge_rows))
+        patches (223.12), the box-wide drawdown (308.11) or the prey under
+        the edge bands (308.6)."""
+        return (self.depleted_patches > 0.0 or self.depleted_beds > 0.0
+                or (self.edge_starts > 0.0 and bool(self.edge_rows)))
 
     def _world_keys(self, epoch_key):
         keys = fold_in(fold_in(self.seed.expand(self.worlds), 20001), self.world_index)
@@ -500,10 +523,16 @@ class TensorARSTrainer:
         if runner.local_reward is not None:
             self.last_metrics.update(
                 local_occupancy=occupancy / (2 * self.n_deltas * self.worlds))
+        if self.depleted_beds > 0.0:
+            # Section 308.11: each world's box-wide prey level (1 = none).
+            self.last_metrics.update(bed_levels=self.bed_levels.to(m.wide))
         if self.edge_starts > 0.0 and self.edge_rows:
             # Section 308.6: each world's place per closed-edge group
             # (index into WorldSpawner.EDGE_PLACES, -1 = none).
             self.last_metrics.update(edge_start_places=self.world_edge.to(m.wide))
+            if self.edge_dense > 0.0:
+                # Section 308.17: 1 = that group's edge start was dense.
+                self.last_metrics.update(edge_start_dense=self.world_edge_dense.to(m.wide))
         self.iteration.add_(1)
         self.iterations_completed += 1
         return self.last_metrics

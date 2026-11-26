@@ -139,3 +139,56 @@ def test_short_bands_are_dense_patches_at_points_along_the_edge():
                 sides += 1
                 columns.add(col)
     assert sides > 0 and len(columns) > 2
+
+
+def _dense_trainer(edge, dense, worlds=32):
+    from lib.gpu.config import EnvironmentBuilder, ProjectSpec
+    from lib.gpu.trainer import TensorARSTrainer
+    torch.set_num_threads(1)
+    spec = ProjectSpec(EnvironmentBuilder(project_path="mareld2.yaml", grid=(12, 12), migration=True))
+    return TensorARSTrainer(spec, device="cpu", execution="eager", n_deltas=2, hidden_dim=7,
+                            worlds=worlds, edge_starts=edge, edge_dense=dense, spawn_mix=0.0)
+
+
+def test_dense_share_zero_keeps_the_edge_worlds():
+    # Section 308.17: the dense draw uses its own streams.
+    a, b = _dense_trainer(0.5, 0.0), _dense_trainer(0.5, 0.0)
+    a.refresh_worlds(epoch=5)
+    b.refresh_worlds(epoch=5)
+    torch.testing.assert_close(a.world_biomass, b.world_biomass, rtol=0, atol=0)
+    assert not a.world_edge_dense.any()
+
+
+def test_dense_edge_starts_raise_the_moved_groups_into_the_upper_range():
+    on, off = _dense_trainer(1.0, 1.0), _dense_trainer(1.0, 0.0)
+    on.refresh_worlds(epoch=3)
+    off.refresh_worlds(epoch=3)
+    assert torch.equal(on.world_edge, off.world_edge)
+    moved = on.world_edge >= 0
+    assert torch.equal(on.world_edge_dense, moved)
+    for k, g in enumerate(on.edge_rows):
+        lo, hi = on.spec.ranges[on.model.ids[g]]
+        mid = (lo * hi) ** 0.5
+        new = on.world_biomass[:, g].double().sum(-1)
+        old = off.world_biomass[:, g].double().sum(-1)
+        for w in range(on.worlds):
+            if bool(moved[w, k]):
+                assert float(new[w]) >= mid * (1 - 1e-5) and float(new[w]) <= hi * (1 + 1e-5)
+                assert float(new[w]) >= float(old[w]) * (1 - 1e-5)
+            else:
+                assert float(new[w]) == pytest.approx(float(old[w]), rel=1e-6)
+    others = [g for g in range(on.model.G) if g not in on.edge_rows]
+    torch.testing.assert_close(on.world_biomass[:, others], off.world_biomass[:, others])
+
+
+def test_dense_flags_are_logged_and_the_cli_default():
+    from lib.gpu.cli import trainer_options
+    from train_gpu import build_parser
+    t = _dense_trainer(0.5, 0.5, worlds=2)
+    t.train_step(n_eval_ticks=2)
+    flags = t.metrics()["edge_start_dense"]
+    assert len(flags) == 2 and all(v in (0.0, 1.0) for row in flags for v in row)
+    parser = build_parser()
+    assert trainer_options(parser.parse_args(["--project", "mareld2.yaml"]))["edge_dense"] == 0.5
+    with pytest.raises(ValueError):
+        _dense_trainer(0.5, 1.5)

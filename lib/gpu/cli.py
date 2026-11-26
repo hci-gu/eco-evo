@@ -77,6 +77,15 @@ def add_common_arguments(parser):
               "the cells), so the fish meet emptied beds and can learn to "
               "leave them (default 0.5; 0 = off). Section 223.12."))
     parser.add_argument(
+        "--depleted-beds", "--depleted_beds", dest="depleted_beds",
+        type=float, default=0.0,
+        help=("Share of the training worlds whose benthic prey (infauna, "
+              "epifauna, Nephrops) start drawn down over the whole box, one "
+              "level per world log-uniform 0.4-0.8 of the drawn start, so the "
+              "benthivores meet a dense group on eaten beds - the state in which "
+              "they drift to the grid wall - and can learn what it costs "
+              "(default 0 = off; 0.25 suggested). Section 308.11."))
+    parser.add_argument(
         "--edge-starts", "--edge_starts", dest="edge_starts",
         type=float, default=0.0,
         help=("Share of the training worlds in which each decision maker with "
@@ -86,6 +95,14 @@ def add_common_arguments(parser):
               "worlds with the benthic prey drawn down under the patch, so the "
               "policies meet the wall and can learn to leave it (default 0 = off; "
               "0.25 suggested). Sections 308.6, 308.8."))
+    parser.add_argument(
+        "--edge-dense", "--edge_dense", dest="edge_dense",
+        type=float, default=0.5,
+        help=("Probability that a group moved by --edge-starts also starts "
+              "dense: its total raised to at least a log-uniform draw in the "
+              "upper half of its start range (1-2x the centre), the state in "
+              "which fix110's benthivores drift to the wall (default 0.5; "
+              "0 = the drawn total kept). Section 308.17."))
     parser.add_argument(
         "--spawn-mix", "--spawn_mix", dest="spawn_mix",
         type=float, default=None,
@@ -151,6 +168,8 @@ def trainer_options(args):
                                           int(getattr(args, "tick_length", 6))),
                 depleted_patches=float(getattr(args, "depleted_patches", 0.0)),
                 edge_starts=float(getattr(args, "edge_starts", 0.0)),
+                depleted_beds=float(getattr(args, "depleted_beds", 0.0)),
+                edge_dense=float(getattr(args, "edge_dense", 0.0)),
                 spawn_mix=(None if getattr(args, "spawn_mix", None) is None
                            else float(args.spawn_mix)),
                 spawn_mix_groups=getattr(args, "spawn_mix_groups", None))
