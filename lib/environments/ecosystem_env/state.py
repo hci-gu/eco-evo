@@ -156,11 +156,13 @@ def build_static_caches(env):
     # Section 223.12: benthic refuge groups (accessible part in the
     # reserve slot).
     refuge.build_tables(env)
-    # Specialists (exactly one active prey) use Type III; generalists
-    # retain Type II because their policy already handles prey switching.
-    # A pair's ``functional_response`` (2 or 3) overrides that per pair
-    # (section 141): a generalist that switches away from a prey as it
-    # gets scarce gives it a Type III refuge. Shape (N_dm, N_all, 1, 1).
+    # Default: a predator with exactly one active prey gets Type III, one
+    # with several Type II. No library group has a single prey, so in
+    # practice the type comes from each pair's ``functional_response``
+    # (2 or 3, section 141). Under shared handling (242) a Type III pair
+    # is positive switching (b = 2); the fish do not learn attack choice
+    # (265.1), so their switching is only what these types encode
+    # (section 309). Shape (N_dm, N_all, 1, 1).
     n_prey_per_predator = eat_static.sum(axis=1)
     specialist = (n_prey_per_predator == 1).astype(env.dtype)
     pair_type3 = np.tile(specialist[:, None], (1, env.N_all))

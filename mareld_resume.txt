@@ -27689,3 +27689,146 @@ remain open exactly as described in 71.9 / 71.11.
       Suggested restart: --edge-starts 1.0 (half the worlds move each fish group) with --edge-dense 0.5,
       and the wall probe every ~200 updates to follow the return to the wall. tests/test_edge_starts.py
       (+3).
+309 HOLLING TYPE PER PREDATION PAIR UNDER SHARED HANDLING (2026-11-26; user: "Gor en ordentlig
+    genomlysning vilka hollingtyper som skall anvandas for de olika predationsparen, givet motorns
+    nuvarande utformning med gemensam hanteringstid"). Review only: nothing in the library, manifest,
+    code or tests changed. research_notes/"Hollingtyp per par": summary.md, lit_fish.md,
+    lit_mammals_plankton.md, lit_theory.md (~110 sources), scripts/holling_types.py (today's type per
+    pair from the engine's mask), scripts/pair_table.py (policy-free sizing on budget_gate's machinery),
+    tables/.
+309.1 The question in this engine. Under the shared denominator (242) the diet ratio is lambda_i /
+      lambda_j, so a pair's type is a statement about switching: Type II on both prey is b = 1 (no
+      switching), Type III on both b = 2 (the strongest positive switching); negative switching, which
+      Rindorf et al. 2006 measured in North Sea gadoids (b 0.15-0.35), cannot be expressed. Prey-side
+      elasticity of per-capita mortality = (q - 1) - q X_j/D (X_j = h_j lambda_j, D the denominator):
+      for a bycatch prey the shape is irrelevant. Fish (attack_choice fixed, 265.1) attack every prey
+      met; zooplankton and the mammals learn p, which switches only where E/h differs (Charnov's zero-one
+      rule): seals equal (180-187), zooplankton close (micro 900, phyto 780), porpoises not (planktivores
+      204, the other prey 132-149).
+309.2 Today's types. Type II everywhere except three pairs forced by functional_response: 3: seals ->
+      planktivores (166), zooplankton -> mixed-layer phytoplankton (202), zooplankton ->
+      microzooplankton (178). No DM has a single prey, so state.py's specialist rule never fires; its
+      comment ("generalists retain Type II because their policy already handles prey switching") is
+      stale for the fish since 265.1.
+309.3 Sizing (inference-start densities, field bed-depth spread where one exists, monthly, T = 1, p = 1).
+      Share of the tick at the ceiling: benthivores 0.99, porpoises 0.99, whiting 0.86, seals 0.76,
+      planktivores 0.73, mackerel 0.67, water column 0.52. Predator side, the pairs where one prey carries
+      the ration (X/D): porpoises -> planktivores 0.96, whiting -> krill 0.62, planktivores -> zooplankton
+      0.48, mackerel -> krill 0.42. Prey side (elasticity weighted by booked M2): mobile epifauna -0.39 on
+      M2 0.616 against r_max 1.14, 0.88 of it from the benthivores - the one prey whose dynamics the type
+      moves with weight; infauna -0.36 (small M2, own refuge); zooplankton -0.48 (fish M2 ~3 % of its
+      gross), planktivores -0.32 (adults pinned by migration), krill -0.37 (open pool, k 20 /yr: shape
+      irrelevant); every fish prey of a piscivore is bycatch (-0.10 to 0). Under a B^2 a clumped prey's
+      cell-mean encounter is Lloyd x the even value: trained whiting reached Lloyd 64-164 (fix109,
+      fix110), so a Type III calibrated at box means acts very differently in trained worlds.
+309.4 Literature. Local measurements (lab, haul, patch) are Type II or saturating; every clear Type III
+      fit is regional (ICES rectangles, 50-66 km buffers, shelf annual means) and, where examined, comes
+      mostly from predator-prey overlap (Kempf et al. 2008; Asseburg 2006). The engine resolves overlap
+      between 1 km cells and carries refuges, floors, schooling and depth access as their own terms, so a
+      regional Type III on a per-cell pair counts the same process twice. Per pair: benthivores ->
+      epifauna Type II with Type III tested and rejected in 9 prey x habitat cases (juvenile cod on
+      shrimps and mysids, Persson et al. 2012); whiting on fish at five North Sea sites Type II (Rindorf &
+      Gislason 2005); no local response for any member on krill (confusion, if measured, is a
+      per-encounter factor on a, never an exponent; the 296 factors are clupeid, zooplankton and
+      transferred anchors and contain no krill confusion); herring on zooplankton Type II, the filter-mode
+      upturn 50-720x above A17 means; mackerel's feeding-mode threshold 13-590x above A17 mean C5 (a
+      sub-cell patch question); seals and porpoises regional MSFRs only (harbour seals one common m 2.78,
+      Ransijn 2023; porpoises m 1.5 fixed, Ransijn et al. 2021), nothing for seals -> planktivores alone;
+      copepods on phytoplankton species-dependent (Acartia Type III on diatoms, Kiorboe, Saiz & Viitasalo
+      1996; Temora, Centropages Type II), clearance falling below ~4-60 ug C/l, the model's 29 inside;
+      Acartia clausi on ciliates Type III, n 2.1 (Gismervik & Andersen 1997); microzooplankton Type II in
+      the lab, a community threshold only at ~1-2 ug C/l (Lessard & Murrell 1998).
+309.5 Engine findings. (a) Type III squares every share: refuge exposure, accessible_fraction,
+      stage_access and the hide floors scale B_vis before it is squared (the depth tables multiply a and
+      stay linear), so a mechanistic share f enters as f^2 - today the planktivores' floor 0.35 for
+      seals. (b) Pure a B^2 has no reference density: a_III is per (t/km2)^2, cannot come from encounter
+      theory and exceeds the encounter clearance above 1/sqrt(a h); the threshold form lambda = a B^2/(B
+      + B0) keeps the encounter a at high density and puts the sigmoid in one measurable B0 (the form the
+      microzooplankton grazers already use, F^2/(F + F0)). (c) Zooplankton -> subsurface phytoplankton
+      stayed Type II in 202 with no stated reason while the mixed-layer pair went Type III. (d) The
+      library attributes zooplankton -> microzooplankton switching to Kiorboe et al. 1996, whose Type III
+      is on diatoms; the ciliate support is Gismervik & Andersen 1997.
+309.6 Recommendations (none applied). Rule: Type II by default; Type III only with LOCAL evidence of a
+      mechanism the engine does not already carry, on a resident depletable prey that carries a large
+      share of the ration, in the threshold form with a measured B0, never chosen to make a run persist.
+      (1) Keep Type II on all 22 fish pairs, every porpoise pair and seals -> benthivores / whiting /
+      water column. (2) Seals -> planktivores: the evidence says Type II, but the switch reopens open
+      point 4 of "Daggdjurens attackrater" (the encounter a 0.086 as Type II derives a seal diet of 0.83
+      planktivores against a booking of 0.25); ~1 % of the planktivores' booked M2, so a seal-diet
+      question; user's decision. (3) Make the two zooplankton -> phytoplankton layers consistent (both
+      Type III / threshold or both Type II); 202's choice was made against an outcome, so it is open;
+      needs the A17 score and retrained zooplankton. (4) Keep zooplankton -> microzooplankton Type III,
+      correct the citation. (5) If any Type III stays: the threshold form with measured B0 and the shares
+      applied once, on both engines (copepod pairs have lab B0s; seals none). (6) Flag the
+      microzooplankton F0 12 ug C/l, ~6-12x the only measured threshold. (7) After training, pool the
+      per-cell diets to ICES-rectangle scale and fit Rindorf's b for whiting and cod on fish (field
+      0.15-0.35): a b near 1 says the emergent overlap response is too weak, a movement question.
+      Gaps: no local response for adult benthivores on benthos, any member on krill or Nephrops, harbour
+      seals or porpoises; none for C. finmarchicus or C. helgolandicus; no magnitude for fish confusion
+      on krill swarms.
+309.7 Step 1 applied (2026-11-26; user: "Ja, gor steg 1"): comments only, no value changed. The library's
+      zooplankton -> microzooplankton comment now cites Gismervik & Andersen 1997 (A. clausi on ciliates,
+      n 2.1) for the switching and Kiorboe, Saiz & Viitasalo 1996 for the mechanism; state.py's comment
+      on the specialist rule says no group has a single prey, the pair's functional_response sets the
+      type, and the fish switch only as the types encode (265.1).
+309.8 Threshold form against A17 with frozen fix110 (2026-11-26; user: "Gor den billiga kollen med frusen
+      fix110 forst"). Sizing only: monkeypatch of interactions.multi_prey_rate and scratch library
+      copies, nothing in the repository's library or code. research_notes/"Hollingtyp per par"
+      threshold_check.md, scripts/a17_threshold.py, run_all.sh, tables/threshold_check/. fix110 was
+      already restarted by the user with --edge-starts 1 --edge-dense 0.5 --depleted-beds 0.25 (PID
+      227600); policies frozen at u2050. a17_score run, CPU 60x60, currents on, seed 20260530, 1 + 3
+      years. Form lambda = a s B (s B)/(s B + B0), s = M_ref/M(t) (or /H(t)), B0 a concentration at 10 m,
+      a 0.05 (the 177 Type II clearance, K = 1/(a h) = 50 ug C/l); clearance peaks at sqrt(B0 K), so the
+      measured peaks / decline onsets give B0 = peak^2/K: 23 ug C/l (A. tonsa on diatoms, Kiorboe 1996)
+      1.06 t/km2, 29 (Chenillat 2021 mean) 1.68, the 4.8-60 range 0.46-7.2. The patch without pairs
+      reproduces the tool exactly. Log-RMSE column / surface C / nitrate / deep N / zooplankton: today
+      0.45 / 1.12 / 0.36 / 1.00 / 0.99 (zoo Mar-May 14.1 / 29.8 / 26.5, A17 1.6 / 19.3 / 26.0); both
+      layers Type III 0.45 / 0.71 / 0.20 / 0.59 / 1.04 (subsurface x0.63, column low Sep-Oct); threshold
+      B0 0.46 / 1.06 / 1.68: zoo 0.56 / 0.49 / 0.51 (March 3.5 / 2.3 / 1.6, peak in May), surface C 1.23 /
+      1.12 / 1.03 (summer 5-10 ug C/l against A17 32-56 unchanged), nitrate 0.40-0.66, micro x2.2-2.8,
+      rest of the web <= 3 %; B0 7.2 breaks the spring (zoo 0.8 in April, micro x5, porpoises 0.71); the
+      micro pair in the same form (a 0.05 transferred, unmeasured; B0 1.15) is worst (zoo from June, web
+      -17 to -31 %), so recommendation 4 stands. Reading: in the measured bracket the threshold removes
+      the too-early zooplankton spring and leaves the summer mixed-layer deficit; a plankton-season
+      change, so a run continued from fix110 (--init-from) is proportionate. One seed, CPU engine only,
+      long-run probe not run; B0 is not to be chosen by this score (frozen zooplankton trained on the old
+      form).
+309.9 OPEN: engine and library items of the Holling review, to be taken up later (user, 2026-11-26).
+      Nothing below is applied. Order of work as proposed in 309: (b) and (c) as one package after (a).
+      (a) Seals -> planktivores is Type III (166) with no pair-specific support; the evidence says Type
+          II (309.4). Changing it reopens open point 4 of research_notes/"Daggdjurens attackrater": the
+          encounter a 0.086 as Type II derives a seal diet of 0.83 planktivores against a booking of
+          0.25. Prey side ~1 % of the planktivores' booked M2. User's decision; retrain the seals.
+      (b) Engine: pure a B^2 (interactions.multi_prey_rate; GPU lib/gpu/ecosystem.py ~1242-1251)
+          has no reference density: a_III is per (t/km2)^2, cannot come from encounter theory and
+          exceeds the encounter clearance above 1/sqrt(a h). Proposed: a pair key B0 (concentration at
+          the pair's mixed_layer_reference_m where it has one), lambda = a s B (s B)/(s B + B0) with a the
+          Type II clearance; inert without the key; tests on both engines (CPU = GPU, B0 -> 0 gives Type
+          II, the clearance peak at sqrt(B0/(a h))). The scratch form of 309.8 (scripts/a17_threshold.py)
+          recovers s as a_tick / a_lib, valid only for pairs with no light, depth or encounter
+          multiplier; the engine must take s from the layer table itself.
+      (c) Library: zooplankton -> mixed-layer phytoplankton (III, a 0.03, chosen against an outcome in
+          202) and -> subsurface phytoplankton (II, a 0.05) are inconsistent for the same animals and
+          algae. With (b): both pairs a 0.05 with B0 from the measured clearance peaks, B0 = peak^2 / K
+          (K = 1/(a h) = 50 ug C/l): 1.06 t/km2 (23 ug C/l, A. tonsa on diatoms) central, bracket 0.46-1.68
+          (309.8: zooplankton spring as A17, web <= 3 %). Needs the A17 score on the tensor engine and
+          the long-run probe, then a run continued from the current policies (--init-from).
+      (d) Shares squared under Type III: refuge exposure, accessible_fraction, stage_access and the hide
+          floors scale B_vis before the square, so a mechanistic share f enters as f^2 (today the
+          planktivores' floor 0.35 for seals). Rule for (b): B0 is measured on the same visible,
+          accessible tonnes the pair sees; then the share is counted once. Moot if (a) goes to Type II.
+      (e) The summer mixed-layer deficit (surface carbon 5-10 ug C/l against A17 32-56 Jun-Oct) is not
+          the response shape: unchanged at every B0 of 309.8. Separate item.
+      (f) Zooplankton -> microzooplankton keeps Type III (Gismervik & Andersen 1997, n 2.1). Any move to
+          the threshold form needs a measured Type II clearance on ciliates first (309.8's transferred a
+          0.05 was the worst arm); lab B0 ~24 ug C/l incipient limiting (A. clausi) is not a clearance
+          peak and must be converted.
+      (g) Microzooplankton grazers' food_threshold F0 12 ug C/l (177) is a modelling choice ~6-12x the
+          only measured community threshold (1-2 ug C/l, Lessard & Murrell 1998); the lab has none
+          (Strom et al. 2000). Flag only.
+      (h) Negative switching (b < 1; Rindorf et al. 2006, b 0.15-0.35 in North Sea gadoids) cannot be
+          expressed by any per-pair type under shared handling. Diagnostic only: after training pool the
+          per-cell diets to ICES-rectangle scale and fit b for whiting and cod on fish prey; b near 1 or
+          above = the emergent overlap response too weak (a movement question, not a pair type).
+      (i) Krill confusion: if ever measured, a per-encounter factor on a (Type IV), never an exponent; no
+          magnitude found. The 296 factors contain none.

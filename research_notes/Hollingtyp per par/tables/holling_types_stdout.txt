@@ -1,0 +1,36 @@
+benthivorous_fish    benthic_infauna            II  h   111.9  generalist default
+benthivorous_fish    krill                      II  h   182.7  forced
+benthivorous_fish    mobile_epifauna            II  h   257.6  generalist default
+benthivorous_fish    norway_lobster             II  h   285.6  generalist default
+benthivorous_fish    planktivorous_fish         II  h   222.3  forced
+benthivorous_fish    whiting                    II  h   177.2  forced
+mackerel             krill                      II  h    75.5  forced
+mackerel             planktivorous_fish         II  h    98.1  forced
+mackerel             zooplankton                II  h    68.0  generalist default
+planktivorous_fish   krill                      II  h    57.8  forced
+planktivorous_fish   zooplankton                II  h    52.0  forced
+porpoises            benthivorous_fish          II  h    28.6  generalist default
+porpoises            planktivorous_fish         II  h    28.6  generalist default
+porpoises            predatory_fish             II  h    28.6  generalist default
+porpoises            whiting                    II  h    28.6  generalist default
+predatory_fish       benthivorous_fish          II  h   151.1  forced
+predatory_fish       krill                      II  h   167.8  forced
+predatory_fish       mackerel                   II  h   314.2  forced
+predatory_fish       planktivorous_fish         II  h   218.0  forced
+predatory_fish       whiting                    II  h   161.1  forced
+predatory_fish       zooplankton                II  h   151.1  generalist default
+seals                benthivorous_fish          II  h    21.2  generalist default
+seals                planktivorous_fish         III h    30.5  forced
+seals                predatory_fish             II  h    23.9  generalist default
+seals                whiting                    II  h    22.6  generalist default
+whiting              benthivorous_fish          II  h   143.6  forced
+whiting              krill                      II  h   159.5  forced
+whiting              mobile_epifauna            II  h   119.7  generalist default
+whiting              planktivorous_fish         II  h   207.2  forced
+whiting              zooplankton                II  h   143.6  generalist default
+zooplankton          microzooplankton           III h     4.0  forced
+zooplankton          phytoplankton              III h     4.0  forced
+zooplankton          subsurface_phytoplankton   II  h     4.0  generalist default
+--- NDM grazers
+microzooplankton phytoplankton threshold 1.2 edibility False h 2.353
+microzooplankton subsurface_phytoplankton threshold 1.2 edibility True h 2.353

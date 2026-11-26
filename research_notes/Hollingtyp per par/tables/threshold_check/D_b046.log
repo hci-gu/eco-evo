@@ -1,0 +1,21 @@
+== /tmp/claude-1001/-home-simon-eco-evo/338e7094-4eb9-42e4-be48-4c6eb8626f26/scratchpad/fix110_frozen (seed 20260530, 3 yr after 1 burn-in)
+                           Jan    Feb    Mar    Apr    May    Jun    Jul    Aug    Sep    Oct    Nov    Dec
+column t/km2              5.42  12.82  19.18  27.41  19.45  15.89  14.55  14.81  15.06  12.80   3.71   3.25
+  A17                     4.83  22.44  21.17  14.04  10.20  13.26   8.84   8.75   9.00  10.00   6.80   4.93
+  ratio                   1.12   0.57   0.91   1.95   1.91   1.20   1.65   1.69   1.67   1.28   0.55   0.66
+surface ug C/l            37.9  114.2  147.6  103.1   14.5    6.9    4.5    7.6    9.1    9.3   18.1   18.9
+  A17                     25.4  131.9  101.7   51.8   51.7   56.0   32.2   39.0   39.5   45.2   30.8   22.3
+nitrate mixed             3.97   4.40   3.82   0.87   0.31   0.13   0.07   0.06   0.12   0.38   1.65   3.01
+  A17 surface             5.09   4.84   2.33   0.32   0.13   0.10   0.10   0.10   0.10   0.32   1.30   3.61
+nitrate subsurface        4.73   5.53   5.77   3.99   1.29   0.34   0.21   0.19   0.47   1.11   2.65   3.64
+  A17 15-30 m             5.50   6.40   6.30   5.60   3.40   2.40   1.40   0.80   0.50   0.60   2.00   3.75
+zooplankton t/km2         0.23   0.72   3.48  18.54  29.34  18.12  10.42   6.08   4.14   3.15   1.69   0.39
+  A17 resident            0.21   0.18   1.56  19.30  26.00  11.40   6.90   4.60   3.70   2.90   3.50   0.92
+microzooplankton          0.29   4.21   2.76   1.92   0.19   0.07   0.03   0.03   0.12   0.19   0.12   0.13
+PP 71.7 g C/m2/yr (target 150, 120-200); f-ratio 0.51 (target 0.2-0.4)
+log-RMSE: column 0.47 (r +0.73, mean ratio 1.22) | surface C 1.23 (r +0.57) | nitrate 0.40 | deep nitrate 0.89 | zooplankton 0.56 (r +0.93)
+yearly biomass (t):
+0 {'benthic_infauna': 333393, 'benthivorous_fish': 5093, 'krill': 17540, 'mackerel': 3054, 'microzooplankton': 3265, 'mobile_epifauna': 12311, 'norway_lobster': 15520, 'phytoplankton': 12546, 'planktivorous_fish': 13995, 'porpoises': 88, 'predatory_fish': 2250, 'seals': 15, 'subsurface_phytoplankton': 38153, 'whiting': 1471, 'zooplankton': 34318}
+1 {'benthic_infauna': 326984, 'benthivorous_fish': 4380, 'krill': 17209, 'mackerel': 3067, 'microzooplankton': 2838, 'mobile_epifauna': 12504, 'norway_lobster': 13834, 'phytoplankton': 11976, 'planktivorous_fish': 12730, 'porpoises': 98, 'predatory_fish': 2203, 'seals': 15, 'subsurface_phytoplankton': 37570, 'whiting': 1330, 'zooplankton': 29334}
+2 {'benthic_infauna': 322144, 'benthivorous_fish': 3846, 'krill': 17290, 'mackerel': 3067, 'microzooplankton': 2942, 'mobile_epifauna': 12373, 'norway_lobster': 13050, 'phytoplankton': 11805, 'planktivorous_fish': 12053, 'porpoises': 109, 'predatory_fish': 2203, 'seals': 15, 'subsurface_phytoplankton': 37347, 'whiting': 1175, 'zooplankton': 28906}
+3 {'benthic_infauna': 319346, 'benthivorous_fish': 3417, 'krill': 17308, 'mackerel': 3067, 'microzooplankton': 3009, 'mobile_epifauna': 12477, 'norway_lobster': 12945, 'phytoplankton': 11786, 'planktivorous_fish': 11717, 'porpoises': 121, 'predatory_fish': 2202, 'seals': 16, 'subsurface_phytoplankton': 37297, 'whiting': 1046, 'zooplankton': 28756}

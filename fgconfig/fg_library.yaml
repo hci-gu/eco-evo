@@ -2004,8 +2004,11 @@ interaction_definitions:
   zooplankton_preys_on_microzooplankton:
     # Section 177: no size-independent preference (Tiselius 1989 [F]);
     # protists are better food. Section 178: Type III (prey switching:
-    # copepods turn from suspension to ambush feeding as ciliates become
-    # common, Kioerboe et al. 1996 [F]). Type II let fix62's trained
+    # Acartia clausi on ciliates with algae present, switching exponent
+    # n = 2.1, Gismervik & Andersen 1997 [F]; the mechanism, copepods
+    # turning from suspension to ambush feeding, Kioerboe, Saiz &
+    # Viitasalo 1996 [F], whose Type III is on diatoms; section 309).
+    # Type II let fix62's trained
     # zooplankton (9-10 t/km2 in March) graze the microzooplankton to
     # 1e-18 in two weeks, for good. a is per (t/km2)^2 at 10 m; 0.1 =
     # the Type II clearance 0.05 at 0.5 t/km2 of microzooplankton.

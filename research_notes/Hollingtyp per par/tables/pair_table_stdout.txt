@@ -1,0 +1,63 @@
+
+benthivorous_fish (adults, GOV in the box, annual); interference w 0; mean ceiling share S/D 0.99
+  prey                       type  diet   X/D   e_II  e_III  m(0.1)/m: II    III
+  benthic_infauna            II    0.55  0.36  -0.36  +0.28          1.48   0.16
+  mobile_epifauna            II    0.30  0.44  -0.44  +0.11          1.67   0.18
+  planktivorous_fish         II    0.07  0.09  -0.11  +0.79          1.11   0.11
+  norway_lobster             II    0.03  0.05  -0.05  +0.89          1.05   0.11
+  krill                      II    0.03  0.03  -0.05  +0.91          1.04   0.10
+  whiting                    II    0.02  0.02  -0.04  +0.93          1.04   0.10
+
+mackerel (equal cells); interference w 0.05; mean ceiling share S/D 0.67
+  prey                       type  diet   X/D   e_II  e_III  m(0.1)/m: II    III
+  krill                      II    0.62  0.42  -0.43  +0.13          1.67   0.18
+  zooplankton                II    0.30  0.18  -0.18  +0.63          1.20   0.12
+  planktivorous_fish         II    0.08  0.07  -0.07  +0.86          1.07   0.11
+
+planktivorous_fish (equal cells); interference w 0.05; mean ceiling share S/D 0.73
+  prey                       type  diet   X/D   e_II  e_III  m(0.1)/m: II    III
+  zooplankton                II    0.67  0.48  -0.50  +0.00          1.91   0.21
+  krill                      II    0.33  0.25  -0.36  +0.29          1.59   0.17
+
+porpoises (equal cells); interference w 0; mean ceiling share S/D 0.99
+  prey                       type  diet   X/D   e_II  e_III  m(0.1)/m: II    III
+  planktivorous_fish         II    0.96  0.96  -0.96  -0.91          7.44   2.49
+  benthivorous_fish          II    0.02  0.02  -0.03  +0.94          1.03   0.10
+  whiting                    II    0.01  0.01  -0.04  +0.91          1.04   0.10
+  predatory_fish             II    0.00  0.00  -0.00  +1.00          1.00   0.10
+
+predatory_fish (saithe, GOV in the box); interference w 0.1; mean ceiling share S/D 0.52
+  prey                       type  diet   X/D   e_II  e_III  m(0.1)/m: II    III
+  planktivorous_fish         II    0.48  0.29  -0.30  +0.40          1.38   0.14
+  krill                      II    0.41  0.19  -0.21  +0.58          1.24   0.13
+  benthivorous_fish          II    0.07  0.03  -0.07  +0.86          1.07   0.11
+  whiting                    II    0.02  0.01  -0.06  +0.88          1.06   0.11
+  zooplankton                II    0.01  0.00  -0.00  +0.99          1.00   0.10
+  mackerel                   II    0.00  0.00  -0.00  +1.00          1.00   0.10
+
+seals (equal cells); interference w 0; mean ceiling share S/D 0.76
+  prey                       type  diet   X/D   e_II  e_III  m(0.1)/m: II    III
+  benthivorous_fish          II    0.55  0.36  -0.40  +0.19          1.61   0.17
+  planktivorous_fish         III   0.35  0.33  -0.36  +0.27          1.51   0.16
+  whiting                    II    0.09  0.06  -0.17  +0.67          1.18   0.12
+  predatory_fish             II    0.01  0.01  -0.01  +0.97          1.01   0.10
+
+whiting (whiting, GOV in the box); interference w 0.1; mean ceiling share S/D 0.86
+  prey                       type  diet   X/D   e_II  e_III  m(0.1)/m: II    III
+  krill                      II    0.73  0.62  -0.65  -0.29          2.87   0.38
+  planktivorous_fish         II    0.16  0.17  -0.18  +0.64          1.22   0.13
+  mobile_epifauna            II    0.05  0.03  -0.04  +0.92          1.04   0.10
+  benthivorous_fish          II    0.05  0.03  -0.03  +0.93          1.03   0.10
+  zooplankton                II    0.01  0.00  -0.01  +0.99          1.00   0.10
+
+=== prey side: booked-M2-weighted elasticity of per-capita predation mortality ===
+  benthic_infauna          booked M2   0.040 /yr  elasticity today -0.36, all III +0.28   (benthivorous_fish 1.00)
+  benthivorous_fish        booked M2   0.250 /yr  elasticity today -0.10, all III +0.81   (whiting 0.43, predatory_fish 0.23, porpoises 0.19, seals 0.15)
+  krill                    booked M2   2.537 /yr  elasticity today -0.37, all III +0.26   (planktivorous_fish 0.82, whiting 0.07, mackerel 0.05, predatory_fish 0.05, benthivorous_fish 0.01)
+  mackerel                 booked M2   0.021 /yr  elasticity today -0.00, all III +1.00   (predatory_fish 1.00)
+  mobile_epifauna          booked M2   0.616 /yr  elasticity today -0.39, all III +0.21   (benthivorous_fish 0.88, whiting 0.12)
+  norway_lobster           booked M2   0.022 /yr  elasticity today -0.05, all III +0.89   (benthivorous_fish 1.00)
+  planktivorous_fish       booked M2   0.421 /yr  elasticity today -0.32, all III +0.34   (predatory_fish 0.41, benthivorous_fish 0.24, porpoises 0.16, whiting 0.13, mackerel 0.04, seals 0.01)
+  predatory_fish           booked M2   0.018 /yr  elasticity today -0.00, all III +0.99   (porpoises 0.82, seals 0.18)
+  whiting                  booked M2   0.492 /yr  elasticity today -0.05, all III +0.90   (benthivorous_fish 0.37, predatory_fish 0.32, porpoises 0.29, seals 0.03)
+  zooplankton              booked M2   1.708 /yr  elasticity today -0.48, all III +0.04   (planktivorous_fish 0.94, mackerel 0.05, whiting 0.00, predatory_fish 0.00)
