@@ -185,6 +185,12 @@ def _load_checkpoint(trainer, fg_id, path):
     if isinstance(payload, dict) and 'state_dict' in payload:
         state_dict = payload['state_dict']
         obs_stats = payload.get('obs_stats')
+        if str(payload.get('frame_average') or 'none') not in ('none', '1'):
+            # Section 312: the CPU trainer has no frame averaging; running an
+            # averaged policy unaveraged would be another policy.
+            print(f"    [resume] {path} is a frame-averaged policy (section 312); "
+                  f"train.py cannot run it - use train_gpu.py")
+            return False
     else:
         state_dict = payload
         obs_stats = None

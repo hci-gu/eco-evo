@@ -29,7 +29,7 @@ class RolloutRunner:
                  integral_reward=True, legacy_reward=False, alpha=1.0, beta=1.0,
                  survival_bonus=0.0, survival_threshold=0.01,
                  execution="cuda-graph", graph_ticks=32, population_stability=None,
-                 local_reward=None, diagnostics=False, orientations=False):
+                 local_reward=None, diagnostics=False, frame_average=1):
         # ``--local_reward``: the per-cell source-tracked reward, mirrored
         # from the reference implementation in
         # lib/environments/ecosystem_env/source_tracking.py. Every setting
@@ -99,16 +99,18 @@ class RolloutRunner:
         buffer("failed", (self.E,), torch.bool)
         buffer("valid_ticks", (self.E,), torch.int64)
         buffer("stability_sum", (self.E, model.D), model.wide)
-        # Section 311: each world's D4 frame of the policies (orientation.py):
-        # the feature gather [E, D, F] and the move logits' gather [E, 4].
-        self.orientations = bool(orientations)
-        if self.orientations:
-            self.orient_features = orientation_module.feature_tables(model)
-            self.orient_moves = orientation_module.move_tables(model.device)
-            buffer("obs_perm", (self.E, model.D, model.F), torch.long)
-            buffer("move_perm", (self.E, 4), torch.long)
-            self.obs_perm.copy_(self.orient_features[0][None].expand_as(self.obs_perm))
-            self.move_perm.copy_(self.orient_moves[0][None].expand_as(self.move_perm))
+        # Section 312: frame averaging (orientation.py). The frames' inverse
+        # feature permutations [n, D, F], the world move gather [n, 4], and
+        # the folded first layer [candidates, D, F, n * H] (``_fold``).
+        self.n_frames = orientation_module.frame_count(frame_average)
+        if self.n_frames > 1:
+            frames = list(orientation_module.FRAME_SETS[self.n_frames])
+            tables = orientation_module.feature_tables(model).cpu().numpy()[frames]
+            self.frame_fold = torch.as_tensor(orientation_module.fold_tables(tables),
+                                              dtype=torch.long, device=model.device)
+            self.frame_moves = orientation_module.move_tables(model.device)[frames]
+            self.frame_quads = [[list(q) for q in chans.values()]
+                                for chans in orientation_module.neighbour_slots(model)]
         buffer("local_sum", (self.E, model.D), model.wide)
         buffer("local_occupied", (self.E, model.D), model.wide)
         # Impact loss rate and cost surcharge per world (section 161),
@@ -139,6 +141,11 @@ class RolloutRunner:
             if self.local_reward is not None else None)
         self.weights, self.biases = bank.pack([
             w[None].expand(candidates, -1).clone() for w in bank.flat_weights()])
+        if self.n_frames > 1:
+            first = self.weights[0]
+            self.folded = torch.zeros((*first.shape[:3], self.n_frames * first.shape[3]),
+                                      dtype=first.dtype, device=first.device)
+            self._fold()
         self._execute_tick = self._tick
         if execution.startswith("compile"):
             # Graph ownership is explicit here. Avoid nesting Inductor's
@@ -149,10 +156,33 @@ class RolloutRunner:
     def set_weights(self, packed):
         for destination, source in zip(self.weights + self.biases, packed[0] + packed[1]):
             destination.copy_(source)
+        if self.n_frames > 1:
+            self._fold()
+
+    def frame_probabilities(self, grouped, biomass, temperature):
+        """Section 312: the frame-averaged action distribution [E, D, A, C].
+
+        ``grouped`` [candidates, D, worlds*cells, F] are the normalised
+        world-frame observations. Every frame's logits (one folded first
+        layer), the moves back in the world frame (world move w takes the
+        frame's logit g^-1(w)), the masked softmax per frame and its mean."""
+        m, n = self.model, self.n_frames
+        frames = self.bank.forward_frames(grouped, self.folded, self.weights, self.biases, n)
+        frames = frames.reshape(self.candidates, m.D, n, self.worlds, m.C, m.A)
+        frames = frames.permute(2, 0, 3, 1, 4, 5).reshape(n, self.E, m.D, m.C, m.A)
+        moves = torch.gather(frames[..., :4], 4,
+                             self.frame_moves[:, None, None, None, :].expand(n, self.E, m.D, m.C, 4))
+        frames = torch.cat((moves, frames[..., 4:]), dim=4)
+        return m.masked_probabilities(frames, biomass, temperature).mean(0)
+
+    def _fold(self):
+        """Section 312: refresh the folded first layer (in place, so a
+        captured graph keeps reading it) after the weights change."""
+        self.bank.fold_first_layer(self.weights[0], self.frame_fold, out=self.folded)
 
     def reset(self, biomass, reserve, keys, ticks, mean, var, temperature,
               light_start=None, impacts=None, impact_obs=None, hidden=None,
-              juvenile=None, orientation=None):
+              juvenile=None):
         """Load a batch of worlds; ``impacts`` is ``(loss_rate, cost)``
         ([E, G, C], [E, D, C]) from ``TensorEcosystem.impact_fields`` and ``impact_obs``
         [E, n_obs_imp, C] from ``impact_observations`` (zero if None).
@@ -162,14 +192,6 @@ class RolloutRunner:
         None starts every staged group at its start share (stages.py)."""
         if ticks < 1:
             raise ValueError("Rollouts must contain at least one tick")
-        if self.orientations:
-            # Section 311: ``orientation`` [E] element indices (None = identity).
-            index = (torch.zeros(self.E, dtype=torch.long, device=self.model.device)
-                     if orientation is None else orientation.to(torch.long))
-            self.obs_perm.copy_(self.orient_features[index])
-            self.move_perm.copy_(self.orient_moves[index])
-        elif orientation is not None:
-            raise ValueError("orientation given but the runner was built without orientations")
         if self.model.has_impacts:
             if impacts is None:
                 self.impact_loss.zero_()
@@ -201,6 +223,14 @@ class RolloutRunner:
         self.tick.zero_()
         self.horizon.fill_(ticks)
         self.temperature.copy_(temperature)
+        if self.n_frames > 1 and mean is not None:
+            # Section 312: the averaged policy is exact only with symmetric
+            # statistics; pooling is a no-op on statistics already pooled.
+            pooled = orientation_module.pool_stats(mean.detach().cpu().double().numpy(),
+                                                   var.detach().cpu().double().numpy(),
+                                                   self.frame_quads)
+            mean = torch.as_tensor(pooled[0], dtype=self.obs_mean.dtype, device=self.obs_mean.device)
+            var = torch.as_tensor(pooled[1], dtype=self.obs_var.dtype, device=self.obs_var.device)
         self.obs_mean.copy_(mean)
         self.obs_var.copy_(var)
         for value in (self.hidden, self.log_energy, self.biomass_sum, self.reserve_sum,
@@ -256,9 +286,6 @@ class RolloutRunner:
                              self.impact_obs if m.n_obs_imp else None,
                              self.juvenile if m.stages_on else None,
                              tick=self.tick, keys=self.keys)
-        if self.orientations:
-            # Section 311: the policies read their world in their own frame.
-            obs = torch.gather(obs, 3, self.obs_perm[:, :, None, :].expand(-1, -1, m.C, -1))
         if self.normalize:
             raw = obs.to(self.wide)
             if self.population_stability is not None:
@@ -269,17 +296,16 @@ class RolloutRunner:
                    self.obs_var.clamp_min(1e-2).sqrt()[None, :, None]).clamp(-10, 10)
         grouped = obs.reshape(self.candidates, self.worlds, m.D, m.C, m.F)
         grouped = grouped.permute(0, 2, 1, 3, 4).reshape(self.candidates, m.D, self.worlds * m.C, m.F)
-        logits = self.bank.forward(grouped, self.weights, self.biases)
-        logits = logits.reshape(self.candidates, m.D, self.worlds, m.C, m.A)
-        logits = logits.permute(0, 2, 1, 3, 4).reshape(self.E, m.D, m.C, m.A)
-        if self.orientations:
-            # World move w takes the policy's logit g^-1(w); the move mask
-            # and the softmax act in the world frame.
-            moves = torch.gather(logits[..., :4], 3,
-                                 self.move_perm[:, None, None, :].expand(-1, m.D, m.C, -1))
-            logits = torch.cat((moves, logits[..., 4:]), dim=3)
-        actions, forage = m.action_probabilities(logits, self.biomass, self.temperature,
-                                                 forage=True)
+        if self.n_frames > 1:
+            probs = self.frame_probabilities(grouped, self.biomass, self.temperature)
+            actions, forage = m.action_probabilities(None, self.biomass, self.temperature,
+                                                     forage=True, probs=probs)
+        else:
+            logits = self.bank.forward(grouped, self.weights, self.biases)
+            logits = logits.reshape(self.candidates, m.D, self.worlds, m.C, m.A)
+            logits = logits.permute(0, 2, 1, 3, 4).reshape(self.E, m.D, m.C, m.A)
+            actions, forage = m.action_probabilities(logits, self.biomass, self.temperature,
+                                                     forage=True)
         statistics, active = m.action_statistics(self.biomass, actions)
         if self.population_stability is not None:
             statistics = torch.where(alive[:, None, None], statistics, 0.0)

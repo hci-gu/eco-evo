@@ -63,6 +63,47 @@ class PolicyBank:
             biases.append(torch.stack(bs, 1))
         return tuple(weights), tuple(biases)
 
+    def activate(self, h):
+        if self.activation == "sig":
+            return torch.sigmoid(h)
+        if self.activation == "relu":
+            return torch.relu(h)
+        return torch.tanh(h)
+
+    @staticmethod
+    def fold_first_layer(first, fold, out=None):
+        """Section 312: the first-layer weights [candidate, D, F, H] of every
+        frame, stacked on the output axis -> [candidate, D, F, n * H].
+        ``fold`` [n, D, F] (``orientation.fold_tables``): frame g's row f'
+        is the original row fold[g, d, f'], so ``obs @ folded`` gives each
+        frame's first layer on the world-frame observations."""
+        cand, D, F, H = first.shape
+        n = fold.shape[0]
+        parts = [torch.gather(first, 2, fold[g][None, :, :, None].expand(cand, D, F, H))
+                 for g in range(n)]
+        stacked = torch.stack(parts, dim=3).reshape(cand, D, F, n * H)
+        if out is None:
+            return stacked
+        out.copy_(stacked)
+        return out
+
+    def forward_frames(self, observations, folded, weights, biases, n):
+        """Section 312: logits of ``n`` frames, [candidate, D, n, worlds*cells, A]
+        (moves still in each frame's policy order). ``folded`` from
+        ``fold_first_layer``; the observations are normalised with symmetric
+        statistics, so the frame permutation commutes with the normalisation."""
+        cand, D, N, _F = observations.shape
+        H = weights[0].shape[-1]
+        h = torch.matmul(observations, folded) + biases[0].repeat(1, 1, n)[:, :, None]
+        if len(weights) > 1:
+            h = self.activate(h)
+        h = h.reshape(cand, D, N, n, H).transpose(2, 3).reshape(cand, D, n * N, H)
+        for k in range(1, len(weights)):
+            h = torch.matmul(h, weights[k]) + biases[k][:, :, None]
+            if k < len(weights) - 1:
+                h = self.activate(h)
+        return h.reshape(cand, D, n, N, h.shape[-1])
+
     def forward(self, observations, weights, biases):
         """[candidate, D, worlds*cells, F] with weights shared across worlds."""
         h = observations

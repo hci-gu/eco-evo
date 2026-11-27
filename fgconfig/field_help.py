@@ -723,7 +723,7 @@ FIELD_HELP = {
         "of its own cell and of its four neighbours (in units of 100 m, 0 off the "
         "grid), read from the Depth map. Fish sense depth by pressure; without "
         "this input the policies could only learn depth through compass "
-        "direction, which train_gpu --orientations removes. Changes the "
+        "direction, which train_gpu --frame-average removes. Changes the "
         "observation layout: checkpoints trained without it are refused "
         "(tools/pad_depth_inputs.py pads a run's policies with zero columns as a "
         "starting point)."

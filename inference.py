@@ -655,6 +655,11 @@ def _infer_arch_from_state_dict(sd):
         return None
 
 
+def _frame_count(value):
+    from lib.gpu.orientation import frame_count
+    return frame_count(value)
+
+
 def load_policies_and_stats(env, checkpoint_dir, verbose=True):
     """Load all DM policy checkpoints from ``checkpoint_dir``.
 
@@ -811,6 +816,12 @@ def load_policies_and_stats(env, checkpoint_dir, verbose=True):
                 f"hidden_dim={ck_hidden}, hidden_layers={ck_layers}): {e}"
             )
         net.eval()
+        # Section 312: the frame average is part of the policy; every
+        # engine that runs ``net`` reads it from here.
+        try:
+            net.frame_average = _frame_count(ckpt.get('frame_average') if isinstance(ckpt, dict) else None)
+        except ValueError as e:
+            raise PolicyCheckpointMismatchError(f"Checkpoint '{ckpt_path}': {e}")
         policies[fid] = net
         if verbose:
             if ck_arch.get('activation'):
@@ -839,6 +850,13 @@ def load_policies_and_stats(env, checkpoint_dir, verbose=True):
                 print(f"  [warn] '{fid}' has no usable obs_stats; using mean=0/var=1. "
                       f"Observations will be clipped to [-10, 10] without scaling.")
 
+    frames = {getattr(p, 'frame_average', 1) for p in policies.values()}
+    if len(frames) > 1:
+        raise PolicyCheckpointMismatchError(
+            f"The checkpoints in '{checkpoint_dir}' disagree on frame_average "
+            f"({sorted(frames)}); every decision maker of a run shares it (section 312).")
+    if verbose and frames and max(frames) > 1:
+        print(f"  [frame average] the policies run averaged over {max(frames)} frames (section 312).")
     return policies, mean, var
 
 

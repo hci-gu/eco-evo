@@ -1057,14 +1057,22 @@ class TensorEcosystem:
         eat = (self.eat_mask[None, :, :, None] > 0) & (biomass[:, None] > 0)
         return torch.cat((move, rest, eat), dim=2)
 
-    def action_probabilities(self, logits, biomass, temperature, forage=False):
+    def masked_probabilities(self, logits, biomass, temperature):
+        """The masked softmax of logits [..., E, D, C, A] -> [..., E, D, A, C];
+        a leading axis holds the frames of an averaged policy (section 312)."""
+        logits = logits.transpose(-2, -1)
+        masked = logits + torch.where(self.action_mask(biomass), 0.0, -1e9)
+        return torch.softmax(masked / temperature, dim=-2)
+
+    def action_probabilities(self, logits, biomass, temperature, forage=False, probs=None):
         # logits [E,D,C,A]; the -1e9 mask and its temperature treatment match
         # the NumPy implementation, including argmax's first-index tie rule.
         # ``forage=True`` returns ``(probs, forage)``, forage the section 276
-        # foraging shares (None without a relocation speed).
-        logits = logits.transpose(2, 3)
-        masked = logits + torch.where(self.action_mask(biomass), 0.0, -1e9)
-        probs = torch.softmax(masked / temperature, dim=2)
+        # foraging shares (None without a relocation speed). ``probs``
+        # [E,D,A,C] given (a frame-averaged policy, section 312) replaces
+        # the masked softmax of ``logits``.
+        if probs is None:
+            probs = self.masked_probabilities(logits, biomass, temperature)
         preference = self.eat_preference(probs[:, :, 5:]) if (forage and self.tau_on) else None
         b_dm = biomass[:, self.dm_index]
         small = (b_dm > 0) & (b_dm < self.min_split)

@@ -24,6 +24,9 @@ class PolicyNetwork(nn.Module):
                 f"PolicyNetwork: unknown activation {activation!r}; "
                 f"expected one of 'sig', 'relu', 'tanh'.")
         self.activation = act_key
+        # Section 312: the number of D4 frames this policy is averaged over
+        # (1 = none); set from the checkpoint or the trainer, never learned.
+        self.frame_average = 1
         layers = []
         prev = input_dim
         for _ in range(n_hidden):

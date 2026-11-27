@@ -103,9 +103,13 @@ def build_runner(env, policies, obs_mean, obs_var, n_ticks=None, device="auto",
     normalize = obs_mean is not None and obs_var is not None
     if normalize and np.shape(obs_mean) != (model.D, model.F):
         raise ValueError(f"obs stats shape {np.shape(obs_mean)} != {(model.D, model.F)}")
+    # Section 312: a frame-averaged policy runs averaged (the flag rides on
+    # the networks, from the checkpoint or the trainer).
+    from lib.gpu.orientation import policy_frames
     runner = InferenceRunner(model, bank, len(rows), max_ticks=n_ticks,
                              obs_normalize=normalize, execution=execution,
-                             graph_ticks=graph_ticks, diagnostics=diagnostics)
+                             graph_ticks=graph_ticks, diagnostics=diagnostics,
+                             frame_average=policy_frames(policies, model.dm_ids))
     if len(rows) > 1:
         runner.set_weights(bank.pack([
             torch.stack([torch.zeros_like(flat) if fid in row else flat for row in rows])

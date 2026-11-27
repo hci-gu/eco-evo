@@ -104,17 +104,17 @@ def add_common_arguments(parser):
               "which fix110's benthivores drift to the wall (default 0.5; "
               "0 = the drawn total kept). Section 308.17."))
     parser.add_argument(
-        "--orientations", dest="orientations",
-        choices=("none", "flips", "dihedral"), default="none",
-        help=("Each training world's policies act in a frame of the square's "
-              "symmetry group: their neighbour inputs and move actions are "
-              "rotated or mirrored per world (the world and its maps untouched), "
-              "so a fixed compass direction no longer pays and the policies must "
-              "follow what they observe. dihedral = all eight frames, flips = "
-              "identity, the east-west and north-south mirrors and 180 deg; the "
-              "frames are cycled so each is met equally often; warm-up and every "
-              "+/- pair share their world's frame; probes, the viewer and inference "
-              "run at identity (default none). Section 311."))
+        "--frame-average", dest="frame_average",
+        choices=("none", "8", "4"), default="none",
+        help=("Each tick a decision maker's action distribution is the mean of "
+              "its policy's masked softmax with its neighbour inputs and moves "
+              "rotated and mirrored over the square's eight symmetries (8) or "
+              "its four rotations (4): exactly equivariant, so no fixed compass "
+              "preference can exist, while a response to what the policy "
+              "observes keeps its direction. Part of the policy: it is stored in "
+              "the checkpoints and every engine, probe and inference runs the "
+              "policy averaged. Needs symmetric observation statistics (pooled "
+              "automatically). ~2x the tick cost at 8. Default none. Section 312."))
     parser.add_argument(
         "--spawn-mix", "--spawn_mix", dest="spawn_mix",
         type=float, default=None,
@@ -182,7 +182,7 @@ def trainer_options(args):
                 edge_starts=float(getattr(args, "edge_starts", 0.0)),
                 depleted_beds=float(getattr(args, "depleted_beds", 0.0)),
                 edge_dense=float(getattr(args, "edge_dense", 0.0)),
-                orientations=getattr(args, "orientations", "none") or "none",
+                frame_average=getattr(args, "frame_average", "none") or "none",
                 spawn_mix=(None if getattr(args, "spawn_mix", None) is None
                            else float(args.spawn_mix)),
                 spawn_mix_groups=getattr(args, "spawn_mix_groups", None))

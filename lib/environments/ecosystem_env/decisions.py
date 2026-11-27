@@ -37,6 +37,13 @@ def normalize_observations(env, obs_np):
 
     mean = env.obs_mean.astype(env.dtype, copy=False)
     var = env.obs_var.astype(env.dtype, copy=False)
+    frames = getattr(env, "_frames", None)
+    if frames is not None:
+        # Section 312: a frame-averaged policy reads pooled statistics (a
+        # no-op on statistics trained with it), as the tensor engine does.
+        from lib.gpu.orientation import pool_stats
+        mean, var = pool_stats(mean, var, frames["quads"])
+        mean, var = mean.astype(env.dtype), var.astype(env.dtype)
     std = np.sqrt(np.maximum(var, np.float32(1e-2)))
     # The same element-wise float32 arithmetic in torch, which runs it on
     # several threads and without numpy's temporaries: bit-identical to

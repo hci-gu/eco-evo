@@ -28038,3 +28038,102 @@ remain open exactly as described in 71.9 / 71.11.
       true; every decision maker observes the bed depth (no observers list). From here every run on
       mareld2.yaml needs policies with the five depth inputs: fix110's and older checkpoints are refused
       unless padded (tools/pad_depth_inputs.py).
+
+312 FIX111, THE COMPASS PREFERENCE AND FRAME-AVERAGED POLICIES (2026-11-27; user: "Analysera fix111,
+    tack", then "Bygg det med flaggan --frame-average med dess tre argument, men dop dem till
+    none|8|4. Ta bort --orientations om den blir redundant.")
+312.1 fix111 = results/pzbpgp248nsrpfix111: train_gpu 30x30 from scratch (not padded fix110), lr 0.03,
+      --orientations dihedral, depth observation on, --edge-starts 1 --edge-dense 0.5 --depleted-beds
+      0.25, warm-up 60 d, currents on; restart at u508; stopped at u614 (21:31). The policy files are
+      written at generation boundaries (50 updates): the copy frozen at u569 of the log was u550
+      (trainer.pth generation 11, iteration 0). Long-run probes u400-560 (30x30, unfished): benthivores
+      1.3-1.55, whiting year 3 falling 0.83 -> 0.56-0.68, porpoises crash episodically (0.29 at u340, 0.30
+      u400, 0.07-0.08 u470-480, 0.42 u550; fix110 held 1.4-1.5), seals 0.16-1.33, Lloyd whiting 3-5 (field
+      4.1), benthivores 9-55, water column 7-30. Diet defects as fix110 (water column -> whiting M2
+      3.4-4x booked, benthivore ration 5.8-6.0, Nephrops M2 7x, mackerel ration 5.4).
+312.2 Orientation probe, u550, fished 60x60, 3 years; frames id / r180 / f1 with seeds 123, 1, 2: the
+      seed spread inside a frame is <= 0.02 on the bed classes, so the frame spread is real.
+      Benthivores < 100 m: id 0.34-0.36 (field 0.31, trawl 0.63x, total 1.09-1.11), r180 0.03 (1.15x), f1
+      0.12-0.15 (1.4x); porpoises id 0.12-0.16 in every seed, f1 1.07-1.20; seals r180 0.00 in every seed.
+      Frame-invariant: water column < 100 m 0.28-0.58 (field 0.04), whiting < 100 m 0.10-0.22 (field
+      0.77), whiting Lloyd ~3. r90: an SE-corner share 0.41 at year 3 (max cell 159 t; fix110 u2050 frames
+      0.09-0.23, 60-350 t). Training under dihedral had left a strong preference IN THE POLICY'S OWN
+      FRAME: centre-of-mass travel expressed in the policy frame is consistent over the eight frames
+      (|mean| / rms 0.55-0.73 against ~0.35 for random directions), in fix110 as in fix111.
+312.3 Frame averaging, sandboxed (scratchpad frameavg.py: each tick the mean of the eight frames' masked
+      softmax; --frames id reproduces the plain run's statistics; the log/softmax round trip's 1e-7
+      decorrelates cell layouts within the 60-day warm-up, so statistics are compared, never maps).
+      u550, fished 3 years, seeds 123 / 1 / 2: benthivores 0.74-0.78 (deeper: 0.19 / 0.24 / 0.47 / 0.09,
+      trawl 1.15-1.25x), Lloyd 5.5-6.3, ring 0.4, max cell 30-40 t; porpoises 1.37-1.41; seals 0.01-0.04.
+      Eat shares move <= 0.008. In the identity frame the benthivores' moves are S 0.22 against N 0.01.
+      Unfished 10 years, seeds 123 / 1: plain = NE-corner clump from year 3.0 / 4.7 (corner 10x10 share
+      0.32-0.44, max cell 1.3-2.1 kt, Lloyd 60-72), benthivores peak 1.7-1.8 at year 5, PORPOISES EXTINCT in
+      years 4-6, seals 0.04-0.07; averaged = no clump (max cell 26-57 t, corner <= 0.02, Lloyd 3.5-3.9),
+      but benthivores grow to 3.3-3.4x (no K, no F), epifauna 0.04, whiting 0.16-0.20, porpoises 2.3-2.4,
+      seals 0.22.
+312.4 Mixed frames (one group's policy in another frame, the others kept; validated: all r180 = the probe's
+      r180 exactly). Benthivores < 100 m: only they r180 0.03, they id + others r180 0.27-0.29 -> their own
+      frame against the map. Seals: only seals r180 0.00-0.01, seals id + others r180 0.02-0.04 -> they
+      need themselves and their prey at identity. Porpoises: only they f1 0.37, they id + others f1
+      1.05-1.28 -> their prey's frames. Rotating every group together keeps the between-species
+      directions and still changes the outcome: a shared between-species compass is not the mechanism;
+      each group's own-frame preference acting on the asymmetric map is. The shallow beds lie along the S
+      and E edges and in three corners (outer ring < 100 m share 0.54, inside 0.21; NW corner 459 m).
+312.5 Stage 0 of research_notes/"Egen kurs som observation" (own heading as an input; design only):
+      hand-made persistence on the averaged u550 (the cell's move mass, share kappa, onto its inflow
+      direction). kappa 0.5: inflow from several sides cancels, no effect. kappa 1, every group: the
+      benthivores run into the walls during the warm-up (58-73 % in the outer ring at day 0, 70-93 %
+      later) and the seals thrive (1.3-2.9). kappa 1 on the seals alone: they die as without it
+      (0.01-0.03). The preference does not buy persistence; the seals live where their main prey is
+      packed. The heading observation was not built. Open library question: can harbour seals meet their
+      ration at a field-like benthivore spread (judge from the seals' biology, never by fit).
+312.6 Built: --frame-average none|8|4 (train_gpu.py; lib/gpu/orientation.py; research_notes/Ramsnittning
+      design.md). Each tick a DM's action distribution is the mean of its policy's masked softmax in the
+      eight D4 frames (8) or the four rotations (4): exactly equivariant whatever the weights. Exact only
+      with symmetric obs statistics: each four-slot neighbour channel (bed depth included) pooled
+      (pool_stats: m = mean m_i, v = mean(v_i + m_i^2) - m^2; the trainer pools its sums with
+      pool_matrix before the merge, RolloutRunner.reset pools whatever it is given, the CPU engine pools
+      at normalisation). The first layer is linear, so the permutation folds into its weights: one
+      matmul with W1 P_g stacked [F, n H] (PolicyBank.fold_first_layer, refreshed in place by
+      set_weights so captured graphs read it; forward_frames; RolloutRunner.frame_probabilities;
+      TensorEcosystem.masked_probabilities split out of action_probabilities, which takes probs=). CPU:
+      policies.frame_logits on the batched path (rebuild_batched_weights folds W1; the slot layout from
+      the env, orientation.direction_slots, equal to the tensor engine's neighbour_slots); the
+      non-batched path refuses an averaged policy. The flag is part of the policy: frame_average in every
+      policy_*.pth, in trainer.pth and gpu_run.json, on the networks (PolicyNetwork.frame_average,
+      orientation.policy_frames); inference.load_policies_and_stats sets it and refuses mixed values;
+      lib/gpu/inference.build_runner, the warm-up (both engines), the long-run and viewer probes
+      (policy_snapshot, _pack_policies, install_current_policies) and the orientation probe carry it;
+      --resume with another value is refused (a checkpoint without the key = none); --init-from pools
+      the imported statistics; train.py refuses averaged checkpoints; pad_depth_inputs keeps the key.
+      Removed: --orientations (CLI, the trainer's schedule and world_orientation, the runner's obs_perm /
+      move_perm and reset(orientation=), training.jsonl 'orientations'); its old command lines are now
+      rejected by argparse. Kept: the D4 utilities, transform_policies and tools/probes/
+      orientation_probe.py (for an averaged checkpoint an exactness check).
+312.7 Checks. none is bitwise unchanged against the pre-312 code (captured before the edits): two
+      train_gpu updates at seed 3 (rewards, weights and obs statistics identical), GPU and CPU inference
+      totals and action sums identical. tests/test_frame_average.py (24; replaces test_orientations.py):
+      group algebra, flag parsing, tables, CPU slot layout == tensor engine (mareld2.yaml and fixtures
+      with depth / daylight on and off), pooled statistics == pooled samples, folded layer == separate
+      passes (8 and 4), equivariance A(T_h o)[w] = A(o)[h(w)] off the closed edges (8; 4 rotations only,
+      a mirror breaks it), rest and eat invariant, masked moves 0, transformed weights leave the averaged
+      policy unchanged, runner pools the statistics, CPU == tensor engine averaged decisions, the CPU
+      refusal, the trainer's symmetric statistics and flags, the CLI (old --orientations rejected),
+      checkpoints and resume refusal, warm start pooling, mixed-value refusal, the GPU inference runner
+      reading the flag, and on CUDA a captured graph refolding after new weights. End to end: u550
+      converted through the trainer's import/export (frame_average 8, pooled statistics) and run by the
+      orientation probe (fished 60x60, 3 years, seeds 123 / 1 / 2, frames id / r90 / mirror_ew):
+      benthivores 0.74-0.79, Lloyd 5.6-6.3, porpoises 1.34-1.41, seals 0.01-0.14 (= the sandbox), frame
+      spread 0.00-0.01 except the dying seals (mirror_ew equal to id; r90 differs only by the engine's
+      non-equivariant draws). Cost (30x30, 32 candidates, cuda-graph, idle GPU): none 43-59 ms/tick (the
+      GPU drifted between runs), 8 frames 81, 4 frames 67: ~1.9x and ~1.6x. Smoke: train_gpu 1 generation
+      x 2 updates with --frame-average 8 and none; the probe worker's CPU path, install_current_policies
+      and the GPU warm-up with averaged policies. Full pytest 2171 passed, 12 skipped, after fixing
+      tests/test_habitat.py::test_without_a_depth_map_the_scalar_k_stays, which had failed since 311.5
+      (it removed the depth map but left the depth observation on; failing on HEAD too).
+312.8 Use: a new run, e.g. train_gpu.py --project mareld2.yaml --run-name <new> --init-from
+      results/pzbpgp248nsrpfix111 --frame-average 8 (fix111's other flags without --resume and
+      --orientations). Expected from 312.3: no compass clumps; the seals may fall (312.5); unfished
+      benthivores without K grow; whether the depth input then places the benthivores is the open check.
+      Acceptance (Ramsnittning design.md 7): fished bed classes against the field, unfished 10-year
+      clump / wall tests, the long-run probe and viability; the orientation probe as exactness check.

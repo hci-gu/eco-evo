@@ -129,6 +129,8 @@ def test_manifest_total_is_the_equilibrium_sum(fid):
 def test_without_a_depth_map_the_scalar_k_stays():
     project = _load("mareld2.yaml")
     del project["simulation_settings"]["depth_map"]
+    # The bed-depth observation needs the map (section 311.5 turned it on).
+    project["simulation_settings"].pop("depth_observation", None)
     fg = _mareld2(project=project)[BENTHOS]
     assert fg.capacity_map is None
     k = float(fg.params["max_carrying_capacity"])

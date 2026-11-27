@@ -14,7 +14,9 @@ demersal groups' bed-class shares (< 100 / 100-150 / 150-250 / >= 250 m),
 Lloyd's crowding, the outer-ring share against its area, the bottom-trawl
 effort under the group against the box mean, and the centre of mass's
 travel; then the spread over the frames. A diagnostic of what training
-learned; the acceptance check of ``train_gpu.py --orientations``.
+learned. For a frame-averaged checkpoint (``train_gpu.py --frame-average``,
+section 312) the policy is the same in every frame, so the spread measures
+only the engine's own non-equivariant parts (an exactness check).
 
     python3 tools/probes/orientation_probe.py results/<run> [--years 3] [--frames id r90 ...]
         [--impact-scale bottom_trawling=0 --impact-scale pelagic_trawling=0] [--save out.npz]

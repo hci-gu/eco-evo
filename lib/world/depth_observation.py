@@ -3,8 +3,8 @@
 Fish sense depth (hydrostatic pressure), and the field places the demersal
 groups by bed depth. Without a depth input today's policies used compass
 direction as their only depth cue (section 310.10: rotated or mirrored they
-stand on other beds), which random training-world orientations remove
-(``lib/gpu/orientation.py``). This module gives them the cue directly.
+stand on other beds), which frame-averaged policies cannot use (section 312,
+``lib/gpu/orientation.py``). This module gives them the cue directly.
 
 ``simulation_settings.depth_observation`` (manifest)::
 

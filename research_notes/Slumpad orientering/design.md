@@ -1,6 +1,6 @@
 # Random orientation of the training worlds - design
 
-Status: built 2026-11-27 (section 311): `--orientations` and `simulation_settings.depth_observation`, see `mareld_resume.txt` 311. Background: `mareld_resume.txt` sections 310.8-310.10.
+Status: built 2026-11-27 (section 311): `--orientations` and `simulation_settings.depth_observation`, see `mareld_resume.txt` 311. `--orientations` was removed in section 312 (replaced by `--frame-average`: random frames took away the payoff of a compass preference but not the preference; research_notes/Ramsnittning). Background: `mareld_resume.txt` sections 310.8-310.10.
 
 ## 1. Why
 
