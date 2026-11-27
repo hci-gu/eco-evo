@@ -8,6 +8,7 @@ import torch
 
 from lib.gpu.device import default_execution, resolve_device, wide_dtype
 from lib.gpu.ecosystem import TensorEcosystem
+from lib.gpu import orientation as orientation_module
 from lib.gpu.policy import PolicyBank
 from lib.gpu.random import fold_in, normal
 from lib.gpu.rollout import RolloutRunner
@@ -87,7 +88,7 @@ class TensorARSTrainer:
                  execution=None, graph_ticks=32, pairs_per_batch=None,
                  population_stability=None, local_reward=None, warmup_ticks=0,
                  depleted_patches=0.0, edge_starts=0.0, spawn_mix=0.0, spawn_mix_groups=None,
-                 depleted_beds=0.0, edge_dense=0.0):
+                 depleted_beds=0.0, edge_dense=0.0, orientations="none"):
         if n_deltas < 1 or worlds < 1:
             raise ValueError("n_deltas and worlds must be positive")
         if sigma <= 0 or not math.isfinite(sigma) or lr < 0 or not math.isfinite(lr):
@@ -164,12 +165,18 @@ class TensorARSTrainer:
         self.obs_mean = torch.zeros((self.model.D, self.model.F), dtype=self.model.wide, device=device)
         self.obs_var = torch.ones_like(self.obs_mean)
         self.obs_count = torch.zeros(self.model.D, dtype=torch.int64, device=device)
+        # Section 311: the D4 frames the training worlds' policies act in
+        # (lib/gpu/orientation.py); "none" = identity, the engine unchanged.
+        if orientations not in orientation_module.GROUPS:
+            raise ValueError(f"orientations must be one of {sorted(orientation_module.GROUPS)}")
+        self.orientations = orientations
         self.runner_options = dict(obs_normalize=obs_normalize, integral_reward=integral_reward,
                                    legacy_reward=legacy_reward, alpha=alpha, beta=beta,
                                    survival_bonus=survival_bonus, survival_threshold=survival_threshold,
                                    population_stability=population_stability,
                                    local_reward=local_reward,
-                                   execution=execution, graph_ticks=graph_ticks)
+                                   execution=execution, graph_ticks=graph_ticks,
+                                   orientations=orientations != "none")
         self.architecture = dict(hidden_dim=hidden_dim, hidden_layers=hidden_layers,
                                  activation=self.bank.activation)
         self.rewards = torch.zeros((2, n_deltas, self.model.D), dtype=self.model.wide, device=device)
@@ -191,6 +198,7 @@ class TensorARSTrainer:
                                      device=m.device)
         self.world_edge_dense = torch.zeros((self.worlds, len(self.edge_rows)), dtype=torch.bool,
                                             device=m.device)
+        self.world_orientation = torch.zeros(self.worlds, dtype=torch.long, device=m.device)
         if m.has_impacts:
             self.world_impact_loss = torch.zeros((self.worlds, m.impact_rows, m.C), device=m.device)
             self.world_impact_cost = torch.zeros((self.worlds, m.D, m.C), device=m.device)
@@ -302,6 +310,13 @@ class TensorARSTrainer:
             self.world_edge_dense.copy_(self.spawner.last_edge_dense)
             self.world_depletion.mul_(prey)
             self.world_edge.copy_(places)
+        if self.orientations != "none":
+            # Section 311: each world's frame, cycled so that every element
+            # is met equally often (one world per update included).
+            ep = self.iterations_completed if epoch is None else int(epoch)
+            self.world_orientation.copy_(torch.as_tensor(
+                orientation_module.schedule(self.seed_value, ep, self.worlds, self.orientations),
+                dtype=torch.long, device=self.model.device))
         if self.model.n_obs_imp:
             self._refresh_impacts(self.iterations_completed if epoch is None else epoch)
         self.last_world_epoch = epoch
@@ -392,7 +407,8 @@ class TensorARSTrainer:
         impacts = (self.world_impact_loss, self.world_impact_cost) if m.has_impacts else None
         impact_obs = self.world_impact_obs if m.n_obs_imp else None
         runner.reset(b, r, keys, self.warmup_ticks, self.obs_mean, self.obs_var, self.temperature,
-                     light_start=self.world_light_start, impacts=impacts, impact_obs=impact_obs)
+                     light_start=self.world_light_start, impacts=impacts, impact_obs=impact_obs,
+                     orientation=self.world_orientation if self.orientations != "none" else None)
         reanchoring = bool(m.reanchor_mask.any())
         start_j = runner.juvenile.clone() if (reanchoring and m.stages_on) else None
         runner.run(self.warmup_ticks)
@@ -479,7 +495,9 @@ class TensorARSTrainer:
                 impact_obs = per_pair(self.world_impact_obs)
             runner.reset(b, r, keys, n_eval_ticks, self.obs_mean, self.obs_var, self.temperature,
                          light_start=light, impacts=impacts, impact_obs=impact_obs, hidden=hidden,
-                         juvenile=juvenile)
+                         juvenile=juvenile,
+                         orientation=(per_pair(self.world_orientation)
+                                      if self.orientations != "none" else None))
             runner.run(n_eval_ticks)
             rewards, actions = runner.results(n_eval_ticks)
             self.rewards[:, start:start + count].copy_(rewards.reshape(2, self.pairs_per_batch, self.worlds, m.D)[:, :count].mean(2))
@@ -526,6 +544,9 @@ class TensorARSTrainer:
         if self.depleted_beds > 0.0:
             # Section 308.11: each world's box-wide prey level (1 = none).
             self.last_metrics.update(bed_levels=self.bed_levels.to(m.wide))
+        if self.orientations != "none":
+            # Section 311: each world's D4 element (orientation.NAMES).
+            self.last_metrics.update(orientations=self.world_orientation.to(m.wide))
         if self.edge_starts > 0.0 and self.edge_rows:
             # Section 308.6: each world's place per closed-edge group
             # (index into WorldSpawner.EDGE_PLACES, -1 = none).

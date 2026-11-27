@@ -6,6 +6,12 @@ simulation_settings:
   # Section 207: mean depth per cell (m), tools/make_depth_map.py; drives
   # the benthos capacity table and is the spawn reference field 'depth'.
   depth_map: maps/depth.npz
+  # Section 311: the decision makers observe the bed depth of their cell and
+  # its four neighbours (five more inputs, lib/world/depth_observation.py;
+  # optional observers: [ids], absent = every DM). On, today's checkpoints are
+  # refused (tools/pad_depth_inputs.py pads a run's policies with zero columns).
+  depth_observation:
+    enabled: true
   # Section 274: after a warm-up (train --warmup-days, the probes and
   # inference.py --warmup-days) these groups are scaled back to their start
   # totals on the settled layout, fill and juvenile share kept. Only groups

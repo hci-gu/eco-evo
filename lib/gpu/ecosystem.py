@@ -108,6 +108,13 @@ class TensorEcosystem:
         self.set_point_obs = (
             [int(d) for d in np.flatnonzero(env.dm_set_point_obs)]
             if self.set_point_on else [])
+        # Section 311: the DMs with the bed-depth observation and the static
+        # field [1, 1, C] (one bank channel, after the set-point block).
+        self.depth_obs = [int(d) for d in np.flatnonzero(
+            getattr(env, "dm_depth_obs", np.zeros(len(env.dm_ids), dtype=bool)))]
+        self.depth_obs_field = (
+            self.tensor(np.asarray(env.depth_obs_field, dtype=np.float32).reshape(1, 1, -1))
+            if self.depth_obs else None)
         # Section 279: (T, D) gamete energy shed per tonne and tick
         # (``env.spawn_shed_table``); the spawners' room cut is already in
         # ``set_point`` (``state._build_spawning``).
@@ -645,6 +652,8 @@ class TensorEcosystem:
         # Section 271: the set-point room block (D channels) closes the bank.
         set_point_base = juvenile_base + (
             (self.G + (self.D * self.G if pair else self.G)) if self.stages_on else 0)
+        # Section 311: the bed-depth channel closes the bank.
+        depth_base = set_point_base + (self.D if self.set_point_obs else 0)
         for d, own in enumerate(self.dm_positions):
             others = list(env.obs_others_idx[d])
             visible = [visible_base + (d * self.G + j if pair else j)
@@ -684,6 +693,18 @@ class TensorEcosystem:
             if d in self.set_point_obs:
                 obs_indices[d, :, offset] = (set_point_base + d) * self.C + cells
                 obs_valid[d, :, offset] = 1.0
+                offset += 1
+            if d in self.depth_obs:
+                # Section 311: own bed depth, then N, E, S, W (0 off the grid).
+                obs_indices[d, :, offset] = depth_base * self.C + cells
+                obs_valid[d, :, offset] = 1.0
+                offset += 1
+                for direction in range(4):
+                    obs_indices[d, :, offset] = depth_base * self.C + neighbors[direction]
+                    obs_valid[d, :, offset] = valid[direction]
+                    offset += 1
+            if offset != self.in_dims[d]:
+                raise AssertionError(f"{self.dm_ids[d]}: compact layout {offset} != in_dim {self.in_dims[d]}")
         self.obs_indices = self.tensor(obs_indices, torch.long)
         self.obs_valid = self.tensor(obs_valid)
         self.nbr_blend = bool((obs_weight < 1.0).any())
@@ -1009,6 +1030,8 @@ class TensorEcosystem:
             target = self.set_point[light_index.reshape(-1)][:, :, None]
             own = energy[:, self.dm_index]
             parts.append((target - own).clamp_min(0.0).expand(biomass.shape[0], self.D, self.C))
+        if self.depth_obs:
+            parts.append(self.depth_obs_field.expand(biomass.shape[0], 1, self.C))
         bank = torch.cat(parts, dim=1).flatten(1)
         raw = bank[:, self.obs_indices]
         if self.nbr_blend:

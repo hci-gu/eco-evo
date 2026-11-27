@@ -4,6 +4,7 @@ import torch
 
 from lib.environments.ecosystem_env.source_tracking import LocalRewardConfig
 from lib.gpu.random import fold_in, uniform
+from lib.gpu import orientation as orientation_module
 from lib.runners.population_stability import validate_reward
 from lib.runners.stop_request import StopRequested, stop_check
 
@@ -28,7 +29,7 @@ class RolloutRunner:
                  integral_reward=True, legacy_reward=False, alpha=1.0, beta=1.0,
                  survival_bonus=0.0, survival_threshold=0.01,
                  execution="cuda-graph", graph_ticks=32, population_stability=None,
-                 local_reward=None, diagnostics=False):
+                 local_reward=None, diagnostics=False, orientations=False):
         # ``--local_reward``: the per-cell source-tracked reward, mirrored
         # from the reference implementation in
         # lib/environments/ecosystem_env/source_tracking.py. Every setting
@@ -98,6 +99,16 @@ class RolloutRunner:
         buffer("failed", (self.E,), torch.bool)
         buffer("valid_ticks", (self.E,), torch.int64)
         buffer("stability_sum", (self.E, model.D), model.wide)
+        # Section 311: each world's D4 frame of the policies (orientation.py):
+        # the feature gather [E, D, F] and the move logits' gather [E, 4].
+        self.orientations = bool(orientations)
+        if self.orientations:
+            self.orient_features = orientation_module.feature_tables(model)
+            self.orient_moves = orientation_module.move_tables(model.device)
+            buffer("obs_perm", (self.E, model.D, model.F), torch.long)
+            buffer("move_perm", (self.E, 4), torch.long)
+            self.obs_perm.copy_(self.orient_features[0][None].expand_as(self.obs_perm))
+            self.move_perm.copy_(self.orient_moves[0][None].expand_as(self.move_perm))
         buffer("local_sum", (self.E, model.D), model.wide)
         buffer("local_occupied", (self.E, model.D), model.wide)
         # Impact loss rate and cost surcharge per world (section 161),
@@ -141,7 +152,7 @@ class RolloutRunner:
 
     def reset(self, biomass, reserve, keys, ticks, mean, var, temperature,
               light_start=None, impacts=None, impact_obs=None, hidden=None,
-              juvenile=None):
+              juvenile=None, orientation=None):
         """Load a batch of worlds; ``impacts`` is ``(loss_rate, cost)``
         ([E, G, C], [E, D, C]) from ``TensorEcosystem.impact_fields`` and ``impact_obs``
         [E, n_obs_imp, C] from ``impact_observations`` (zero if None).
@@ -151,6 +162,14 @@ class RolloutRunner:
         None starts every staged group at its start share (stages.py)."""
         if ticks < 1:
             raise ValueError("Rollouts must contain at least one tick")
+        if self.orientations:
+            # Section 311: ``orientation`` [E] element indices (None = identity).
+            index = (torch.zeros(self.E, dtype=torch.long, device=self.model.device)
+                     if orientation is None else orientation.to(torch.long))
+            self.obs_perm.copy_(self.orient_features[index])
+            self.move_perm.copy_(self.orient_moves[index])
+        elif orientation is not None:
+            raise ValueError("orientation given but the runner was built without orientations")
         if self.model.has_impacts:
             if impacts is None:
                 self.impact_loss.zero_()
@@ -237,6 +256,9 @@ class RolloutRunner:
                              self.impact_obs if m.n_obs_imp else None,
                              self.juvenile if m.stages_on else None,
                              tick=self.tick, keys=self.keys)
+        if self.orientations:
+            # Section 311: the policies read their world in their own frame.
+            obs = torch.gather(obs, 3, self.obs_perm[:, :, None, :].expand(-1, -1, m.C, -1))
         if self.normalize:
             raw = obs.to(self.wide)
             if self.population_stability is not None:
@@ -250,6 +272,12 @@ class RolloutRunner:
         logits = self.bank.forward(grouped, self.weights, self.biases)
         logits = logits.reshape(self.candidates, m.D, self.worlds, m.C, m.A)
         logits = logits.permute(0, 2, 1, 3, 4).reshape(self.E, m.D, m.C, m.A)
+        if self.orientations:
+            # World move w takes the policy's logit g^-1(w); the move mask
+            # and the softmax act in the world frame.
+            moves = torch.gather(logits[..., :4], 3,
+                                 self.move_perm[:, None, None, :].expand(-1, m.D, m.C, -1))
+            logits = torch.cat((moves, logits[..., 4:]), dim=3)
         actions, forage = m.action_probabilities(logits, self.biomass, self.temperature,
                                                  forage=True)
         statistics, active = m.action_statistics(self.biomass, actions)

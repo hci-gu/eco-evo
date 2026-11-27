@@ -1604,7 +1604,7 @@ def get_dynamic_policy_params(fgs, n_observable_impacts=0):
         in_dim_i     = center_dim_i + 4 * nbr_dim_i (+ 1 light channel
                        when the project enables the daylight calendar,
                        + 1 room channel for an observed reserve set point,
-                       section 271)
+                       section 271, + 5 bed-depth slots, section 311)
 
     Legacy behaviour: when ``params['observes']`` is None (no observability
     matrix in the project YAML) the DM observes all other FGs, recovering
@@ -1655,6 +1655,11 @@ def get_dynamic_policy_params(fgs, n_observable_impacts=0):
             cfg = _set_point.settings(fg.params)
             if cfg is not None and cfg["observed"]:
                 in_dim_i += 1
+        # Section 311: the bed-depth observation, five slots LAST.
+        # Mirrors state.build_static_caches (dm_depth_obs).
+        if getattr(fg, "depth_obs_map", None) is not None:
+            from lib.world.depth_observation import SLOTS as _depth_slots
+            in_dim_i += _depth_slots
         params[fg_id] = (in_dim_i, out_dim)
     return params
 

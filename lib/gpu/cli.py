@@ -104,6 +104,18 @@ def add_common_arguments(parser):
               "which fix110's benthivores drift to the wall (default 0.5; "
               "0 = the drawn total kept). Section 308.17."))
     parser.add_argument(
+        "--orientations", dest="orientations",
+        choices=("none", "flips", "dihedral"), default="none",
+        help=("Each training world's policies act in a frame of the square's "
+              "symmetry group: their neighbour inputs and move actions are "
+              "rotated or mirrored per world (the world and its maps untouched), "
+              "so a fixed compass direction no longer pays and the policies must "
+              "follow what they observe. dihedral = all eight frames, flips = "
+              "identity, the east-west and north-south mirrors and 180 deg; the "
+              "frames are cycled so each is met equally often; warm-up and every "
+              "+/- pair share their world's frame; probes, the viewer and inference "
+              "run at identity (default none). Section 311."))
+    parser.add_argument(
         "--spawn-mix", "--spawn_mix", dest="spawn_mix",
         type=float, default=None,
         help=("Share of the training worlds in which each group of the random "
@@ -170,6 +182,7 @@ def trainer_options(args):
                 edge_starts=float(getattr(args, "edge_starts", 0.0)),
                 depleted_beds=float(getattr(args, "depleted_beds", 0.0)),
                 edge_dense=float(getattr(args, "edge_dense", 0.0)),
+                orientations=getattr(args, "orientations", "none") or "none",
                 spawn_mix=(None if getattr(args, "spawn_mix", None) is None
                            else float(args.spawn_mix)),
                 spawn_mix_groups=getattr(args, "spawn_mix_groups", None))

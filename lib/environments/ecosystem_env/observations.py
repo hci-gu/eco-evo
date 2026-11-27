@@ -2,6 +2,7 @@ import numpy as np
 
 from lib.environments.ecosystem_env import encounter, impacts, interactions, refuge
 from lib.environments.ecosystem_env.constants import DIRECTIONS
+from lib.world.depth_observation import SLOTS as DEPTH_SLOTS
 
 
 def shift_field(field, direction):
@@ -108,6 +109,10 @@ def build_observation_batch(env):
                   or getattr(env, "_has_encounter", False)) else None)
 
     max_dim = int(env.max_in_dim)
+    # Section 311: the bed depth and its four neighbour shifts (static).
+    depth_obs = getattr(env, "depth_obs_field", None)
+    depth_slots = ([depth_obs] + [shift_field(depth_obs, d) for d in DIRECTIONS]
+                   if depth_obs is not None else None)
     light = (interactions.light_level(env) if env._has_daylight
              else None)
     obs = np.zeros((env.N_dm, max_dim, H, W), dtype=env.dtype)
@@ -194,16 +199,23 @@ def build_observation_batch(env):
 
         set_point_obs = bool(getattr(env, "dm_set_point_obs", None) is not None
                              and env.dm_set_point_obs[i])
+        depth_n = (DEPTH_SLOTS if getattr(env, "dm_depth_obs", None) is not None
+                   and env.dm_depth_obs[i] else 0)
+        end = int(env.per_dm_in_dim[i]) - depth_n
         if env._has_daylight:
             # Light level of this tick, uniform over the grid; the last
-            # slot of the DM's compact layout (section 137), or the one
-            # before the set-point room (section 271).
-            obs[i, int(env.per_dm_in_dim[i]) - 1 - int(set_point_obs)] = light
+            # slot before the set-point room (section 271) and the depth
+            # block (section 311), or the last slot (section 137).
+            obs[i, end - 1 - int(set_point_obs)] = light
         if set_point_obs:
             # Section 271: the own room to the defended level,
             # max(s_T - s, 0) per cell - what the fish feels as hunger.
             target = env.set_point_table[interactions.light_index(env), i]
-            obs[i, int(env.per_dm_in_dim[i]) - 1] = np.maximum(
+            obs[i, end - 1] = np.maximum(
                 np.float32(target) - own_energy, np.float32(0.0))
+        if depth_n:
+            # Section 311: own bed depth, then N, E, S, W (0 off the grid).
+            for k, layer in enumerate(depth_slots):
+                obs[i, end + k] = layer
 
     return obs.transpose(0, 2, 3, 1).reshape(env.N_dm, H * W, max_dim)

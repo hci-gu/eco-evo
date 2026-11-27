@@ -174,3 +174,26 @@ def test_the_preview_hands_make_weights_the_real_maps(app, monkeypatch):
     depth = seen[-1]["env_fields"]["depth"]
     w, h = app._get_reference_grid()
     np.testing.assert_allclose(depth, app._preview_depth_field((h, w)))
+
+
+def test_depth_observation_row_round_trip(app):
+    """Section 311: Project Info's depth observation row loads and stores
+    simulation_settings.depth_observation; refused without a depth map or
+    with an unknown observer."""
+    sim = app.project_data["simulation_settings"]
+    app._load_depth_observation()
+    assert app.depth_obs_enabled_var.get() is False
+    assert app._store_depth_observation() and "depth_observation" not in sim
+    app.depth_obs_enabled_var.set(True)
+    app.depth_obs_observers_var.set("benthivorous_fish")
+    assert app._store_depth_observation()
+    assert sim["depth_observation"] == {"enabled": True, "observers": ["benthivorous_fish"]}
+    app.depth_obs_observers_var.set("")
+    app._load_depth_observation()
+    assert app.depth_obs_observers_var.get() == "benthivorous_fish"
+    app.depth_obs_observers_var.set("no_such_group")
+    assert not app._store_depth_observation()
+    app.depth_obs_observers_var.set("")
+    assert app._store_depth_observation() and sim["depth_observation"] == {"enabled": True}
+    sim.pop("depth_map")
+    assert not app._store_depth_observation()

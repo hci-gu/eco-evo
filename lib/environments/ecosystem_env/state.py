@@ -5,6 +5,7 @@ import numpy as np
 import torch
 
 from lib.world import nutrients, set_point, spawning, temperature
+from lib.world.depth_observation import SLOTS as DEPTH_SLOTS
 from lib.world.growth_budget import growth_law, income_growth
 from lib.environments.ecosystem_env import (
     grid_masks, impacts, interactions, natural_mortality, open_pool, prey_energy,
@@ -427,8 +428,24 @@ def build_static_caches(env):
     # With the daylight calendar one more channel, the light level F of
     # the tick, is appended after the neighbours, so the layout of
     # everything before it is unchanged. A DM with an observed reserve set
-    # point (section 271) has one more after that, LAST: its own room to
-    # the target, max(s_T - s, 0) per cell.
+    # point (section 271) has one more after that: its own room to the
+    # target, max(s_T - s, 0) per cell. A DM with the bed-depth observation
+    # (section 311) has five more LAST: own cell, then N, E, S, W.
+    # Section 311: an observing DM has five bed-depth inputs LAST, its own
+    # cell and its N, E, S, W neighbours (lib/world/depth_observation.py).
+    env.dm_depth_obs = np.zeros(env.N_dm, dtype=bool)
+    env.depth_obs_field = None
+    for i, fid in enumerate(env.dm_ids):
+        field = getattr(env.fgs[fid], "depth_obs_map", None)
+        if field is None:
+            continue
+        field = np.asarray(field, dtype=env.dtype)
+        if field.shape != (H, W):
+            raise ValueError(f"{fid}: depth observation field {field.shape} != grid {(H, W)}")
+        if env.depth_obs_field is not None and not np.array_equal(field, env.depth_obs_field):
+            raise ValueError("the decision makers' depth observation fields differ")
+        env.depth_obs_field = field
+        env.dm_depth_obs[i] = True
     env.per_dm_in_dim = np.zeros(env.N_dm, dtype=np.int64)
     for i in range(env.N_dm):
         k_i = int(env.obs_others_idx[i].shape[0]) + int(env.obs_juvenile_idx[i].shape[0])
@@ -436,7 +453,8 @@ def build_static_caches(env):
         nbr_dim_i = 1 + k_i + n_obs_imp
         env.per_dm_in_dim[i] = (center_dim_i + 4 * nbr_dim_i
                                 + (1 if env._has_daylight else 0)
-                                + (1 if env.dm_set_point_obs[i] else 0))
+                                + (1 if env.dm_set_point_obs[i] else 0)
+                                + (DEPTH_SLOTS if env.dm_depth_obs[i] else 0))
     env.max_in_dim = int(env.per_dm_in_dim.max()) if env.N_dm > 0 else 0
     env.n_obs_imp = n_obs_imp
 

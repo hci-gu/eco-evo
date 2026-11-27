@@ -27832,3 +27832,209 @@ remain open exactly as described in 71.9 / 71.11.
           above = the emergent overlap response too weak (a movement question, not a pair type).
       (i) Krill confusion: if ever measured, a per-encounter factor on a (Type IV), never an exponent; no
           magnitude found. The 296 factors contain none.
+310 FIX110 AFTER THE DENSE EDGE STARTS, FROZEN U2050 (2026-11-27; user: "Analysera klumpningen med mera i
+    fix110"). Diagnosis only: nothing in the library, manifest, code or tests changed. fix110 restarted at
+    u1764 with --edge-starts 1 --edge-dense 0.5 --depleted-beds 0.25 (308.11, 308.17); frozen at u2050
+    (end of generation 40, ~290 updates of the new starts, ~160 benthivore edge worlds, ~80 of them corner
+    starts). Rigs as 308.5 / 308.11 (scratchpad of this session: inf60.py, clump10.py, walls.py,
+    trawlexp.py, wall_probe.py; u1350 and u1702 re-scored with the same scripts - the ring here is the
+    1-cell outer ring / its area, larger than the 2.45-2.69 quoted in 308.11).
+310.1 Unfished, 60x60, 10 years, seeds 123 / 1. The clump is delayed and moved, not removed. Sustained onset
+      (ring > 1.5 for 60 d): u2050 year 5.4 / 7.1 at a benthivore total of 11.4 / 13.5 kt; u1702 4.0 / 4.4
+      at 9.7 / 9.6 kt; u1350 3.9 / 3.9 at 9.4 / 9.3 kt. Three years after onset: ring 2.5 / 3.5 (u1702
+      3.5 / 3.7), Lloyd 49 / 73 (71 / 79), top cell 880 / 1000 t (950 / 960), tonnes on the wall ring
+      1.8 / 2.3 kt (2.0 / 2.1). The u2050 clump has spread along the WEST wall (top cells rows 16-34,
+      cols 0-1, the SW corner still included: rows 58-59 col 0 in years 7 and 10 of seed 123; south
+      band/area 1-2.5 against 4-6 for u1702), so the SW 10x10 share (0.10-0.13) understates it.
+      The group reaches 10-13 kt (2x start) before the clump; the lower Lloyd is the larger total.
+      Whiting 1605 -> 370-530 t by years 6-10 in both seeds, in seed 1 before any clump; fished it also
+      falls (to ~0.6) while the benthivores fall: not caused by the clump, cause open.
+310.2 Dense start (benthivores 1.7x, epifauna and Nephrops 0.6x; 308.11), 5 years, seeds 123 / 1: onset
+      u2050 year 3.6 / 3.3 at 14.2 / 13.0 kt, u1702 1.8 / 1.6 at 11.2 / 10.8 kt; after onset the same
+      shape (ring 3.4 / 2.1 vs 3.4 / 3.3). The west drift of years 1-2 is as before (centre column
+      27 -> 17): what moved is the onset of packing on the wall, not the drift (onset totals are
+      confounded with time; u1702's own onset total differs between starts, 9.6 vs 11 kt).
+310.3 Wall probe, 365 d, unfished, seeds 123 / 1, benthivores started in a corner band: day-365 ring
+      after nw / sw starts u2050 0.53 / 0.58 and 1.96 / 1.85, u1702 6.56 / 6.44 and 6.04 / 6.50 (top cell
+      180-490 t vs 760-1020 t). At the normal total the wall trap is 3-12x weaker (seed 1 rises again
+      from 0.6 at day 30 to ~1.9 at day 365): leaving the wall is learned, staying off it when dense not.
+310.4 Training log u1764-2089 (one world per update): benthivore reward none 0.181, side 0.171-0.183,
+      dense side 0.151-0.165, corner 0.169-0.173, dense corner 0.149-0.158; bin-to-bin changes within
+      1-2 SE - no measurable learning trend. The 0.02-0.03 gap is the dense start (dense side = dense
+      corner); a non-dense corner costs ~0.01. No dense unmoved arm, so the log shows no wall cost when dense.
+310.5 Long-run probe (30x30, 3 yr, unfished) u1764-2080 unchanged against u727-1764: benthivore Lloyd
+      15-18 / 12-15 / 10.5 by year, ratio 1.16 / 1.35 / 1.55; whiting yr3 0.71-0.80; WC 0.98; planktivores
+      0.83; porpoises 1.47, seals 1.28. The probe never reaches the clump state (no wall clump inside
+      three 30x30 years). Diets (probe 219): benthivores' realised M2 0.045-0.057 /yr against the booked
+      0.250 (whiting 0.05x, porpoises 0.02x, WC 0.3-0.44x, seals 0.57-0.67x of their pairs), drifting
+      down from 0.070-0.081 at u1270; benthivore ration 6.2 vs field 4.46, Nephrops M2 6-8x, epifauna share
+      0.04-0.13 (booked 0.31); WC -> whiting 2.0-2.8x booked (no trend). The deficit is a diet mismatch,
+      not the cause of the unfished level: an open-population g pays P without the booked M2, and the
+      unfished growth (+0.15 /yr) against the fished decline (-0.12 /yr) is the realised F (~0.27-0.30).
+310.6 Fished (inference maps), 60x60. One year, seeds 123 / 1: benthivores 0.85 / 0.85, bed classes
+      (< 100 / 100-150 / 150-250 / >= 250 m) 0.00 / 0.01 / 0.70-0.72 / 0.27-0.29 (u1350 0.00 / 0.02-0.04 /
+      0.77-0.80 / 0.16-0.19; field 0.31 / 0.44 / 0.19 / 0.06), Lloyd 22-23; whiting 0.88-0.90,
+      0.09-0.23 / 0.42-0.47 / 0.34-0.44 / 0.00 (field 0.77 / 0.20 / 0.03), Lloyd 7.5-7.9; WC 0.42 / 0.42-
+      0.44 / 0.12-0.14 (field 0.04 / 0.13 / 0.78), unchanged. Ten years, no wall clump in any checkpoint
+      (ring 0.4-0.9, top cell 50-80 t), but the benthivores fall steadily: year 10 1650 t (u2050, both
+      seeds), 1810 (u1350), 2030 (u1702) of 5500, ~-11 %/yr. Seals 15 -> 8.1-8.5 t with u2050 (both seeds)
+      but 15.6 / 16.7 with u1350 / u1702 (one seed each): new with u2050, cause not checked. Trawl effort
+      under the benthivores 1.5-1.9x the box mean every year (per bed class 0.52 / 0.48 / 1.70 / 1.29 of
+      the mean; at the field class shares 0.77x), so the realised F is ~0.30 against the library's 0.17:
+      the fished decline is the deep placement (298.1 / 308.4), not the clump and not new.
+310.7 Reading. The edge starts weakened the wall trap at the normal density 3-12x (310.3) and delayed the
+      packing on the wall (310.1-310.2), but the unfished world, a no-K group with F removed, still
+      reaches 2x start, drifts west and packs on the west wall. Under today's fishing the density never gets there; the problem there is the
+      inverted depth placement (benthivores 150-250 m on the trawl grounds, WC shallow), which costs the
+      benthivores ~0.13 /yr of extra F and gives a slow decline. Open: (a) the placement inversion;
+      (b) the benthivore predation mismatch (seal, porpoise and whiting pairs realise 0.02-0.67 of their
+      booking; clumping = swamping, 278); (c) the seals' fished decline with u2050; (d) whether more
+      updates with --edge-dense change the dense behaviour - the log shows no trend yet.
+310.8 Refill test of the west drift (2026-11-27; user: "Ja, kor paafyllningstestet"). Hypothesis put to the
+      user: the drift is a foraging wave - under the group the epifauna and Nephrops are grazed to 0.00-0.1
+      of start by years 3-4 (infauna kept by its refuge), fresh beds remain to the south / south-west and in
+      the east column (where the water column is densest, 1.11 vs 0.38-0.53 t/cell), and 308.15's prey test
+      had scaled the prey (x 1/0.6), which keeps the zeros and steepens the gradients. Currents ruled out:
+      they advect only the plankton (current_response), towards east and south. Rig (scratchpad
+      refill.py): frozen u2050, 60x60 unfished inference world, the benthic prey (infauna biomass and its
+      reserve slot = the accessible part, epifauna, Nephrops) set back to their tick-0 maps once, or every
+      5 days (a clamp), from year 2.5 (seed 123) / 3.5 (seed 1), against a control that reproduces 310.1
+      exactly. Half-year means, control / once / clamp:
+        seed 123, years 3.0-6.0: centre column 22.8 -> 15.0 / 21.2 -> 15.5 / 21.6 -> 14.9; centre row
+        23-28 / 22-29 / 17-21; share on < 100 m beds 0.11-0.35 / 0.06-0.36 / 0.00-0.03; west 2-cell band
+        / area at year 6 7.1 / 6.5 / 3.5; ring 2.6 / 2.3 / 0.5; whiting at year 6 299 / 417 / 1367 t;
+        benthivores 11.2 / 11.8 / 14.2 kt.
+        seed 1, years 4.0-7.0: column 21.4 -> 15.2 / 19.6 -> 18.5 / 21.2 -> 16.6; row 21-34 (seasonal
+        swing) / 19-33 / 15-22; < 100 m 0.03-0.42 / 0.03-0.36 / 0.00-0.02; west band at year 7 4.8 / 2.3 /
+        2.6; ring 1.5 / 0.7 / 0.4; whiting 465 / 538 / 1280 t; benthivores 13.2 / 13.7 / 15.7 kt.
+      Reading: the hypothesis is half right. The west drift of the centre of mass is NOT a foraging wave:
+      it goes on with the prey clamped at the start maps (seed 123 the same as the control half-year by
+      half-year), and the group still nears the west wall (band 2.6-3.5 by years 6-7). What the depletion
+      does drive is the southward, seasonal excursion onto the shallow (< 100 m) beds, the packing in the
+      south-west corner and the whiting decline (whiting holds 1250-1370 t with the clamp: competition for
+      the epifauna, whiting's 0.16-0.21 diet share, in its own shallow west range). Two components, then:
+      (a) a west drift of the whole dense group, not food, cause still open (308.15-308.16: neighbour
+      readings together, density-triggered); (b) food-driven shallow excursions and corner packing, from
+      beds grazed to zero (ration 6.2 vs 4.46, Nephrops M2 6-8x, no epifauna refuge). Next for (a): an
+      east-west mirror of every spatial input (depth, prey and recruit maps, open-pool entry edges) to
+      separate geometry from a direction the policy carries.
+310.9 East-west mirror test (2026-11-27; user: "Ja, kor spegeltestet"). Rig (scratchpad mirror.py): instead
+      of mirroring every map, every decision maker's POLICY is mirrored - each channel's east and west
+      neighbour inputs swap (first-layer columns, obs mean and var; pairs found from the tensor engine's
+      obs_indices at an inner cell: benthivores 14, every group as many E/W pairs as N slots) and the
+      east / west move actions swap (output rows 1 and 3). The engine is east-west equivariant, so
+      mirrored policies in today's world are the mirror image of the original policies in a mirrored
+      world (depth, K, recruit and krill depth shapes, open-pool entry edges, spawn - everything at
+      once). Check: mirroring twice reproduces the control exactly (max difference 0.0). Frozen u2050,
+      60x60, unfished, 7 years. Benthivores' centre column (control -> mirrored), seed 123: 26.5 -> 15.0
+      against 34.7 -> 47.6, east 2-cell band / area 6.3-8.1 at years 6-7 (control 0.00), ring 2.8-3.6;
+      seed 1: 28.0 -> 15.2 against 36.1 -> 42-47, east band 2-7; dense start (308.11) seed 123: east band
+      9.4 at year 2 (control: west). The water column flips too (centre column 31-38 -> 16-29). So the
+      direction is carried by the policies, not by the box: in a mirrored world the original policies
+      would still go west. Which policy: only the benthivores mirrored (others as trained) -> they drift
+      east, 32.5 -> 43.6, east band 2-6 (the own policy flips the drift alone); all but the benthivores
+      mirrored -> the benthivores go east for five years (28.0 -> 38.9, east band 3.3-4.0, the water
+      column now west at 17-28), then back to 29 by year 7 with both walls held (west 2-5, east 2-4).
+      Reading: the west drift is a learned ABSOLUTE direction, mostly in the benthivores' own policy,
+      helped by the other groups' policy-made layout (the water column east; avoiding it pushes the
+      benthivores the other way). Every training world has the same map orientation, so "west when dense"
+      is a usable map memory in a 30x30 year and nothing in training separates it from following the
+      observed gradients; in the dense 60x60 state it leads onto the wall. Candidate remedies (not built):
+      (a) training worlds mirrored and rotated at random (the world's maps and edge rules, per world), so
+      that an absolute direction no longer pays; (b) a direction-equivariant policy (the four move logits
+      from one network applied to the observation rotated to each direction), which cannot carry an
+      absolute direction at all ((a) keeps the checkpoint shapes, see 310.10). 308.15-308.16's density trigger and "no
+      single input" fit a direction coded in the weights rather than read from one channel.
+310.10 Orientation probe and design of random training-world orientation (2026-11-27; user: "Ja, ta fram en
+      design for alternativ 1"). Design only, nothing built: research_notes/"Slumpad orientering"/design.md.
+      Probe (scratchpad mirror.py ORIENT): every DM's policy in each of the eight square symmetries (D4;
+      its four neighbour slots per channel and four move logits permuted; mirroring twice and rotating
+      four times reproduce the control exactly), frozen u2050, 60x60, seed 123, 3 years. Fished, identity
+      against the seven other frames: benthivores at year 3 0.66 against 0.71-0.95; bed classes (< 100 /
+      100-150 / 150-250 / >= 250 m) 0.00 / 0.09 / 0.69 / 0.22 against e.g. r2 0.38 / 0.37 / 0.25 / 0.00
+      and r3 0.53 / 0.21 / 0.11 / 0.16 (field 0.31 / 0.44 / 0.19 / 0.06); trawl exposure 1.61x against
+      0.62-1.52x; Lloyd 19 against 21-58; seals at year 3 0.96 against 0.00 (f3), 0.07 (r1), 0.51-1.07.
+      Unfished the same (seals 0.00-1.13, Lloyd up to 108). The policies have no depth input and the box's
+      depth runs mainly north-south: the deep placement on the trawl grounds (298.1, 308.4, 310.6) is
+      largely a compass memory, and the seals' prey finding is compass-coded too. Frozen policies in an
+      untrained frame: what is coded as direction, not what training without it gives.
+      Design: per world a D4 element applied to the POLICY'S frame (feature gather after
+      m.observations, obs statistics in the policy frame, move logits 0-3 permuted before the masked
+      softmax), shared by the warm-up and every plus/minus pair, cycled per update at --worlds 1;
+      train_gpu.py --orientations none|flips|dihedral; probes, viewer and inference at identity;
+      checkpoint shapes unchanged. Decisions for the user: the frame group (recommended dihedral); a
+      bed-depth observation (recommended: one static own-cell channel with neighbour slots - fish sense
+      pressure; a layout change, so today's checkpoints are invalid unless padded with a zero column);
+      resume fix110 or start fresh. Acceptance: the orientation probe's spread on the trained
+      checkpoint (bed classes +-0.05, totals +-5 %, seals alive in every frame), walls.py with no
+      preferred wall, fished bed classes against the field.
+311 RANDOM ORIENTATIONS AND THE BED-DEPTH OBSERVATION, BUILT (2026-11-27; user: "Bygg det med dihedral
+    och djupkanal"). Design: research_notes/"Slumpad orientering"/design.md (310.10). Not committed.
+311.1 Bed-depth observation, lib/world/depth_observation.py. Manifest simulation_settings.depth_observation:
+      {enabled: bool, observers: [ids], optional, absent = every DM}; needs depth_map; the loader refuses
+      a malformed block, an unknown observer or a non-DM. Each observing DM gets five inputs LAST in its
+      compact layout (after the light and set-point slots): the bed depth of its own cell, then N, E, S, W
+      (0 off the grid like every neighbour reading), in units of 100 m, static and exact (no encounter
+      draw, no hide floor). FunctionalGroup.depth_obs_map (loader), state.build_static_caches
+      (env.dm_depth_obs, env.depth_obs_field, per_dm_in_dim + 5), observations.build_observation_batch
+      (the light / set-point slots now counted back from before the depth block), GPU: one bank channel
+      after the set-point block, obs_indices own + four neighbours, and a check that each DM's packed
+      layout ends at its in_dim; train.py's own in_dim function (policy_params) + 5 as well (the CPU
+      trainer had crashed 77 x 72). mareld2.yaml carries the block with enabled: false (on, every
+      checkpoint without the inputs is refused by the policy loaders). FG editor: Project Info row
+      "Depth observation: on" + observers entry, refused on Save without a depth map or with an unknown
+      id (field_help keys depth_observation, depth_observation_observers).
+      tools/pad_depth_inputs.py SRC DST [--project] [--grid 30*30]: copies a run's policy_*.pth with five
+      zero first-layer columns per observer and the depth features' own statistics (mean/var over the
+      training grid, neighbour slots with their edge zeros: own 1.70 / 0.84, N/E/S/W 1.61-1.68 /
+      0.81-0.91 on 30x30), every DM's statistics written at the new widest layout F (inference.py's
+      loader wants width F; at the DM's own width it fell back to mean 0 / var 1). Check: frozen
+      u2050 padded, depth on, 60x60 0.2 years against the original with depth off: max difference 0.0.
+      Start with train_gpu.py --init-from DST.
+311.2 Orientations, lib/gpu/orientation.py, train_gpu.py --orientations none|flips|dihedral (default none).
+      Elements: 0 identity, 1-3 rotations d -> (d + k) % 4, 4-7 reflections d -> (k - d) % 4 (4 = E-W,
+      6 = N-S mirror). feature_tables(model) [8, D, F] from obs_indices at an inner cell (each channel's
+      four neighbour slots by their offsets); move_tables [8, 4] = g^-1. RolloutRunner(orientations=True)
+      holds obs_perm [E, D, F] and move_perm [E, 4] as state buffers (CUDA graphs), set in
+      reset(orientation=[E]); in _tick the features are gathered right after m.observations (so the
+      ARS-V2 sums and the normalisation act in the policy frame) and the move logits before
+      action_probabilities (the mask and softmax in the world frame). TensorARSTrainer(orientations=):
+      world_orientation per world from orientation.schedule(seed, epoch, worlds, group) - a shuffled
+      order of the group per block, so with --worlds 1 every frame is met once per 8 updates - shared by
+      the warm-up runner and every +/- pair (per_pair); training.jsonl orientations (element per world);
+      gpu_run.json orientations; startup line. Probes, the viewer and inference run at identity.
+      transform_policies(policies, mean, var, model, g) carries a frame in the weights (first-layer
+      column t[f] takes column f, move rows from g^-1, obs statistics with the columns).
+      tools/probes/orientation_probe.py results/<run> [--years 3] [--frames ...] [--impact-scale ...]
+      [--save]: the inference world in each frame (warm-up in the frame), per frame the groups' end /
+      start, the demersal groups' bed classes, Lloyd, ring, trawl exposure, centre-of-mass travel, and the
+      spread over the frames; reproduces 310.10 (identity = f1_u2051: benthivores 0.85, 0.00 / 0.01 /
+      0.70 / 0.29, Lloyd 23).
+311.3 Tests: tests/test_depth_observation.py (12: settings, refusals, CPU layout and values, light slot
+      kept, CPU/GPU parity with and without daylight, the loader on mareld2.yaml, the padder, train.py's
+      policy widths == env.per_dm_in_dim with depth on, the depth slots among a frame's permuted slots),
+      tests/test_orientations.py (13: group algebra, schedule, tables permute neighbour slots only, the
+      identity frame bitwise unchanged, runtime frame == transformed weights for four elements, closed
+      edges stay closed in every frame, the trainer shares the frame with the warm-up and every pair and
+      logs it, none = no metrics + CLI, transform_policies == runtime, and on CUDA one cuda-graph runner
+      reset with frames 6, 1, 6 matching each weight-transformed twin), tests/test_fgconfig_depth_map.py
+      (+1: the Project Info row's load / store / refusals; the first version looked up group ids under
+      'id', the manifest's key is 'group_id', and refused every observer). Smoke: train_gpu 1 generation x
+      2 updates, depth on, --init-from padded u2050, --orientations dihedral, cuda-graph (1.3 s/update);
+      train.py 1 generation with depth off and on; the long-run probe's worker
+      (training_progress._probe_in_process) on the padded policies with depth on. Not run: the pygame
+      viewer with depth on (headless session).
+      fix110 itself had stopped before the build: update 2090 took 7974 s (22:37-00:49, cause not
+      known), then the run ended with a clean checkpoint at 00:49:55; the code edits began at
+      01:12.
+311.4 Use. Stop fix110, set depth_observation.enabled: true in mareld2.yaml, and either start fresh or
+      pad fix110 (python3 tools/pad_depth_inputs.py results/<fix110> results/<new>_init) and run
+      train_gpu.py --init-from results/<new>_init --orientations dihedral (with the run's other flags).
+      Acceptance (design.md 6): orientation_probe spread on the trained checkpoint (bed classes +-0.05,
+      totals +-5 %, seals alive in every frame; today 0.00-0.53 on < 100 m, seals 0.00-1.07), walls.py
+      without a preferred wall, fished bed classes against the field. Expect a long transient from
+      fix110: in unfamiliar frames its seals die in 2 of 7 and the benthivores clump at Lloyd 40-108.
+311.5 Switched on (2026-11-27; user: "Satt enabled: true at mig"): mareld2.yaml depth_observation enabled:
+      true; every decision maker observes the bed depth (no observers list). From here every run on
+      mareld2.yaml needs policies with the five depth inputs: fix110's and older checkpoints are refused
+      unless padded (tools/pad_depth_inputs.py).

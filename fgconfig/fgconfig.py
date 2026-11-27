@@ -763,6 +763,24 @@ class FGConfigApp:
         mix_ent.grid(row=16, column=2, sticky="w", padx=(0, 8), pady=(4, 0))
         attach_help([mix_lbl, mix_ent], "spawn_mix_share")
 
+        # Section 311: the decision makers' bed-depth observation
+        # (simulation_settings.depth_observation; needs the Depth map). Adds
+        # five inputs per observing DM: checkpoints without them are refused.
+        self.depth_obs_enabled_var = tk.BooleanVar(value=False)
+        self.depth_obs_observers_var = tk.StringVar(value="")
+        dob_lbl = ttk.Label(info_frame, text="Depth observation:")
+        dob_lbl.grid(row=17, column=0, sticky="w", padx=5, pady=(4, 0))
+        dob_cb = ttk.Checkbutton(info_frame, text="on", variable=self.depth_obs_enabled_var)
+        dob_cb.grid(row=17, column=1, sticky="w", padx=(0, 8), pady=(4, 0))
+        dob_frame = ttk.Frame(info_frame)
+        dob_frame.grid(row=17, column=2, columnspan=3, sticky="w", pady=(4, 0))
+        dob_obs_lbl = ttk.Label(dob_frame, text="Observers (ids, comma; empty = every DM):")
+        dob_obs_lbl.pack(side="left")
+        dob_ent = ttk.Entry(dob_frame, textvariable=self.depth_obs_observers_var, width=40)
+        dob_ent.pack(side="left", padx=(2, 0))
+        attach_help([dob_lbl, dob_cb], "depth_observation")
+        attach_help([dob_obs_lbl, dob_ent], "depth_observation_observers")
+
         # tk.Entry supports a 'background' option that ttk.Entry does not.
         # We toggle a ttk style instead.
         try:
@@ -1944,6 +1962,47 @@ class FGConfigApp:
             self.spawn_mix_share_var.set("" if share is None else f"{float(share):g}")
         except (TypeError, ValueError):
             self.spawn_mix_share_var.set("")
+
+    def _load_depth_observation(self):
+        if not hasattr(self, "depth_obs_enabled_var"):
+            return
+        sim = (self.project_data or {}).get("simulation_settings") or {}
+        block = sim.get("depth_observation") or {}
+        self.depth_obs_enabled_var.set(bool(block.get("enabled", False)))
+        observers = block.get("observers")
+        self.depth_obs_observers_var.set(", ".join(observers) if isinstance(observers, list) else "")
+
+    def _store_depth_observation(self):
+        """Write Project Info's depth observation (section 311); off with no
+        observers removes the block. Returns False (after an error box) when it
+        is on without a depth map or names an unknown group."""
+        if not hasattr(self, "depth_obs_enabled_var"):
+            return True
+        sim = self.project_data.setdefault("simulation_settings", {})
+        enabled = bool(self.depth_obs_enabled_var.get())
+        text = self.depth_obs_observers_var.get().strip()
+        observers = [x.strip() for x in text.split(",") if x.strip()]
+        if not enabled and not observers:
+            sim.pop("depth_observation", None)
+            return True
+        if enabled and not sim.get("depth_map"):
+            messagebox.showerror("Invalid value",
+                                 "Depth observation needs a Depth map. The project was not saved.")
+            return False
+        known = {fg.get("group_id", fg.get("id")) for key in ("decision_makers",)
+                 for fg in (self.project_data.get(key) or []) if isinstance(fg, dict)}
+        known.discard(None)
+        unknown = [x for x in observers if known and x not in known]
+        if unknown:
+            messagebox.showerror("Invalid value",
+                                 f"Depth observation observers: unknown groups {unknown}. "
+                                 "The project was not saved.")
+            return False
+        block = {"enabled": enabled}
+        if observers:
+            block["observers"] = observers
+        sim["depth_observation"] = block
+        return True
 
     def _store_spawn_mix_share(self):
         """Write Project Info's random spawn share; empty removes it.
@@ -7626,6 +7685,7 @@ class FGConfigApp:
             if hasattr(self, 'nutrients_enabled_var'):
                 self._load_nutrient_settings()
             self._load_spawn_mix_share()
+            self._load_depth_observation()
             self._update_depth_map_view()
             # Tick length. Out-of-range / missing falls back to the
             # historical 6 h, so projects predating the field load
@@ -7980,6 +8040,8 @@ class FGConfigApp:
             if not self._store_nutrient_settings():
                 return False
             if not self._store_spawn_mix_share():
+                return False
+            if not self._store_depth_observation():
                 return False
             self.save_yaml(self.project_data, self.project_path)
             self.add_to_recent(self.project_path)

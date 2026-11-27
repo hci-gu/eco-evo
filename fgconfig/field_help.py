@@ -715,6 +715,25 @@ FIELD_HELP = {
         "train_gpu.py --spawn-mix SHARE overrides it for a run; without the "
         "flag this value holds. Empty or 0 = off."
     ),
+    "depth_observation": (
+        "Depth observation (project setting, section 311; stored in the "
+        "manifest's simulation_settings.depth_observation.enabled, written with "
+        "Save Project).\n\n"
+        "On: every observing decision maker gets five more inputs, the bed depth "
+        "of its own cell and of its four neighbours (in units of 100 m, 0 off the "
+        "grid), read from the Depth map. Fish sense depth by pressure; without "
+        "this input the policies could only learn depth through compass "
+        "direction, which train_gpu --orientations removes. Changes the "
+        "observation layout: checkpoints trained without it are refused "
+        "(tools/pad_depth_inputs.py pads a run's policies with zero columns as a "
+        "starting point)."
+    ),
+    "depth_observation_observers": (
+        "Depth observation observers (section 311; "
+        "simulation_settings.depth_observation.observers).\n\n"
+        "The decision makers that observe the bed depth, comma-separated ids. "
+        "Empty = every decision maker."
+    ),
     "warmup_reanchor": (
         "Re-anchor after warm-up (project setting, section 274; stored in "
         "the manifest's simulation_settings.warmup.reanchor, written with "

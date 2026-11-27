@@ -149,6 +149,10 @@ class FunctionalGroup:
         # Section 270: a staged DM's recruit import shape by bed depth
         # (equal-cell mean 1), set by the loader; None = uniform.
         self.recruit_weight_map = None
+        # Section 311: the bed depth this DM observes (in DEPTH_UNIT_M, set
+        # by the loader from simulation_settings.depth_observation); None =
+        # no depth slots in its layout.
+        self.depth_obs_map = None
         # Section 247: the field reserve fill by month (12 values), the
         # centre of the start reserve; a migrating DM falls back to its
         # arrival fill (the box composite's fat by month).

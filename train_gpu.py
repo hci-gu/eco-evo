@@ -196,6 +196,9 @@ def main(argv=None, *, on_step=None):
         groups = ", ".join(trainer.model.ids[g] for g in trainer.edge_rows) or "none"
         print(f"Edge starts: {trainer.edge_starts:g} of the worlds; closed-edge groups: {groups} "
               f"(sections 308.6, 308.8); dense with probability {trainer.edge_dense:g} (308.17)", flush=True)
+    if trainer.orientations != "none":
+        print(f"Orientations: {trainer.orientations} - each training world's policies act in a "
+              f"rotated or mirrored frame, cycled per world (section 311)", flush=True)
     if trainer.depleted_beds > 0.0:
         print(f"Depleted beds: {trainer.depleted_beds:g} of the worlds start with the benthic prey "
               "at 0.4-0.8 over the whole box (section 308.11)", flush=True)

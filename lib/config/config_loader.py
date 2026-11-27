@@ -9,6 +9,7 @@ from lib.world.growth_budget import (SOMATIC_KEY, capacity_loss_rate, derived_gr
 from lib.world import daylight, nutrients, relocation, temperature
 from lib.spawn import StrategySpec, distribute_with_floor, make_weights
 from lib.world import habitat
+from lib.world import depth_observation
 from lib.environments.ecosystem_env import encounter, open_pool
 
 def load_config(path):
@@ -808,6 +809,11 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
         overrides=project_fg_overrides)
     if depth_field is not None:
         env_fields['depth'] = depth_field
+    # Section 311: the decision makers' bed-depth observation.
+    depth_obs_settings = depth_observation.parse_settings(project)
+    depth_observation.check(depth_obs_settings, depth_field, spec_defs, None)
+    depth_obs_field = (depth_observation.observation_field(depth_field)
+                       if depth_obs_settings is not None else None)
 
     fgs = {}
     for sid in _spawn_order:
@@ -1093,6 +1099,9 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
         fg.outside_weight_map = habitat_maps.get(sid, {}).get('outside_weight')
         fg.outside_weight_months = habitat_maps.get(sid, {}).get('outside_weight_months')
         fg.recruit_weight_map = habitat_maps.get(sid, {}).get('recruit_weight')
+        if (depth_obs_field is not None and fg.is_decision_maker
+                and depth_observation.observes(depth_obs_settings, sid)):
+            fg.depth_obs_map = depth_obs_field
         # Training draws the start fill per cell around a centre (section 43:
         # u +- 0.3; section 247: the group's field ``start_fill`` on the
         # start day, +- 0.3); inference starts at the centre (0.7 without a
