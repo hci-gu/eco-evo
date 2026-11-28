@@ -78,7 +78,7 @@ def random_probabilities(model, biomass, seed=5):
     generator = torch.Generator(device="cpu").manual_seed(seed)
     logits = torch.randn(1, model.D, model.C, model.A, generator=generator)
     return model.action_probabilities(logits.to(model.device), biomass,
-                                      model.tensor(1.0))
+                                      model.tensor(1.0), tick=0)
 
 
 @pytest.mark.parametrize("device", DEVICES)

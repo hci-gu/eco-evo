@@ -58,6 +58,8 @@ builder = train_mod._ProbeEnvBuilder(
     currents=CurrentConfig(0.1, 20, 0, 12.0))
 env = builder()
 env.unit_splits = not args.fractional_splits
+# The probe hooks section 159's collapse / merge; section 313's draws bypass them.
+env.unit_draws = False
 policies, mean, var = load_policies_and_stats(env, args.ckpt, verbose=False)
 env.policies = policies
 env.obs_mean = mean

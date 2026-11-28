@@ -174,7 +174,9 @@ def test_rollout_reward_matches_cpu_with_a_migrating_dm(device, legacy, integral
     mean = np.full((model.D, model.F), 0.03, dtype=np.float32)
     var = np.full_like(mean, 0.8)
     ticks = 11
-    runner.reset(b, r, model.light_starts([env]), ticks,
+    # World key 0 = the reference env's current_world_seed (the section 313
+    # unit draws read it; light_starts was passed here as the keys).
+    runner.reset(b, r, torch.zeros(1, dtype=torch.int64, device=model.device), ticks,
                  model.tensor(mean), model.tensor(var), model.tensor(1.7))
     runner.run(ticks)
     reward, _ = runner.results(ticks)

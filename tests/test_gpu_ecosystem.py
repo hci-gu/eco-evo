@@ -237,7 +237,8 @@ def _assert_parity(env, device, ticks=12, base_tol=1e-6, exchange=False):
         observation = env.get_observation()
         np.testing.assert_allclose(numpy(obs[0]), observation.features, atol=tol, rtol=tol)
         logits = bank.forward(obs, *packed)
-        probs, forage = model.action_probabilities(logits, b, model.tensor(1.0), forage=True)
+        probs, forage = model.action_probabilities(logits, b, model.tensor(1.0), forage=True,
+                                                   tick=torch.tensor(tick, device=model.device))
         cpu_actions = env.policy_controller.forward(observation)
         ours = manual_actions(probs, env)
         # Probabilities are recomputed from the state each tick, so their
@@ -739,7 +740,8 @@ def test_batch_isolation_and_empty_cells(device):
         fg.energy_reserve *= 0
     model = TensorEcosystem(env, device)
     b, r, h = model.import_state([env, second])
-    probs = model.action_probabilities(torch.zeros(2, model.D, model.C, model.A, device=device), b, 1.0)
+    probs = model.action_probabilities(torch.zeros(2, model.D, model.C, model.A, device=device), b, 1.0,
+                                       tick=0)
     batched = model.step(b, r, probs, 0, torch.zeros_like(b))
     for i in range(2):
         single = model.step(b[i:i+1], r[i:i+1], probs[i:i+1], 0, torch.zeros_like(b[i:i+1]))

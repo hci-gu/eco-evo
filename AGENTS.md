@@ -439,10 +439,22 @@ fabricates mass.
   shallow perimeter, and whiting with it (266.14-266.15). Mammals and the
   zooplankton keep it; checkpoints before 266.16 are invalid for the fish.
   `min_split_biomass` is one indivisible unit (porpoises: one animal):
-  below it a cell moves whole (argmax), and from it no spatial fraction
-  of a split holds less than one unit - sub-unit fractions go to the
-  others proportionally (`decisions.merge_subunit_fractions`, on by
-  default, `unit_splits=False` on the env reverts; section 159).
+  since section 313 the units are DRAWN with the policy's expectation
+  (`lib/environments/ecosystem_env/unit_draws.py`, GPU `draw_units`):
+  a cell below one unit takes one action drawn from its distribution,
+  and a cell of n >= 1 units splits its floor(n) whole units over the
+  four moves and stay by systematic sampling (one hashed uniform per
+  tick, DM and cell, shared by both engines and the +/- candidates;
+  shares k / floor(n), every nonzero fraction >= one unit, E = the
+  policy's shares; from 256 units per cell, `unit_draws.MAX_UNITS`, the
+  159 merge stays). Section 159's deterministic rule (argmax below a
+  unit, sub-unit fractions handed to the others,
+  `decisions.merge_subunit_fractions`) is `unit_draws=False` on the env;
+  `unit_splits=False` keeps the continuous split. Why: the rounding
+  erased every move worth less than one animal per direction, and under
+  `--frame-average` an untrained move wish is spread over four
+  directions - fix112's porpoises wished 0.39 and moved 0.001, the
+  seals 0.45 and 0 (ARS saw no gradient). Checkpoints stay valid.
   A spawned cell holds at least `spawn_floor_units` (default 5) units
   (zero-or-floor allocator, both engines; section 272.3). No library
   group sets it: the porpoises' 30 dissolved within the first day,
@@ -822,7 +834,8 @@ python3 tools/probes/wall_probe.py results/<run-name> \
     --impact-scale bottom_trawling=0 --impact-scale pelagic_trawling=0
 # Section 311: a frozen checkpoint in all eight D4 frames (rotated / mirrored
 # policies = rotated / mirrored world); the spread is what training left as
-# compass direction (~0 for a --frame-average checkpoint, section 312).
+# compass direction (~0 for a --frame-average checkpoint, section 312; since
+# section 313 the unit draws add draw noise for the mammals and sparse cells).
 python3 tools/probes/orientation_probe.py results/<run-name> [--years 3]
 # Plankton against SHARK A17 (section 205): column biomass at A17's
 # measured C:chl, surface carbon, nitrate, zooplankton, PP and f-ratio.

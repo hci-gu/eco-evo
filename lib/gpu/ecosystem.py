@@ -9,7 +9,7 @@ import math
 
 import numpy as np
 import torch
-from lib.environments.ecosystem_env import encounter
+from lib.environments.ecosystem_env import encounter, unit_draws
 from lib.environments.ecosystem_env.constants import MAX_HARVEST_FRAC
 from lib.environments.ecosystem_env.currents import direction_fractions
 from lib.environments.ecosystem_env.impacts import extract_impact_table, interp_impact
@@ -299,6 +299,15 @@ class TensorEcosystem:
         self.unit_splits = (bool(getattr(env, "unit_splits", True))
                             and bool((env.dm_min_split > 0).any()))
         self.fraction_indices = torch.arange(5, device=self.device)[None, None, :, None]
+        # Section 313 mirror of ``unit_draws``: whole units drawn, one
+        # uniform per (tick, DM, cell); the per-cell half of the hash fixed.
+        self.unit_draws = (bool(getattr(env, "unit_draws", True))
+                           and bool((env.dm_min_split > 0).any()))
+        unit_counters = (np.arange(self.D, dtype=np.int64)[:, None] * self.C
+                         + np.arange(self.C, dtype=np.int64)[None])
+        self.unit_cell_hash = tensor(
+            encounter.hash32(unit_counters.reshape(-1) + 1).astype(np.uint32).view(np.int32)
+            .reshape(unit_counters.shape), torch.int32)
         self.action_indices = torch.arange(self.A, device=self.device)[None, None, :, None]
 
         groups = [env.fgs[fid] for fid in self.ids]
@@ -1064,29 +1073,75 @@ class TensorEcosystem:
         masked = logits + torch.where(self.action_mask(biomass), 0.0, -1e9)
         return torch.softmax(masked / temperature, dim=-2)
 
-    def action_probabilities(self, logits, biomass, temperature, forage=False, probs=None):
+    def action_probabilities(self, logits, biomass, temperature, forage=False, probs=None,
+                             keys=None, tick=None):
         # logits [E,D,C,A]; the -1e9 mask and its temperature treatment match
         # the NumPy implementation, including argmax's first-index tie rule.
         # ``forage=True`` returns ``(probs, forage)``, forage the section 276
         # foraging shares (None without a relocation speed). ``probs``
         # [E,D,A,C] given (a frame-averaged policy, section 312) replaces
-        # the masked softmax of ``logits``.
+        # the masked softmax of ``logits``. ``keys`` [E] (default: the reference
+        # env's world seed) and ``tick`` (required) seed the section 313 unit draws.
         if probs is None:
             probs = self.masked_probabilities(logits, biomass, temperature)
         preference = self.eat_preference(probs[:, :, 5:]) if (forage and self.tau_on) else None
         b_dm = biomass[:, self.dm_index]
         small = (b_dm > 0) & (b_dm < self.min_split)
-        # one_hot performs value checks on some Torch backends/releases. A
-        # fixed arange comparison has no scalar extraction or dynamic output.
-        one_hot = (self.action_indices == probs.argmax(dim=2)[:, :, None]).to(probs.dtype)
-        probs = torch.where(small[:, :, None], one_hot, probs)
-        if self.unit_splits:
-            probs = self.merge_subunit_fractions(probs, b_dm)
+        if self.unit_draws:
+            u = self.unit_uniforms(probs.shape[0], keys, tick)
+            probs = self.draw_units(probs, b_dm, small, u)
+        else:
+            # one_hot performs value checks on some Torch backends/releases. A
+            # fixed arange comparison has no scalar extraction or dynamic output.
+            one_hot = (self.action_indices == probs.argmax(dim=2)[:, :, None]).to(probs.dtype)
+            probs = torch.where(small[:, :, None], one_hot, probs)
+            if self.unit_splits:
+                probs = self.merge_subunit_fractions(probs, b_dm)
         if not forage:
             return probs
         if preference is None:
             return probs, None
         return probs, self.forage_with(probs, preference)
+
+    def unit_uniforms(self, E, keys, tick):
+        """[E, D, C] uniforms of ``unit_draws.uniforms`` (section 313)."""
+        if tick is None:
+            # As the encounter rule: a fixed tick would repeat one draw per cell.
+            raise ValueError("tick is required with the section 313 unit draws")
+        if keys is None:
+            keys = torch.full((E,), int(self.current_world_seed), dtype=torch.int64,
+                              device=self.device)
+        key = fold_in(fold_in(keys, tick), unit_draws.STREAM).to(torch.int32)
+        return uniform_bits_i32(key[:, None, None] ^ self.unit_cell_hash[None])
+
+    def draw_units(self, probs, b_dm, small, u):
+        """``unit_draws.apply``: a sub-unit cell takes one action drawn from
+        the distribution; a cell of n >= 1 units splits in the shares k / floor(n)
+        of a systematic allocation of its floor(n) units, from MAX_UNITS units
+        section 159's merge (section 313). ``u`` [E, D, C] the tick's uniforms."""
+        cum = probs.cumsum(2)
+        target = u[:, :, None] * cum[:, :, -1:]
+        index = (cum <= target).sum(2).clamp_max(self.A - 1)
+        drawn = (self.action_indices == index[:, :, None]).to(probs.dtype)
+        out = torch.where(small[:, :, None], drawn, probs)
+        if not self.unit_splits:
+            return out
+        merged_159 = self.merge_subunit_fractions(out, b_dm)
+        stay = probs[:, :, 4:].sum(2, keepdim=True)
+        fractions = torch.cat((probs[:, :, :4], stay), dim=2)
+        unit = self.min_split[:, :, None]
+        n = b_dm / torch.where(self.min_split > 0, self.min_split, 1.0)
+        nf = torch.floor(n)[:, :, None]
+        part = fractions.cumsum(2)
+        part = part / part[:, :, -1:].clamp_min(1e-30) * nf
+        edges = torch.floor(part + u[:, :, None])
+        lower = torch.cat((torch.floor(u[:, :, None]), edges[:, :, :-1]), dim=2)
+        shares = torch.where(nf >= 1, (edges - lower) / nf.clamp_min(1.0), 0.0)
+        scale = shares[:, :, 4:] / stay.clamp_min(1e-30)
+        merged = torch.cat((shares[:, :, :4], probs[:, :, 4:] * scale), dim=2)
+        drawn_cells = ((unit > 0) & (b_dm[:, :, None] >= unit)
+                       & (n[:, :, None] < unit_draws.MAX_UNITS))
+        return torch.where(drawn_cells, merged, merged_159)
 
     @staticmethod
     def eat_preference(eat):

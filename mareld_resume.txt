@@ -28137,3 +28137,83 @@ remain open exactly as described in 71.9 / 71.11.
       benthivores without K grow; whether the depth input then places the benthivores is the open check.
       Acceptance (Ramsnittning design.md 7): fished bed classes against the field, unfished 10-year
       clump / wall tests, the long-run probe and viability; the orientation probe as exactness check.
+312.9 Seal field test (2026-11-28; user: "Gor falttestet pa salarna. Pa cpun antar jag, da fix112 tranar pa
+      gpun."; scratchpad seal_field.py, CPU only). The seals' potential ration per cell (the multi-prey
+      response, T = 1, every prey attacked, no cap or depletion; the seal pairs have no depth table and
+      no dark ratio) against the eat cost 75 MJ/t/tick and the field ration 4-6 % BM/d. Prey at the
+      manifest density x field shape (benthivores by stage on GOV / recruit shapes, whiting and the
+      water column on GOV shares): 12.5 % BM/d, energy 1.87x the eat cost on equal cells, every cell
+      above the cost; with the GOV Lloyd as gamma patchiness 11.2 % (random seal) to 15.0 % (seal in
+      proportion to benthivores). In the frozen u550 fished runs (60x60, days 60-730), energy where the
+      seals stood: frame-averaged 1.57-1.96x the cost (11-13 % BM/d), plain identity (seals live)
+      1.88-1.99x, plain r180 (seals die) 1.39-1.83x. The averaged seals died with as much food where
+      they stood as the surviving ones had: not a library or prey-spread defect but the frozen policy's
+      time budget (eat share 0.56-0.62 averaged against 0.78 in the plain identity run). This revises
+      312.5's reading ("the seals live where their main prey is packed"); training under
+      --frame-average can fix it, the library stays.
+
+313 Whole units drawn, not rounded away (2026-11-28; user: "Bygg stokastisk helflytt.")
+313.1 Finding (fix112, --frame-average 8, fresh start, 55 updates): porpoise and seal move shares 0.000
+      in training.jsonl. Not a plumbing error but a 312 x 159 interaction. Section 159's rule D hands
+      every spatial fraction below one unit to the others and a sub-unit cell takes the argmax; a
+      frame-averaged policy spreads an untrained move wish evenly over the four directions (best
+      direction / move mass 0.26-0.30 against ~0.9 for the plain compass policies), so a cell of n
+      units needs ~4/n move mass instead of 1/n. Scratchpad movecheck.py (CPU tensor engine, 30x30,
+      240 ticks, B-weighted): near init (1-generation smoke) porpoises wished 0.39 (best direction
+      0.10 x 7.6 animals per cell) and moved 0.001, seals 0.45 and 0; at u50 the porpoises' wish was
+      trained down to 0.016 (no candidate crossed), the seals kept 0.28 (realised 0). Benthivores
+      realised exactly their wish (0.350 / 0.3503). The 159 rounding gives a move worth less than an
+      animal no payoff and ARS no gradient; fix104's porpoises took ~500 updates to cross it with
+      single-direction moves (memory of 2026-11-17), the open option there was 272 option B.
+313.2 Built (both engines): lib/environments/ecosystem_env/unit_draws.py, GPU TensorEcosystem.
+      unit_uniforms / draw_units (called from action_probabilities with the rollout's keys and tick).
+      A cell below one unit takes ONE action drawn from its whole distribution (inverse CDF). A cell of
+      n = B / unit >= 1 allocates floor(n) whole units over the five spatial fractions (N, E, S, W,
+      stay) by systematic sampling, k_i = floor(C_i + u) - floor(C_{i-1} + u), C_i = floor(n) x the
+      cumulative shares (normalised by the last partial sum, so a zero share draws nothing); the cell
+      splits in the shares k_i / floor(n): the partial unit rides with the drawn fractions in
+      proportion, every nonzero fraction holds >= one unit, E[share_i] = p_i exactly, the eat / rest
+      mix inside stay kept. One uniform per (tick, DM, cell): the encounter hash (section 275) with
+      stream 7002, counter d C + cell, bit-identical uniforms in both engines; the +/- candidates of a
+      world share them (CRN). This is the clean "whole animals" form of research_notes/"Minne och
+      bestandighet" section 7 (there multinomial, here systematic: lower variance, one uniform, no
+      per-animal loop; marginals exact, the joint over the four directions depends on their order).
+      env.unit_draws = False restores 159 (argmax + merge_subunit_fractions); unit_splits = False keeps
+      the continuous split (the sub-unit cell is then still drawn). From MAX_UNITS = 256 units per cell
+      the 159 merge stays (it drops only fractions below 1/256 of the cell there): a draw over the
+      fish's 2000-48000 units of 0.5 t flipped on the engines' 1e-6 float differences every tick
+      (tests/test_inference_gpu_engine.py stepper test, a benthivore cell off by 5e-4 t) without any
+      effect worth having. Applies to every DM with a min_split_biomass; in practice the mammals and
+      sparse fish cells. Checkpoints stay valid (same layout); trained policies act differently where
+      the rounding bit.
+313.3 Effect (movecheck.py, same worlds): realised move = wish. Smoke fa8: porpoises 0.39 / 0.39-0.40,
+      seals 0.45-0.46 / 0.46 (were 0.001 / 0); fix112 u50: porpoises 0.02-0.04, seals 0.26-0.28 /
+      0.26-0.28 (were 0 / 0); plain u550: porpoises 0.15-0.21 (unchanged, its moves were single-
+      direction), seals 0.19-0.40. Animals per occupied cell fall (smoke porpoises 7.6 -> 1.6-3.1);
+      biomass share in sub-unit cells 0.04-0.15 (159-rule u550 0.05-0.13).
+313.4 Checks. tests/test_unit_splits.py: systematic shares are whole units with the policy's mean
+      (4000-point uniform grid, 230 kg at 50 kg: mean within 2e-4, every nonzero fraction >= a unit,
+      empty move never drawn, eat / rest mix kept); a sub-unit cell's drawn action has the policy's
+      mean and never a zero-probability action; unitless DMs and unit_splits False untouched; tensor
+      draw_units == numpy apply (600 cells incl. >= 256 units); both engines draw bit-identical
+      uniforms; >= 256 units equals the 159 merge; unit_draws False matches the reference engine.
+      The CPU/GPU parity harness (test_gpu_ecosystem._assert_parity) now passes the tick to
+      action_probabilities; tests/test_open_dm.py's rollout test had passed light_starts as the world
+      keys (third positional argument of reset), now key 0 = the reference env's seed. Full pytest
+      with CUDA: 2168 passed, 10 failed (that test's ten parametrisations), 12 skipped; after the
+      key fix tests/test_open_dm.py passes (18); final full run after 313.6: 2178 passed, 12 skipped. Smoke: train_gpu 1 generation x
+      2 updates, 12x12, --frame-average 8: porpoise / seal move shares 0.44 / 0.43 at update 1 (fix112
+      0.002 / 0.003). Cost not separable from the GPU's drift (interleaved 30x30 pairs, 32 candidates,
+      frame-averaged u550: -12 % to +12 % either way; the draw is a cumsum and a floor per DM cell).
+313.5 Use: fix112 (stopped at u58) was trained under the 159 rule; its porpoises' move wish is already
+      down to 0.02-0.04. Restart from scratch or --init-from a converted checkpoint with
+      --frame-average 8; watch the mammals' move shares in training.jsonl from the first updates.
+313.6 Side effects. The draws are keyed by cell index and fraction order, so the orientation probe's
+      frame spread for an averaged checkpoint is no longer ~0 for the mammals and sparse cells (draw
+      noise, like the encounter draws): judge exactness on the dense fish groups. Every frozen number
+      of 312 (averaged u550 porpoises / seals, the wall probe) was produced under the 159 rule; 313 is
+      the default for old checkpoints too. Nothing in a checkpoint records the rule, so a --resume of
+      fix112 would continue silently. action_probabilities on the tensor engine now refuses a missing
+      tick (a fixed tick would repeat one draw per cell); tools/probes/axis_collapse.py passes it,
+      tools/probes/porp_fragments.py sets unit_draws False (it hooks the 159 functions).
+

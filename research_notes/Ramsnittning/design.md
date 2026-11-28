@@ -152,6 +152,11 @@ little and tells you what to expect.
    of stage 0). Persistence on the seals alone did not help. Open library question: can harbour seals
    meet their ration at a field-like benthivore spread? Judge it from the seals' biology (encounter a
    against dispersed prey, field rations), never by fitting a to survival.
+   **Answered 2026-11-28 (`mareld_resume.txt` 312.9): yes.** At the field spread the seals' potential
+   ration is 12.5 % BM/d (11-15 % with field patchiness), 1.87x the eat cost, against a field 4-6 %.
+   In the averaged frozen runs the food where the seals stood (1.6-2.0x the cost) matched the plain run
+   where they live. The deaths come from the frozen policy's time budget (eat share 0.56-0.62 against
+   0.78), not from the library or the prey spread.
 2. **Benthivores without fishing.** Spread out and with no K, they grow to ~3.4x in 10 unfished years,
    graze the epifauna to 0.04 and take whiting down to 0.16-0.20. Training worlds are unfished but only
    one year long. In inference, fishing is on. A finding about the unfished open population, not about

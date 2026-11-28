@@ -62,7 +62,8 @@ def rollout(trainer, runner, world, ticks, H, W):
         logits = trainer.bank.forward(obs.reshape(1, m.D, m.C, m.F),
                                       runner.weights, runner.biases)
         actions = m.action_probabilities(logits.reshape(1, m.D, m.C, m.A),
-                                         runner.biomass, m.tensor(1.0))
+                                         runner.biomass, m.tensor(1.0),
+                                         keys=runner.keys, tick=runner.tick)
         live = (runner.biomass[:, m.dm_index] > 0).float()
         # actions is [E, D, A, C]: directions on axis 2, cells on axis 3.
         share = ((actions[:, :, :4] * live[:, :, None]).sum(-1)

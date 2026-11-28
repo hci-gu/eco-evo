@@ -60,6 +60,7 @@ class EcosystemEnvironment:
         local_reward=None,
         unit_splits=True,
         shared_handling=True,
+        unit_draws=True,
     ):
         if policies is None and _looks_like_policies(interactions):
             policies, interactions = interactions, None
@@ -83,6 +84,11 @@ class EcosystemEnvironment:
         # (``decisions.merge_subunit_fractions``, section 159). False is
         # the pre-159 continuous split.
         self.unit_splits = bool(unit_splits)
+        # Section 313: whole units are DRAWN with the policy's expectation
+        # (``unit_draws``: systematic sampling of the units over the five
+        # spatial fractions, a drawn action for a sub-unit cell). False is
+        # section 159's deterministic rule (merge and argmax).
+        self.unit_draws = bool(unit_draws)
         # Shared handling (section 242): the eat shares are a foraging
         # time and attack probabilities, every prey searched for at once
         # with one handling budget. False is the pre-242 per-pair Holling

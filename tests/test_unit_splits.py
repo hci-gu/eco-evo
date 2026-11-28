@@ -133,3 +133,111 @@ def test_tensor_merge_matches_numpy():
     out = TensorEcosystem.merge_subunit_fractions(
         model, probs, torch.from_numpy(biomass)[None, None])
     np.testing.assert_allclose(out[0].numpy(), expected[:, :, 0], atol=1e-6)
+
+
+# --- Section 313: whole units drawn with the policy's expectation ---------
+
+from lib.environments.ecosystem_env import unit_draws  # noqa: E402
+
+
+def stub_draw_env(biomass, unit=0.05, unit_splits=True):
+    env = stub_env(biomass, unit=unit, unit_splits=unit_splits)
+    env.unit_draws = True
+    return env
+
+
+def test_systematic_shares_are_whole_units_with_the_policy_expectation():
+    # 230 kg at a 50 kg unit: 4 whole animals and 30 kg riding along.
+    p = probs_for((0.3, 0.1, 0.0, 0.05, 0.2, 0.3, 0.05))
+    env = stub_draw_env([0.23])
+    u_grid = (np.arange(4000, dtype=np.float32) + 0.5) / 4000
+    out = np.stack([unit_draws.apply(env, p, None, u=np.full((1, 1, 1), u, np.float32))
+                    for u in u_grid])                       # [n, 1, A, 1, 1]
+    frac = np.stack([spatial(o)[:, 0] for o in out])         # [n, 5]
+    np.testing.assert_allclose(frac.sum(1), 1.0, atol=1e-6)
+    np.testing.assert_allclose(frac.mean(0), spatial(p)[:, 0], atol=2e-4)
+    # Every nonzero fraction holds >= one animal; the empty S move never moves.
+    mass = frac * 0.23
+    assert np.all((frac == 0) | (mass >= 0.05 * (1 - 1e-6)))
+    assert np.all(frac[:, 2] == 0)
+    # Shares are k / 4: four whole animals per draw.
+    np.testing.assert_allclose(frac * 4, np.round(frac * 4), atol=1e-5)
+    # The eat/rest mix inside stay is kept.
+    stay = out[:, 0, 4:, 0, 0]
+    ok = stay.sum(1) > 0
+    np.testing.assert_allclose(stay[ok] / stay[ok].sum(1, keepdims=True),
+                               np.tile(np.array([0.2, 0.3, 0.05]) / 0.55, (ok.sum(), 1)), rtol=1e-5)
+
+
+def test_sub_unit_cells_draw_one_action_with_the_policy_expectation():
+    p = probs_for((0.3, 0.1, 0.0, 0.05, 0.2, 0.3, 0.05))
+    env = stub_draw_env([0.03])
+    sub = np.ones((1, 1, 1), bool)
+    u_grid = (np.arange(4000, dtype=np.float32) + 0.5) / 4000
+    out = np.stack([unit_draws.apply(env, p, sub, u=np.full((1, 1, 1), u, np.float32))[0, :, 0, 0]
+                    for u in u_grid])
+    assert np.all(out.sum(1) == 1) and np.all(out.max(1) == 1)
+    np.testing.assert_allclose(out.mean(0), p[0, :, 0, 0], atol=3e-4)
+    assert np.all(out[:, 2] == 0)                              # zero-probability action
+
+
+def test_draws_leave_unitless_dms_and_continuous_splits_alone():
+    p = probs_for((0.3, 0.1, 0.0, 0.05, 0.2, 0.3, 0.05))
+    u = np.full((1, 1, 1), 0.3, np.float32)
+    np.testing.assert_array_equal(unit_draws.apply(stub_draw_env([0.23], unit=0.0), p, None, u=u), p)
+    np.testing.assert_array_equal(
+        unit_draws.apply(stub_draw_env([0.23], unit_splits=False), p, None, u=u), p)
+
+
+def test_tensor_draws_match_numpy():
+    rng = np.random.default_rng(11)
+    n = 600
+    biomass = rng.uniform(0.0, 0.6, n).astype(np.float32)
+    biomass[::5] = rng.uniform(12.0, 20.0, biomass[::5].size)      # >= MAX_UNITS: the 159 merge
+    raw = rng.dirichlet(np.full(7, 0.6), n).astype(np.float32)
+    raw[::7, 2] = 0.0
+    raw /= raw.sum(1, keepdims=True)
+    u = rng.uniform(0, 1, n).astype(np.float32)
+    env = stub_draw_env(biomass)
+    sub = ((biomass > 0) & (biomass < 0.05)).reshape(1, 1, -1)
+    expected = unit_draws.apply(env, probs_for(*raw), sub, u=u.reshape(1, 1, -1))
+    from lib.gpu.ecosystem import TensorEcosystem
+    model = SimpleNamespace(min_split=torch.tensor([[[0.05]]]), A=7, unit_splits=True,
+                            action_indices=torch.arange(7)[None, None, :, None],
+                            fraction_indices=torch.arange(5)[None, None, :, None])
+    model.merge_subunit_fractions = lambda p_, b_: TensorEcosystem.merge_subunit_fractions(model, p_, b_)
+    probs = torch.from_numpy(probs_for(*raw)[:, :, 0])[None]          # [1, 1, A, n]
+    b = torch.from_numpy(biomass)[None, None]
+    out = TensorEcosystem.draw_units(model, probs, b, (b > 0) & (b < 0.05),
+                                     torch.from_numpy(u)[None, None])
+    np.testing.assert_allclose(out[0].numpy(), expected[:, :, 0], atol=1e-6)
+
+
+def test_engines_draw_the_same_uniforms():
+    env = make_env(min_split=1000.0, extinction_factor=0.01)
+    env.current_world_seed = 1234
+    env.tick_count = 17
+    from lib.gpu.ecosystem import TensorEcosystem
+    model = TensorEcosystem(env, "cpu")
+    gpu = model.unit_uniforms(1, torch.tensor([1234]), torch.tensor(17))
+    np.testing.assert_array_equal(gpu[0].numpy().reshape(env.N_dm, env.H, env.W),
+                                  unit_draws.uniforms(env))
+
+
+def test_draws_default_on_and_opt_out_matches_reference():
+    env = make_env(mortality=True, min_split=1000.0, extinction_factor=0.01)
+    assert env.unit_draws is True
+    env.unit_draws = False
+    model = _assert_parity(env, "cpu", ticks=4, base_tol=2e-6)
+    assert not model.unit_draws
+
+
+def test_large_cells_keep_the_deterministic_merge():
+    rng = np.random.default_rng(3)
+    n = 300
+    biomass = rng.uniform(12.8, 30.0, n).astype(np.float32)        # 256-600 units of 50 kg
+    raw = rng.dirichlet(np.full(7, 0.6), n).astype(np.float32)
+    env = stub_draw_env(biomass)
+    u = rng.uniform(0, 1, n).astype(np.float32).reshape(1, 1, -1)
+    np.testing.assert_array_equal(unit_draws.apply(env, probs_for(*raw), None, u=u),
+                                  merge_subunit_fractions(env, probs_for(*raw)))

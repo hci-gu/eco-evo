@@ -299,13 +299,14 @@ class RolloutRunner:
         if self.n_frames > 1:
             probs = self.frame_probabilities(grouped, self.biomass, self.temperature)
             actions, forage = m.action_probabilities(None, self.biomass, self.temperature,
-                                                     forage=True, probs=probs)
+                                                     forage=True, probs=probs,
+                                                     keys=self.keys, tick=self.tick)
         else:
             logits = self.bank.forward(grouped, self.weights, self.biases)
             logits = logits.reshape(self.candidates, m.D, self.worlds, m.C, m.A)
             logits = logits.permute(0, 2, 1, 3, 4).reshape(self.E, m.D, m.C, m.A)
             actions, forage = m.action_probabilities(logits, self.biomass, self.temperature,
-                                                     forage=True)
+                                                     forage=True, keys=self.keys, tick=self.tick)
         statistics, active = m.action_statistics(self.biomass, actions)
         if self.population_stability is not None:
             statistics = torch.where(alive[:, None, None], statistics, 0.0)

@@ -1,6 +1,6 @@
 import numpy as np
 import torch
-from lib.environments.ecosystem_env import observations
+from lib.environments.ecosystem_env import observations, unit_draws
 from lib.environments.ecosystem_env.constants import EAT_START, MOVE_SLICE, REST_INDEX
 from lib.environments.ecosystem_env.state import ActionProbabilities, ObservationBatch
 
@@ -254,8 +254,12 @@ def actions_from_probabilities(env, probs, subthreshold):
     # gave it.
     preference = (eat_preference(probs[:, EAT_START:EAT_START + env.N_all])
                   if getattr(env, "_has_tau", False) else None)
-    probs = collapse_subthreshold_actions(probs, subthreshold)
-    probs = merge_subunit_fractions(env, probs)
+    if getattr(env, "unit_draws", True):
+        # Section 313: whole units drawn with the policy's expectation.
+        probs = unit_draws.apply(env, probs, subthreshold)
+    else:
+        probs = collapse_subthreshold_actions(probs, subthreshold)
+        probs = merge_subunit_fractions(env, probs)
     if getattr(env, "collect_action_diagnostics", True):
         update_action_diagnostics(env, probs)
     actions = ActionProbabilities(
