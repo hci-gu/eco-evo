@@ -152,5 +152,13 @@ def test_mareld2_fish_values():
         assert sd[fid]["starve_rate"] == pytest.approx(rate), fid
         table = sd[fid].get("start_fill") or sd[fid].get("outside_fill")
         assert len(table) == 12 and min(table) > u, fid      # living fish above the line
-    for fid in ("zooplankton", "porpoises", "seals"):
-        assert sd[fid]["maintenance_level"] == 0.5 and "start_fill" not in sd[fid]
+    assert sd["zooplankton"]["maintenance_level"] == 0.5 and "start_fill" not in sd["zooplankton"]
+    # Section 323: the mammals' field u (lipid used up, the protein phase of ME
+    # left), starve_rate from the field time to death, a flat start fill 0.7.
+    for fid, (u, rate, me) in {"porpoises": (0.089, 0.81, 2800.0),
+                               "seals": (0.101, 0.33, 5200.0)}.items():
+        assert sd[fid]["maintenance_level"] == pytest.approx(u), fid
+        assert sd[fid]["starve_rate"] == pytest.approx(rate), fid
+        assert sd[fid]["max_energy_reserve"] == me, fid
+        assert sd[fid]["start_fill"] == [0.7] * 12, fid
+        assert sd[fid]["appetite"] == "reserve_room", fid

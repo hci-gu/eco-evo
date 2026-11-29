@@ -734,7 +734,13 @@ fabricates mass.
   appetite. Zooplankton
   stays on the gate: with frozen fix86 policies its fill stayed ~0.6
   while s* = 1 cut its g by a third and the plankton chain collapsed
-  (240); mammals keep the gate (a lipostat). Since section 271 the
+  (240). Since section 323 the mammals too (no lipostat in their data,
+  247.1; seals eat least in the moult, when thinnest): frozen fix114 under
+  the gate held porpoise fill 0.82 > s* 0.776, gross 0.233 against the 0.20
+  g pays, so porpoises grew above r_max (3.2-3.8x in 10 yr); with the room
+  fill was 0.97 / 0.98 (porpoises / seals) every year. They still grow at
+  ~r_max wherever food never binds: no K (user: never a K unless the user
+  says so). Since section 271 the
   planktivores' room ends at a light-entrained set point s_T(t) (herring
   share; `lib/world/set_point.py`), the user's provisional exception to
   the no-season rule for an endogenous clock entrained by photoperiod. Before moving a group, a frozen-policy probe must
@@ -768,18 +774,25 @@ fabricates mass.
   fish u is only the starvation onset and the growth floor (no hunger
   knee), so it is the field value: 2 % whole-body fat (planktivores 0.079,
   mackerel 0.057) or the gadoid liver danger level ~140 MJ/t (benthivores
-  0.078, whiting and water column 0.070); zooplankton and the mammals keep
-  0.5 (on the gate u is also the knee and the set point s*). `starve_rate`
+  0.078, whiting and water column 0.070); the mammals (section 323) the
+  mobilisable lipid used up, only ME's protein phase left (porpoises 250/2800
+  = 0.089, seals 525/5200 = 0.101; below the healthy seasonal lows ~0.25 /
+  ~0.19); zooplankton keeps 0.5 (on the gate u is also the knee and the set
+  point s*). `starve_rate`
   is a calibrated time to death (section 46: catabolism plus deaths, so
   2.7-6.7 RM at an empty reserve), re-calibrated with u to keep each fish's
   resting fast (planktivores 0.0675, benthivores 0.0791, whiting 0.0866,
-  water column 0.0681, mackerel 0.0942). A DM's `start_fill` (12 monthly
+  water column 0.0681, mackerel 0.0942); the mammals' from the field time
+  to death instead (Chossat's ~50 % loss at the measured fasting rate, T95 at
+  the active cost from fill 0.7: porpoises 3.3 %/d -> 15 d, 0.81; seals
+  ~1.5 %/d -> 33 d, 0.33). A DM's `start_fill` (12 monthly
   field fills; a migrating DM falls back to `outside_fill`) is the centre
   of the start reserve: inference and the probe start at its value on the
   start day, training draws +- 0.3 around it (`FunctionalGroup.
   initialize_state`, GPU `WorldSpawner.reserves`); without it the old
-  u +- 0.3 / 0.7. Set on the four resident fish; research_notes/
-  "Svaltgrans och startreserv" (Swedish letters).
+  u +- 0.3 / 0.7. Set on the four resident fish and, flat 0.7, on the
+  mammals (323); research_notes/"Svaltgrans och startreserv" (Swedish
+  letters), mammals_u.md for 323.
 
 ## 6. Commands
 

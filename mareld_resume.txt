@@ -28519,3 +28519,44 @@ remain open exactly as described in 71.9 / 71.11.
       blue whiting 0.20 (stock M); weights 0.554 / 0.35 / 0.021 / 0.075. Flat (no stage package on this group);
       g unchanged (P-paid, loader checked: 0.0013634347). research_notes/"Vitlingens och planktivorernas
       genomlysning" 8. Not committed.
+
+323 MAMMALS TO THE RESERVE ROOM; FIELD u AND STARVATION RATE (2026-11-29; user: "Vad kan goras at daggdjurens
+    orealistiska biomassaokning i tioarsproben i fix114?", then "Kor vag 2, proben med reservrummet forst.
+    Implementera inget K", then "Lagg in reservrummet. Aldrig K utan att jag sagt det. Hamta u fran faltet.")
+323.1 Diagnosis (frozen fix114 copy, 60x60, seed 123, 10 yr, tensor engine; research_notes/"Svaltgrans och
+      startreserv" (a-umlaut) model/mammal_books.py = Stadieberoende tillvaxt books2.py with --library and several
+      groups). Under the gate: porpoises 3.22 fished / 3.80 unfished, fill fixed at 0.82 against s* 0.776, gross
+      0.233 /yr against the 0.20 g pays (r_max 0.10 + M1 0.10), no starvation; seals 2.03 / 2.45 at fill 0.79 = s*
+      0.794, starvation 0.01-0.05, fished slowing to +0.03 by year 10 as the benthivores fell to 0.38. Neither has a
+      K (seals lost theirs in 232.3, porpoises never had one) and their food never binds. Field: North Sea porpoises
+      flat 1994-2022, Skagerrak harbour seals at 0.82 of K and levelling (199.3). The 17 three-year long-run probes
+      of fix114 had the same rates at every update (policy-independent).
+323.2 Rule 240 probe (library copy, appetite reserve_room on both, u 0.5 and the old starve_rates): fill 0.97 /
+      0.98 every year, 5-day range 0.97-0.99 (no seasonal low: food never limits); porpoises 2.03 / 2.39, seals
+      2.37 / 2.57. The gate's overshoot is gone; the growth is ~r_max without a bound.
+323.3 APPLIED, fg_library.yaml (porpoises, seals): appetite reserve_room (no lipostat in the data, 247.1);
+      maintenance_level 0.5 -> 0.089 / 0.101 = the protein phase of ME (section 46: ME 2800 = lipid 2550 +
+      protein 250; 5200 = 4675 + 525), starvation once the mobilisable lipid is gone (starved porpoises keep
+      9-11 mm blubber with muscle atrophy); the field only brackets u (~0.1-0.3 / ~0.1-0.2) and both values sit
+      below the healthy seasonal lows (~0.25 summer porpoises, ~0.19 September seals) as the user required.
+      starve_rate 0.5 -> 0.81, 0.03 -> 0.33 from the field time to death (Chossat ~50 % mass loss at the measured
+      fasting rate: porpoises 3.3 %/d net of gut in 24-h fasts (SEAMARCO) -> ~15 d, bracket 10-20; seals ~1.5 %/d
+      (Steller sea lions, grey seal mothers ~2) -> ~33 d, bracket 25-50), T95 at the active cost (feeding_cost x
+      RM; the field rates are at normal activity) from fill 0.7 (model/mammal_fasting.py): T50 / T95 7.5 / 15 d
+      and 16 / 33 d (before: 3.75 / 6.25 and 19 / 57 d active). This departs from 247's "keep today's resting
+      fast" convention on the user's instruction to take the field value; section 46's 3-5 d porpoise target was
+      never measured. start_fill flat 0.7 (12 months; inference as before, training U[0.4, 1.0] instead of u +-
+      0.3 = [0, 0.4]); monthly mammal fills are judgement only. growth_rate re-derived by the loader: porpoises
+      0.000495905 -> 0.000150379, seals 0.000488940 -> 0.000160005 (g = 0.20 / 0.21 / ((1 - u) 1460)). No K (user).
+      Note research_notes/"Svaltgrans och startreserv" mammals_u.md.
+323.4 Effect, applied library (same frozen fix114, 10 yr, fished / unfished): porpoises 2.16 / 2.54 (fill 0.97,
+      gross 0.193, net +0.075 / +0.093), seals 2.52 / 2.66 (fill 0.98, gross 0.206, starvation 0.003-0.03, net
+      +0.09-0.10); planktivores 0.77 / 0.72 at year 10 (0.73 / 0.69 under the gate). The level problem of 323.1
+      remains: only a regulation the user has not chosen (K, an outside exchange) or food limitation can bound it.
+323.5 Checks: tests/test_appetite_sda.py (the five fish and the mammals reserve_room), tests/test_start_fill.py
+      (the mammals' u, starve_rate, flat start), tests/test_fgconfig_growth_sync.py (the gate example moved from
+      porpoises to zooplankton); full pytest 2194 passed, 12 skipped; budget_gate unchanged for the mammals (the
+      porpoise OFF pairs -> benthivores, -> whiting as before); train.py 1-generation smoke (porpoises) OK.
+323.6 Use: observation shapes unchanged, payoffs changed (appetite, starvation line): fix114 continues with
+      --init-from after a restart. A running train_gpu's long-run probe reloads the library at each probe while its
+      training worlds keep the library they started with. Nothing committed.

@@ -1,0 +1,6 @@
+group                  today 50/95 d  field u, today sr   field u, sr kept T95  target
+planktivorous_fish      128/   243      191/   482      sr 0.0675:  136/ 243  30-90 (46); herring low-fat ~half alive at 78
+benthivorous_fish        96/   210      312/  1049      sr 0.0791:  117/ 210  181 (params; cod 84+ no deaths, plaice 180-200)
+whiting                  93/   209      336/  1166      sr 0.0866:  114/ 209  201 (AmP DEB)
+predatory_fish          112/   258      414/  1455      sr 0.0681:  137/ 258  132 saithe (AmP DEB)
+mackerel                216/   394      709/  1825      sr 0.0942:  288/ 394  -

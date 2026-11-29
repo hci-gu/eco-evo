@@ -56,9 +56,10 @@ def _select(app, fg_id):
     ("max_energy_reserve", 4000.0), ("energy_content", 4000.0),
     ("resting_metabolism", 4.5), ("feeding_cost", 2.5)])
 def test_editing_an_energy_field_moves_the_shown_growth_rate(app, key, value):
-    # Porpoises keep the section-133 gate: their s* is interior, so every
-    # energy field moves it (section 240: a reserve_room DM sits at s* = 1).
-    fg_id = "porpoises"
+    # Zooplankton keeps the section-133 gate: its s* is interior, so every
+    # energy field moves it (section 240: a reserve_room DM sits at s* = 1;
+    # the mammals left the gate in section 323).
+    fg_id = "zooplankton"
     _select(app, fg_id)
     before = float(app.prop_vars["growth_rate"].get())
     app.prop_vars[key].set(str(value))

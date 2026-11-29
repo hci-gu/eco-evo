@@ -1797,7 +1797,23 @@
   porpoises:
     display_name: "Porpoises"
     is_decision_maker: true
-    maintenance_level: 0.5
+    # Section 323: field starvation onset = the mobilisable lipid used up, only
+    # the protein phase of ME left (section 46: ME 2800 = lipid 2550 + protein
+    # 250): u = 250/2800. Starved porpoises keep 9-11 mm blubber with muscle
+    # atrophy (Koopman et al. 2002, Jauniaux et al. 2002); below the healthy
+    # summer low ~0.25 of ME [J]. research_notes/"Svaltgrans och startreserv"
+    # (a-umlaut) mammals_u.md.
+    maintenance_level: 0.089
+    # Section 323: start reserve centred on 0.7 (inference as before; training
+    # U[0.4, 1.0]); monthly mammal fills are judgement only.
+    start_fill: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7]
+    # Section 323: reserve-room appetite (h = 1, the gain capped at the
+    # reserve room) instead of the hunger gate. No lipostat in the mammal
+    # data (247.1; research_notes/"Svaltgrans och startreserv" (a-umlaut)
+    # mammals_copepods.md): no reserve level at which intake falls; seals
+    # eat least in the moult, when thinnest. Rule 240: frozen fix114 fill
+    # 0.97 (porpoises) / 0.98 (seals) in a ten-year probe. s* = 1.
+    appetite: reserve_room
     max_energy_reserve: 2800.0
     # Section 145: resting_metabolism is REST (no foraging, no travel),
     # not field metabolic rate. 60 MJ/t/tick = 0.24 MJ/kg/day, near the
@@ -1849,7 +1865,7 @@
     r_max: 0.10
     # Section 243.3: 0.00046279 -> 0.00049590, s* lower on the leaner
     # planktivores (6495 MJ/t; the porpoise h is a mass ceiling).
-    growth_rate: 0.00049590490151
+    growth_rate: 0.00015037925018
     # M = M1 = 0.10 /yr, biomass weighted (Leslie models from adult
     # survival 0.90-0.95 excluding bycatch, plus calf mortality). No FG
     # preys on porpoises. Was 6.0e-05.
@@ -1869,7 +1885,10 @@
       amplitude_mode: jitter
       amplitude_min: 0.0
       amplitude_max: 1.0
-    starve_rate: 0.5
+    # Section 323: field time to death ~15 d: 24-h fasts lose 3.3 %/d net of gut
+    # (SEAMARCO / Kastelein et al. 2019) to Chossat's ~50 % loss; the model's
+    # T95 at the active cost (feeding_cost x RM) from fill 0.7 = 15 d.
+    starve_rate: 0.81
     # Section 270: a resting porpoise stays in the top metres and its clicks are inaudible to fish
     # whether it rests or forages; observation only. research_notes/"Sal och tumlare golv"
     visibility_floor: 0.55
@@ -1885,7 +1904,22 @@
     # for the one-seal unit below.
     display_name: "Harbour seals"
     is_decision_maker: true
-    maintenance_level: 0.5
+    # Section 323: field starvation onset = the mobilisable lipid used up, only
+    # the protein phase of ME left (section 46: ME 5200 = lipid 4675 + protein
+    # 525): u = 525/5200. Below the healthy September low ~0.19 of ME (adult
+    # fat swing 10.7 points, Karpovich et al.) [J]. research_notes/"Svaltgrans
+    # och startreserv" (a-umlaut) mammals_u.md.
+    maintenance_level: 0.101
+    # Section 323: start reserve centred on 0.7 (inference as before; training
+    # U[0.4, 1.0]); monthly mammal fills are judgement only.
+    start_fill: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7]
+    # Section 323: reserve-room appetite (h = 1, the gain capped at the
+    # reserve room) instead of the hunger gate. No lipostat in the mammal
+    # data (247.1; research_notes/"Svaltgrans och startreserv" (a-umlaut)
+    # mammals_copepods.md): no reserve level at which intake falls; seals
+    # eat least in the moult, when thinnest. Rule 240: frozen fix114 fill
+    # 0.97 (porpoises) / 0.98 (seals) in a ten-year probe. s* = 1.
+    appetite: reserve_room
     # ~14 % of body mass as blubber; adults swing ~4000-4200 MJ/t over the
     # year (Olesiuk 1993; Karpovich).
     max_energy_reserve: 5200.0
@@ -1926,7 +1960,7 @@
     # old gadoids). In a frozen fix87 run the seals declined by starvation
     # with or without it (year-3 end/b0 0.62 with K, 0.58 without); the
     # loss took ~0.05 /yr and decided nothing.
-    growth_rate: 0.00048894006091
+    growth_rate: 0.00016000535260
     # M = M1 = 0.10 /yr, biomass weighted (Leslie models); no FG preys on
     # seals. Was 6.0e-05.
     natural_mortality: 6.85e-05
@@ -1942,7 +1976,10 @@
       amplitude_mode: jitter
       amplitude_min: 0.0
       amplitude_max: 1.0
-    starve_rate: 0.03
+    # Section 323: field time to death ~33 d: fasting pinnipeds lose ~1.5 %/d
+    # (Steller sea lions 9-14 d fasts; grey seal mothers ~2 %/d) to Chossat's
+    # ~50 % loss (25-50 d); the model's T95 at the active cost from fill 0.7.
+    starve_rate: 0.33
     # Section 270: a resting seal in the water does not vanish from every sense (0 ruled out); rest
     # cuts the vertical overlap with bed prey; observation only (nobody eats seals).
     # research_notes/"Sal och tumlare golv"
