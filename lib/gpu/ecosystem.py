@@ -416,6 +416,22 @@ class TensorEcosystem:
             self.stage_start = tensor(env.stage_start)[:, :, None]
             self.stage_f_j = tensor(env.stage_f_j)[None, :, :, None]
             self.stage_f_a = tensor(env.stage_f_a)[None, :, :, None]
+        # Section 321 (stages.py): stage M1 per tick (keep factors J / A,
+        # with --mortality and --mortality_multiplier) and stage growth.
+        m1_mask = np.asarray(getattr(env, "stage_m1_mask", np.zeros(self.G, bool)), dtype=bool)
+        self.stage_m1_on = (self.stages_on and bool(m1_mask.any())
+                            and bool(env.apply_natural_mortality))
+        if self.stage_m1_on:
+            scale = max(0.0, float(getattr(env, "mortality_multiplier", 1.0)))
+            rate = np.asarray(env.stage_m1_rate, dtype=np.float64) * scale
+            self.stage_m1_mask = tensor(m1_mask, torch.bool)[None, :, None]
+            self.stage_m1_keep_j = tensor(np.clip(1.0 - rate[0], 0.0, None))[None, :, None]
+            self.stage_m1_keep_a = tensor(np.clip(1.0 - rate[1], 0.0, None))[None, :, None]
+        growth_mask = np.asarray(getattr(env, "stage_growth_mask", np.zeros(self.G, bool)), dtype=bool)
+        self.stage_growth_on = self.stages_on and bool(growth_mask.any())
+        if self.stage_growth_on:
+            self.stage_growth_mask = tensor(growth_mask, torch.bool)[None, :, None]
+            self.stage_growth_ref = tensor(env.stage_growth_ref)[None, :, None]
         # Section 250: open-population groups, mirror of ``stages.exchange``:
         # emigration per stage and the recruit import into J (per cell and
         # tick) at the month's fill; since section 270 shaped over the cells
@@ -1495,9 +1511,20 @@ class TensorEcosystem:
             base_j = stay_j
         if self.income_on:
             before = stay_b
+            growth_scale = None
+            if self.stage_growth_on and juvenile is not None:
+                # Section 321 (stages.growth_factor): g -> g phi(J/B).
+                kap = self.stage_kappa[:, self.dm_index]
+                ref = self.stage_growth_ref[:, self.dm_index]
+                jd = juvenile[:, self.dm_index].clamp_min(0)
+                jb = torch.where(b > 0, jd / torch.where(b > 0, b, 1.0), ref).clamp(max=1.0)
+                phi = (1.0 + (kap - 1.0) * jb) / (1.0 + (kap - 1.0) * ref)
+                growth_scale = torch.where(self.stage_growth_mask[:, self.dm_index], phi,
+                                           torch.ones_like(phi))
             stay_b, stay_r = self.income_growth(b, r, gains, metabolism, rest,
                                                 eat, move_fraction, stay_b, stay_r,
-                                                light_index, cost_move=cost_move)
+                                                light_index, cost_move=cost_move,
+                                                growth_scale=growth_scale)
             if juvenile is not None:
                 share = self.growth_share(b, j, light_index, self.dm_index)
                 stay_j = stay_j + (stay_b - before).clamp_min(0) * share
@@ -1575,7 +1602,7 @@ class TensorEcosystem:
         return b_total, r_total, b_cancel, residue, b_push
 
     def income_growth(self, b, r, gains, metabolism, rest, eat, move_fraction,
-                      stay_b, stay_r, light_index=None, cost_move=None):
+                      stay_b, stay_r, light_index=None, cost_move=None, growth_scale=None):
         """Sections 184, 244 mirror of ``movement.income_growth``: per
         cell G = min(kappa I - C, B g (s - u) p), at most the settling
         reserve (income law), or G = min(B g (s - u) p, kappa_m I p / ec,
@@ -1588,6 +1615,8 @@ class TensorEcosystem:
                 + b * move_fraction * metabolism
                 * (self.cost_move if cost_move is None else cost_move))
         growth = self.growth[:, self.dm_index]
+        if growth_scale is not None:
+            growth = growth * growth_scale
         maintenance = self.maintenance[:, self.dm_index]
         ec = self.energy_content[:, self.dm_index][:, :, None]
         capacity = b * self.max_reserve[:, self.dm_index]
@@ -1880,10 +1909,21 @@ class TensorEcosystem:
             keep = self.mortality_keep_field(hidden, light_index)
         else:
             keep = self.mortality_keep
+        if self.stage_m1_on and juvenile is not None:
+            # Section 321: M1 per stage on the staged groups that carry one
+            # (stages.stage_m1_keep): the cell keeps J k_J + A k_A, the
+            # reserve pro rata, J at k_J.
+            j_m1 = torch.minimum(juvenile.clamp_min(0), biomass)
+            a_m1 = (biomass - j_m1).clamp_min(0)
+            new_b = j_m1 * self.stage_m1_keep_j + a_m1 * self.stage_m1_keep_a
+            cell_keep = torch.where(biomass > 0, new_b / torch.where(biomass > 0, biomass, 1.0),
+                                    torch.ones_like(biomass))
+            keep = torch.where(self.stage_m1_mask, cell_keep, keep)
+            juvenile = torch.where(self.stage_m1_mask, j_m1 * self.stage_m1_keep_j, juvenile * keep)
+        elif juvenile is not None:
+            juvenile = juvenile * keep
         b = biomass * keep
         r = reserve * keep
-        if juvenile is not None:
-            juvenile = juvenile * keep
         if record is not None:
             # Direct products, not differences of nearly equal float32
             # fields (a 1e-4 per-tick loss would keep ~3 digits).

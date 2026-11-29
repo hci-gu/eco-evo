@@ -191,7 +191,7 @@ def test_loader_refuses_a_broken_open_population(tmp_path):
 def test_mareld2_open_population():
     sd = _library()["species_definitions"]
     expected = {"planktivorous_fish": (0.66, 0.527, [0.1, 0.0]),
-                "benthivorous_fish": (0.74, 0.183, [1.1, 0.17]),
+                "benthivorous_fish": (0.74, 0.269, [1.1, 0.17]),  # 0.269 since section 321 (one scale)
                 "whiting": (0.61, 0.0545, [0.2, 0.3])}
     for fid, (p, imp, em) in expected.items():
         assert sd[fid]["somatic_production"] == pytest.approx(p), fid

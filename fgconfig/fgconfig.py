@@ -1034,6 +1034,8 @@ class FGConfigApp:
             ("  Emigration e_J, e_A (1/yr; empty = none)", "juvenile_emigration", "entry", 0.0, 100.0),
             # Section 270: the recruit import's shape by bed depth.
             ("  Recruit depth shape (depth m: weight, ...; empty = uniform)", "juvenile_recruit_depth_table", "entry", 0.0, 1000.0),
+            # Section 321: the stage package (stages.py).
+            ("  Stage M1 M1_J, M1_A (1/yr; empty = the flat Natural Mortality)", "juvenile_natural_mortality", "entry", 0.0, 100.0),
         ]
         self.juvenile_vars = {}
         for (label, key, _type, _lo, _hi) in juvenile_rows:
@@ -1045,6 +1047,17 @@ class FGConfigApp:
             attach_help(entry, key)
             self.juvenile_vars[key] = var
             grow += 1
+        # Section 321: stage growth (the growth ceiling g_A (kappa J + A)).
+        self._make_prop_label(self.editor_frame,
+                              "  Stage growth (ceiling g_A (kappa J + A); needs Stage M1)",
+                              help_key="juvenile_stage_growth").grid(
+            row=grow, column=0, sticky="w", padx=5, pady=2)
+        stage_growth_var = tk.BooleanVar(value=False)
+        stage_growth_box = ttk.Checkbutton(self.editor_frame, variable=stage_growth_var)
+        stage_growth_box.grid(row=grow, column=1, sticky="w", padx=5, pady=2)
+        attach_help(stage_growth_box, "juvenile_stage_growth")
+        self.juvenile_vars["juvenile_stage_growth"] = stage_growth_var
+        grow += 1
         ttk.Separator(self.editor_frame, orient="horizontal").grid(
             row=grow, column=0, columnspan=2, sticky="ew", padx=4, pady=(0, 2))
         grow += 1
@@ -5519,6 +5532,8 @@ class FGConfigApp:
         self.juvenile_vars["juvenile_recruit_import"].set(fmt(block.get("recruit_import")))
         self.juvenile_vars["juvenile_adult_import"].set(fmt(block.get("adult_import")))
         self.juvenile_vars["juvenile_emigration"].set(fmt(block.get("emigration")))
+        self.juvenile_vars["juvenile_natural_mortality"].set(fmt(block.get("natural_mortality")))
+        self.juvenile_vars["juvenile_stage_growth"].set(bool(block.get("stage_growth", False)))
         rows = block.get("recruit_depth_table") or []
         self.juvenile_vars["juvenile_recruit_depth_table"].set(", ".join(
             f"{float(r['depth_m']):g}: {float(r['weight']):g}" for r in rows
@@ -5637,10 +5652,12 @@ class FGConfigApp:
         return None if settings is None else settings.get("latitude_deg")
 
     @staticmethod
-    def _collect_juvenile_block(values, group_id="?"):
+    def _collect_juvenile_block(values, group_id="?", species=None):
         """``(block, error)`` from the Juvenile Stage rows (a dict of
-        strings): ``(None, None)`` = no stage. The block is checked with the
-        engine's own reader (stages.settings)."""
+        strings; the stage-growth box a bool): ``(None, None)`` = no stage.
+        The block is checked with the engine's own reader (stages.settings),
+        against ``species`` (the species values being applied) for the
+        section 321 cross-checks."""
         kappa = str(values.get("juvenile_growth_ratio", "") or "").strip()
         if kappa in ("", "0", "0.0"):
             return None, None
@@ -5671,6 +5688,11 @@ class FGConfigApp:
             emigration = numbers(values.get("juvenile_emigration"))
             if emigration:
                 block["emigration"] = emigration
+            stage_m1 = numbers(values.get("juvenile_natural_mortality"))
+            if stage_m1:
+                block["natural_mortality"] = stage_m1
+            if bool(values.get("juvenile_stage_growth", False)):
+                block["stage_growth"] = True
             depth_rows = []
             for part in str(values.get("juvenile_recruit_depth_table", "") or "").split(","):
                 if not part.strip():
@@ -5689,7 +5711,7 @@ class FGConfigApp:
 
         class _Probe:
             is_decision_maker = True
-            params = {"juvenile_stage": block}
+            params = dict(species or {}, juvenile_stage=block)
         _Probe.group_id = group_id
         try:
             _stages.settings(_Probe())
@@ -6447,7 +6469,7 @@ class FGConfigApp:
         juvenile_block = None
         if is_dm:
             juvenile_block, juvenile_error = self._collect_juvenile_block(
-                {k: v.get() for k, v in self.juvenile_vars.items()}, fg_id)
+                {k: v.get() for k, v in self.juvenile_vars.items()}, fg_id, species=config)
             if juvenile_error:
                 messagebox.showerror("Invalid Juvenile Stage",
                                      juvenile_error + "\n\nNo changes were saved.")

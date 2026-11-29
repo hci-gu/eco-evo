@@ -1048,6 +1048,32 @@ FIELD_HELP = {
         "benthivores 1.1 / 0.17, whiting 0.2 / 0.3, planktivores 0.1 / 0 "
         "(their adults migrate)."
     ),
+    "juvenile_natural_mortality": (
+        "Stage M1 [M1_J, M1_A] (1/yr, two values; empty = the flat Natural "
+        "Mortality). Section 321, the stage package.\n\n"
+        "Replaces the species' flat M1 as the loss: per tick J <- J (1 - M1_J "
+        "/ ticks per year), A <- A (1 - M1_A / ticks per year), the reserve "
+        "pro rata; follows --mortality and --mortality_multiplier. Needs "
+        "Gross Production (somatic_production): the fish pay P, so M1 is a "
+        "pure loss, out of g. Source: SMS M0 + the partial M2 of predators "
+        "WITHOUT a pair in the model (birds while seabirds are muted, "
+        "within-group predation such as cod on haddock juveniles or whiting "
+        "cannibalism); grey seal excluded, the box's pinniped predation being "
+        "the harbour-seal pair. Library: benthivores 0.643 / 0.303, whiting "
+        "0.626 / 0.227."
+    ),
+    "juvenile_stage_growth": (
+        "Stage growth (section 321). The growth ceiling of the material / "
+        "income law, B g (s - u) p, becomes g_A (kappa J + A) (s - u) p with "
+        "g_A = g / (1 + (kappa - 1) j_ref), j_ref the mean Start Share J/B "
+        "(where Gross Production P was read): phi = (1 + (kappa - 1) J/B) / "
+        "(1 + (kappa - 1) j_ref) per cell, 1 at j_ref, so g and the budget are "
+        "unchanged. An ageing group grows less per tonne, a rejuvenated one "
+        "more (SMS g_J / g_A). Set it with a Stage M1: juveniles that grow x "
+        "kappa faster but die no faster pile up above the field J/B (whiting "
+        "ran away in the design sandbox). Needs Material Growth Share or an "
+        "income law."
+    ),
     "reserve_set_point": (
         "Reserve set point (section 271, lib/world/set_point.py): with "
         "appetite reserve_room the room ends at a defended level s_T(t) "

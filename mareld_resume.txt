@@ -28217,3 +28217,305 @@ remain open exactly as described in 71.9 / 71.11.
       tick (a fixed tick would repeat one draw per cell); tools/probes/axis_collapse.py passes it,
       tools/probes/porp_fragments.py sets unit_draws False (it hooks the 159 functions).
 
+
+314 FIX113 ASSESSMENT: FRAME-AVERAGED POLICIES WITH WHOLE-UNIT DRAWS (2026-11-28; user: "Analys av fix113,
+    tack.")
+314.1 fix113 = results/pzbpgp248nsrpfix113: train_gpu 30x30 FRESH start, --frame-average 8 (312), 313 unit
+      draws, lr 0.05, sigma 0.1, 16 deltas, warm-up 60 d, currents on, --edge-starts 0.25 --depleted-beds
+      0.25, spawn mix 0.5 (manifest); started 03:56, u461 at 23:13 (~170-200 s/update, ~2x a plain run).
+      Frozen copy of u450 (trainer iteration 450, = long-run probe 46) in the session scratchpad (ck450).
+      Not initialised from any run (no --init-from): fix110 / fix111 and the post-hoc averaged fix111 u550
+      below are separate reference runs, not ancestors.
+314.2 Training log. Mammal moves are realised from u1 (313 works): porpoises 0.41 -> 0.12-0.17, seals 0.43 ->
+      0.06-0.15 (cell means). Seals crashed in the long-run probe at u40-80 (year 3 0.00-0.15) while their
+      eat share was 0.32-0.33; it rose to 0.54 (u100) and 0.85-0.93 (u125+) and the seals recovered to
+      1.1-1.4 from u100 on: 312.9's reading (time budget, not the library) confirmed in training.
+      Benthivore reward 0.10 -> 0.16, whiting -0.07 -> +0.02-0.05, seals -0.4 -> +0.02.
+314.3 Long-run probe (30x30, unfished, 3 yr) u90-450: smooth, no episodic crashes (fix111 bounced:
+      porpoises 0.30 at u400, seals 0.13-0.51). Year 3 at u440: benthivores 1.45 (fix111 1.55, fix110 1.37),
+      whiting 1.11 (0.73, 0.84), seals 1.24, porpoises 1.49-1.50 in every probe from u70 (0.85 / 1.33 at
+      u50 / u60): an apparent ceiling of ~13 %/yr, above r_max 0.1 (1.105/yr), not explained, epifauna 0.85, Nephrops 0.76; Lloyd benthivores 4.9-5.6, whiting 3.3-4.1,
+      water column 3.1-3.4 (fix111 9-55 / 3-5 / 7-30). Plankton as before (zoo 0.65, microzoo 0.41, phyto
+      0.74 = viability worst; V 0.39). survival_ticks of mackerel / water column / zooplankton are the
+      0.3-3x bound crossings of seasonal totals, not deaths.
+314.4 Diets (probe_diets, probe 46): water column -> whiting M2 1.7-2.1x booked (fix111 3.4-4x); benthivore
+      ration 6.2-6.5 (field 4.46; fix111 5.8-6.0), infauna 0.72-0.85 of it, Nephrops M2 8-10x booked;
+      mackerel ration 5.6 (krill M2 5x); porpoises 17.6 t/t/yr all on planktivores (bed prey 0), their M2 on
+      the planktivores 1.8-2.7x; seals 22-23 t/t/yr (6.2 % BM/d), 0.82-0.91 benthivores. Realised M2 on the
+      benthivores 0.10-0.11 against booked 0.25 (whiting 0.10-0.15x, porpoises 0).
+314.5 Fished 60x60 (inference maps), orientation probe, currents on, frame id, seeds 123 / 1 / 2, 3 yr:
+      benthivores 0.70 / 0.76 / 0.76, bed classes < 100 / 100-150 / 150-250 / >= 250 m 0.02-0.03 /
+      0.23-0.30 / 0.47-0.52 / 0.19-0.23 (field 0.31 / 0.44 / 0.19 / 0.06; frozen averaged u550 0.18 / 0.23 /
+      0.48 / 0.11), ring 0.16-0.18 (u550 0.43), trawl 1.20-1.32x, Lloyd 7.7-8.3; whiting 1.00-1.05 (u550
+      0.68), < 100 m 0.16-0.20 (field 0.77), Lloyd 2.7; water column < 100 m 0.33-0.34 (field 0.04), ring
+      1.43-1.48; seals 1.00-1.17, porpoises 1.44, planktivores 0.79-0.87. r90 on seed 123: spread <= 0.01
+      on the fish (seals 0.05, draw noise): exact. Reference: fix111 u550 averaged post hoc, under the 313
+      rule (seed 123): seals 0.55 (0.02 under 159). Fished 10 yr (seed 123):
+      benthivores fall at a constant -11 %/yr (0.89 per year, 0.30 at year 10, no slowing), classes
+      unchanged, whiting 1.13, water column 0.93, planktivores 0.70, seals 1.43, porpoises 3.11, epifauna
+      0.98 and Nephrops 0.83 at year 10.
+314.6 Unfished 60x60, 10 yr, seeds 123 / 1: benthivores grow at a constant ~13 %/yr to 3.47 / 3.32 (frozen
+      averaged u550 3.42), no density dependence (infauna only 0.75-0.78 at year 10), epifauna 0.19-0.22,
+      Nephrops 0.32-0.36, whiting 1.1-1.16 to year 4 then 0.11-0.16, planktivores 0.60, porpoises 3.4-3.6,
+      seals 2.3. No clump: over all 366 saved frames max cell 118-125 t (26-37x the mean cell), corner
+      10x10 share <= 0.07, Lloyd 3.9-4.2 (field 3.1), benthivores < 100 m 0.09. Wall probe (unfished,
+      180 d): benthivores, planktivores, water column and whiting leave all four corners (benthivores
+      near 0.03-0.09 at day 180, u550 fa8 0.03-0.11 at day 365); benthivore ring from an even start 0.21
+      -> 0.06. Exception: mackerel started in the NW corner is back at near 0.64, Lloyd 24 at day 180
+      (the NW import edge in its low season? unverified).
+314.7 Reading. Averaging + unit draws hold what they promised: exact, no compass clumps, mammal moves
+      realised, seals alive (fished and unfished), whiting better, the water column's excess on whiting
+      halved, a calm long-run probe. Two open items carry over unchanged in kind:
+      (a) The benthivores have no balance point: +13 %/yr unfished and -11 %/yr fished, both constant over
+      10 years. The inference start (fished today) is not stationary. Unverified arithmetic (it mixes the
+      30x30 probe's realised M2 with 60x60 rates): the unfished surplus ~0.12/yr is about the unrealised
+      booked M2 (0.25 booked, ~0.11 realised; whiting and porpoises barely eat benthivores), and the
+      log-rate gap fished - unfished (~0.24/yr) is about F 0.17 x trawl 1.2-1.3x (0.21-0.22); the deep
+      placement's extra exposure is 0.04-0.05/yr of it, so even at an even placement the fished group
+      would fall ~5-7 %/yr (the flat-depth sandbox below: 0.80 at year 3, trawl 1.05x). The recruit import
+      (0.183 t/km2/yr, ~12 % of start) leaves mostly again by juvenile emigration 1.1/yr; the engine's books
+      (loss causes, import, exchange per year) are the check, not run.
+      (b) Training under averaging with the depth input did not place the benthivores (312.8's check:
+      no): < 100 m 0.02-0.03 (field 0.31), >= 250 m 0.19-0.25 (0.06), deeper than the post-hoc averaged
+      reference (fix111 u550 averaged post hoc, a separate run). Two sandboxes on the
+      frozen u450 (scratchpad tools/), fished 3 yr seed 123, frame id:
+      wallneutral.py (off-grid neighbour depth = own cell instead of 0; a wall had read as the shallowest
+      bed): benthivore ring 0.18 -> 0.28, water column ring 1.47 -> 0.95, bed classes unchanged
+      (0.02 / 0.22 / 0.52 / 0.24). The off-grid zero does not drive the bed classes at inference (it may
+      still have taught an aversion to low readings in training).
+      depthflat.py (every neighbour depth slot = the own cell's depth: no gradient visible): benthivores
+      0.80 (0.70), classes 0.06 / 0.44 / 0.42 / 0.08 (trawl 1.05x, was 1.32x); water column < 100 m 0.33 ->
+      0.20, >= 250 m 0.06 -> 0.21, ring 0.80; whiting 0.24 < 100 m (0.18); seals 0.84 (1.10). The trained
+      policies USE the neighbour depth gradient, benthivores to go deep and the water column to go
+      shallow; hidden, both move towards the field. Why training made the gradient a deep / shallow cue
+      (payoff of flight from the water column, 298.1 / fix106, or walls read as 0 m) is not separated.
+      One seed (probe seeds agree within 0.02 above). Not run: fished 10 yr on a second seed, the
+      viability rig, a depth trend over training (only u450 frozen).
+314.8 Benthivore books (2026-11-29; user: "Kor bokforingskontrollen av bottenfiskens floden"). Scratchpad
+      tools/books.py: frozen u450, tensor engine with diagnostics (loss_book by cause, diet_book per
+      predator, import_book), 60x60, currents on, seed 123, warm-up 60 d, 10 years; rates per year on the
+      year's mean B; gross growth = the residual dB + losses - import. Fill R / (B E_max) 0.97-0.98 every
+      year, starvation 0.
+                       growth import |  M2   fishing  M1   emig | net/yr
+      unfished yr 1     0.697  0.110 | 0.120  0     0.290 0.287 | +0.110
+      unfished yr 10    0.688  0.036 | 0.111  0     0.290 0.208 | +0.115
+      fished   yr 1     0.701  0.124 | 0.129  0.221 0.290 0.300 | -0.117
+      fished   yr 10    0.696  0.347 | 0.330  0.207 0.290 0.344 | -0.128
+      booked (library)  0.74   0.12  | 0.250  0.148 0.290 0.31  | unfished +0.01, fished -0.14
+      (booked emigration 1.1 x J/B 0.15 + 0.17 x 0.85; F on B = 0.17 x (A share + 0.15 selectivity x J)).
+      M2 per predator, year 1 unfished / fished (booked): water column 0.056 / 0.061 (0.058), seals
+      0.047 / 0.051 (0.037), whiting 0.017 / 0.017 (0.107), porpoises 0.0003 / 0.0002 (0.048).
+314.9 Reading of the books.
+      (1) The library's own budget closes only unfished: P + I/B 0.86 against M1 + booked M2 + emigration
+      0.85. Today's start is the fished field state, and with fishing (F on B 0.148) the booked budget is
+      0.14 /yr short: even a world realising every booked term would fall ~13 %/yr from today's
+      start. A library question (which booked term is too high or low for a fished, stationary box:
+      emigration are WP2 upper bounds (250.3), M1 0.29, M2, I or P); not a policy matter.
+      (2) The realised world departs from the booking in three terms: M2 0.12-0.13 against 0.25 (whiting
+      0.16x, porpoises ~0x; the water column on its booking, seals 1.3x) = +0.12 /yr; fishing 0.22 against
+      0.148 (trawl exposure ~1.5x from the deep placement) = -0.07 /yr; growth 0.70 = 0.94 P = -0.04.
+      Booked fished -0.14 + 0.12 - 0.07 - 0.04 = -0.13, against the realised -0.117; unfished +0.01 + 0.12
+      - 0.04 = +0.09 against +0.11.
+      (3) No density dependence: growth is paid at 0.94 P from 0.3x to 3.5x start (fill 0.98, ration
+      above field Q/B, starvation 0), and the per-capita M2 is flat unfished (0.11-0.12 at 3.5x) and
+      depensatory fished (0.13 -> 0.33 as B falls to 0.30: predators' tonnes roughly kept). The only
+      restoring term, the constant import I/B (0.04 at 3.5x, 0.35 at 0.30x), enters J and is largely
+      cancelled by J's emigration (1.1 /yr): unfished import - J emigration ~ -0.03 -> -0.01, fished the
+      depensatory M2 eats the rest. The open population is near neutral, so any imbalance runs as a
+      constant exponential (+13 %/yr, -11 %/yr) over 10 years.
+
+315 BENTHIVORE BUDGET: SOURCE REVIEW OF THE FIVE TERMS (2026-11-29; user: "Ja, kor kallgenomgangen av de fem
+    termerna"). research_notes/"Bottenfiskens budgetslutning" summary.md (scripts sms_budget.py,
+    stage_closure.py, engine_books.py; tables). Investigation only, nothing changed.
+315.1 Facit: the box's GOV benthivore index has no lasting trend (2001-25 +0.018 /yr, 2001-20 -0.012; annual
+      77-428 kg/h). Method resolution ~+-0.1 /yr (SMS's own stock budget misses its trend by 0.02 cod, 0.08
+      haddock).
+315.2 The terms sit on four bases: P and I on SMS, E on the survey relative to STOCK Z, M2 on the model's
+      predator bookings, F on local effort. On E's own convention the box's loss is Z_stock + E: at J/B
+      0.15 the SMS stage rates give Z 0.78 haddock / 1.09 cod (~0.92), total ~1.23 against the library's
+      1.00, so the consistent convention widens the gap. CORRECTS 314.9(1) and the chat: field values on
+      one basis do not "nearly close", and lower emigration alone is not a sourced closure.
+315.3 The box age structure decides it and is basis-dependent: library J/B 0.15 = GOV biomass at q 1; on the
+      SMS basis (WP2 density ratio at age x SMS biomass at age, ages <= 5) haddock 0.54-0.62, cod 0.11-0.48.
+      P moves ~1.5 per unit J/B (2.06 / 0.50) and Z about as much: haddock P - Z -0.18 at 0.15, +0.02-0.04
+      at the SMS-basis J/B. No closure verdict at +-0.1 until J/B, P and Z share a basis.
+315.4 Import scales: library I/B = SMS recruits x survey share / GOV-q1 box tonnes. Scale-free k (R/B)_SMS:
+      haddock 0.31 (0.20-0.48) vs 0.12 (library haddock tonnes 2.2-3.2x the Q3 share x SMS stock; SMS 197 kt
+      vs SAG TSB ~480 kt unresolved), cod 0.17 vs 0.23. Group I/B 0.12 -> 0.12-0.26: 0 to +0.14 /yr,
+      central +0.06 (the chat's "3.6x / 590 t" averaged Q1 and Q3; Q3 basis 2.2-3.2x).
+315.5 Flatfish, rays, hagfish (0.30 of B) have no recruitment: import counts haddock + cod only, rho 0
+      with an import, e ~0. Structural, ungraded.
+315.6 The engine pays P flat: growth_ratio only splits the new tonnes (stages.growth_share); books 0.69-0.70
+      every year while J/B goes 0.126 -> 0.042 unfished and 0.14 -> 0.19 fished; on the stage rates P would
+      be 0.57 / 0.80 at year 10. The age-structure restoring force is missing both ways (qualifies
+      314.9(3)); year 1 unchanged.
+315.7 Emigration: group e_J 1.1 within haddock's 0.8-1.7 (upper bound): +-0.06 /yr; the closing 0.49 lies
+      below the range, not a value to adopt. M1, the M2 booking and F are each below SMS: raising any widens
+      the gap.
+315.8 Decisions for the user (summary.md 5): (1) one basis for the box J/B with P and Z (decides closure);
+      (2) import on one scale (I 0.183 -> ~0.27 at central k), with (1); (3) flatfish recruitment (SAG R/B
+      plaice, witch) or an explicit no; (4) stage-dependent P in both engines (retrain); not: tuning E, M1
+      or M2 to close.
+315.9 One basis (2026-11-29; user "ja" to 315.8(1)). research_notes/"Bottenfiskens budgetslutning" summary.md 6,
+      scripts/box_closure.py: box biomass at age b = r B (GOV density ratio unit/stock at age, catchability
+      cancels; SMS stock biomass at age; GOV Age_6 = 6+ spread over SMS 6-10), all-quarter weights, WP2 stage
+      E, import = recruit-stage standing biomass x r. Null test (stock, r 1, E 0): 2013-22 cod -0.088 vs
+      sms_budget -0.081, haddock +0.093 vs +0.069 (pass); 2001-22 net - trend -0.10 both (resolution).
+      Bias-corrected nets: SKA50 -0.08 to +0.12 (closes within resolution); BOX -0.07 to -0.34; BOX - SKA50
+      spread 0.15-0.28 > the 0.14 gap: the box's closure is not decidable from these data. On the consistent
+      basis the population is high-turnover (J/B 0.4-0.7, P 1.1-1.6, Z 1.1-1.5 with M2 0.7-1.0 mostly on J,
+      E 0.15-0.87, I/B 0.07-0.51) against the library's low-turnover mixed-basis set (0.15, 0.74, 0.69, 0.31,
+      0.12): the 0.14 non-closure is what mixing produces, not one wrong term.
+      CORRECTS 315.3: the library J/B 0.15 is size-defined (< length at age 1 in Q3, haddock/cod ~27 cm) and
+      Walker-2017-q-corrected (Arsungarnas andel parameters_B.md 0), not GOV q 1; P's stage rates are SMS ages
+      0-1/2+ (stage mismatch). The J/B gap is Walker's small-fish GOV q vs SMS's implied survey q.
+      Options for the user (summary.md 6): (a) whole set on the SMS basis (juvenile M2 ~1 from predators the
+      model lacks); (b) every term on the library's size/Walker basis (does not close at J/B 0.15 by 315.2);
+      (c) accept +-0.15 field resolution and set the closure to the observed flat box index - a choice
+      against data, stated as such.
+
+316 STAGE-DEPENDENT GROWTH: DESIGN AND EFFECT CHECK (2026-11-29; user: "Ja, gor designen och effektkontrollen
+    forst"). research_notes/"Stadieberoende tillvaxt" design.md (scripts stagep.py sandbox, books2.py; tables).
+    Nothing built.
+316.1 Form: growth ceiling B g (s-u) p -> g_A (kappa J + A)(s-u) p, g_A = g / (1 + (kappa-1) j_ref), j_ref =
+      annual mean start_share (the J/B P was read at): g -> g phi, phi = (1 + (kappa-1) J/B)/(1 + (kappa-1)
+      j_ref); no new key, g and the budget unchanged (phi 1 at j_ref), consistent with stages.growth_share;
+      benthivores g_A 0.50, g_J 2.06 = SMS.
+316.2 Effect (frozen fix113 u450, 60x60, seed 123, 10 yr, tensor-engine sandbox): benthivores unfished 3.47 ->
+      1.10 (peak 1.23 yr 5; growth 0.66 -> 0.56 as J/B 0.13 -> 0.06; epifauna 0.19 -> 0.74, Nephrops 0.32 ->
+      0.85); fished 0.30 -> 0.27 (growth 0.68 -> 0.75 at J/B 0.14 -> 0.20, per-capita M2 0.13 -> 0.43,
+      depensatory). Whiting: unfished 0.11 -> 1.89, fished 1.13 -> 2.47: its model J/B 0.17 -> 0.34 (field
+      0.165; flat-P base already 0.23), growth 0.55 -> 0.72, a positive loop (J -> growth -> J at kappa 4.5).
+316.3 Reading: stage growth is half a stage structure; the other half is juvenile mortality (SMS Z_J 1.36-1.77
+      vs Z_A 0.68-0.97; whiting J mortality 1.90). The model has one M1 for J and A and realised juvenile
+      predation is low, so J piles up above the field J/B; flat P hid it. Verdict: do not build stage growth
+      alone. Options (user): (1) stage growth + stage mortality (the high-turnover set of 315.9 (a)); (2)
+      phi capped at the field band - a stand-in, not recommended; (3) keep flat P and pursue the unrealised
+      booked M2 on the benthivores (+0.12 /yr, about the whole unfished surplus) by encounter/placement.
+
+317 THE BENTHIVORES' UNREALISED PREDATION (2026-11-29; user: "Kor alternativ 3, utred den uteblivna
+    predationen"). research_notes/"Utebliven predation pa bottenfisk" summary.md (Swedish letters). Nothing changed.
+317.1 Three levels per pair (booked / budget_gate encounter equal cells, field / independent / realised):
+      whiting -> benthivores 0.107 / 0.030, 0.037 / SMS partial M2 scaled to the box 0.011-0.024 (whiting 0.268
+      of haddock and 0.044 of cod tonnes eaten, all juveniles; stock M2 0.525 / 0.532; box whiting per
+      haddock+cod tonne 0.39x the stock; box J/B) / 0.016-0.017: the stomach booking (ration 3.77 x diet share
+      0.080-0.097) is the 3-10x outlier; the pair's a stays flagged (height above the bed). Porpoises ->
+      benthivores 0.048 / 0.0068 / derived offshore demersal diet ~3 % vs booked 15 % (coastal stomach sets;
+      Daggdjurens attackrater 7.3, whose depth tables are unapplied) / 0.0003; porpoises -> whiting 0.141 /
+      0.016 / ~0.
+317.2 RETRACTS 316.3 option 3 and the chat: the encounter can add only ~+0.02 /yr over the realised M2, not
+      +0.12; no brake there. The booked benthivore M2 is ~0.12 too high: with the two OFF pairs at implied
+      (others booked) M2 0.13 ~ realised 0.12, and the paper budget of 314.9(1) reads fished -0.02 (within
+      +-0.1), unfished +0.13 (other conventions fished -0.07 to -0.10): 314.9(1)'s "closes only unfished" was
+      largely the over-booked M2. Re-booking moves no run (prey pay P; predation_mortality not in their g).
+      Unfished: consistent L - P ~ -0.01, no level; food not limiting (fill 0.98, ration 6.2 vs 4.46).
+317.3 Lever table across 314-317 in the note's section 5 (fished / unfished effect, grade, built).
+
+318 BENTHIVORE PAYOFF MAP BY BED DEPTH (2026-11-29; user: "Ja, gor vinstkartan"). research_notes/"Bottenfiskens
+    vinstkarta" (scripts/payoff_map.py: frozen fix113 u450, tensor engine eager, per-cell accumulators, 60x60, 3 yr,
+    fished and unfished). Diagnostic only.
+318.1 Per bed class < 100 / 100-150 / 150-250 / >= 250 m (fished; unfished alike): B share 0.02 / 0.23 / 0.53 / 0.23
+      (field 0.31 / 0.44 / 0.19 / 0.06); food 53.6 / 49.7 / 49.5 / 49.3 MJ/t/d at fill 0.93-0.98 (prey undepleted
+      shallow, but the room cap makes it worth little); WC M2 per tonne 1.11 / 0.074 / 0.030 / 0.044 /yr (per
+      accessible tonne 6.8 / 0.83 / 0.54 / 1.15; J/B 0.42 / 0.21 / 0.12 / 0.07; WC density 0.85 / 0.80 / 0.43 /
+      0.28 t/km2; the WC -> benthivores depth table 0.073 / 0.060 / 0.020 / 0.013); seals follow (deep); F 0.09 /
+      0.10 / 0.29 / 0.20. Interior cells (>= 6 from the edge) the same: not walls.
+318.2 Chain: the WC vision rule makes every WC pair 4-350x richer over shallow beds (krill 0.032 vs 9e-5 at >= 250
+      m) -> the trained WC stands shallow (298.1) -> benthivores avoid ~1 /yr predation there -> deep = trawl
+      grounds (-0.07 /yr fished). The depth input (311) is the route, not the cause (fix106/108/110 deep without it).
+      Djupgradientens barare (2026-11-22): the WC gradient is mostly vision; no field-tied variant brings its
+      policy-free intake ratio to ~1 (1.5-1.9 after 299; Ke bracket x30). The benthivores' placement follows the
+      WC's, the open item.
+
+319 THE STAGE PACKAGE: STAGE GROWTH + STAGE M1 + IMPORT ON ONE SCALE (2026-11-29; user: trawl-free areas are in
+    the scenarios; "Ja, kor D utan grasal"). research_notes/"Stadieberoende tillvaxt" design.md 5 (scripts
+    juvenile_m1.py, stagem1.py; tables pk_*). Sandbox only.
+319.1 Stage M1 = SMS M0 + SMS partial M2 (2013-22, stock level) of predators without a model pair (birds while
+      seabirds are muted; within-group predation: cod/gurnard on haddock and cod J, whiting cannibalism). Grey
+      seal removed in the main variant: the box's pinniped predation is the harbour-seal pair (stage_access [1,
+      0.50]), so SMS grey seal in M1 double-counts it (user's question). Benthivores J/A 0.643 / 0.303 (with grey
+      seal 0.766 / 0.390; library flat 0.29); whiting 0.626 / 0.227 (0.25); planktivores 0.195 / 0.154 left out.
+      Note (user): since 250/306 the fish pay P, so M1 is a pure loss, not in g. J's extra growth (+1.56) is ~2x
+      its extra mortality (M1 +0.34, SMS Z +0.7-0.8): the age-structure brake remains, J no longer piles up.
+319.2 Effect at year 10 (frozen u450, 60x60, seed 123), benthivores unfished / fished, whiting unfished / fished:
+      today 3.47 / 0.30, 0.11 / 1.13; stage P alone 1.10 / 0.27, 1.89 / 2.47; + stage M1 with grey seal 0.38 /
+      0.16; + import x1.47 0.55 / 0.25; WITHOUT grey seal (main, E) 1.13 (peak 1.19 yr 6, net +0.056 -> -0.023) /
+      0.35 (net -0.145 -> -0.065, J/B 0.15 -> 0.22, growth 0.69 -> 0.79), whiting 0.88 / 0.99; epifauna 0.78,
+      Nephrops 0.86 unfished. Late slow declines follow the mammals (no K: porpoises 3.8x, seals 1.9x).
+      Consistent paper budget fished yr 1 -0.03; the engine's -0.145 adds realised fishing 0.215 vs 0.148 (deep
+      placement, 318) -0.07 and growth 0.93 P -0.05.
+319.3 Reading: the package gives the trawl-free scenarios a level (unfished ~1.1-1.2x), prey kept and no whiting
+      runaway, from SMS on both sides. Open: box scale of the stock-level outside M2; the fished deficit is
+      realisation (placement); mammal growth unbounded. Build (user): stage-M1 key on juvenile_stage, stage growth
+      (no key), both engines, tests, import 0.183 -> 0.269, retrain.
+
+320 WHITING AND PLANKTIVORES: THE BENTHIVORE REVIEW REPEATED (2026-11-29; user: "Alla grupper med juvenilfack och
+    import och export behover samma genomlysning som bottenfisken fick"). research_notes/"Vitlingens och
+    planktivorernas genomlysning" summary.md (Swedish letters). Investigation only.
+320.1 Books (frozen u450, 60x60, 10 yr): whiting fished stationary (gains 0.91 vs losses 0.92; 1.13 at yr 10),
+      unfished stable to yr 4 then eaten by the 3.5x benthivores (their M2 on whiting 0.04 -> 2.28; the package's
+      E gives 0.88 / 0.99); planktivores approach ~0.7 fished (net -0.12 -> -0.02), the window's design level
+      (adults relax to 2.111 x presence; start = summer peak), unfished 0.60 as benthivores and porpoises grow.
+320.2 One-basis closure: whiting null passes; BOX +0.02..+0.07 vs SKA50 -0.19..-0.20 (not decidable); SMS-basis
+      J/B 0.39-0.49 vs 0.165. Planktivores: null fails for Norway pout and sprat (short-lived, age-0 recruitment,
+      seasonal weights), herring borderline: method not usable there.
+320.3 Import scale-free: whiting x1.2 (0.8-1.6) on its total 0.172 (recruit 0.0545 + adult 0.1175); planktivores
+      not estimable (pout).
+320.4 M2 per pair (booked / implied / SMS box / realised): whiting <- benthivores 0.18 / 0.113 / 0.214 / 0.04-0.06;
+      <- WC 0.157 / 0.20 / 0.111 / 0.25-0.27 (x2.3 SMS); <- porpoises 0.141 / 0.016 / coastal / ~0. Planktivores <- WC
+      0.174 / 0.155 / 0.139 / 0.26-0.29; <- benthivores 0.102 / 0.083 / 0.097 / 0.02-0.05; <- porpoises 0.066 /
+      0.093 / - / 0.12 -> 0.45; <- whiting consistent; <- mackerel 0.019 / 0.025 / 0.011 / 0.08-0.10 (x5-8).
+320.5 Stage M1 without grey seal: whiting 0.626 / 0.227 (in the package); planktivores 0.195 / 0.154 vs library
+      0.273 - SMS M0 lower (herring 0.10 vs 0.25): an M0 source conflict, not in the package.
+320.6 Payoff maps (fished, 3 yr): whiting B 0.18 / 0.44 / 0.33 / 0.06 (field 0.77 / 0.20 / 0.03 / 0), food 48 / 50
+      / 34 / 26 MJ/t/d, WC M2 0.38 / 0.27 / 0.19 / 0.20; planktivores 0.15 / 0.29 / 0.39 / 0.16 (HERAS 0.53 / 0.29
+      / 0.15 / 0.04), WC 0.54 -> 0.10, porpoises 0.25 -> 0.01. Same chain as 318, gradient 2-5x (benthivores
+      20-40x); interior cells alike. Root: the WC's shallow placement (298.1).
+320.7 Short: whiting closes fished, its unfished collapse is the benthivores' (package fixes); planktivores are a
+      window whose defects are over-predation (WC, porpoises, mackerel) and the M0 conflict; all three staged groups
+      too deep from the WC; porpoises without K are the next unfished imbalance.
+
+321 THE STAGE PACKAGE, BUILT (2026-11-29; user: "Bygg paketet. 113 ar stoppad. Reflektera i fgconfig.py.")
+321.1 Keys (lib/environments/ecosystem_env/stages.py): juvenile_stage.stage_growth: true (the material / income
+      law's growth ceiling B g (s-u) p -> g phi per cell, phi = (1 + (kappa-1) J/B) / (1 + (kappa-1) j_ref), j_ref =
+      the start_share mean over the calendar ticks: g_A (kappa J + A); phi 1 at j_ref, g and the budget unchanged;
+      the J share of the new tonnes is growth_share's, consistent) and juvenile_stage.natural_mortality: [M1_J,
+      M1_A] /yr (REPLACES the flat natural_mortality as the M1 loss: J at 1 - M1_J dt, A at 1 - M1_A dt, reserve
+      pro rata, booked as M1 and in the M1 regeneration record; follows --mortality and --mortality_multiplier;
+      dt from the calendar's ticks per year as gamma and emigration; not touched by the tick-length rescale,
+      which reads top-level keys only). Refusals: stage M1 needs somatic_production and excludes exposure-weighted
+      M1; stage growth needs material_growth_share or income_growth_kappa AND the stage M1 (juveniles growing x
+      kappa faster but dying no faster pile up: whiting's sandbox runaway); stage_growth must be a bool.
+321.2 Engines: CPU stages.apply_stage_m1 (from population_change's DM branch) and stages.growth_factor (in
+      movement.income_growth, new juvenile argument); GPU TensorEcosystem stage_m1_on / stage_m1_keep_j/a /
+      stage_growth_on / stage_growth_ref, the per-cell keep in population (J at k_J) and growth_scale in
+      income_growth. Inert without the keys.
+321.3 Library: benthivores stage_growth, [0.643, 0.303] (was flat 0.29), recruit_import 0.183 -> 0.269 (one scale,
+      315.4); whiting stage_growth, [0.626, 0.227] (was 0.25); planktivores unchanged (no stage effect, M0 conflict
+      open). Values with sources in the library comments. Note: the old flat benthivore M1 held 0.09 for
+      predators outside the model incl. squid, halibut, megrim; those are not SMS predators and fell out of the
+      stage derivation (grey seal removed on purpose) - a small term not decided.
+321.4 FG editor (fgconfig.py): Juvenile Stage rows "Stage M1 M1_J, M1_A" (entry) and "Stage growth" (checkbox);
+      filled from and written to the block; Apply checks the block with stages.settings against the species
+      values being applied (somatic_production, material law), so it refuses what the loader refuses; help texts
+      in field_help.py. Checked on DISPLAY :1 with mareld2.yaml: benthivores / whiting show and collect the
+      package, planktivores empty.
+321.5 Checks: tests/test_stage_package.py (16: refusals, tables, phi at j_ref and the stage rates g_A / g_J, CPU
+      stage M1 one tick with --mortality on/off and a multiplier, CPU == GPU parity with the package (cpu and
+      cuda), the growth shift above / below j_ref, the library values, the FG editor reader);
+      tests/test_open_population.py's expected import 0.183 -> 0.269. Full pytest 2194 passed, 12 skipped.
+      Smoke: train_gpu 1 generation x 2 updates (12x12, --frame-average 8) and train.py 1 generation (CPU).
+      Built-engine effect (frozen fix113 u450, 60x60, 10 yr, no sandbox): benthivores unfished 1.17 (peak 1.20 yr
+      6-8) / fished 0.38 (net -0.147 -> -0.060), whiting 0.93 / 1.05, planktivores 0.67 / 0.69 - the sandbox E
+      (319) within 0.05, the planktivores now flat.
+321.6 Use: checkpoints keep their shapes; the payoffs changed, so retrain from fix113 (--init-from) and watch the
+      long-run probe's benthivore and whiting J/B. Nothing committed.
+
+322 PLANKTIVORE M1 HARMONISED TO THE SMS CONVENTION (2026-11-29; user: "Ja, harmonisera till SMS med lekdoden kvar")
+322.1 natural_mortality 0.273 /yr (Ecopath M0, 209 / 243.3) -> 0.211 /yr (0.000144644 per tick), the convention of
+      the benthivores and whiting (SMS M0 + partial M2 of predators without a model pair, birds while seabirds
+      are muted, grey seal out), Norway pout's spawning death kept: herring 0.10 + birds 0.035 + squid / baleen
+      whales 0.01 = 0.145; pout 0.20 + spawning death 0.10 + birds 0.007 = 0.307; sprat 0.20 + birds 0.20 = 0.40;
+      blue whiting 0.20 (stock M); weights 0.554 / 0.35 / 0.021 / 0.075. Flat (no stage package on this group);
+      g unchanged (P-paid, loader checked: 0.0013634347). research_notes/"Vitlingens och planktivorernas
+      genomlysning" 8. Not committed.

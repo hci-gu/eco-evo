@@ -874,7 +874,14 @@
     # hake and spurdog: those are in benthivorous_fish and predatory_fish
     # now and act through their pairs (M2 ~0.66 /yr in all). Section 243.3:
     # 0.273 /yr (0.14-0.43) at 35 % pout.
-    natural_mortality: 0.000186986
+    # Section 322: harmonised to the SMS convention of the other staged groups (benthivores, whiting:
+    # SMS M0 + the partial M2 of predators without a model pair, grey seal out), keeping pout's spawning
+    # death: herring SMS M0 0.10 + birds 0.035 + squid / baleen whales 0.01 = 0.145; Norway pout 0.30
+    # (SMS 0.20 + spawning death, Sparholt et al. 2002) + birds 0.007 = 0.307; sprat SMS 0.20 + birds 0.20
+    # = 0.40; blue whiting 0.20 (stock M, not in SMS). Birds = SMS 2013-22 bird M2 at the group J/B 0.417
+    # (seabirds muted). Weighted (0.554 / 0.35 / 0.021 / 0.075): 0.211 /yr. Was 0.273 (Ecopath M0).
+    # research_notes/"Vitlingens och planktivorernas genomlysning" (Swedish letters) 5.
+    natural_mortality: 0.000144644
     max_intake_rate: 0.04
     spawn:
       mode: perlin
@@ -1124,7 +1131,14 @@
       # adults cod 0.3, haddock 0.1, flatfish 0.
       # research_notes/"Oppen population" (O-umlaut) summary.md.
       recruitment: [0, 0, 0, 0, 0, 0.2, 0.5, 0.5, 0.2, 0, 0, 0]
-      recruit_import: 0.183
+      # Section 321: the import on ONE scale. The 250 value divided SMS recruit tonnes x the
+      # survey share by the GOV-q1 box tonnes (two absolute scales; haddock's box tonnes are
+      # 2.2-3.2x the Q3 survey share x the SMS stock). Scale-free I/B = k (R/B)_SMS, k = box
+      # share of recruits / box share of biomass (q cancels within a species): haddock 2.43 x
+      # 0.129 = 0.314, cod 2.09 x 0.083 = 0.174; group (haddock 0.386, cod 0.314, flatfish none)
+      # 0.176 B/yr x 1.53 t/km2 = 0.269 (range 0.18-0.40 from the k ranges). Was 0.183.
+      # research_notes/"Bottenfiskens budgetslutning" (Swedish letters) 3.3.
+      recruit_import: 0.269
       # Section 270: bed-depth shape of the recruit import (equal-cell mean 1 on the depth
       # map; ones without one): NS-IBTS GOV 2000-25 in the box, haddock age 0 in Q3 (0.39 of
       # the import tonnes) and cod age 1 in Q1 (0.61), Walker q; 95 % year-bootstrap
@@ -1139,6 +1153,15 @@
         - {depth_m: 249.9, weight: 0.21}
         - {depth_m: 250.0, weight: 0.05}
       emigration: [1.1, 0.17]
+      # Section 321, the stage package (research_notes/"Stadieberoende tillvaxt", Swedish letters,
+      # design.md 5): stage growth (the growth ceiling g_A (kappa J + A), g unchanged at the
+      # start_share mean) and M1 per stage, REPLACING the flat natural_mortality as the loss.
+      # M1 = SMS M0 + SMS partial M2 (2013-22) of predators without a model pair: cod and gurnard
+      # on haddock and cod juveniles (within-group, unchecked by section 160), birds (seabirds
+      # muted); grey seal excluded (the box's pinniped predation is the harbour-seal pair).
+      # J 0.643 (haddock 0.47, cod 1.14 with grey seal), A 0.303. Was the flat 0.29.
+      stage_growth: true
+      natural_mortality: [0.643, 0.303]
       start_share: [0.155, 0.150, 0.147, 0.143, 0.139, 0.139, 0.148, 0.161, 
             0.169, 0.168, 0.163, 0.159]
       fishing_selectivity:
@@ -1524,6 +1547,12 @@
       recruit_import: 0.0545
       adult_import: 0.1175
       emigration: [0.2, 0.3]
+      # Section 321, the stage package (as the benthivores): stage growth and M1 per stage
+      # replacing the flat 0.25. SMS M0 0.20 + partial M2 of predators without a model pair:
+      # whiting cannibalism 0.32 and guillemot 0.08 on J; grey seal excluded. J 0.626, A 0.227.
+      # Without the stage M1 the stage growth let J pile up (J/B 0.34 vs field 0.165).
+      stage_growth: true
+      natural_mortality: [0.626, 0.227]
       start_share: [0.167, 0.159, 0.152, 0.145, 0.138, 0.139, 0.156, 0.181, 
             0.195, 0.193, 0.184, 0.175]
       fishing_selectivity:

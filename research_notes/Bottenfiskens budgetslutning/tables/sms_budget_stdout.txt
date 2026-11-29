@@ -1,0 +1,16 @@
+
+cod: stock J/B 0.193, mean B 109,898 t, recruits (age 1 Q1) 9,097 t/yr -> R/B 0.083; Q1 trend dlnB/dt -0.066
+  stage    M1     M2      F      Z      P    P-Z
+  J     0.200  1.526  0.043  1.768  2.503  +0.735
+  A     0.309  0.294  0.366  0.970  0.589  -0.381
+  all   0.288  0.532  0.304  1.124  0.960  -0.164
+  stock budget P - Z + R/B = -0.081 vs trend -0.066
+  at box J/B 0.15: M1 0.293 M2 0.479 F 0.318 Z 1.089 P 0.876 P-Z -0.213
+
+haddock: stock J/B 0.349, mean B 197,055 t, recruits (age 0 Q3) 25,410 t/yr -> R/B 0.129; Q1 trend dlnB/dt +0.152
+  stage    M1     M2      F      Z      P    P-Z
+  J     0.200  1.125  0.039  1.363  1.703  +0.339
+  A     0.200  0.203  0.277  0.680  0.406  -0.275
+  all   0.200  0.525  0.194  0.919  0.859  -0.060
+  stock budget P - Z + R/B = +0.069 vs trend +0.152
+  at box J/B 0.15: M1 0.200 M2 0.341 F 0.242 Z 0.783 P 0.600 P-Z -0.183

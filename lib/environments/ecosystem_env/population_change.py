@@ -279,7 +279,13 @@ def _apply_decision_maker_population_change(env, fg_id, fg):
     # ``--mortality_multiplier`` scales every FG's rate by the same
     # factor; 1.0 (the default) leaves this branch bit-identical.
     natural_mortality *= float(getattr(env, "mortality_multiplier", 1.0))
-    if natural_mortality > 0.0 and env.apply_natural_mortality:
+    column = (list(env.global_fg_order).index(fg_id)
+              if getattr(env, "_has_stages", False) else None)
+    if (column is not None and stages.has_stage_m1(env, column)
+            and getattr(fg, "juvenile", None) is not None):
+        # Section 321: M1 per stage replaces the flat M1 (stages.apply_stage_m1).
+        stages.apply_stage_m1(env, fg_id, fg, column)
+    elif natural_mortality > 0.0 and env.apply_natural_mortality:
         # Exposure-weighted M1 (section 139): per cell, by this tick's
         # hiding and light. None for every FG without it, which keeps
         # the scalar path below bit-identical.

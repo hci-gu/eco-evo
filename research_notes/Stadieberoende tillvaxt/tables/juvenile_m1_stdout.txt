@@ -1,0 +1,28 @@
+SMS 2023 2013-2022: stage M1 = SMS M0 + partial M2 of predators outside the model's pairs (/yr on the stage's B)
+
+benthivorous_fish  (model predators: H.porpoise, Hake, Saithe, Whiting)
+  member     stage  M0     M2_out  M2_in   M1 = M0 + M2_out   largest outside predators
+  Haddock    J     0.200  0.266   0.859   0.466            Cod 0.173, Grey.seal 0.036, Guillemot 0.032, G.gurnards 0.014
+  Haddock    A     0.200  0.129   0.075   0.329            Cod 0.076, Grey.seal 0.052
+  Cod        J     0.200  0.936   0.590   1.136            G.gurnards 0.348, Grey.seal 0.230, Cod 0.163, Gannet 0.120
+  Cod        A     0.309  0.156   0.139   0.465            Grey.seal 0.130, Cod 0.026
+  GROUP      J     0.200  0.566   0.738   0.766
+  GROUP      A     0.249  0.141   0.103   0.390
+
+whiting  (model predators: A.radiata, Cod, G.gurnards, H.porpoise, Hake, Saithe)
+  member     stage  M0     M2_out  M2_in   M1 = M0 + M2_out   largest outside predators
+  Whiting    J     0.200  0.446   1.233   0.646            Whiting 0.317, Guillemot 0.077, Grey.seal 0.020, Fulmar 0.018
+  Whiting    A     0.200  0.049   0.294   0.249            Whiting 0.027, Grey.seal 0.022
+  GROUP      J     0.200  0.446   1.233   0.646
+  GROUP      A     0.200  0.049   0.294   0.249
+
+planktivorous_fish  (model predators: A.radiata, Cod, G.gurnards, H.porpoise, Haddock, Hake, Mackerel, N.horse.mac, Saithe, W.horse.mac, Whiting)
+  member     stage  M0     M2_out  M2_in   M1 = M0 + M2_out   largest outside predators
+  Herring    J     0.100  0.071   0.451   0.171            Guillemot 0.055, Gannet 0.004, Fulmar 0.003, Puffin 0.002
+  Herring    A     0.100  0.010   0.159   0.110            Gannet 0.008, Grey.seal 0.001, Her.Gull 0.001, GBB.Gull 0.001
+  Nor.pout   J     0.200  0.023   1.891   0.223            Fulmar 0.007, Grey.seal 0.006, Her.Gull 0.005, GBB.Gull 0.004
+  Nor.pout   A     0.200  0.007   1.512   0.207            Grey.seal 0.007
+  Sprat      J     0.200  0.175   1.063   0.375            Guillemot 0.095, Razorbill 0.019, Fulmar 0.017, Gannet 0.013
+  Sprat      A     0.200  0.222   0.670   0.422            Guillemot 0.110, Gannet 0.038, Razorbill 0.028, Fulmar 0.018
+  GROUP      J     0.140  0.055   1.010   0.195
+  GROUP      A     0.140  0.014   0.683   0.154

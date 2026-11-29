@@ -68,6 +68,37 @@ the group's own growth:
   ``gain_exchange``) and in the tick's net exchange that the reward ledger
   takes out (``lib/runners/energy_ledger.py``), as a migration.
 
+Stage package (section 321; research_notes/"Stadieberoende tillvaxt"
+design.md, Swedish letters: a-umlaut). Two optional keys make the stage
+structure carry the field's stage rates on both sides:
+
+- ``stage_growth: true``: the growth ceiling of the material / income law,
+  B g (s - u) p, becomes g_A (kappa J + A) (s - u) p with
+  g_A = g / (1 + (kappa - 1) j_ref), j_ref the annual mean of
+  ``start_share`` (the J/B at which the group's ``somatic_production`` P
+  was read). Per cell: g -> g phi, phi = (1 + (kappa - 1) J/B) /
+  (1 + (kappa - 1) j_ref). phi is 1 at j_ref, so the derived g and the
+  growth budget are unchanged; the J share of the new tonnes is
+  ``growth_share``'s kappa J / (kappa J + A), the share this ceiling
+  implies. A growing group that ages grows less per tonne; a fished one
+  that rejuvenates, more (SMS g_J / g_A; flat P paid every J/B alike).
+- ``natural_mortality: [M1_J, M1_A]`` (/yr): the group's M1 per stage,
+  REPLACING the species' flat ``natural_mortality`` as the M1 loss. Per
+  tick J <- J (1 - M1_J dt), A <- A (1 - M1_A dt) (dt one tick of the
+  run's calendar), the reserve pro rata, booked as M1; it follows
+  ``--mortality`` and ``--mortality_multiplier`` as the flat M1 does.
+  Library: SMS M0 + the partial M2 of predators WITHOUT a pair in the
+  model (birds while seabirds are muted, within-group predation: section
+  160 leaves cannibalism unchecked), grey seal excluded (the box's
+  pinniped predation is the harbour-seal pair). It needs
+  ``somatic_production`` (the open population's g pays P; M1 is out of
+  g, so M1 is a pure loss) and refuses exposure-weighted M1 (section 139)
+  on the same group.
+
+Without stage mortality, stage growth lets J pile up above the field J/B
+(J grows x kappa faster but dies no faster): whiting ran away in the
+design's sandbox. The library sets the two together.
+
 With the daylight calendar rho and the start share follow the month and
 gamma is converted with the run's ticks per year; without it (test and
 MVP worlds) both are their annual means and the year has the library's
@@ -84,6 +115,8 @@ KEY = "juvenile_stage"
 PAIR_KEY = "stage_access"
 RECRUIT_DEPTH_KEY = "recruit_depth_table"
 ADULT_IMPORT_KEY = "adult_import"   # section 305: immigrants into A
+STAGE_M1_KEY = "natural_mortality"  # section 321: [M1_J, M1_A] per year
+STAGE_GROWTH_KEY = "stage_growth"   # section 321: growth ceiling g_A (kappa J + A)
 
 
 def settings(fg):
@@ -173,7 +206,45 @@ def settings(fg):
             emigration = []
         if len(emigration) != 2 or not all(math.isfinite(v) and v >= 0.0 for v in emigration):
             raise ValueError(f"'{gid}': {KEY}.emigration must be [e_J, e_A], each >= 0 (/yr)")
+    params = getattr(fg, "params", None) or {}
+    stage_m1 = block.get(STAGE_M1_KEY)
+    if stage_m1 in (None, "", []):
+        stage_m1 = None
+    else:
+        # Section 321: M1 per stage (/yr), replacing the flat M1 loss.
+        try:
+            stage_m1 = [float(v) for v in stage_m1]
+        except (TypeError, ValueError):
+            stage_m1 = []
+        if len(stage_m1) != 2 or not all(math.isfinite(v) and 0.0 <= v < 100.0 for v in stage_m1):
+            raise ValueError(f"'{gid}': {KEY}.{STAGE_M1_KEY} must be [M1_J, M1_A], each in [0, 100) (/yr)")
+        if params.get("somatic_production") in (None, ""):
+            raise ValueError(
+                f"'{gid}': {KEY}.{STAGE_M1_KEY} needs somatic_production (the open "
+                "population's g pays P, so M1 stays out of g)")
+        if any(params.get(k) not in (None, "", 0, 0.0)
+               for k in ("m1_visual_share", "m1_tactile_share")):
+            raise ValueError(
+                f"'{gid}': {KEY}.{STAGE_M1_KEY} and exposure-weighted M1 "
+                "(m1_visual_share / m1_tactile_share) cannot both be set")
+    stage_growth = block.get(STAGE_GROWTH_KEY, False)
+    if stage_growth in (None, ""):
+        stage_growth = False
+    if not isinstance(stage_growth, bool):
+        raise ValueError(f"'{gid}': {KEY}.{STAGE_GROWTH_KEY} must be true or false")
+    if stage_growth and all(params.get(k) in (None, "", 0, 0.0)
+                            for k in ("material_growth_share", "income_growth_kappa")):
+        raise ValueError(
+            f"'{gid}': {KEY}.{STAGE_GROWTH_KEY} needs material_growth_share or "
+            "income_growth_kappa (it scales their growth ceiling)")
+    if stage_growth and stage_m1 is None:
+        raise ValueError(
+            f"'{gid}': {KEY}.{STAGE_GROWTH_KEY} needs {KEY}.{STAGE_M1_KEY} "
+            "[M1_J, M1_A]: juveniles growing x kappa faster but dying no "
+            "faster pile up above the field J/B (section 321)")
     return {
+        "stage_m1": stage_m1,
+        "stage_growth": bool(stage_growth),
         "import": recruit_import,
         "adult_import": adult_import,
         "depth_table": depth_table,
@@ -255,6 +326,12 @@ def build_tables(env):
     env.stage_emig_keep = np.ones((2, env.N_all), dtype=env.dtype)
     env.stage_kappa = np.zeros(env.N_all, dtype=env.dtype)
     env.stage_keep = np.ones(env.N_all, dtype=env.dtype)
+    # Section 321: stage M1 per tick (rows J, A; used where stage_m1_mask)
+    # and the stage-growth flag with its reference J/B per column.
+    env.stage_m1_rate = np.zeros((2, env.N_all), dtype=np.float64)
+    env.stage_m1_mask = np.zeros(env.N_all, dtype=bool)
+    env.stage_growth_mask = np.zeros(env.N_all, dtype=bool)
+    env.stage_growth_ref = np.zeros(env.N_all, dtype=np.float64)
     env.juvenile_selectivity = {}
     found = {}
     for j, fid in enumerate(env.global_fg_order):
@@ -311,6 +388,12 @@ def build_tables(env):
             env.stage_rho[0, j] = float(spec["rho"].mean())
             env.stage_start[0, j] = float(spec["start"].mean())
         env.juvenile_selectivity[fid] = dict(spec["selectivity"])
+        if spec["stage_m1"] is not None:
+            env.stage_m1_mask[j] = True
+            env.stage_m1_rate[:, j] = np.asarray(spec["stage_m1"], dtype=np.float64) / per_year
+        if spec["stage_growth"]:
+            env.stage_growth_mask[j] = True
+            env.stage_growth_ref[j] = float(np.mean(env.stage_start[:, j]))
         if (spec["import"] is not None or spec["emigration"] is not None
                 or spec["adult_import"] is not None):
             _open_population_tables(env, j, spec, per_year, months if calendar else None,
@@ -438,6 +521,61 @@ def growth_share(env, j, biomass, juvenile):
     total = weight_j + adult
     return np.where(total > 0.0, weight_j / np.where(total > 0.0, total, np.float32(1.0)),
                     np.float32(0.0)).astype(env.dtype)
+
+
+def has_stage_m1(env, j):
+    """True when column ``j`` carries a stage M1 (section 321)."""
+    mask = getattr(env, "stage_m1_mask", None)
+    return mask is not None and bool(mask[j])
+
+
+def stage_m1_keep(env, j):
+    """``(keep_J, keep_A)`` per tick of column ``j``'s stage M1, with
+    ``--mortality_multiplier``; (1, 1) under ``--mortality off``."""
+    if not getattr(env, "apply_natural_mortality", True):
+        return 1.0, 1.0
+    scale = float(getattr(env, "mortality_multiplier", 1.0))
+    rj, ra = (float(v) * scale for v in env.stage_m1_rate[:, j])
+    return max(0.0, 1.0 - rj), max(0.0, 1.0 - ra)
+
+
+def apply_stage_m1(env, fg_id, fg, j):
+    """Section 321: one tick of column ``j``'s stage M1 on ``fg`` (CPU):
+    J at keep_J, A at keep_A, the reserve pro rata, booked as M1 (and in the
+    M1 regeneration record). Nothing under ``--mortality off``."""
+    if not getattr(env, "apply_natural_mortality", True):
+        return
+    from lib.environments.ecosystem_env import regeneration
+    keep_j, keep_a = stage_m1_keep(env, j)
+    start = fg.biomass
+    b = fg.biomass.astype(np.float64)
+    juv = np.clip(fg.juvenile.astype(np.float64), 0.0, b)
+    new_b = juv * keep_j + (b - juv) * keep_a
+    ratio = np.where(b > 0.0, new_b / np.where(b > 0.0, b, 1.0), 1.0)
+    fg.energy_reserve = (fg.energy_reserve * ratio).astype(env.dtype, copy=False)
+    fg.biomass = new_b.astype(env.dtype, copy=False)
+    fg.juvenile = (juv * keep_j).astype(env.dtype, copy=False)
+    clamp(fg, env.dtype)
+    regeneration.record_m1(env, fg_id, start, fg.biomass)
+    losses = getattr(env, "loss_natural", None)
+    if losses is not None:
+        # The direct product, not a difference of two float32 sums.
+        losses[fg_id] = float(losses.get(fg_id, 0.0)) + float((b - new_b).sum())
+
+
+def growth_factor(env, j, biomass, juvenile):
+    """Section 321: phi = (1 + (kappa - 1) J/B) / (1 + (kappa - 1) j_ref)
+    per cell for a ``stage_growth`` column, else 1 (an empty cell: 1)."""
+    mask = getattr(env, "stage_growth_mask", None)
+    if mask is None or not mask[j]:
+        return np.float32(1.0)
+    kappa = float(env.stage_kappa[j])
+    ref = float(env.stage_growth_ref[j])
+    b = np.asarray(biomass, dtype=np.float64)
+    jb = np.where(b > 0.0, np.clip(np.asarray(juvenile, dtype=np.float64), 0.0, None)
+                  / np.where(b > 0.0, b, 1.0), ref)
+    jb = np.minimum(jb, 1.0)
+    return ((1.0 + (kappa - 1.0) * jb) / (1.0 + (kappa - 1.0) * ref)).astype(env.dtype)
 
 
 def clamp(fg, dtype):

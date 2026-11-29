@@ -1,0 +1,14 @@
+
+haddock: k = s_R/s_B 2.43 (1.53-3.74); available I/B = k R/B 0.314 (0.197-0.482)
+  central E  E_J 1.20 E_A 0.10: needed I/B 0.504, implied J/B 0.27, covers 62%
+  low E      E_J 0.80 E_A 0.00: needed I/B 0.313, implied J/B 0.21, covers 100%
+  high E     E_J 1.70 E_A 0.20: needed I/B 0.755, implied J/B 0.32, covers 42%
+  no E       E_J 0.00 E_A 0.00: needed I/B 0.144, implied J/B 0.21, covers 218%
+  closing E_J at central k and E_A: 0.49
+
+cod: k = s_R/s_B 2.09 (1.61-2.67); available I/B = k R/B 0.174 (0.134-0.222)
+  central E  E_J 0.00 E_A 0.30: needed I/B 0.114, implied J/B 0.40, covers 152%
+  low E      E_J 0.00 E_A 0.10: needed I/B 0.091, implied J/B 0.32, covers 190%
+  high E     E_J 0.00 E_A 0.50: needed I/B 0.132, implied J/B 0.46, covers 132%
+  no E       E_J 0.00 E_A 0.00: needed I/B 0.078, implied J/B 0.27, covers 224%
+  closing E_J at central k and E_A: 0.15

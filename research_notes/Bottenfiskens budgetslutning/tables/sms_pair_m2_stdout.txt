@@ -1,0 +1,26 @@
+SMS 2013-22 partial M2 on the prey's whole biomass: stock level, and scaled to the box predator:prey ratio
+
+prey whiting
+  Whiting   <- Cod       (benthivorous_fish ) stock 0.0664  box/stock ratio x3.21  box 0.2136
+  Whiting   <- Haddock   (benthivorous_fish ) stock 0.0000  box/stock ratio x2.20  box 0.0000
+  Whiting   <- Saithe    (predatory_fish    ) stock 0.0929  box/stock ratio x1.20  box 0.1110
+  Whiting   <- Mackerel  (mackerel          ) stock 0.0000  box/stock ratio x0.10  box 0.0000
+  GROUP (member-weighted, box): benthivorous_fish 0.2136, predatory_fish 0.1110, mackerel 0.0000
+
+prey planktivorous_fish
+  Herring   <- Cod       (benthivorous_fish ) stock 0.0226  box/stock ratio x3.63  box 0.0821
+  Herring   <- Haddock   (benthivorous_fish ) stock 0.0000  box/stock ratio x2.49  box 0.0000
+  Herring   <- Saithe    (predatory_fish    ) stock 0.0992  box/stock ratio x1.35  box 0.1339
+  Herring   <- Whiting   (whiting           ) stock 0.0296  box/stock ratio x1.13  box 0.0334
+  Herring   <- Mackerel  (mackerel          ) stock 0.0082  box/stock ratio x0.11  box 0.0009
+  Nor.pout  <- Cod       (benthivorous_fish ) stock 0.0564  box/stock ratio x0.88  box 0.0494
+  Nor.pout  <- Haddock   (benthivorous_fish ) stock 0.0489  box/stock ratio x0.60  box 0.0294
+  Nor.pout  <- Saithe    (predatory_fish    ) stock 0.4743  box/stock ratio x0.33  box 0.1544
+  Nor.pout  <- Whiting   (whiting           ) stock 0.3875  box/stock ratio x0.27  box 0.1055
+  Nor.pout  <- Mackerel  (mackerel          ) stock 0.0665  box/stock ratio x0.03  box 0.0017
+  Sprat     <- Cod       (benthivorous_fish ) stock 0.0284  box/stock ratio x28.49  box 0.8102
+  Sprat     <- Haddock   (benthivorous_fish ) stock 0.0000  box/stock ratio x19.53  box 0.0000
+  Sprat     <- Saithe    (predatory_fish    ) stock 0.0000  box/stock ratio x10.59  box 0.0000
+  Sprat     <- Whiting   (whiting           ) stock 0.3674  box/stock ratio x8.86  box 3.2557
+  Sprat     <- Mackerel  (mackerel          ) stock 0.4877  box/stock ratio x0.85  box 0.4133
+  GROUP (member-weighted, box): benthivorous_fish 0.0974, predatory_fish 0.1386, whiting 0.1339, mackerel 0.0106

@@ -344,7 +344,7 @@ def apply_energy_costs(env, actions):
         stationary_biomass, stationary_reserve = income_growth(
             env, biomass, reserve, temp_gains,
             rest_cost + eat_cost + move_cost,
-            stationary_biomass, stationary_reserve)
+            stationary_biomass, stationary_reserve, juvenile=juvenile)
         if juvenile is not None:
             # New tonnes go to J in the share w_J of the cell's start state.
             stationary_juvenile = stationary_juvenile + _juvenile_growth(
@@ -410,7 +410,7 @@ def _juvenile_growth(env, biomass, juvenile, new_tonnes):
 
 
 def income_growth(env, biomass, reserve, gains, cost, stationary_biomass,
-                  stationary_reserve):
+                  stationary_reserve, juvenile=None):
     """Growth of a DM that grows only while it is fed (sections 184, 244).
 
     Per cell, with I the assimilated intake (``gains``, net of SDA), C the
@@ -458,6 +458,15 @@ def income_growth(env, biomass, reserve, gains, cost, stationary_biomass,
         ec, getattr(env, "dm_growth_cost",
                     np.zeros(env.N_dm, dtype=env.dtype))[:, None, None],
         fill, max_reserve).astype(env.dtype, copy=False)
+    if juvenile is not None and getattr(env, "stage_growth_mask", None) is not None \
+            and env.stage_growth_mask.any():
+        # Section 321: stage growth, g -> g phi(J/B) per cell
+        # (stages.growth_factor; 1 for every other DM).
+        growth = np.broadcast_to(growth, biomass.shape).astype(env.dtype, copy=True)
+        for i in range(env.N_dm):
+            column = int(env.dm_index_in_all[i])
+            if env.stage_growth_mask[column]:
+                growth[i] = growth[i] * stages.growth_factor(env, column, biomass[i], juvenile[i])
     ceiling = biomass * growth * np.maximum(fill - maintenance,
                                             np.float32(0.0)) * price
     if getattr(env, "_has_set_point", False):
