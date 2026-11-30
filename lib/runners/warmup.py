@@ -204,12 +204,29 @@ def rebase_calendar(env):
     ``tick_count``, jumps once here."""
     period = getattr(env, "light_period", None)
     if period:
-        env.light_start = (int(getattr(env, "light_start", 0)) + int(env.tick_count)) % int(period)
+        ran = int(env.tick_count)
+        env.light_start = (int(getattr(env, "light_start", 0)) + ran) % int(period)
+        # The viewer (month, day-length frame, the plot's date band) reads
+        # the calendar from the FGs' ``params['daylight']``: each FG has its
+        # own copy, and the env's is another. They move with light_start,
+        # or the recorded rollout was labelled the warm-up's length early.
+        for cfg_owner in [env] + [fg.params for fg in env.fgs.values()
+                                  if isinstance(getattr(fg, "params", None), dict)]:
+            cfg = (getattr(cfg_owner, "daylight", None) if cfg_owner is env
+                   else cfg_owner.get("daylight"))
+            if not isinstance(cfg, dict):
+                continue
+            moved = dict(cfg)
+            moved["start_tick"] = (int(cfg.get("start_tick", 0)) + ran) % int(period)
+            if cfg_owner is env:
+                env.daylight = moved
+            else:
+                cfg_owner["daylight"] = moved
     env.tick_count = 0
 
 
 def settle(env, ticks, seed=None, policies=None, obs=None, engine="cpu", device="auto",
-           progress=None, pump=None):
+           progress=None, pump=None, live=False):
     """The training warm-up for a probe or inference world (section 274).
 
     Runs ``ticks`` ticks with ``policies`` (default the env's own) and the
@@ -230,6 +247,11 @@ def settle(env, ticks, seed=None, policies=None, obs=None, engine="cpu", device=
     stops the warm-up early (the world is then finished as if the warm-up
     had been that long); the return value is False in that case, True
     otherwise.
+
+    ``live=True`` keeps ``env`` the world reached at every pump, so the pump
+    can show it (``viewer_pump(..., env=)``): the CPU warm-up always does;
+    the tensor engine then runs one tick per block and copies the world back
+    after each. The world reached is the same either way.
     """
     ticks = int(ticks or 0)
     if ticks <= 0:
@@ -240,7 +262,8 @@ def settle(env, ticks, seed=None, policies=None, obs=None, engine="cpu", device=
         mean, var = obs if obs is not None else (getattr(env, "obs_mean", None),
                                                  getattr(env, "obs_var", None))
         completed = warm_up(env, ticks, policies if policies is not None else env.policies,
-                            mean, var, device=device, progress=progress, pump=pump)
+                            mean, var, device=device, progress=progress, pump=pump,
+                            live=live)
         _finish_warmup(env, snapshot)
         rebase_calendar(env)
         _reset_books(env)
@@ -268,16 +291,28 @@ def settle(env, ticks, seed=None, policies=None, obs=None, engine="cpu", device=
     return completed
 
 
-def viewer_pump(viz, stop=None):
+def viewer_pump(viz, stop=None, env=None, baseline=None):
     """A ``pump`` for :func:`settle` that keeps a live viewer answering.
 
     The warm-up runs on the viewer's thread, so without it the window
     stopped answering (the OS marked it "not responding") until the
     warm-up was done. Each call drains the viewer's events
     (``viz.pump_events``, frame-capped repaint) and shows the warm-up's
-    progress as the status row's ``warmup`` entry, changed only when the
-    whole percent moves so the CPU warm-up pays for at most ~100 repaints.
-    The entry is removed with :func:`clear_viewer_pump`.
+    progress as the status row's ``warmup`` entry, {"done", "ticks"} (and
+    ``baseline`` = (k, n) for inference.py's k-th of n random-baseline
+    worlds), changed only when the whole
+    percent or the whole day moves so the CPU warm-up pays for at most a
+    few hundred repaints. The entry is removed with
+    :func:`clear_viewer_pump`.
+
+    ``env`` (inference.py's recorded world, run with ``settle(...,
+    live=True)``) also shows the warm-up in the heatmaps: each pump whose
+    ``done`` moved pushes the world as a warm-up frame,
+    ``viz.update_biomass(env.fgs, tick=done - ticks, warmup=ticks)`` (the
+    scored rollout's tick 0 is the warm-up's end, so its ticks count up to
+    it), and the frames keep to the viewer's speed slider
+    (``viz.pace_rollout``) as the rollout's ticks do. The caller pushes the
+    start field itself with ``pump(0, ticks)`` before the warm-up.
 
     ``stop()`` (optional) is asked after each pump: True stops the
     warm-up early (inference.py: the window was closed or a control that
@@ -288,14 +323,29 @@ def viewer_pump(viz, stop=None):
     if viz is None:
         return None
     shown = [None]
+    shown_tick = [None]
+    per_day = ticks_per_day(getattr(viz, "tick_hours", None))
 
     def pump(done, ticks):
-        percent = int(100 * int(done) // max(1, int(ticks)))
-        if percent != shown[0]:
-            shown[0] = percent
+        done, ticks = int(done), int(ticks)
+        if env is not None and done != shown_tick[0]:
+            shown_tick[0] = done
+            update = getattr(viz, "update_biomass", None)
+            if update is not None:
+                update(env.fgs, tick=done - ticks, warmup=ticks)
+            pace = getattr(viz, "pace_rollout", None)
+            if pace is not None:
+                pace()
+        percent = int(100 * done // max(1, ticks))
+        day = int(done // per_day)
+        if (percent, day) != shown[0]:
+            shown[0] = (percent, day)
             update = getattr(viz, "update_status", None)
             if update is not None:
-                update(warmup=percent)
+                entry = {"done": done, "ticks": ticks}
+                if baseline is not None:
+                    entry["baseline"] = tuple(baseline)
+                update(warmup=entry)
         viz.pump_events()
         return not (stop is not None and stop())
 

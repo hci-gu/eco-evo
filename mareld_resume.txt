@@ -28686,3 +28686,36 @@ remain open exactly as described in 71.9 / 71.11.
       last tick's cost opened, so intake is flat wherever the night potential exceeds it; and the 6-h tick is
       half light at 00-06 in June. The night ratios cannot be tested while the fish are satiated.
 325.9 Open: the user's choice among A / B1 / B2 / C. fix114 still needs --init-from (323, 324). Nothing applied.
+
+326 Warm-up in the inference viewer (2026-11-30, user: "the warm-up sequence visible in the heatmaps and its
+      progress in the status row").
+326.1 Before: inference.py --visual pumped the viewer during the warm-up (297) and showed "warm-up = N %", but
+      the heatmaps stayed on the previous rollout (empty, B0 0, on the first one) until tick 0.
+326.2 Now the recorded world's warm-up is played in the heatmaps: warmup.viewer_pump(viz, stop, env=) pushes
+      the world each tick as a warm-up frame, viz.update_biomass(fgs, tick=done - ticks, warmup=ticks), and
+      keeps to the speed slider (pace_rollout), as the rollout's ticks do. The tick and time count up to 0
+      (the scored rollout's start; "-0 y 29 d"), the month and day length are read at the world's own clock,
+      the start field (done 0, pushed by inference.py's settle wrapper with pump(0, ticks)) sets the colour
+      reference, the frames never enter the film, and the heatmaps show them live even while a film was being
+      replayed (LiveVisualizer._warming; _film_locked = recording or warming locks the playback bar as a
+      recording does). The status row shows "warm-up = 30/60 d (51 %)"; a random-baseline world's warm-up
+      (not shown in the maps) is "baseline k/n warm-up = N %". The training viewer's probe pumps without a
+      world: status only, as before.
+326.3 Tensor engine: settle(..., live=True) -> gpu.inference.warm_up(live=True) runs one tick per block and
+      copies the world back (mirror_state, which waits for the tick) before pumping with the new done; the
+      50 ms event polls of 277 are skipped there (they held a first version to ~17 ticks/s, ~14 s). The
+      progress line then prints each tenth. The world reached equals the blocked run (test, rtol 1e-6).
+      Timed fix116, 60x60, 60 days = 240 ticks, from "Running" to the end of the warm-up: gpu headless 2.2 s
+      (unchanged path), gpu --visual 5.3 s; cpu --visual 40 s (38 s before the change: the CPU tick dominates).
+      The pause button holds the warm-up (pump_events), and the speed slider paces it. Rolling heatmap norm is
+      each frame's own maximum, so the unsettled start field never colours the film; the fixed reference is
+      re-taken at the rollout's tick 0. Seen on DISPLAY :1: frames count up to tick 0, month and day length
+      continuous over the hand-over, "baseline k/8 warm-up" with --rnd_baseline solo. Not seen interactively:
+      a re-run after scrubbing the film (covered by the viewer test). The plot tabs keep the previous
+      rollout's curves until tick 0.
+326.4 Bug found on the way: warmup.rebase_calendar moved env.light_start only, while the viewer (month,
+      day-length frame, the inference plot's date band) reads params['daylight']['start_tick'] on the FGs, so
+      every rollout after a warm-up was labelled the warm-up's length early (60 days with fix116). It now moves
+      each FG's daylight start and env.daylight with it (each a fresh dict per env).
+326.5 Tests: tests/test_warmup_viewer_pump.py (frames count up to 0, settled world bit-identical with frames on
+      the CPU engine, tensor live = blocked, baseline label, calendar regression, viewer frame / film lock).

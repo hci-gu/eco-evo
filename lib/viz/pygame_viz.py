@@ -1273,6 +1273,10 @@ class LiveVisualizer:
         # kallas flyttas listan över till ``_current_rollout`` och knapparna
         # blinkar tills användaren klickar (eller en ny film tar över).
         self._recording = False
+        # A warm-up's frames are on screen (update_biomass(..., warmup=)):
+        # the heatmaps show them live, as during a recording, and the film
+        # of the previous rollout is locked until the new one starts.
+        self._warming = False
         # ``capture=False`` (inference --no-capture): rollouts are never
         # recorded, so no film exists and the playback bar stays disabled.
         self._capture = bool(capture)
@@ -1381,19 +1385,36 @@ class LiveVisualizer:
         fgs: Mapping[str, object],
         tick: int,
         extra: Optional[Mapping[str, object]] = None,
+        warmup: Optional[int] = None,
     ) -> None:
         """Record latest per-FG biomass arrays.
 
         ``fgs`` maps fg_id -> object with a ``.biomass`` ndarray attribute
         (matches the FG objects used in :mod:`lib.environments.ecosystem`).
         Also accepts raw ndarrays for testing.
+
+        ``warmup`` (the warm-up's length in ticks) marks a frame of the
+        warm-up before an inference rollout (``warmup.viewer_pump`` with a
+        world): ``tick`` counts up to 0, the scored rollout's start, and
+        the calendar is read ``warmup`` ticks later (the world's clock still
+        counts from its own start until ``warmup.rebase_calendar``). The
+        start field (``tick == -warmup``) sets the colour reference, the
+        frame is never recorded into the film, and the heatmaps show it even
+        while a film is replayed. A call without ``warmup`` ends that view.
         """
         if not self.enabled:
             return
         try:
-            new_rollout = (int(tick) == 0)
+            if warmup is not None:
+                new_rollout = (int(tick) + int(warmup) == 0)
+                self._warming = True
+                clock = int(tick) + int(warmup)
+            else:
+                new_rollout = (int(tick) == 0)
+                self._warming = False
+                clock = int(tick)
             self._tick = int(tick)
-            self._calendar = self._calendar_from(fgs, self._tick)
+            self._calendar = self._calendar_from(fgs, clock)
             for fid in self.fg_ids:
                 if fid not in fgs:
                     continue
@@ -1450,7 +1471,7 @@ class LiveVisualizer:
             # Capture tas EFTER att all state uppdaterats men FÖRE
             # _maybe_render så snapshotten reflekterar samma frame som
             # live-renderingen visar.
-            if self._recording:
+            if self._recording and not self._warming:
                 try:
                     if self._capture_calls % self._capture_stride == 0:
                         self._pending_rollout.append(self._capture_frame())
@@ -1759,6 +1780,12 @@ class LiveVisualizer:
             self._dirty = True
         except Exception as e:
             self._log_once(f"update_action_fracs failed: {e!r}")
+
+    @property
+    def _film_locked(self) -> bool:
+        """The heatmaps show the live world and the playback bar is locked:
+        a rollout is being recorded, or a warm-up is on screen."""
+        return bool(self._recording or getattr(self, "_warming", False))
 
     def update_status(self, **kw) -> None:
         """Set status-row entries; a None value removes that entry."""
@@ -2125,6 +2152,7 @@ class LiveVisualizer:
         # Without capture the resets below still run; only the frame
         # recording is skipped.
         self._recording = self._capture
+        self._warming = False
         self._pending_rollout = []
         self._capture_stride = 1
         self._capture_calls = 0
@@ -2481,7 +2509,7 @@ class LiveVisualizer:
             # direkt så användaren ser framgång även mellan ARS-steg.
             if (self._playback_mode == "playing"
                     and self._current_rollout
-                    and not self._recording):
+                    and not self._film_locked):
                 now = time.monotonic()
                 dt = max(1.0 / 60.0, 1.0 / max(1.0, self._playback_fps))
                 if (now - self._playback_last_advance) >= dt:
@@ -2497,7 +2525,7 @@ class LiveVisualizer:
             # Blinkning: rendera om ungefär 4 Hz medan blinkningen är
             # aktiv så användaren faktiskt ser knapparna pulsa.
             if (self._playback_blink_until > time.monotonic()
-                    and not self._recording):
+                    and not self._film_locked):
                 if (time.monotonic() - self._last_frame_ts) > 0.25:
                     self._last_frame_ts = 0.0
                     self._render_full()
@@ -2599,7 +2627,7 @@ class LiveVisualizer:
                         self._dragging_speed = False
                 if (self._playback_mode == "playing"
                         and self._current_rollout
-                        and not self._recording):
+                        and not self._film_locked):
                     now = time.monotonic()
                     dt = max(1.0 / 60.0, 1.0 / max(1.0, self._playback_fps))
                     if (now - self._playback_last_advance) >= dt:
@@ -2755,7 +2783,7 @@ class LiveVisualizer:
                 # att inference-rollouten är klar.
                 if (self._playback_mode == "playing"
                         and self._current_rollout
-                        and not self._recording):
+                        and not self._film_locked):
                     now = time.monotonic()
                     dt = max(1.0 / 60.0, 1.0 / max(1.0, self._playback_fps))
                     if (now - self._playback_last_advance) >= dt:
@@ -3411,7 +3439,7 @@ class LiveVisualizer:
                 return
         # Playback-knappar. ``toggle_train_pause`` är alltid aktiv;
         # övriga är gråade/inaktiva under pågående probe / utan film.
-        disabled = self._recording or not self._current_rollout
+        disabled = self._film_locked or not self._current_rollout
         # Scrub-slider (timeline): klick + ev. drag-start. Endast aktiv
         # när film finns och recording inte pågår.
         if self._hit_playback_slider(pos) and not disabled:
@@ -3828,7 +3856,7 @@ class LiveVisualizer:
         if self._playback_track_rect is None:
             return None
         n = len(self._current_rollout)
-        if n == 0 or self._recording:
+        if n == 0 or self._film_locked:
             return None
         rx, _ry, rw, _rh = self._playback_track_rect
         # Trackens "riktiga" bredd är rw - 4 (vi padda hit-rect 2 px på var sida).
@@ -3905,7 +3933,7 @@ class LiveVisualizer:
         self._dirty = False
         screen = self._screen
         screen.fill((18, 18, 22))
-        replaying = (not self._recording
+        replaying = (not self._film_locked
                      and self._playback_mode != "live"
                      and self._current_rollout
                      and 0 <= self._playback_idx < len(self._current_rollout))
@@ -4019,7 +4047,7 @@ class LiveVisualizer:
         pg.draw.line(self._screen, (50, 50, 60),
                      (x, y), (x + w, y), 1)
 
-        disabled = self._recording or not self._current_rollout
+        disabled = self._film_locked or not self._current_rollout
         # Blink-effekt på hela rad när ny rollout precis blivit klar och
         # användaren ännu inte interagerat. Toggle 2 Hz. In any playback
         # mode: a viewer that has scrubbed is paused on the new film's
@@ -4175,7 +4203,7 @@ class LiveVisualizer:
             pg.draw.rect(self._screen, border_col,
                          (track_x, track_y, track_w, track_h), 1)
             # Filled del (progress) + handle, om vi har en film.
-            if n > 0 and not self._recording:
+            if n > 0 and not self._film_locked:
                 if self._playback_mode == "live":
                     idx_for_pos = n - 1
                 else:
@@ -4207,9 +4235,12 @@ class LiveVisualizer:
         resolution, and a day that ticks over early reads as wrong.
         """
         total_hours = int(self._tick) * int(self.tick_hours)
-        days = total_hours // HOURS_PER_DAY
+        # A warm-up frame counts up to the rollout's tick 0: the time
+        # before it, with a minus sign.
+        sign = "-" if total_hours < 0 else ""
+        days = abs(total_hours) // HOURS_PER_DAY
         years, rest_days = divmod(days, DAYS_PER_YEAR)
-        return self._t("{years} y {days} d", years=years, days=rest_days)
+        return sign + self._t("{years} y {days} d", years=years, days=rest_days)
 
     def _draw_speed_row(self, x: int, row_y: int, track_x: int,
                         track_w: int) -> None:
@@ -4248,6 +4279,26 @@ class LiveVisualizer:
         pg.draw.circle(self._screen, (40, 40, 50), (hx, ty + th // 2), 6, 1)
         self._speed_track_rect = (track_x - 2, ty - 6, track_w + 4, th + 12)
 
+    def _warmup_status(self, entry) -> str:
+        """The status row's warm-up entry (lib/runners/warmup.py,
+        viewer_pump): days run of the warm-up's days and the percent, or
+        for a random-baseline world (``baseline`` = (k, n)) which one and
+        the percent. The recorded world's warm-up is also in the heatmaps,
+        with the time counting up to 0; a baseline world's is not shown."""
+        if not isinstance(entry, Mapping):
+            return self._t("warm-up = {percent} %", percent=entry)
+        done, ticks = int(entry.get("done", 0)), max(1, int(entry.get("ticks", 1)))
+        percent = 100 * done // ticks
+        baseline = entry.get("baseline")
+        if baseline:
+            return self._t("baseline {k}/{n} warm-up = {percent} %",
+                           k=baseline[0], n=baseline[1], percent=percent)
+        hours = int(self.tick_hours)
+        total = ticks * hours / HOURS_PER_DAY
+        return self._t("warm-up = {done}/{total} d ({percent} %)",
+                       done=(done * hours) // HOURS_PER_DAY,
+                       total=f"{total:g}", percent=percent)
+
     def _draw_status_bar(self) -> None:
         pg = self._pg
         x, y, w, h = self._status_rect
@@ -4272,11 +4323,7 @@ class LiveVisualizer:
                 else:
                     parts.append(f"{k} = {v}")
         if "warmup" in self._status:
-            # A warm-up running on this thread (lib/runners/warmup.py,
-            # viewer_pump): the maps stay on the previous rollout until it
-            # is done, and this says why.
-            parts.append(self._t("warm-up = {percent} %",
-                                 percent=self._status["warmup"]))
+            parts.append(self._warmup_status(self._status["warmup"]))
         if calendar:
             parts.append(self._t("daylight = {hours} h",
                                  hours=f"{calendar['day_length_h']:.1f}"))

@@ -173,7 +173,7 @@ def mirror_state(model, runner, envs, staged=None):
 
 
 def warm_up(env, ticks, policies, obs_mean, obs_var, device="auto", progress=None,
-            block=24, pump=None):
+            block=24, pump=None, live=False):
     """Section 277: run the warm-up of ``env``'s world on the tensor engine.
 
     ``ticks`` ticks with the frozen ``policies`` and observation statistics,
@@ -187,19 +187,34 @@ def warm_up(env, ticks, policies, obs_mean, obs_var, device="auto", progress=Non
     window on this thread keeps answering; an explicit False stops after
     that block and the world reached so far is copied back (``tick_count``
     = the ticks run). Returns True when every tick ran.
+
+    ``live=True`` (a viewer showing the warm-up in its heatmaps): one tick
+    per block, the world copied back into ``env`` after each (which waits
+    for it) and ``pump`` called with the new ``done`` only, so the pump can
+    show it;
+    ``progress`` then reports each tenth only. The world reached is the
+    same as with blocks.
     """
     ticks = int(ticks)
     model, runner = build_runner(env, policies, obs_mean, obs_var, None, device=device)
     completed = True
+    every = max(1, ticks // 10)
     try:
         done = 0
         while done < ticks:
-            n = min(int(block), ticks - done)
+            n = 1 if live else min(int(block), ticks - done)
             runner.run(n)
-            if pump is not None and not _pump_until_done(runner, pump, done, ticks):
+            # Live: one tick, waited for by the copy back (no 50 ms polls,
+            # which held the warm-up to ~20 ticks/s).
+            if (pump is not None and not live
+                    and not _pump_until_done(runner, pump, done, ticks)):
                 completed = False
             done += n
-            if progress is not None:
+            if live:
+                mirror_state(model, runner, [env])
+                if pump is not None and completed and pump(done, ticks) is False:
+                    completed = False
+            if progress is not None and (not live or done % every == 0 or done == ticks):
                 progress(done, ticks)
             if not completed:
                 break

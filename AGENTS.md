@@ -901,7 +901,9 @@ start day + warm-up as in training; fix101's porpoises then kept 0.95-0.99
 at day 20 instead of 0.48-0.54; since section 277 inference.py warms up on
 its `--engine`, the tensor engine with gpu (`warmup.settle(engine=...)`,
 `lib/gpu/inference.warm_up`; 60 days at 60x60 ~4 s instead of ~24 s),
-with a progress line),
+with a progress line; with `--visual` the recorded world's warm-up plays
+in the heatmaps, the time counting up to tick 0 at the speed slider's pace,
+and the status row shows its days, section 326),
 `--depleted-patches SHARE` (train_gpu.py, default 0.5: that share of the
 training worlds starts with depleted benthic patches, 5-30 % of the cells
 at 1-32 % of their biomass - a refuge group loses accessible tonnes - so

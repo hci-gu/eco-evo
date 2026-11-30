@@ -1570,14 +1570,21 @@ def main():
         print(f"\r    warm-up {done}/{total} ticks ({100 * done // total} %)",
               end="\n" if done >= total else "", flush=True)
 
-    def settle(e, ticks, seed=None, policies=None, obs=None, quiet=False, viz=None):
+    def settle(e, ticks, seed=None, policies=None, obs=None, quiet=False, viz=None,
+               show=False, baseline=None):
         """Section 277: the warm-up on the run's --engine (the tensor
         engine is ~10x faster at 60 x 60), with a progress line. With the
         viewer its events are pumped meanwhile (the window had stopped
         answering for the whole warm-up), and the warm-up stops early once
         the window is closed or a control that restarts the rollout was
         released: the rollout then stops at its first tick and the loop
-        below starts over. Returns False when it stopped early."""
+        below starts over. Returns False when it stopped early.
+
+        ``show`` (the recorded world) plays the warm-up in the heatmaps,
+        from the start field, the time counting up to the rollout's tick 0
+        and at the speed slider's pace; the status row shows its days.
+        ``baseline`` = (k, n) names a random-baseline world in the status
+        row instead (its warm-up is not shown)."""
         from lib.runners.warmup import clear_viewer_pump, viewer_pump
 
         def stale():
@@ -1587,12 +1594,16 @@ def main():
             # Already stale (a baseline world after the main one stopped):
             # the rollout stops at its first tick anyway.
             return False
-        pump = viewer_pump(viz, stop=stale)
+        live = bool(show and viz is not None and getattr(viz, "enabled", False) and ticks)
+        pump = viewer_pump(viz, stop=stale, env=e if live else None, baseline=baseline)
         try:
+            if live and pump(0, ticks) is False:
+                # Stale at the start field: finish as a warm-up of 0 ticks.
+                return False
             return _settle(e, ticks, seed=seed, policies=policies, obs=obs,
                            engine=args.engine, device=args.cuda_device,
                            progress=None if (quiet or not verbose) else _warm_progress,
-                           pump=pump)
+                           pump=pump, live=live)
         finally:
             if viz is not None:
                 clear_viewer_pump(viz)
@@ -1760,8 +1771,9 @@ def main():
                           + ", ".join(f"{k}={v:.2f}x" for k, v in
                                        impact_scales.items()))
 
-            def _baseline_env():
-                """A fresh world with ``env``'s spawn, b0 and spawn overrides."""
+            def _baseline_env(k=1, n=1):
+                """A fresh world with ``env``'s spawn, b0 and spawn overrides
+                (the k-th of n baseline worlds, for the status row)."""
                 e = build_env(args.project, args.grid, seed=args.seed,
                     tick_hours=args.tick_length,
                               verbose=False,
@@ -1778,20 +1790,22 @@ def main():
                 # The same warm-up as the trained world (same seed, the
                 # trained policies), then its random DMs take over.
                 settle(e, warm_ticks, seed=args.seed, policies=policies, obs=(mean, var),
-                       quiet=True, viz=viz)
+                       quiet=True, viz=viz, baseline=(k, n))
                 return e
 
             # Section 274: settle the world (overrides and impact scales
             # already applied, so the re-anchoring honours the b0 sliders);
             # the recorded rollout starts from the settled state.
-            settle(env, warm_ticks, seed=args.seed, policies=policies, obs=(mean, var), viz=viz)
+            settle(env, warm_ticks, seed=args.seed, policies=policies, obs=(mean, var), viz=viz,
+                   show=True)
 
             rnd_env = None
             rnd_solo_envs = None
             if args.rnd_baseline == "all":
                 rnd_env = _baseline_env()
             elif args.rnd_baseline == "solo":
-                rnd_solo_envs = {fid: _baseline_env() for fid in env.dm_ids}
+                rnd_solo_envs = {fid: _baseline_env(k + 1, len(env.dm_ids))
+                                 for k, fid in enumerate(env.dm_ids)}
 
             # Rollout-längd: använd slider-värdet om det är satt, annars
             # CLI-default. Slidern kan ändras efter rolloutens slut, vilket
