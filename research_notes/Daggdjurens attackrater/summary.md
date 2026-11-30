@@ -77,7 +77,7 @@ derives every mammal pair the way the fish pairs were derived, then asks two que
 | vertical transit; longest routine dive; wanted bottom time | 1.0-1.6 m/s; 150 / 220 / 330 s; 40 / 70 / 100 s | 95 % of dives < 127 s, max 270 s; bottom-feeding dives 74-78 s in 11 m water (Rojano-Donate 2024) [F]. Skagerrak maximum dives 132-152 m: Teilmann et al. 2007 (J Cetacean Res Manage 9:201, no DOI) and van Beest et al. 2018 (Mar Biol 165:95), both via "Tumlarens byten" [S]. Transit speed [J]. Together these give a bed reach of ~143 m (central). |
 | share of foraging dives to the bed (where reachable) | day 0.1 / 0.4 / 0.6; night 0 / 0.1 / 0.3 | Feeding = 37 % pelagic + 25 % bottom (Rojano-Donate 2024) [F]. "Primarily pelagic dives at night" (Wisniewska 2016) [F]. |
 | buzz rates | day 48 /h, night 142 /h (median 100 /h, ~2400 /d; 75 % at night); 0-550 /h | Rojano-Donate 2024 [F]; Wisniewska et al. 2016 [F]; Wisniewska et al. 2018, doi 10.1098/rspb.2017.2314 [F, PMC full text: 0-550 /h, buzz-positive minutes ~50 %, most after dusk]. |
-| prey | 3-10 cm, ~2 g (17 MJ/d ingested over ~2000 prey) | Wisniewska 2016; Rojano-Donate 2024 [F]. Shallow Danish waters (mean 13-23 m). Box stomachs: herring ~26 cm (Börjesson et al. 2003 via "Tumlarens byten") [S]. |
+| prey | 3-10 cm, ~2 g (17 MJ/d ingested over ~2000 prey; the 2 g is back-calculated from the FMR-based 17 MJ/d, not measured - note of 2026-11-30) | Wisniewska 2016; Rojano-Donate 2024 [F; mass D]. Shallow Danish waters (mean 13-23 m). Box stomachs: herring ~26 cm (Börjesson et al. 2003 via "Tumlarens byten") [S]. |
 | stomach and passage | 1.9 kg; 140 min | Wisniewska 2016, citing older sources [S]. |
 | field ration | 7-10 % BM/d | Rojano-Donate 2024 (17 MJ/d at 4.2 kJ/g for 40 kg) [F]. Kastelein captive 4-9.5 % (no DOI; via the library comment) [S]. |
 
@@ -297,12 +297,25 @@ on the log scale for positive quantities, linear for shares.
 
 **5. Cross-checks of the cross-sections (order of magnitude only; prey density at the tag sites is
 unmeasured) [D].**
-- Porpoise: 100 buzzes/h at ~1.2 m/s and 0.69 submerged is one buzz per ~30 m of path. With the 452 m2
-  cross-section that needs ~2-5 t/km2 of 2 g fish in 13-23 m water: plausible for Danish coastal waters.
-  The cross-section is therefore not grossly overstated.
+- Porpoise (CORRECTED 2026-11-30, research_notes/"Mättnad året runt" tags_vs_model.md): 100 buzzes/h at
+  ~1.2 m/s and 0.69 submerged is one buzz per ~30 m of path. With the 452 m2 cross-section, one prey per
+  swept 13 500 m3 needs only ~1000-1700 fish per km2 of 13-23 m water [D] - a NUMBER, independent of the
+  prey mass. In mass: ~0.3-17 kg/km2 at 0.3-10 g (the tags' prey: "maximum body lengths of 3-10 cm" from
+  tail-beat echo modulation, 30 echograms each of 4 animals, Wisniewska 2016 [F]; W ~ 0.01 L^3 [J]), and
+  even at ~150 g (stomach prey up to 25 cm, box herring ~26 cm [S]) only ~0.15-0.26 t/km2; but 100
+  buzzes/h belong to the small prey (a porpoise on 150-g herring needs only ~5 per hour). The original line said "~2-5 t/km2 of 2 g
+  fish" and concluded "the cross-section is not grossly overstated"; both are withdrawn. The value was
+  kg/km2, not t/km2 (a factor 1000), and the 2 g is not measured: it is back-calculated from the FMR (17
+  MJ/d / ~2000 prey / 4.2 kJ/g; see the prey row of section 3). What the check now says: if the small
+  fish at the tag sites stood at t/km2, the chain's search volume would meet ~10^2-10^3 times more prey
+  than the porpoises attacked. Either they attack a small share of what they detect, or the cross-section
+  (cone 6-45 deg [J], open point 2) or the encounter realisation is far smaller, or the prey stood that
+  sparse; without the prey density at the tag sites it cannot be told apart.
 - Seal: Bowen's flounders were met once per ~95 s of search (~95 m). With a 0.5 m swath that implies
-  ~0.02 flounder/m2, ~4 t/km2 at 200 g: plausible. Vance's 68 m per attempt would need ~1-2 t/km2 of 5 g
-  fish under a 2 m swath, also plausible.
+  ~0.02 flounder/m2, ~4 t/km2 at 200 g: plausible. Vance's 68 m per attempt under a 2 m swath needs
+  ~7 400 prey per km2, ~0.04 t/km2 at 5 g [J] (CORRECTED 2026-11-30: the original "~1-2 t/km2" was a
+  factor ~30-50 too high). If the prey stood much denser than that, the seal question is the porpoise
+  one: attacks on a small share of what is met, or a smaller effective swath.
 
 ## 8. Proposal (not applied; user decision)
 

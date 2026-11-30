@@ -630,8 +630,8 @@ def _feeding_cost(env):
 
     Exactly what ``movement.apply_energy_costs`` charges the eating
     fraction: resting metabolism (with this tick's Q10 multiplier) times
-    ``feeding_cost`` times the impact cost factor of the cell. Same
-    units as :func:`_intake_payoff`.
+    ``feeding_cost`` times the impact cost factor of the cell, plus the
+    time ashore of section 324. Same units as :func:`_intake_payoff`.
     """
     from lib.environments.ecosystem_env import impacts, interactions
 
@@ -639,9 +639,12 @@ def _feeding_cost(env):
     temperature = interactions.metabolism_temperature(env)
     if temperature is not None:
         resting = resting * temperature
-    return ((resting * env.dm_cost_eat)[:, None, None]
-            * impacts.impact_energy_cost_factor(env)).astype(
-                env.dtype, copy=False)
+    out = ((resting * env.dm_cost_eat)[:, None, None]
+           * impacts.impact_energy_cost_factor(env))
+    if getattr(env, "_has_ashore", False):
+        # Section 324: the time ashore, outside the impacts' factor.
+        out = out + (resting * env.dm_ashore)[:, None, None]
+    return out.astype(env.dtype, copy=False)
 
 
 def _greedy_actions(env, hide=False, flee=False, stay=False):

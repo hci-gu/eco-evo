@@ -81,7 +81,8 @@ def _pred_costs(i, fg_id):
     several arcs.
     """
     rm = float(env.dm_resting_metabolism[i])
-    c_eat = float(env.dm_cost_eat[i])
+    # Section 324: the eat cost of an at-sea tonne includes its time ashore.
+    c_eat = float(env.dm_cost_eat[i]) + float(getattr(env, "dm_ashore", [0.0] * (i + 1))[i])
     params = env.fgs[fg_id].params
     u_x = float(params.get('maintenance_level', 0.0) or 0.0)
     return rm, c_eat, u_x

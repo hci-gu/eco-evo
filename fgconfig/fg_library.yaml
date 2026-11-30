@@ -1928,6 +1928,15 @@
     # after a meal 45-52 (Paterson et al. 2021). Was 45. No metabolism_q10:
     # thermoneutral in 6-17 C water (Olesiuk 1993).
     resting_metabolism: 50.0
+    # Section 324 (lib/world/haul_out.py): the box tonnes are seals AT SEA (the
+    # colony kernel's x 0.8); each also pays the rest cost of its animals' time
+    # ashore, rest x h/(1 - h) = +0.25 x rest per tick. h 0.2 = the annual 24-h
+    # share hauled out (0.795 at sea, range 0.71-0.87; tags, research_notes/
+    # "Daggdjurens saknade kostnader" (a-umlaut) seals_at_sea.md). The
+    # whole-day requirement 0.30 MJ/kg/d (Olesiuk re-summed; Harkonen &
+    # Heide-Jorgensen) minus ~5 % production leaves an at-sea rate of ~0.306 =
+    # the eat cost, so feeding_cost stays.
+    ashore_share: 0.2
     movement_speed: 1.0
     # Eat = field metabolic rate incl. the heat increment of feeding
     # (10-17 % of gross intake, ~15 h; Markussen 1994), above move =
@@ -1978,8 +1987,9 @@
       amplitude_max: 1.0
     # Section 323: field time to death ~33 d: fasting pinnipeds lose ~1.5 %/d
     # (Steller sea lions 9-14 d fasts; grey seal mothers ~2 %/d) to Chossat's
-    # ~50 % loss (25-50 d); the model's T95 at the active cost from fill 0.7.
-    starve_rate: 0.33
+    # ~50 % loss (25-50 d); the model's T95 at the active cost from fill 0.7
+    # (section 324: incl. the time ashore, 87.5 MJ/t/tick; was 0.33 at 75).
+    starve_rate: 0.31
     # Section 270: a resting seal in the water does not vanish from every sense (0 ruled out); rest
     # cuts the vertical overlap with bed prey; observation only (nobody eats seals).
     # research_notes/"Sal och tumlare golv"

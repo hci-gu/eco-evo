@@ -34,9 +34,10 @@ ft = importlib.util.module_from_spec(_spec)
 with contextlib.redirect_stdout(io.StringIO()):
     _spec.loader.exec_module(ft)
 
-G = {  # ME (s. 46), lipid part (pre-46 ME), RM, feeding_cost, starve_rate before 323, field T95 (d), bracket
+G = {  # ME (s. 46), lipid part (pre-46 ME), RM, feeding_cost (+ the section 324 time-ashore
+       # multiplier, seals 0.2 / 0.8 = 0.25), starve_rate before 323, field T95 (d), bracket
     'porpoises': (2800.0, 2550.0, 60.0, 1.5, 0.5, 15.0, (10.0, 20.0)),
-    'seals': (5200.0, 4675.0, 50.0, 1.5, 0.03, 33.0, (25.0, 50.0)),
+    'seals': (5200.0, 4675.0, 50.0, 1.5 + 0.25, 0.03, 33.0, (25.0, 50.0)),
 }
 
 

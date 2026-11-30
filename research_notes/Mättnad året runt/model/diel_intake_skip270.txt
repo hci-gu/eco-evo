@@ -1,0 +1,36 @@
+diel_intake: /tmp/claude-1001/-home-simon-eco-evo/46b01de9-eb03-4dcf-a5c5-98215bc35c22/scratchpad/fix114ck 60x60 seed 123; 20 d from day of year 78 (warm-up 60 d + 270 d); dark = sun < -0.833 deg at 58.15 N; night share of time 0.464; library None
+
+== planktivorous_fish  (intake t/t per tick, mean 0.00262)
+  prey                     diet share  night share of intake  night/day rate
+  ALL                       1.000       0.336                   0.534
+  zooplankton               0.726       0.240                   0.300
+  krill                     0.274       0.590                   1.796
+
+== benthivorous_fish  (intake t/t per tick, mean 0.00441)
+  prey                     diet share  night share of intake  night/day rate
+  ALL                       1.000       0.508                   1.225
+  benthic_infauna           0.729       0.521                   1.296
+  mobile_epifauna           0.177       0.511                   1.241
+  norway_lobster            0.064       0.524                   1.317
+  krill                     0.022       0.136                   0.110
+
+== whiting  (intake t/t per tick, mean 0.00227)
+  prey                     diet share  night share of intake  night/day rate
+  ALL                       1.000       0.454                   0.955
+  krill                     0.633       0.472                   1.035
+  mobile_epifauna           0.199       0.473                   1.043
+  planktivorous_fish        0.118       0.348                   0.570
+  zooplankton               0.038       0.417                   0.800
+
+== predatory_fish  (intake t/t per tick, mean 0.00184)
+  prey                     diet share  night share of intake  night/day rate
+  ALL                       1.000       0.402                   0.747
+  planktivorous_fish        0.472       0.490                   1.128
+  krill                     0.453       0.294                   0.423
+  whiting                   0.052       0.503                   1.195
+
+== mackerel  (intake t/t per tick, mean 0.00470)
+  prey                     diet share  night share of intake  night/day rate
+  ALL                       1.000       0.406                   0.761
+  krill                     0.557       0.438                   0.887
+  zooplankton               0.430       0.367                   0.627

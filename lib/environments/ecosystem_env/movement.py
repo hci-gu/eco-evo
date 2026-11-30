@@ -290,10 +290,18 @@ def apply_energy_costs(env, actions):
     cost_rest = env.dm_cost_rest[:, None, None]
     cost_eat = env.dm_cost_eat[:, None, None]
     cost_move = env.dm_cost_move[:, None, None]
+    # Section 324 (lib/world/haul_out.py): the at-sea tonnes also pay the
+    # rest cost of their animals' time ashore, per unit of biomass on every
+    # action share; temperature-scaled, outside the impacts' cost factor.
+    ashore = None
+    if getattr(env, "_has_ashore", False):
+        ashore = resting_metabolism * env.dm_ashore[:, None, None]
 
     rest_biomass = biomass * actions.rest
     rest_cost = (biomass * actions.rest * resting_metabolism * cost_rest
                  * cost_factor)
+    if ashore is not None:
+        rest_cost = rest_cost + biomass * actions.rest * ashore
     rest_reserve = np.maximum(
         0,
         reserve * actions.rest
@@ -303,6 +311,8 @@ def apply_energy_costs(env, actions):
     eat_fraction = actions.eat.sum(axis=1)
     eat_cost = (
         biomass * eat_fraction * resting_metabolism * cost_eat * cost_factor)
+    if ashore is not None:
+        eat_cost = eat_cost + biomass * eat_fraction * ashore
     eat_reserve = np.maximum(
         0,
         reserve * eat_fraction - eat_cost,
@@ -320,6 +330,8 @@ def apply_energy_costs(env, actions):
         cost_move = tau * cost_move + (np.float32(1.0) - tau) * cost_eat
     move_cost = (
         biomass * move_fraction * resting_metabolism * cost_move * cost_factor)
+    if ashore is not None:
+        move_cost = move_cost + biomass * move_fraction * ashore
     move_reserve_pool = np.maximum(
         0,
         reserve * move_fraction - move_cost,

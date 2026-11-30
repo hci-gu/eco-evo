@@ -206,7 +206,7 @@ from typing import Dict, Iterable, Optional
 from lib.world.energy_balance import (appetite_form, growth_cost,
                                      intake_ceiling, net_assimilation,
                                      prey_energy, sda_fraction, tonne_price)
-from lib.world import set_point, spawning
+from lib.world import haul_out, set_point, spawning
 from lib.world.tick_time import LIBRARY_TICK_HOURS
 
 TICKS_PER_YEAR = 365.0 * 24.0 / LIBRARY_TICK_HOURS
@@ -688,8 +688,14 @@ def _ideal_gate(budget, prey_id, spec, species_defs, interactions,
     except ValueError as error:      # the FG editor, mid-keystroke
         budget.error = str(error)
         return
+    try:
+        # Section 324: the at-sea tonne also pays its animals' time ashore.
+        ashore = haul_out.cost_multiplier(spec, prey_id)
+    except ValueError as error:      # the FG editor, mid-keystroke
+        budget.error = str(error)
+        return
     cost = (_as_float(spec.get("resting_metabolism"))
-            * _as_float(spec.get("feeding_cost"), 3.0))
+            * (_as_float(spec.get("feeding_cost"), 3.0) + ashore))
     defs = dict(species_defs or {})
     defs[prey_id] = spec
     intake, best = ideal_intake(prey_id, defs, interactions, active_predators)

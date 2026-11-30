@@ -1,0 +1,42 @@
+
+mammal_rate: /tmp/claude-1001/-home-simon-eco-evo/46b01de9-eb03-4dcf-a5c5-98215bc35c22/scratchpad/fix114ck 60x60 seed 123 days 20 after warm-up 60 d + 180 d; library None; light_start 1411
+
+== planktivorous_fish: RM 8.0 MJ/t/tick (temperature-scaled base), feeding x1.65, ashore +0.00 x RM
+ q(tick of day)   eat T   pot/foraging tick   ceiling   pot/ceil   room cut   pot x T / eat cost   fill
+  0              0.889       22.6               69.5    0.325     0.587       1.52               0.859
+  1              0.899       26.4               69.0    0.382     0.567       1.80               0.859
+  2              0.899       26.3               69.0    0.381     0.569       1.79               0.859
+  3              0.889       22.6               69.5    0.326     0.516       1.52               0.859
+  all            0.894       24.5               69.2    0.354     0.561       1.66
+
+== benthivorous_fish: RM 3.3 MJ/t/tick (temperature-scaled base), feeding x1.02, ashore +0.00 x RM
+ q(tick of day)   eat T   pot/foraging tick   ceiling   pot/ceil   room cut   pot x T / eat cost   fill
+  0              0.788       14.9               13.9    1.077     0.300       3.46               0.995
+  1              0.915       13.6               14.4    0.948     0.327       3.67               0.995
+  2              0.917       13.6               14.4    0.948     0.332       3.67               0.995
+  3              0.790       14.9               13.9    1.075     0.293       3.46               0.995
+  all            0.852       14.2               14.1    1.006     0.314       3.57
+
+== whiting: RM 3.9 MJ/t/tick (temperature-scaled base), feeding x1.50, ashore +0.00 x RM
+ q(tick of day)   eat T   pot/foraging tick   ceiling   pot/ceil   room cut   pot x T / eat cost   fill
+  0              0.923       15.1               25.1    0.600     0.397       2.39               0.990
+  1              0.949       16.0               25.5    0.629     0.425       2.62               0.990
+  2              0.949       16.0               25.5    0.629     0.430       2.62               0.990
+  3              0.923       15.1               25.1    0.600     0.399       2.40               0.990
+  all            0.936       15.5               25.3    0.615     0.413       2.51
+
+== predatory_fish: RM 3.3 MJ/t/tick (temperature-scaled base), feeding x2.14, ashore +0.00 x RM
+ q(tick of day)   eat T   pot/foraging tick   ceiling   pot/ceil   room cut   pot x T / eat cost   fill
+  0              0.490       16.5               25.7    0.642     0.153       1.15               0.993
+  1              0.416       41.5               25.5    1.626     0.373       2.45               0.994
+  2              0.421       41.1               25.5    1.610     0.457       2.46               0.994
+  3              0.498       16.3               25.7    0.632     0.169       1.15               0.993
+  all            0.456       27.8               25.6    1.083     0.334       1.80
+
+== mackerel: RM 4.6 MJ/t/tick (temperature-scaled base), feeding x1.02, ashore +0.00 x RM
+ q(tick of day)   eat T   pot/foraging tick   ceiling   pot/ceil   room cut   pot x T / eat cost   fill
+  0              0.170      118.7               52.7    2.253     0.770       4.32               0.999
+  1              0.096      271.1               53.1    5.104     0.822       5.56               0.999
+  2              0.095      273.7               53.1    5.153     0.822       5.56               0.999
+  3              0.170      119.0               52.7    2.259     0.770       4.33               0.999
+  all            0.133      173.6               52.8    3.286     0.799       4.94

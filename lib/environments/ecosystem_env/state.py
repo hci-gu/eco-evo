@@ -4,7 +4,7 @@ from typing import Dict, List, Optional
 import numpy as np
 import torch
 
-from lib.world import nutrients, set_point, spawning, temperature
+from lib.world import haul_out, nutrients, set_point, spawning, temperature
 from lib.world.depth_observation import SLOTS as DEPTH_SLOTS
 from lib.world.growth_budget import growth_law, income_growth
 from lib.environments.ecosystem_env import (
@@ -248,6 +248,13 @@ def build_static_caches(env):
         [env.fgs[fid].resting_metabolism for fid in env.dm_ids],
         dtype=env.dtype,
     )
+    # Section 324 (lib/world/haul_out.py): the rest cost of the time ashore,
+    # as a multiple of resting_metabolism, paid by every tonne at sea.
+    env.dm_ashore = np.array(
+        [haul_out.cost_multiplier(env.fgs[fid].params, fid) for fid in env.dm_ids],
+        dtype=env.dtype,
+    )
+    env._has_ashore = bool(np.any(env.dm_ashore > 0.0))
     env.dm_visibility_floor = np.array(
         [float(getattr(env.fgs[fid], "visibility_floor", 0.0))
          for fid in env.dm_ids],

@@ -544,6 +544,17 @@ FIELD_HELP = {
         "Natural Mortality and the checked Predation Mortality pairs. "
         "Edit those instead."
     ),
+    "ashore_share": (
+        "Time Ashore (share of the 24-h day the animals spend hauled out, 0-0.99).\n\n"
+        "For a group whose box biomass is the animals AT SEA (harbour seals: the "
+        "colony counts x 0.8 at sea). The animals also spend energy while ashore, "
+        "and that energy can only be eaten at sea, so every tonne in the box pays, "
+        "each tick and on top of its action cost, Resting Metabolism x Resting "
+        "Cost x h / (1 - h): +0.25 x rest at h 0.2. Energy only: the tonne still "
+        "forages the whole tick. Follows the water temperature, not the impacts' "
+        "energy factor. Not with Income or Material growth (section 324). "
+        "0 / empty = off."
+    ),
     "starve_rate": (
         "Starve Rate (fraction of biomass per tick).\n\n"
         "Catabolism when the reserve fill s is below the Maintenance "

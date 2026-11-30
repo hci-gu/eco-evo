@@ -1,0 +1,18 @@
+
+mammal_rate: /tmp/claude-1001/-home-simon-eco-evo/46b01de9-eb03-4dcf-a5c5-98215bc35c22/scratchpad/fix114ck 60x60 seed 123 days 20 after warm-up 60 d + 0 d; library None; light_start 691
+
+== porpoises: RM 60.0 MJ/t/tick (temperature-scaled base), feeding x1.50, ashore +0.00 x RM
+ q(tick of day)   eat T   pot/foraging tick   ceiling   pot/ceil   room cut   pot x T / eat cost   fill
+  0              0.967      287.1              280.0    1.025     0.671       3.08               0.967
+  1              0.968      286.7              280.0    1.024     0.671       3.08               0.967
+  2              0.966      287.5              279.8    1.028     0.671       3.09               0.967
+  3              0.967      287.3              280.2    1.025     0.671       3.09               0.967
+  all            0.967      287.1              280.0    1.025     0.671       3.09
+
+== seals: RM 50.0 MJ/t/tick (temperature-scaled base), feeding x1.50, ashore +0.25 x RM
+ q(tick of day)   eat T   pot/foraging tick   ceiling   pot/ceil   room cut   pot x T / eat cost   fill
+  0              0.910      194.2              220.7    0.880     0.494       2.02               0.978
+  1              0.936      190.2              222.5    0.855     0.494       2.03               0.978
+  2              0.926      192.5              223.5    0.861     0.497       2.04               0.979
+  3              0.908      196.0              220.1    0.890     0.495       2.03               0.978
+  all            0.920      193.2              221.7    0.871     0.495       2.03

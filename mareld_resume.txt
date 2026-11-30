@@ -28528,9 +28528,22 @@ remain open exactly as described in 71.9 / 71.11.
       groups). Under the gate: porpoises 3.22 fished / 3.80 unfished, fill fixed at 0.82 against s* 0.776, gross
       0.233 /yr against the 0.20 g pays (r_max 0.10 + M1 0.10), no starvation; seals 2.03 / 2.45 at fill 0.79 = s*
       0.794, starvation 0.01-0.05, fished slowing to +0.03 by year 10 as the benthivores fell to 0.38. Neither has a
-      K (seals lost theirs in 232.3, porpoises never had one) and their food never binds. Field: North Sea porpoises
-      flat 1994-2022, Skagerrak harbour seals at 0.82 of K and levelling (199.3). The 17 three-year long-run probes
-      of fix114 had the same rates at every update (policy-independent).
+      K (seals lost theirs in 232.3, porpoises never had one) and their food never binds. The 17 three-year
+      long-run probes of fix114 had the same rates at every update (policy-independent).
+      Field (research_notes/"Barformaga for sal och tumlare", Swedish letters; CORRECTED after the user's question,
+      the first reading said "porpoises flat since 1994, seals levelling"):
+      - Kattegat-Skagerrak harbour seals are not flat. The PDV epizootics of 1988 and 2002 each killed about half,
+        and an influenza outbreak followed in 2014. After 1988 the stock grew 10.2-13.6 %/yr, near r_max 0.11.
+        Counts peaked in 2016-17 (Skagerrak 4,767; Kattegat-Skagerrak 14,189) and have DECLINED since, about
+        3.3 %/yr; the Skagerrak 2023 count of 3,710 is 0.82 of Carroll et al. 2025's fitted K. Carroll's likely
+        cause is food limitation (fewer births), with haul-out competition and possibly hunting.
+      - Porpoises: the box belongs to the North Sea AU, from the northern Kattegat on. Only its TOTAL is flat
+        (289k 1994, 355k 2005, 345k 2016, 339k 2022; +0.51 %/yr, n.s.). Within it, densities moved by factors of
+        several (north-west to south 1994-2016). The Skagerrak/Kattegat block went from 1.08 /km2 in 2016 to ~0.66
+        in 2022, inside each other's CIs. The declining Belt Sea AU (south of 56.95 N in the Kattegat) is not the
+        box's population.
+      Reading: both point to a regulation outside the box's own food. The seals show r_max growth at low density
+      and a turn near K; the porpoises' box density follows the distribution of a far larger population.
 323.2 Rule 240 probe (library copy, appetite reserve_room on both, u 0.5 and the old starve_rates): fill 0.97 /
       0.98 every year, 5-day range 0.97-0.99 (no seasonal low: food never limits); porpoises 2.03 / 2.39, seals
       2.37 / 2.57. The gate's overshoot is gone; the growth is ~r_max without a bound.
@@ -28560,3 +28573,116 @@ remain open exactly as described in 71.9 / 71.11.
 323.6 Use: observation shapes unchanged, payoffs changed (appetite, starvation line): fix114 continues with
       --init-from after a restart. A running train_gpu's long-run probe reloads the library at each probe while its
       training worlds keep the library they started with. Nothing committed.
+
+324 THE MAMMALS' MISSING COSTS; THE SEALS' TIME ASHORE (2026-11-29; user: "Utred vilka kostnader daggdjuren
+    saknar", "starta salutredningen", "Bygg tiden pa land for salarna")
+324.1 Investigation (research_notes/"Daggdjurens saknade kostnader" (a-umlaut): summary.md, engine_audit.md,
+      porpoises.md, seals.md, seals_at_sea.md; papers/ 18 MB of Unpaywall PDFs). The eat cost is the measured
+      wild FMR, so a missing cost is what the measured animals did not pay.
+      - Porpoises: tissue synthesis (20-25 MJ/kg vs ec 8.5), calf metabolism, milk loss, heat of gestation and
+        lactating females' foraging come to ~2-6 % of the annual bill (+30-40 % per lactating female, Jun-Oct).
+        The wild lean season is mostly an insulation cycle (thinning from Mar-Apr, also captive).
+      - Seals: lactation, moult, male breeding and gestation come to ~3-5 % (concentrated Jun-Sep). The time
+        ashore weighs more.
+      - Margin (budget_gate): porpoises' main pair saturates at ~1/190 of the box's planktivores, ceiling 2.3x
+        the cost; seals' benthivore pair is 2.6x above the needed density, ceiling 3.6x. So no plausible cost
+        makes food binding for porpoises; for seals it can once the benthivores halve.
+324.2 Seals at sea (seals_at_sea.md): requirement reconciled to 0.30 MJ/kg/d ME (0.25-0.41). Olesiuk re-summed
+      with today's ~20 % of the day ashore and a stationary age structure (54.7 kg) gives 0.27-0.33; Harkonen &
+      Heide-Jorgensen's ~20 MJ per seal per day over 55 kg gives 0.31-0.33 (their 0.41 is a 41.8 kg population).
+      Share at sea 0.795 (0.71-0.87): the kernel's x0.8 holds, so a box tonne is seals at sea. The box's seals are
+      mostly juveniles and winter visitors (Anholt tags: yearlings ~25 km out, adults ~9 km; all ages ~37 km in
+      winter, ~10 km in summer). The requirement holds ~5 % production that the model pays separately, so the
+      at-sea metabolic rate is ~0.306 = the eat cost; the extra per at-sea tonne is the ashore rest, 0.05.
+324.3 BUILT: species key ashore_share h (lib/world/haul_out.py). A box tonne pays, on every action share and per
+      tick, resting_metabolism x resting_cost x h/(1 - h); temperature-scaled (CPU after the Q10 multiplier,
+      GPU before the impacts' factor), outside the impacts' energy factor (the animals are on land). Energy only:
+      the tonne forages the whole tick. CPU movement.apply_energy_costs (env.dm_ashore, _has_ashore from
+      state.py), GPU TensorEcosystem.movement (ashore_on, ashore); growth_budget's ideal cost; budget_gate's
+      eat cost; refusals: [0, 1), DM only, not with income_growth_kappa / material_growth_share. Tick-length
+      safe (dimensionless; multiplies the rescaled RM). FG editor: "Time Ashore" field, help text,
+      OPTIONAL_ZERO_KEYS and GROWTH_BUDGET_KEYS. A scalar, not monthly: the box biomass is the population x the
+      annual 0.8, so a monthly h on a fixed biomass would change the population it stands for.
+      Library: seals ashore_share 0.2 (+0.25 x rest = 12.5 MJ/t/tick, eat 75 -> 87.5); feeding_cost unchanged
+      (324.2). Seal starve_rate 0.33 -> 0.31 (T95 33 d at the new active cost 87.5; model/mammal_fasting.py of
+      "Svaltgrans och startreserv"). Derived g unchanged (s* = 1). Per at-sea tonne the total is ~0.35 MJ/kg/d,
+      x1.17 the old cost (not the x1.25 first quoted: that counted the ~5 % production twice).
+324.4 Effect (frozen fix114, 60x60, seed 123, 10 yr, mammal_books.py now with each DM's ration and the M2 it
+      causes; fished / unfished): seals 2.36 / 2.62 (2.52 / 2.66 without), fill 0.97-0.98, starvation
+      0.01-0.04; ration 21-25 t/t/yr; seal M2 on benthivores 0.05 -> 0.13 fished (0.05 -> 0.10 unfished) by year
+      10 as seals grow and benthivores fall to 0.36. Porpoise M2 on planktivores 0.11 -> 0.28 / 0.35 by year 10.
+      budget_gate: the seals' benthivore pair needs 0.44 t/cell visible against 0.88 (2.0x). The margin stays
+      ~2x, so the time ashore does not bound the seals.
+324.5 Checks: tests/test_haul_out.py (9: refusals, no key = nothing set, the one-tick cost on every action
+      share, CPU == GPU with and without an impact energy factor, the growth budget's ideal cost, the library);
+      tests/test_start_fill.py (seal starve_rate 0.31); lib/diagnostics/viability.py's _feeding_cost now adds the
+      time ashore (its test pins it to the tick's charge); full pytest 2202 passed + that test (fixed, its file
+      and test_haul_out.py rerun: 64 passed), 12 skipped; train.py 1-generation smoke
+      (seals) OK; budget_gate runs (the seals' planktivore and whiting pairs alone now "unreachable", the
+      predator verdict "any diet").
+324.6 Use: observation shapes unchanged, payoffs changed: continue fix114 with --init-from. Open: monthly 24-h
+      haul-out shares (Galatius et al. 2026, Mar Mamm Sci, full text not obtained); who uses the box; the
+      porpoise ceiling (14 % BM/d vs field 9.5 %) and a day/night term on their pairs; tissue synthesis cost c for
+      the mammals (~1-2 %). No K (user). Committed with 325.
+
+325 YEAR-ROUND SATIATION: DESIGN BASIS; TAG, SLEEP AND NIGHT REVIEWS (2026-11-29/30; user: "Varfor ar alla
+    djurgrupper mattade i modellen aret runt? Det ar inte rimligt!", "ta fram underlaget", "Gor genomgangen av
+    sandardata for tumlare och sal", "lat en agent leta efter somn- och vilotid", "jamfor nattandelen med
+    maginnehallet"). Review only: library, engine and tests unchanged. research_notes/"Mattnad aret runt"
+    (a-umlaut, a-ring): summary.md (1-6), plateaus.md, tags.md, tags_vs_model.md, sleep.md, diel_feeding.md,
+    model/ (make_scaled_libraries.py, mammal_rate.py, diel_intake.py and their outputs); papers/ not committed.
+325.1 Gap (frozen fix114, 60x60, seed 123, fished, mean reserve fill against the start_fill tables): planktivores
+      0.75-0.99 (field 0.20 Apr -> 0.96 Aug), benthivores 0.92-0.99 flat (0.33 -> 0.81), whiting 0.94-0.98
+      (0.30 -> 0.73), mackerel 0.60 -> 1.00 (0.13 -> 1.00), mammals 0.97-0.98 flat. Cause, common to all: the
+      potential intake exceeds the need every month (fish 1.4-4.8x field Q/B, 1.1-2.1x in the poorest month,
+      budget_gate 298; mammals' ceiling 2.3-3.6x cost, prey 2-190x the density needed), and the reserve room
+      refills in weeks (field 3-6 months).
+325.2 Ruled out or too small: sub-km patchiness (293; I first named it the lead candidate, wrongly), adult time
+      budgets (290), missing costs (290; mammals 2-6 %, 324), a general per-prey plateau (one datum, Rindorf &
+      Gislason 2005), lower a (296). The field's generic limit is ACQUISITION (prey met catchable, Dempster
+      2011); the lean seasons have group-specific causes (herring light / photoperiod appetite, mackerel autumn
+      stop, gadoid spawning appetite, seal moult and haul-out, porpoises none known).
+325.3 Sensitivity (every fish pair's h divided by k = need / potential, annual or poorest month; 3 yr): the
+      fill LEVEL falls (benthivores 0.65-0.71, whiting 0.83-0.87 at the annual k) but stays FLAT over the year
+      (potential / need is flat over the months for the demersal groups), and every hungrier world declines
+      (benthivores 0.26 at yr 3), because the derived g pays P at s* = 1. Any lean world needs g paid at the
+      field mean fill (planktivores 0.63, benthivores 0.62, whiting 0.56, water column 0.71, mackerel 0.67).
+325.4 Options (user to choose): (A) g at the field mean fill (reference_fill); (B1) a per-group acquisition
+      factor from field ration / prey density (the field ration becomes an input; the fill cycle and the long-run
+      probe remain the tests); (B2) a measured mechanism for the step the chain takes as 1; (C) one seasonal
+      driver per group with its own field basis (gadoid spawning appetite first). Only B1 moves the point where
+      food binds to today's state, and it does so by construction (like a K at today's level, but it follows
+      the prey). A and C alone do not make food limiting. K: I no longer propose any K (regional or local); the
+      mammals' growth is the satiation, and a K would double count food and predation and mask it (user had
+      noted my K flip-flopping).
+325.5 B2 from tags (tags_vs_model.md, tags.md): no field functional response (rate against concurrent prey
+      density) exists for porpoise or seal; prey density at the tag sites is unmeasured. Model (mammal_rate.py,
+      four 20-d windows): porpoises eat 0.92-0.97 of the time at the ceiling, potential 2.6-3.1x eat cost, the
+      room cuts 0.61-0.67; seals 0.91-0.94 of at-sea time, 0.87-0.95 of the ceiling, 2.0-2.1x, room cuts 0.50.
+      Field: foraging 0.62 of time (porpoises, Rojano-Donate 2024), ~0.59 of at-sea time (seals, Russell 2015,
+      inferred state) -> ~1.5x of the surplus is TIME. Rate unpinned: porpoise "17 MJ/d ingested" is the FMR
+      over 0.9 assimilation, and the "~2 g" per buzz in "Daggdjurens attackrater" was back-calculated from it
+      (withdrawn; tag prey are maximum lengths 3-10 cm, stomach mass is larger prey); seal camera rate (Bowen
+      2002) puts the model at 1.0-4.6x by prey size. Corrected "Daggdjurens attackrater" 7.3.5: the cross-check
+      needed ~1000-1700 fish/km2 (kg, not t, per km2: a unit slip of 1000), so at t/km2 prey the chain meets
+      10^2-10^3x more prey than porpoises attack - a hint, not a measure; Vance's seal line was 0.04 t/km2,
+      not 1-2. A time cut has no clean model form: an eat-share cap is predator_share (removed 221) and
+      collides with the learned-behaviour rule.
+325.6 Sleep (sleep.md): no model group has a rest or sleep need; rest is a free choice with no payoff. Field:
+      porpoise sleep 4 % (wild "parabolic" dives) to 46 % (captive EEG, all while swimming; echolocation during
+      unihemispheric sleep untested); harbour seal no quota, phocid sleep excludes movement, elephant-seal proxy
+      1.7 h/d at sea (10.8 on land); harbour seal at-sea rest 3.4 h/d +37 min per trip day; no study shows sleep
+      shrinking under food shortage. For seals sleep / rest at sea is ~10-15 % of at-sea time (travel 0.20 is
+      the larger field item); for porpoises it cannot be told.
+325.7 Night (summary.md 5): even the darkest tick's potential covers the eat cost (water column 1.15,
+      planktivores 1.5 in December), and rest pays nothing (fish floors 1.0; saved energy discarded at a full
+      reserve), so low night a never forces rest. Correction: not every group forages 89-97 % (fix105); under
+      fix114 the water column eats 0.40-0.50 and mackerel 0.07-0.17 of the time.
+325.8 Diel test (summary.md 6, diel_intake.py: realised intake against the tick's dark share; field
+      diel_feeding.md, summer records only, mostly raw fullness): direction right where the prey sets it
+      (whiting bed prey at night 1.15-1.32, fish by day 0.49-0.78; benthivores 1.05-1.30); visual plankton
+      feeders wrong in June (planktivores -> zoo 0.91, mackerel 0.85 night/day; field herring and mackerel
+      barely feed at night, mackerel night rate <= 0.14-0.53 of day). Cause: with fill ~1 each meal is the room
+      last tick's cost opened, so intake is flat wherever the night potential exceeds it; and the 6-h tick is
+      half light at 00-06 in June. The night ratios cannot be tested while the fish are satiated.
+325.9 Open: the user's choice among A / B1 / B2 / C. fix114 still needs --init-from (323, 324). Nothing applied.

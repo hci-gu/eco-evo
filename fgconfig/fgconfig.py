@@ -930,6 +930,9 @@ class FGConfigApp:
             ("  Mortality regeneration (share of M1 back to the nutrient pools; 0 = off)", "mortality_regeneration", "entry", 0.0, 1.0),
             ("Max Growth (MG_X, fraction/{tick}; derived from r_max or Gross production)", "growth_rate", "entry", 0.0, 1.0),
             ("Starve Rate (catabolism, fraction/{tick})", "starve_rate", "entry", 0.0, 1.0),
+            # Section 324: the box tonnes are animals at sea; they pay the
+            # rest cost of their time ashore (lib/world/haul_out.py).
+            ("Time Ashore (share of the day hauled out; tonnes = animals at sea; 0 = off)", "ashore_share", "entry", 0.0, 0.99),
             ("Visibility Floor (default; overridable per predator)", "visibility_floor", "entry", 0.0, 1.0),
             ("Natural Mortality (fraction/{tick})", "natural_mortality", "entry", 0.0, 1.0),
             # Exposure-weighted M1 (section 139): shares of Natural
@@ -4714,7 +4717,7 @@ class FGConfigApp:
                           "max_intake_rate", "income_growth_kappa",
                           "material_growth_share",
                           "feeding_season_months", "appetite",
-                          "sda_fraction", "growth_cost")
+                          "sda_fraction", "growth_cost", "ashore_share")
 
     def _update_editor_growth_display(self, interactions=None):
         """Show the derived growth_rate of the FG open in the editor."""
@@ -5734,7 +5737,7 @@ class FGConfigApp:
         "mortality_regeneration", "egestion_regeneration",
         "natural_mortality", "exposed_share", "refuge_exchange_rate",
         "outside_density", "outside_exchange_rate",
-        "sda_fraction", "growth_cost", "somatic_production",
+        "sda_fraction", "growth_cost", "somatic_production", "ashore_share",
     })
 
     @staticmethod

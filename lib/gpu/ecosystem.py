@@ -287,6 +287,9 @@ class TensorEcosystem:
         self.cost_rest = tensor(env.dm_cost_rest)[None, :, None]
         self.cost_eat = tensor(env.dm_cost_eat)[None, :, None]
         self.cost_move = tensor(env.dm_cost_move)[None, :, None]
+        # Section 324 mirror (lib/world/haul_out.py): the time-ashore rest cost.
+        self.ashore_on = bool(getattr(env, "_has_ashore", False))
+        self.ashore = tensor(getattr(env, "dm_ashore", np.zeros(self.D, dtype=np.float32)))[None, :, None]
         # Section 276 mirror (``decisions.forage_shares``,
         # ``movement.apply_energy_costs``): the share of the tick a move takes.
         self.tau_on = bool(getattr(env, "_has_tau", False))
@@ -1482,6 +1485,9 @@ class TensorEcosystem:
                                  "temperature")
             metabolism = (metabolism
                           * self.metabolism_temp[light_index.reshape(-1)][:, :, None])
+        # Section 324: the time ashore pays rest at the temperature-scaled
+        # metabolism, never the impacts' factor (the animals are on land).
+        ashore = metabolism * self.ashore if self.ashore_on else None
         if impact_cost is not None:
             metabolism = metabolism * (1.0 + impact_cost)
         move, rest = actions[:, :, :4], actions[:, :, 4]
@@ -1491,9 +1497,16 @@ class TensorEcosystem:
         if self.tau_on:
             # Section 276: tau of the tick travelling, the rest foraging.
             cost_move = self.tau * cost_move + (1.0 - self.tau) * self.cost_eat
-        rest_r = (r * rest - b * rest * metabolism * self.cost_rest).clamp_min(0)
-        eat_r = (r * eat - b * eat * metabolism * self.cost_eat).clamp_min(0) + gains
-        move_r = (r * move_fraction - b * move_fraction * metabolism * cost_move).clamp_min(0)
+        rest_c = b * rest * metabolism * self.cost_rest
+        eat_c = b * eat * metabolism * self.cost_eat
+        move_c = b * move_fraction * metabolism * cost_move
+        if ashore is not None:
+            rest_c = rest_c + b * rest * ashore
+            eat_c = eat_c + b * eat * ashore
+            move_c = move_c + b * move_fraction * ashore
+        rest_r = (r * rest - rest_c).clamp_min(0)
+        eat_r = (r * eat - eat_c).clamp_min(0) + gains
+        move_r = (r * move_fraction - move_c).clamp_min(0)
         safe = torch.where(move_fraction > 0, move_fraction, 1.0)
         moving_r = move / safe[:, :, None] * move_r[:, :, None]
         moving_b = move * b[:, :, None]

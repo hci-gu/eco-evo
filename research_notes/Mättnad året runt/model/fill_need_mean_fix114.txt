@@ -1,0 +1,105 @@
+books: /tmp/claude-1001/-home-simon-eco-evo/46b01de9-eb03-4dcf-a5c5-98215bc35c22/scratchpad/fix114ck 60x60 seed 123 scales none warm-up 60 d library /tmp/claude-1001/-home-simon-eco-evo/46b01de9-eb03-4dcf-a5c5-98215bc35c22/scratchpad/sat/lib_need_mean.yaml groups ['planktivorous_fish', 'benthivorous_fish', 'whiting', 'predatory_fish', 'mackerel', 'porpoises', 'seals']
+  year 1 done
+  year 2 done
+  year 3 done
+
+== planktivorous_fish: start B 14835 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    0.75   0.751  0.46 (0.33-0.55) |  0.234 | 0.000 0.704  0.090 0.212 | -0.340
+  2    0.71   0.939  0.50 (0.39-0.61) |  0.259 | 0.000 0.642  0.088 0.211 | -0.073
+  3    0.69   0.983  0.49 (0.37-0.60) |  0.256 | 0.000 0.640  0.088 0.211 | -0.020
+
+== benthivorous_fish: start B 5500 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    0.60   0.603  0.59 (0.46-0.65) |  0.355 | 0.000 0.199  0.259 0.341 | -0.496
+  2    0.39   0.651  0.68 (0.64-0.71) |  0.421 | 0.000 0.274  0.268 0.346 | -0.409
+  3    0.26   0.673  0.68 (0.65-0.71) |  0.446 | 0.000 0.373  0.265 0.360 | -0.369
+
+== whiting: start B 1605 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    0.75   0.754  0.67 (0.38-0.78) |  0.295 | 0.039 0.372  0.078 0.271 | -0.294
+  2    0.70   0.931  0.83 (0.78-0.86) |  0.398 | 0.042 0.330  0.064 0.274 | -0.071
+  3    0.69   0.981  0.85 (0.83-0.87) |  0.422 | 0.037 0.326  0.059 0.279 | -0.019
+
+== predatory_fish: start B 2677 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    0.93   0.930  0.88 (0.79-0.92) |  0.252 | 0.003 0.000  0.171 0.276 | -0.085
+  2    0.93   0.999  0.81 (0.76-0.85) |  0.219 | 0.001 0.000  0.190 0.276 | -0.002
+  3    0.93   1.000  0.79 (0.75-0.82) |  0.207 | 0.001 0.000  0.190 0.276 | -0.001
+
+== mackerel: start B 5893 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    1.00   0.999  0.64 (0.35-0.89) |  0.037 | 0.000 0.000  0.017 0.159 | -0.002
+  2    1.00   1.000  0.65 (0.35-0.89) |  0.037 | 0.000 0.000  0.018 0.159 | +0.000
+  3    1.00   1.000  0.64 (0.35-0.89) |  0.037 | 0.000 0.000  0.018 0.159 | -0.000
+
+== porpoises: start B 84 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    1.08   1.083  0.97 (0.97-0.97) |  0.193 | 0.000 0.000  0.013 0.100 | +0.080
+  2    1.17   1.083  0.97 (0.97-0.97) |  0.193 | 0.000 0.000  0.014 0.100 | +0.079
+  3    1.27   1.082  0.97 (0.97-0.97) |  0.193 | 0.000 0.000  0.014 0.100 | +0.079
+
+== seals: start B 15 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    0.88   0.885  0.94 (0.87-0.97) |  0.195 | 0.218 0.000  0.000 0.100 | -0.122
+  2    0.89   1.004  0.94 (0.89-0.96) |  0.197 | 0.093 0.000  0.000 0.100 | +0.004
+  3    0.71   0.797  0.89 (0.79-0.94) |  0.186 | 0.304 0.000  0.000 0.100 | -0.218
+
+monthly mean fill, calendar Jan..Dec (5-day samples; start day 173)
+planktivorou yr  1: 0.50 0.46 0.44 0.42 0.39 0.39 0.38 0.44 0.48 0.52 0.54 0.53
+planktivorou yr  2: 0.54 0.49 0.45 0.42 0.39 0.42 0.47 0.51 0.55 0.58 0.60 0.59
+planktivorou yr  3: 0.52 0.47 0.43 0.40 0.37 0.41 0.47 0.51 0.55 0.58 0.60 0.57
+benthivorous yr  1: 0.64 0.64 0.63 0.63 0.64 0.59 0.47 0.50 0.54 0.57 0.59 0.61
+benthivorous yr  2: 0.71 0.70 0.68 0.67 0.68 0.67 0.64 0.65 0.67 0.68 0.70 0.71
+benthivorous yr  3: 0.71 0.70 0.68 0.67 0.67 0.67 0.65 0.66 0.68 0.69 0.70 0.71
+     whiting yr  1: 0.77 0.77 0.77 0.78 0.78 0.64 0.41 0.47 0.54 0.62 0.69 0.74
+     whiting yr  2: 0.86 0.85 0.84 0.84 0.84 0.82 0.79 0.79 0.81 0.83 0.85 0.86
+     whiting yr  3: 0.87 0.86 0.85 0.84 0.84 0.84 0.84 0.83 0.84 0.85 0.87 0.87
+predatory_fi yr  1: 0.89 0.88 0.90 0.86 0.81 0.80 0.84 0.90 0.92 0.91 0.91 0.90
+predatory_fi yr  2: 0.80 0.81 0.83 0.82 0.78 0.77 0.80 0.83 0.84 0.84 0.83 0.81
+predatory_fi yr  3: 0.77 0.78 0.81 0.81 0.77 0.76 0.77 0.80 0.82 0.81 0.80 0.78
+    mackerel yr  1: 0.83 0.87 0.83 0.58 0.37 0.40 0.46 0.54 0.61 0.68 0.74 0.79
+    mackerel yr  2: 0.83 0.87 0.83 0.58 0.37 0.40 0.47 0.55 0.61 0.68 0.74 0.79
+    mackerel yr  3: 0.83 0.86 0.83 0.58 0.37 0.40 0.47 0.54 0.61 0.68 0.74 0.79
+   porpoises yr  1: 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97
+   porpoises yr  2: 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97
+   porpoises yr  3: 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97
+       seals yr  1: 0.94 0.95 0.95 0.94 0.94 0.91 0.92 0.95 0.97 0.95 0.90 0.91
+       seals yr  2: 0.96 0.96 0.95 0.94 0.91 0.90 0.94 0.94 0.95 0.95 0.95 0.96
+       seals yr  3: 0.91 0.90 0.87 0.86 0.83 0.83 0.88 0.90 0.94 0.94 0.94 0.92
+
+as predators: ration (t prey / t / yr) and M2 they cause on each prey (/yr on the prey mean B)
+== planktivorous_fish: yr  ration |      krill zooplankto
+  1    5.67 |     1.5613     0.9398
+  2    5.52 |     1.2758     0.8226
+  3    5.48 |     1.2001     0.7968
+== benthivorous_fish: yr  ration | benthic_in      krill mobile_epi norway_lob planktivor    whiting
+  1    4.36 |     0.0378     0.0098     0.3278     0.0661     0.0504     0.0240
+  2    4.79 |     0.0303     0.0084     0.1347     0.0466     0.0386     0.0121
+  3    5.03 |     0.0230     0.0068     0.0643     0.0280     0.0280     0.0088
+== whiting: yr  ration | benthivoro      krill mobile_epi planktivor zooplankto
+  1    3.44 |     0.0180     0.1684     0.0649     0.0536     0.0012
+  2    3.50 |     0.0131     0.1712     0.0490     0.0237     0.0010
+  3    3.52 |     0.0148     0.1699     0.0448     0.0192     0.0010
+== predatory_fish: yr  ration | benthivoro      krill   mackerel planktivor    whiting zooplankto
+  1    3.35 |     0.0975     0.1682     0.0003     0.3254     0.3311     0.0004
+  2    3.20 |     0.1259     0.1993     0.0004     0.2902     0.2991     0.0004
+  3    3.19 |     0.1870     0.2082     0.0004     0.2802     0.2902     0.0004
+== mackerel: yr  ration |      krill planktivor zooplankto
+  1    4.17 |     0.4923     0.0876     0.0856
+  2    4.12 |     0.4999     0.0701     0.0873
+  3    4.12 |     0.5008     0.0650     0.0884
+== porpoises: yr  ration | benthivoro planktivor predatory_    whiting
+  1   22.61 |     0.0000     0.1823     0.0000     0.0002
+  2   21.31 |     0.0001     0.2177     0.0000     0.0004
+  3   21.45 |     0.0001     0.2460     0.0000     0.0005
+== seals: yr  ration | benthivoro planktivor predatory_    whiting
+  1   31.22 |     0.0836     0.0045     0.0000     0.0171
+  2   30.94 |     0.1348     0.0019     0.0000     0.0182
+  3   30.28 |     0.1713     0.0021     0.0001     0.0261
+
+all groups end-of-year / start
+ yr benthiv whiting plankti predato porpois   seals mobile_ norway_ benthic
+  1    0.60    0.75    0.75    0.93    1.08    0.88    1.06    0.97    1.00
+  2    0.39    0.70    0.71    0.93    1.17    0.89    1.10    0.96    1.00
+  3    0.26    0.69    0.69    0.93    1.27    0.71    1.13    0.96    1.01

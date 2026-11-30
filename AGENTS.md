@@ -427,6 +427,16 @@ fabricates mass.
   nothing all tick). Checkpoints before 276 are invalid. Why: fix103's
   porpoises could not afford to follow the moving planktivores (a
   follower on their own encounter readings held them only with tau).
+  A DM with `ashore_share` h (section 324, `lib/world/haul_out.py`; the
+  seals, h 0.2) stands for animals AT SEA (the colony kernel's x 0.8):
+  every tonne also pays, on every action share, the rest cost of its
+  animals' time ashore, rest x resting_cost x h/(1 - h) (+0.25 x rest),
+  temperature-scaled but outside the impacts' energy factor; energy only,
+  the tonne forages the whole tick; in the growth budget's ideal cost and
+  budget_gate; refused with a fed-only growth law. Frozen fix114 10 yr:
+  seals 2.36 / 2.62 (fished / unfished; 2.52 / 2.66 without), fill 0.97-
+  0.98 - the margin to the box's prey is still ~2x (research_notes/
+  "Daggdjurens saknade kostnader", a-umlaut).
   A DM with `movement_speed` 0 has its four move actions masked in both
   engines; zooplankton since section 232.4 (it drifts with the currents
   and chooses only eat or rest/hide - the material of diel migration).
@@ -785,7 +795,7 @@ fabricates mass.
   water column 0.0681, mackerel 0.0942); the mammals' from the field time
   to death instead (Chossat's ~50 % loss at the measured fasting rate, T95 at
   the active cost from fill 0.7: porpoises 3.3 %/d -> 15 d, 0.81; seals
-  ~1.5 %/d -> 33 d, 0.33). A DM's `start_fill` (12 monthly
+  ~1.5 %/d -> 33 d, 0.31 with the time ashore of 324). A DM's `start_fill` (12 monthly
   field fills; a migrating DM falls back to `outside_fill`) is the centre
   of the start reserve: inference and the probe start at its value on the
   start day, training draws +- 0.3 around it (`FunctionalGroup.

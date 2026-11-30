@@ -1,6 +1,6 @@
 porpoises: u = (2800 - 2550) / 2800 = 0.089; active cost 90 MJ/t/tick
   starve_rate for T95 15 d: 0.807 -> T50/T95 (7.5, 15.0) d (bracket 10-20 d: 0.545-1.555)
   before 323 (u 0.5, sr 0.5): active (3.75, 6.25) d, rest (5.0, 8.0) d
-seals: u = (5200 - 4675) / 5200 = 0.101; active cost 75 MJ/t/tick
-  starve_rate for T95 33 d: 0.334 -> T50/T95 (16.25, 33.0) d (bracket 25-50 d: 0.189-0.521)
-  before 323 (u 0.5, sr 0.03): active (19.25, 57.25) d, rest (23.25, 61.25) d
+seals: u = (5200 - 4675) / 5200 = 0.101; active cost 88 MJ/t/tick
+  starve_rate for T95 33 d: 0.311 -> T50/T95 (15.0, 33.0) d (bracket 25-50 d: 0.182-0.468)
+  before 323 (u 0.5, sr 0.03): active (18.25, 56.25) d, rest (23.25, 61.25) d
