@@ -1,0 +1,18 @@
+iter 0: porpoises s 0.2 pot 3.178e+05 / 2.502e+05 MJ, seals s 0.5 pot 36.77 / 39.44 t
+iter 1: porpoises s 0.124 pot 3.119e+05 / 2.502e+05 MJ, seals s 0.5752 pot 38.59 / 39.44 t
+iter 2: porpoises s 0.0004438 pot 2.142e+04 / 2.502e+05 MJ, seals s 0.6127 pot 39.38 / 39.44 t
+iter 3: porpoises s 0.07798 pot 3.032e+05 / 2.502e+05 MJ, seals s 0.6155 pot 39.44 / 39.44 t
+iter 4: porpoises s 0.05362 pot 2.931e+05 / 2.502e+05 MJ, seals s 0.6154 pot 39.44 / 39.44 t
+iter 5: porpoises s 0.009209 pot 1.94e+05 / 2.502e+05 MJ, seals s 0.6143 pot 39.41 / 39.44 t
+iter 6: porpoises s 0.02727 pot 2.659e+05 / 2.502e+05 MJ, seals s 0.6154 pot 39.44 / 39.44 t
+iter 7: porpoises s 0.02211 pot 2.547e+05 / 2.502e+05 MJ, seals s 0.6153 pot 39.44 / 39.44 t
+iter 8: porpoises s 0.02028 pot 2.497e+05 / 2.502e+05 MJ, seals s 0.6142 pot 39.41 / 39.44 t
+final scales {'porpoises': 0.020283343321974266, 'seals': 0.6142094759470558}
+  porpoises_preys_on_benthivorous_fish: a 0.12 x 0.020283 = 0.002434
+  porpoises_preys_on_planktivorous_fish: a 1.12 x 0.020283 = 0.0227173
+  porpoises_preys_on_predatory_fish: a 0.2 x 0.020283 = 0.00405667
+  porpoises_preys_on_whiting: a 0.2 x 0.020283 = 0.00405667
+  seals_preys_on_benthivorous_fish: a 0.1 x 0.61421 = 0.0614209
+  seals_preys_on_planktivorous_fish: a 0.002 x 0.61421 = 0.00122842
+  seals_preys_on_predatory_fish: a 0.05 x 0.61421 = 0.0307105
+  seals_preys_on_whiting: a 0.05 x 0.61421 = 0.0307105

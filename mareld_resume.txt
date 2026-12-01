@@ -29088,3 +29088,25 @@ remain open exactly as described in 71.9 / 71.11.
       appetite paragraph, growth_budget.py in the repository map. Checkpoints before 340 are invalid (payoffs
       changed): fix117 trains from scratch (user). pytest 2226 passed, 12 skipped (8 tests updated: stored fish g,
       s* = 1 assumptions, pre-340 a, field help); 1-generation train_gpu.py smoke (16x16) clean.
+
+341 B1 FOR THE MAMMALS: SEALS IN THE LIBRARY, PORPOISES OPEN (2026-12-01; user: "Daggdjuren lar val fortfarande oka
+    ohammat?", "Ja, ta fram B1 for tumlare och sal", "Salarna"). Not committed.
+341.1 Before: 340 left the mammals alone; frozen fix116 on the 340 library: porpoises 1.49 / 1.59 at yr 5 (fished /
+      unfished; +8-10 %/yr, potential at the handling ceiling), seals 0.32 / 0.89 (following the benthivores).
+341.2 B1 (research_notes/"Motestakt ur magar" scripts/potential_mammals.py, calibrate_b1_mammals.py; one factor per
+      group, no class split [J]): potential (budget_gate 298 machinery, equal cells, start densities) = field ration
+      per foraging time. Porpoises 17 MJ/d per 40 kg (Rojano-Donate 2024, FMR-based) = 155 125 MJ/t/yr / 0.62
+      foraging = 250 202 MJ/t/yr at each prey's static quality (was 325 832; a x0.02028). Seals 5.1 % BM/d (Harkonen &
+      Heide-Jorgensen 1991) / 0.8 (a model tonne is the animals at sea, 324) / 0.59 of at-sea time foraging (Russell
+      2015) = 39.4 t/t/yr (was 45.0; a x0.61421).
+341.3 Frozen fix116, 5 yr, fished / unfished, on the 340 library plus both mammal factors (A = fill 0.7 for both, an
+      assumption): porpoises 0.11 / 0.13 without A, 0.15 / 0.18 with A - starvation 0.45-0.58 /yr at a mean fill 0.92
+      and a ration per tonne at the field value (23 t/t/yr); reading (unverified): single animals held on
+      prey-poor cells by the frozen policies cannot feed at a x0.02. Seals 0.19 / 0.61 without A, 0.31 / 0.97 with A.
+341.4 Applied (user: seals only): every seal pair's max_intake_rate x0.61421 (benthivores 0.1 -> 0.0614, planktivores
+      Type III 0.002 -> 0.00123, water column 0.05 -> 0.0307, whiting 0.05 -> 0.0307); seals growth_reference_fill
+      0.7 (start_fill assumption [J]); stored g 0.00016000535 -> 0.00024014159 (= kbooks --fill-a). Porpoises unchanged
+      (open: where their starvation sits, cell and prey density). tests/test_field_fill.py and test_appetite_sda.py
+      updated; AGENTS.md. Frozen fix116 on the applied library (tables/b1_test/f_341, u_341): seals 0.33 / 0.93 at
+      yr 5 (unfished flat from yr 3, fill 0.95; fished down with the benthivores, 0.29), porpoises 1.49 / 1.59.
+      pytest 2226 passed, 12 skipped; 1-generation train_gpu.py smoke (16x16) clean.

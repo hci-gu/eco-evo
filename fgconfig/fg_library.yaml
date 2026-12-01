@@ -1984,12 +1984,16 @@
     # r_max 0.11 /yr: harbour seal 10.2-13.6 %/yr in Kattegat-Skagerrak
     # after 1988 (Carroll et al. 2025), grey seal <= 10 % (HELCOM).
     r_max: 0.11
+    # Section 341 (A, user): g pays at the fill 0.7 instead of the ideal-conditions s* = 1 (the food binds since
+    # the seals' B1). 0.7 is the start_fill assumption (section 323), not a measured field fill [J].
+    growth_reference_fill: 0.7
     # No regional carrying capacity since section 232.3 (was K 0.0075 t/km2
     # = 27 t, sections 199 and 206, for a seal stock that grew ~6 %/yr on the
     # old gadoids). In a frozen fix87 run the seals declined by starvation
     # with or without it (year-3 end/b0 0.62 with K, 0.58 without); the
     # loss took ~0.05 /yr and decided nothing.
-    growth_rate: 0.00016000535260
+    # Section 341: paid at the fill 0.7 (growth_reference_fill): 0.00016000535260 -> 0.00024014158929.
+    growth_rate: 0.00024014158929
     # M = M1 = 0.10 /yr, biomass weighted (Leslie models); no FG preys on
     # seals. Was 6.0e-05.
     natural_mortality: 6.85e-05
@@ -2507,7 +2511,11 @@ interaction_definitions:
     # [J] (x0.27, the porpoise factor: saithe / pollack in the otoliths are
     # coastal juveniles), the freed share pro rata; was 0.035.
     predation_mortality: 0.0373
-    max_intake_rate: 0.1
+    # Section 341 (B1, user): a x 0.61421 on every seal pair (no class split measured) [J]: the T = 1 potential at
+    # equal cells and start densities = field ration per foraging time, 5.1 % BM/d (Harkonen & Heide-Jorgensen 1991)
+    # / 0.8 (a tonne is the animals at sea, section 324) / 0.59 of at-sea time foraging (Russell et al. 2015) =
+    # 39.4 t/t/yr (was 45.0); research_notes/"Motestakt ur magar" (o-umlaut) calibrate_b1_mammals.py. Was 0.1.
+    max_intake_rate: 0.0614209
     assimilation_factor: 0.85
     handling_time: 21.2
     # Section 270: floor 0.85 -> 0.9: buried flatfish are no refuge from seals (79.9 % capture,
@@ -2545,7 +2553,11 @@ interaction_definitions:
     # seals; an explicit key, since the water column's species floor is now 1.0. research_notes/"Sal
     # och tumlare golv"
     visibility_floor: 0.7
-    max_intake_rate: 0.05
+    # Section 341 (B1, user): a x 0.61421 on every seal pair (no class split measured) [J]: the T = 1 potential at
+    # equal cells and start densities = field ration per foraging time, 5.1 % BM/d (Harkonen & Heide-Jorgensen 1991)
+    # / 0.8 (a tonne is the animals at sea, section 324) / 0.59 of at-sea time foraging (Russell et al. 2015) =
+    # 39.4 t/t/yr (was 45.0); research_notes/"Motestakt ur magar" (o-umlaut) calibrate_b1_mammals.py. Was 0.05.
+    max_intake_rate: 0.0307105
     # Section 244.9: stage_access on a prey without a juvenile compartment
     # is one share of the whole group (f_J = f_A; the same as an
     # accessible_fraction, value unchanged). With a compartment it would be
@@ -2566,7 +2578,11 @@ interaction_definitions:
     assimilation_factor: 0.85
     handling_time: 22.6
     visibility_floor: 0.85
-    max_intake_rate: 0.05
+    # Section 341 (B1, user): a x 0.61421 on every seal pair (no class split measured) [J]: the T = 1 potential at
+    # equal cells and start densities = field ration per foraging time, 5.1 % BM/d (Harkonen & Heide-Jorgensen 1991)
+    # / 0.8 (a tonne is the animals at sea, section 324) / 0.59 of at-sea time foraging (Russell et al. 2015) =
+    # 39.4 t/t/yr (was 45.0); research_notes/"Motestakt ur magar" (o-umlaut) calibrate_b1_mammals.py. Was 0.05.
+    max_intake_rate: 0.0307105
     # Section 230: harbour seal prey window 7-35 cm on whiting's stage
     # lengths: every juvenile, 0.84 of the adults. {NOTE}.
     stage_access: [1.0, 0.84]
@@ -3836,7 +3852,11 @@ interaction_definitions:
     # [J] (x0.27, the porpoise factor: saithe / pollack in the otoliths are
     # coastal juveniles), the freed share pro rata; was 0.0067.
     predation_mortality: 0.00501
-    max_intake_rate: 0.002
+    # Section 341 (B1, user): a x 0.61421 on every seal pair (no class split measured) [J]: the T = 1 potential at
+    # equal cells and start densities = field ration per foraging time, 5.1 % BM/d (Harkonen & Heide-Jorgensen 1991)
+    # / 0.8 (a tonne is the animals at sea, section 324) / 0.59 of at-sea time foraging (Russell et al. 2015) =
+    # 39.4 t/t/yr (was 45.0); research_notes/"Motestakt ur magar" (o-umlaut) calibrate_b1_mammals.py. Was 0.002.
+    max_intake_rate: 0.00122842
     assimilation_factor: 0.88
     handling_time: 30.54
     functional_response: 3

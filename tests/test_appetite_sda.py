@@ -133,9 +133,11 @@ def test_library_appetite_and_benthivore_budget():
     for fid in fish:
         assert growth_budget.growth_budget(
             fid, sd, inter).reference_fill == pytest.approx(growth_budget.field_fill(sd[fid]))
-    for fid in mammals:
-        assert growth_budget.growth_budget(
-            fid, sd, inter).reference_fill == pytest.approx(1.0)
+    # Section 341: the seals pay at 0.7 (B1 binds their food); porpoises keep 1.
+    assert growth_budget.growth_budget(
+        "porpoises", sd, inter).reference_fill == pytest.approx(1.0)
+    assert growth_budget.growth_budget(
+        "seals", sd, inter).reference_fill == pytest.approx(0.7)
     b = growth_budget.growth_budget("benthivorous_fish", sd, inter)
     assert b.reference_fill == pytest.approx(0.62)
     # Section 247: u 0.078 (the gadoid danger level); section 340: gate f - u.

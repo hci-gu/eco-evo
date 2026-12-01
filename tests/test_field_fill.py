@@ -77,16 +77,17 @@ def test_bad_fill_is_refused(library, raw):
 
 
 def test_library_fish_groups_carry_the_field_fill(library):
-    """Section 340: every fish group pays P at its field mean fill; the
-    loader derives g from it (no budget error)."""
+    """Section 340: every fish group pays P at its field mean fill, section
+    341 the seals at 0.7; the loader derives g from it (no budget error)."""
     species, inter, active = library
     want = {"planktivorous_fish": 0.69, "benthivorous_fish": 0.62, "whiting": 0.56,
-            "predatory_fish": 0.71, "mackerel": 0.71}
+            "predatory_fish": 0.71, "mackerel": 0.71,
+            "seals": 0.7}               # section 341: the start_fill assumption [J]
     for fid, fill in want.items():
         assert gb.field_fill(species[fid]) == pytest.approx(fill)
         budget = gb.growth_budget(fid, species, inter, active, latitude_deg=LAT)
         assert not budget.error and budget.reference_fill == pytest.approx(fill)
-    for fid in ("zooplankton", "porpoises", "seals"):
+    for fid in ("zooplankton", "porpoises"):
         assert gb.field_fill(species[fid]) is None
 
 

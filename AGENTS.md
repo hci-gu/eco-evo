@@ -360,6 +360,14 @@ fabricates mass.
   research_notes/"Motestakt ur magar" (o-umlaut) calibrate_b1.py,
   apply_b1_library.py, b1_test.md, growth_analysis.md. Checkpoints before
   340 are invalid (payoffs changed): retrain.
+  Section 341 (user): the seals too - every seal pair x0.614 so the
+  potential (equal cells) is 5.1 % BM/d (Harkonen & Heide-Jorgensen 1991) /
+  0.8 (a tonne is the animals at sea) / 0.59 of at-sea time foraging
+  (Russell 2015) = 39.4 t/t/yr (was 45.0), with growth_reference_fill 0.7
+  (the start_fill assumption, not a measured fill [J]). Porpoises NOT
+  changed: their B1 (x0.020, 17 MJ/d / 0.62) crashed frozen fix116's
+  porpoises (0.11-0.18 at yr 5) by starvation at a mean fill 0.92, open
+  (research_notes/"Motestakt ur magar" calibrate_b1_mammals.py).
 - Daylight (opt-in, section 137): a pair with `dark_ratio` < 1 has
   `a(t) = a * m(t)`, m from the sun's elevation vs `light_threshold_deg`,
   normalised so the library `a` is the annual mean; every DM then also
@@ -763,7 +771,8 @@ fabricates mass.
   (start_fill over the set point's growth window; the window gate x (f -
   u)/(target - u)), benthivores 0.62, whiting 0.56, water column 0.71,
   mackerel 0.71 (outside_fill, presence-weighted). Only where the food binds
-  (B1): on a satiated group it is growth above P (328.3). Set on every fish group since 244.10 (benthivores since 240:
+  (B1): on a satiated group it is growth above P (328.3). Seals 0.7 since
+  section 341 (their B1). Set on every fish group since 244.10 (benthivores since 240:
   cod eat at Cmax at livers above the wild maximum, research_notes/
   "Tillvaxt mot ranson", a-umlaut; herring fatten fast; no fish data
   support the gate). Each frozen fix89 probe reached fill ~1; the web
