@@ -1,0 +1,49 @@
+Length-weight (fit on records with 0.004 < IndWgt/L^3 < 0.02 g/cm3):
+  cod      n  1673  a 0.00703  b 3.078  W(30 cm) 247 g
+  haddock  n   216  a 0.00445  b 3.216  W(30 cm) 251 g
+  whiting  n  1698  a 0.00939  b 2.955  W(30 cm) 217 g
+  plaice   n  1889  a 0.01387  b 2.881  W(30 cm) 250 g
+  long_rough_dab a 0.0105 b 3.08 (earlier note's table, J)
+
+Record validity (prey rows weighed, or declared empty), by species x cruise: valid share
+                                       n  valid
+sp             CruiseID                        
+cod            BE1340AA311986          6   0.00
+               DK1340AA311986         13   0.00
+               NO134026HK1991          1   0.00
+               NO1340AA311987         18   0.00
+               NO1340AA311991         35   0.14
+               SE448477SE2023IBTSQ1  449   0.00
+               SE448477SE2023IBTSQ3  331   0.03
+               SE448477U32021SSSQ4    52   0.69
+               SE448477U32023SSSQ1   171   0.71
+               SE448477U32023SSSQ4    57   0.81
+               SE448477U32024SSSQ1   118   0.63
+haddock        NO135158G22025Q1      485   0.81
+long_rough_dab NL134064SS1991          2   0.00
+plaice         SE448477SE2024IBTSQ1  475   0.08
+               SE448477SE2024IBTSQ3  645   0.52
+whiting        DE134006DA1981         92   0.00
+               DE134006W21991        252   0.00
+               DK134026D41981        103   0.00
+               DK1340AA311986         14   0.00
+               FR134035TH1981          9   0.00
+               NO134026HK1991          4   0.00
+               NO134058G21981         49   0.00
+               NO134058J21981         10   0.00
+               NO134058M21981        136   0.00
+               NO1340AA311986         12   0.00
+               SE448477SE2022IBTSQ1  522   0.04
+               SE448477SE2022IBTSQ3  654   0.06
+               SOLEA 783              36   0.42
+
+NSBS stations exactly on a rectangle corner: 130 of 266
+
+Records kept (after regurgitation and length filters), by species: n_rec / n_fish / with NSBS match
+                   rec    fish  matched_fish  matched_hauls  matched_rects  with_cpue
+sp                                                                                   
+cod             2019.0  3127.0        1340.0          390.0           89.0      682.0
+haddock          402.0   646.0         385.0           34.0           25.0      391.0
+long_rough_dab   109.0   439.0         323.0           73.0           50.0       69.0
+plaice          1622.0  1625.0        1188.0          208.0          103.0     1622.0
+whiting         1045.0  1235.0         805.0          151.0           71.0     1027.0

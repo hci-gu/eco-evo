@@ -1,0 +1,70 @@
+## f_base
+benthivorous_fish: fill yr3-5 by month 0.98 0.93 0.92 0.95 0.99 0.98 0.96 0.96 0.97 0.98 0.99 0.99
+                   field start_fill    0.76 0.76 0.62 0.47 0.33 0.33 0.33 0.57 0.81 0.81 0.81 0.79   | mean 0.97 vs 0.62, range 0.08 vs 0.48, r +0.09
+   diet share real / booked (ratio): infauna 0.88/0.57 (1.5), krill 0.04/0.03 (1.7), epifauna 0.03/0.31 (0.1), nephrops 0.02/0.02 (1.2), planktiv 0.03/0.07 (0.4), whiting 0.00/0.01 (0.2)
+whiting: fill yr3-5 by month 0.98 0.97 0.95 0.94 0.94 0.96 0.97 0.97 0.97 0.98 0.98 0.98
+         field start_fill    0.69 0.69 0.56 0.43 0.30 0.30 0.30 0.52 0.73 0.73 0.73 0.71   | mean 0.97 vs 0.56, range 0.04 vs 0.43, r +0.76
+   diet share real / booked (ratio): benthiv 0.01/0.10 (0.1), krill 0.70/0.57 (1.2), epifauna 0.14/0.18 (0.8), planktiv 0.14/0.15 (1.0)
+## u_base
+benthivorous_fish: fill yr3-5 by month 0.98 0.93 0.92 0.95 0.99 0.99 0.98 0.98 0.98 0.99 0.99 0.99
+                   field start_fill    0.76 0.76 0.62 0.47 0.33 0.33 0.33 0.57 0.81 0.81 0.81 0.79   | mean 0.97 vs 0.62, range 0.08 vs 0.48, r +0.02
+   diet share real / booked (ratio): infauna 0.87/0.57 (1.5), krill 0.04/0.03 (1.5), epifauna 0.02/0.31 (0.1), nephrops 0.02/0.02 (1.5), planktiv 0.05/0.07 (0.7), whiting 0.00/0.01 (0.3)
+whiting: fill yr3-5 by month 0.99 0.98 0.96 0.95 0.95 0.96 0.97 0.97 0.98 0.98 0.98 0.99
+         field start_fill    0.69 0.69 0.56 0.43 0.30 0.30 0.30 0.52 0.73 0.73 0.73 0.71   | mean 0.97 vs 0.56, range 0.04 vs 0.43, r +0.75
+   diet share real / booked (ratio): benthiv 0.02/0.10 (0.2), krill 0.72/0.57 (1.3), epifauna 0.14/0.18 (0.8), planktiv 0.12/0.15 (0.8)
+## f_s10_noA
+benthivorous_fish: fill yr3-5 by month 0.37 0.33 0.29 0.26 0.24 0.25 0.29 0.38 0.45 0.45 0.42 0.39
+                   field start_fill    0.76 0.76 0.62 0.47 0.33 0.33 0.33 0.57 0.81 0.81 0.81 0.79   | mean 0.34 vs 0.62, range 0.21 vs 0.48, r +0.86
+   diet share real / booked (ratio): infauna 0.52/0.57 (0.9), krill 0.03/0.03 (1.1), epifauna 0.32/0.31 (1.0), nephrops 0.03/0.02 (1.8), planktiv 0.10/0.07 (1.4), whiting 0.01/0.01 (0.9)
+whiting: fill yr3-5 by month 0.79 0.75 0.69 0.62 0.54 0.51 0.57 0.67 0.77 0.81 0.83 0.82
+         field start_fill    0.69 0.69 0.56 0.43 0.30 0.30 0.30 0.52 0.73 0.73 0.73 0.71   | mean 0.70 vs 0.56, range 0.31 vs 0.43, r +0.98
+   diet share real / booked (ratio): benthiv 0.01/0.10 (0.1), krill 0.16/0.57 (0.3), epifauna 0.42/0.18 (2.4), planktiv 0.41/0.15 (2.7)
+## u_s10_noA
+benthivorous_fish: fill yr3-5 by month 0.35 0.32 0.29 0.27 0.27 0.29 0.30 0.38 0.43 0.43 0.41 0.38
+                   field start_fill    0.76 0.76 0.62 0.47 0.33 0.33 0.33 0.57 0.81 0.81 0.81 0.79   | mean 0.34 vs 0.62, range 0.16 vs 0.48, r +0.80
+   diet share real / booked (ratio): infauna 0.52/0.57 (0.9), krill 0.02/0.03 (0.9), epifauna 0.32/0.31 (1.0), nephrops 0.03/0.02 (1.8), planktiv 0.09/0.07 (1.3), whiting 0.01/0.01 (0.9)
+whiting: fill yr3-5 by month 0.80 0.76 0.71 0.63 0.56 0.54 0.61 0.71 0.81 0.85 0.85 0.83
+         field start_fill    0.69 0.69 0.56 0.43 0.30 0.30 0.30 0.52 0.73 0.73 0.73 0.71   | mean 0.72 vs 0.56, range 0.31 vs 0.43, r +0.98
+   diet share real / booked (ratio): benthiv 0.01/0.10 (0.1), krill 0.15/0.57 (0.3), epifauna 0.47/0.18 (2.7), planktiv 0.37/0.15 (2.5)
+## f_s10_A
+benthivorous_fish: fill yr3-5 by month 0.32 0.28 0.24 0.20 0.18 0.22 0.28 0.36 0.42 0.41 0.38 0.35
+                   field start_fill    0.76 0.76 0.62 0.47 0.33 0.33 0.33 0.57 0.81 0.81 0.81 0.79   | mean 0.30 vs 0.62, range 0.23 vs 0.48, r +0.78
+   diet share real / booked (ratio): infauna 0.51/0.57 (0.9), krill 0.03/0.03 (1.1), epifauna 0.32/0.31 (1.0), nephrops 0.03/0.02 (1.9), planktiv 0.10/0.07 (1.4), whiting 0.01/0.01 (1.0)
+whiting: fill yr3-5 by month 0.65 0.61 0.56 0.48 0.40 0.36 0.39 0.48 0.58 0.64 0.66 0.66
+         field start_fill    0.69 0.69 0.56 0.43 0.30 0.30 0.30 0.52 0.73 0.73 0.73 0.71   | mean 0.54 vs 0.56, range 0.30 vs 0.43, r +0.97
+   diet share real / booked (ratio): benthiv 0.01/0.10 (0.1), krill 0.18/0.57 (0.3), epifauna 0.41/0.18 (2.3), planktiv 0.40/0.15 (2.7)
+## u_s10_A
+benthivorous_fish: fill yr3-5 by month 0.29 0.25 0.22 0.20 0.20 0.23 0.27 0.34 0.39 0.38 0.35 0.32
+                   field start_fill    0.76 0.76 0.62 0.47 0.33 0.33 0.33 0.57 0.81 0.81 0.81 0.79   | mean 0.29 vs 0.62, range 0.19 vs 0.48, r +0.71
+   diet share real / booked (ratio): infauna 0.51/0.57 (0.9), krill 0.02/0.03 (0.8), epifauna 0.34/0.31 (1.1), nephrops 0.03/0.02 (1.8), planktiv 0.09/0.07 (1.3), whiting 0.01/0.01 (1.1)
+whiting: fill yr3-5 by month 0.67 0.64 0.58 0.50 0.42 0.39 0.43 0.53 0.63 0.68 0.70 0.69
+         field start_fill    0.69 0.69 0.56 0.43 0.30 0.30 0.30 0.52 0.73 0.73 0.73 0.71   | mean 0.57 vs 0.56, range 0.31 vs 0.43, r +0.98
+   diet share real / booked (ratio): benthiv 0.01/0.10 (0.1), krill 0.16/0.57 (0.3), epifauna 0.45/0.18 (2.6), planktiv 0.37/0.15 (2.5)
+## f_s15_noA
+benthivorous_fish: fill yr3-5 by month 0.82 0.79 0.76 0.75 0.74 0.75 0.76 0.78 0.81 0.82 0.82 0.82
+                   field start_fill    0.76 0.76 0.62 0.47 0.33 0.33 0.33 0.57 0.81 0.81 0.81 0.79   | mean 0.79 vs 0.62, range 0.08 vs 0.48, r +0.93
+   diet share real / booked (ratio): infauna 0.78/0.57 (1.4), krill 0.05/0.03 (2.0), epifauna 0.05/0.31 (0.2), nephrops 0.02/0.02 (1.5), planktiv 0.08/0.07 (1.2), whiting 0.01/0.01 (0.7)
+whiting: fill yr3-5 by month 0.98 0.97 0.94 0.91 0.87 0.87 0.91 0.95 0.97 0.98 0.98 0.98
+         field start_fill    0.69 0.69 0.56 0.43 0.30 0.30 0.30 0.52 0.73 0.73 0.73 0.71   | mean 0.94 vs 0.56, range 0.11 vs 0.43, r +0.95
+   diet share real / booked (ratio): benthiv 0.01/0.10 (0.1), krill 0.27/0.57 (0.5), epifauna 0.48/0.18 (2.7), planktiv 0.24/0.15 (1.6)
+## u_s15_noA
+benthivorous_fish: fill yr3-5 by month 0.90 0.87 0.84 0.81 0.81 0.82 0.83 0.85 0.88 0.89 0.90 0.90
+                   field start_fill    0.76 0.76 0.62 0.47 0.33 0.33 0.33 0.57 0.81 0.81 0.81 0.79   | mean 0.86 vs 0.62, range 0.09 vs 0.48, r +0.92
+   diet share real / booked (ratio): infauna 0.81/0.57 (1.4), krill 0.05/0.03 (2.1), epifauna 0.03/0.31 (0.1), nephrops 0.02/0.02 (1.4), planktiv 0.08/0.07 (1.2), whiting 0.01/0.01 (0.5)
+whiting: fill yr3-5 by month 0.98 0.97 0.94 0.91 0.88 0.89 0.93 0.96 0.98 0.99 0.99 0.98
+         field start_fill    0.69 0.69 0.56 0.43 0.30 0.30 0.30 0.52 0.73 0.73 0.73 0.71   | mean 0.95 vs 0.56, range 0.11 vs 0.43, r +0.91
+   diet share real / booked (ratio): benthiv 0.02/0.10 (0.2), krill 0.25/0.57 (0.4), epifauna 0.53/0.18 (3.0), planktiv 0.20/0.15 (1.3)
+## f_s15_A
+benthivorous_fish: fill yr3-5 by month 0.65 0.63 0.60 0.57 0.57 0.57 0.58 0.60 0.65 0.66 0.66 0.66
+                   field start_fill    0.76 0.76 0.62 0.47 0.33 0.33 0.33 0.57 0.81 0.81 0.81 0.79   | mean 0.62 vs 0.62, range 0.10 vs 0.48, r +0.95
+   diet share real / booked (ratio): infauna 0.77/0.57 (1.4), krill 0.03/0.03 (1.2), epifauna 0.05/0.31 (0.1), nephrops 0.02/0.02 (1.3), planktiv 0.11/0.07 (1.6), whiting 0.02/0.01 (1.5)
+whiting: fill yr3-5 by month 0.93 0.90 0.83 0.76 0.70 0.66 0.69 0.76 0.84 0.89 0.93 0.94
+         field start_fill    0.69 0.69 0.56 0.43 0.30 0.30 0.30 0.52 0.73 0.73 0.73 0.71   | mean 0.82 vs 0.56, range 0.28 vs 0.43, r +0.95
+   diet share real / booked (ratio): benthiv 0.02/0.10 (0.2), krill 0.35/0.57 (0.6), epifauna 0.42/0.18 (2.4), planktiv 0.21/0.15 (1.4)
+## u_s15_A
+benthivorous_fish: fill yr3-5 by month 0.72 0.70 0.67 0.64 0.63 0.63 0.63 0.66 0.69 0.71 0.72 0.72
+                   field start_fill    0.76 0.76 0.62 0.47 0.33 0.33 0.33 0.57 0.81 0.81 0.81 0.79   | mean 0.68 vs 0.62, range 0.09 vs 0.48, r +0.95
+   diet share real / booked (ratio): infauna 0.80/0.57 (1.4), krill 0.03/0.03 (1.3), epifauna 0.02/0.31 (0.1), nephrops 0.02/0.02 (1.2), planktiv 0.11/0.07 (1.6), whiting 0.01/0.01 (1.0)
+whiting: fill yr3-5 by month 0.93 0.90 0.83 0.76 0.70 0.67 0.70 0.78 0.84 0.89 0.93 0.94
+         field start_fill    0.69 0.69 0.56 0.43 0.30 0.30 0.30 0.52 0.73 0.73 0.73 0.71   | mean 0.82 vs 0.56, range 0.27 vs 0.43, r +0.95
+   diet share real / booked (ratio): benthiv 0.02/0.10 (0.2), krill 0.35/0.57 (0.6), epifauna 0.45/0.18 (2.5), planktiv 0.18/0.15 (1.2)

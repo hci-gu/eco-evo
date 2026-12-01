@@ -924,6 +924,8 @@ class FGConfigApp:
             # Sections 250, 306: g pays the measured gross production
             # (an open population's somatic production, or any group's).
             ("  Gross production P (1/yr, measured at ideal conditions; replaces r_max and the booked M2; 0 = off)", "somatic_production", "entry", 0.0, 1000.0),
+            # Section 340: s* from the field mean fill (option A); only where the food binds.
+            ("  Growth paid at fill s* (field mean reserve fill, 0-1; 0 = the ideal-conditions s*)", "growth_reference_fill", "entry", 0.0, 1.0),
             # Section 185: closes the logistic whose r the budget pays.
             ("  Regional carrying capacity K (t/km2, effective today; 0 = off)", "regional_carrying_capacity", "entry", 0.0, 100.0),
             # Section 202: share of the M1 loss returned to the nutrient pools.
@@ -4696,6 +4698,10 @@ class FGConfigApp:
             if budget.reference_fill is None:
                 return (f"{name}: 1 - u = {budget.gate:g} "
                         f"(full reserve; Maintenance Level u = {u:g})")
+            if getattr(budget, "field_fill", None) is not None:
+                return (f"{name}: s* - u = {budget.gate:.4g} (s* = "
+                        f"{budget.reference_fill:.4g} = Growth paid at fill, the field "
+                        f"mean fill (section 340); u = {u:g})")
             return (f"{name}: s* - u = {budget.gate:.4g} (ideal reserve "
                     f"s* = {budget.reference_fill:.4g}, u = {u:g}; best prey "
                     f"{budget.best_prey} at the ceiling "
@@ -4717,7 +4723,8 @@ class FGConfigApp:
                           "max_intake_rate", "income_growth_kappa",
                           "material_growth_share",
                           "feeding_season_months", "appetite",
-                          "sda_fraction", "growth_cost", "ashore_share")
+                          "sda_fraction", "growth_cost", "ashore_share",
+                          "growth_reference_fill")
 
     def _update_editor_growth_display(self, interactions=None):
         """Show the derived growth_rate of the FG open in the editor."""
@@ -5738,6 +5745,7 @@ class FGConfigApp:
         "natural_mortality", "exposed_share", "refuge_exchange_rate",
         "outside_density", "outside_exchange_rate",
         "sda_fraction", "growth_cost", "somatic_production", "ashore_share",
+        "growth_reference_fill",
     })
 
     @staticmethod

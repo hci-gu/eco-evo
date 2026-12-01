@@ -1,0 +1,71 @@
+Field daily rations and in-window intake rates from published diel stomach series (whiting,
+haddock, flatfish), as a share of the lab maximum. Arithmetic for feeding_window.md, section 3.
+Run: python3 -I scripts/field_rates.py > tables/field_rates_stdout.txt
+All inputs are quoted from the sources with their grade; every output is [D].
+
+whiting 27.5 cm: W 160 g (ICES L-W fit) / 224 g (Mergardt lab fish)
+
+## A. Mergardt & Temming 1997 (whiting on sandeel, late May, 7.9 C, 23 hauls round the clock)
+   one 14 cm sandeel (modal prey length; eq. 7) = 12.9 g = 8.1 % BW (160 g) / 5.8 % BW (224 g)
+   Wmax (lab ad lib on sandeel) at 7.9 C = 4.25 g/d; one sandeel = 3.0 days of Wmax
+   Fig. 2 mean stomach content 5-10.5 g, ~7 g overall (read off [F]); 22.3 % empty (Table 2 [F])
+   S mean  5.0 g (non-empty  6.4), sandeel E 4.0: ration Andersen 4.06 g/d = 0.96 Wmax ; Mergardt b 0.37 2.52 g/d = 0.59 Wmax
+   S mean  5.0 g (non-empty  6.4), sandeel E 5.0: ration Andersen 3.34 g/d = 0.79 Wmax ; Mergardt b 0.37 2.52 g/d = 0.59 Wmax
+   S mean  5.0 g (non-empty  6.4), sandeel E 6.0: ration Andersen 2.85 g/d = 0.67 Wmax ; Mergardt b 0.37 2.52 g/d = 0.59 Wmax
+   S mean  7.0 g (non-empty  9.0), sandeel E 4.0: ration Andersen 4.81 g/d = 1.13 Wmax ; Mergardt b 0.37 2.85 g/d = 0.67 Wmax
+   S mean  7.0 g (non-empty  9.0), sandeel E 5.0: ration Andersen 3.96 g/d = 0.93 Wmax ; Mergardt b 0.37 2.85 g/d = 0.67 Wmax
+   S mean  7.0 g (non-empty  9.0), sandeel E 6.0: ration Andersen 3.37 g/d = 0.79 Wmax ; Mergardt b 0.37 2.85 g/d = 0.67 Wmax
+   S mean  9.0 g (non-empty 11.6), sandeel E 4.0: ration Andersen 5.45 g/d = 1.28 Wmax ; Mergardt b 0.37 3.13 g/d = 0.74 Wmax
+   S mean  9.0 g (non-empty 11.6), sandeel E 5.0: ration Andersen 4.49 g/d = 1.05 Wmax ; Mergardt b 0.37 3.13 g/d = 0.74 Wmax
+   S mean  9.0 g (non-empty 11.6), sandeel E 6.0: ration Andersen 3.82 g/d = 0.90 Wmax ; Mergardt b 0.37 3.13 g/d = 0.74 Wmax
+   (Jensen: all non-empty fish set at the non-empty mean; spread in S lowers sqrt-model rations
+   by a few %; the 0.777 factor carries the empties.)
+   Timing: best fit 67 % of intake between 17:00 and 03:00 (10 h) [F]. With ration 0.8 Wmax:
+     ration 0.7: in-window rate 1.13 x Wmax/24h, outside 0.40
+     ration 0.8: in-window rate 1.29 x Wmax/24h, outside 0.45
+     ration 1.0: in-window rate 1.61 x Wmax/24h, outside 0.57
+
+## B. Temming et al. 2004 (whiting 25-30 cm on buried 0-group sandeel, July, 9.0 C), Wmax 4.62 g/d
+   outside the box, all hauls: mean 2.58 g [F]: Andersen sqrt at E 4.5 -> 3.25 g/d = 0.70 Wmax (upper bound: Jensen)
+   inside the box: mean 0.50 g [F]: Andersen sqrt at E 4.5 -> 1.43 g/d = 0.31 Wmax (upper bound: Jensen)
+   max mean before dawn ~3 g [F]: Andersen sqrt at E 4.5 -> 3.51 g/d = 0.76 Wmax (upper bound: Jensen)
+   night rise ~2.5 g over ~7.4 h + evacuation at S 1.5 g (0.77 g) = intake 3.3 g/night = 0.71 Wmax; in-window rate 2.29 x Wmax/24h
+   inside the box: ration <= 0.31 Wmax; if all eaten in the 7.4-h night window, in-window rate <= 1.00 x Wmax/24h
+   [J] the 0.5 g start of the night rise is the all-hours box mean, not a measured evening value at
+   the hotspot; the hotspot in-window rate is therefore partly judgement.
+
+## B2. Rindorf & Gislason 2005 (whiting, early Sep, 8-17 C): intake / Wmax 0.09-0.35 [F prior note]
+   window judged 0.19-0.34 of the day (dawn + dusk, 'Intag under födosök' E4 [J]):
+     intake 0.09, W 0.19: in-window rate 0.47 x Wmax/24h
+     intake 0.09, W 0.34: in-window rate 0.26 x Wmax/24h
+     intake 0.35, W 0.19: in-window rate 1.84 x Wmax/24h
+     intake 0.35, W 0.34: in-window rate 1.03 x Wmax/24h
+   (an upper bound on r for the in-window part: some intake falls outside the peaks)
+
+## C. Dobby 1995 / Hall et al. 1995, Loch Gairloch (W Scotland), late Jul-early Aug 1989, ~13 C [F]
+   linear digestion fitted per cohort (Table 7.2) and daily uptake from the fitted feeding model
+   (Table 8.1). ration / (24 x digestion rate) = share of the day the stomach is evacuating at
+   its maximum (linear model) = feeding level against the gut's own ceiling [D]
+   dab              70 g  dig 0.13 g/h ->  3.12 g/d ( 4.5 % BW/d); ration   1.2 g/d (1.7 % BW/d) = 0.38 of gut ceiling; day, morning peak + 17-20 h; very low overnight
+   plaice          130 g  dig 0.55 g/h -> 13.20 g/d (10.2 % BW/d); ration   5.9 g/d (4.5 % BW/d) = 0.45 of gut ceiling; day, morning + 18-21 h; very low overnight
+   whiting         100 g  dig 0.15 g/h ->  3.60 g/d ( 3.6 % BW/d); ration   1.7 g/d (1.7 % BW/d) = 0.47 of gut ceiling; early morning only
+   haddock small   150 g  dig 0.29 g/h ->  6.96 g/d ( 4.6 % BW/d); ration   6.2 g/d (4.1 % BW/d) = 0.89 of gut ceiling; low all day, short very high peak around midnight
+   haddock large   330 g  dig 0.62 g/h -> 14.88 g/d ( 4.5 % BW/d); ration  12.2 g/d (3.7 % BW/d) = 0.82 of gut ceiling; as small haddock
+   Same data, other estimators (Table 8.3, g/d, negatives kept / set to 0): whiting 3.6 (14.5),
+   large haddock 2.0-5.8 (9.7-12.0): the rations are uncertain by x2-4 [F].
+
+## D. Bagge et al. 1995, dab [F]: lab fed to satiety once per 24 h at 9.2-9.8 C and 80-90 % O2: mean
+   2.23 % BW/d (0-7.5); satiation meals 1.7-2.8 % BW; gastric emptying 49 h (7.5 C), 30 h (10.5 C).
+   Field, S Kattegat 1987-91 (5928 stomachs, Mar/May/Nov): mean content 0.2-0.6 % BW (120-220 g dab).
+   field mean content 0.2 % BW = 0.09 of a lab satiation meal; with linear evacuation
+     (rate set by the gut, independent of fill) the ration is the share of time the stomach is non-empty;
+     with square-root evacuation ration/Cmax ~ sqrt(S/S_lab), S_lab = lab mean fill 1.0-2.2 % BW
+     (J: half to one satiation meal; Jensen ignored, so an upper bound) = 0.45-0.30
+   field mean content 0.4 % BW = 0.18 of a lab satiation meal; with linear evacuation
+     (rate set by the gut, independent of fill) the ration is the share of time the stomach is non-empty;
+     with square-root evacuation ration/Cmax ~ sqrt(S/S_lab), S_lab = lab mean fill 1.0-2.2 % BW
+     (J: half to one satiation meal; Jensen ignored, so an upper bound) = 0.63-0.43
+   field mean content 0.6 % BW = 0.27 of a lab satiation meal; with linear evacuation
+     (rate set by the gut, independent of fill) the ration is the share of time the stomach is non-empty;
+     with square-root evacuation ration/Cmax ~ sqrt(S/S_lab), S_lab = lab mean fill 1.0-2.2 % BW
+     (J: half to one satiation meal; Jensen ignored, so an upper bound) = 0.77-0.52

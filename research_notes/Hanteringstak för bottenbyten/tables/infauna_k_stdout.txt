@@ -1,0 +1,7 @@
+parts 0.025 of bed mass (f 0.04 of infauna), foraging 1.0 d: 0.1 kg k 1.00 (fixed) / 1.00 (scaled); 0.5 kg k 1.00 (fixed) / 1.00 (scaled); 2.0 kg k 1.07 (fixed) / 1.00 (scaled)
+parts 0.025 of bed mass (f 0.04 of infauna), foraging 0.5 d: 0.1 kg k 1.00 (fixed) / 1.00 (scaled); 0.5 kg k 1.01 (fixed) / 1.00 (scaled); 2.0 kg k 1.17 (fixed) / 1.03 (scaled)
+parts 0.170 of bed mass (f 0.27 of infauna), foraging 1.0 d: 0.1 kg k 1.00 (fixed) / 1.00 (scaled); 0.5 kg k 1.00 (fixed) / 1.00 (scaled); 2.0 kg k 1.45 (fixed) / 1.00 (scaled)
+parts 0.170 of bed mass (f 0.27 of infauna), foraging 0.5 d: 0.1 kg k 1.00 (fixed) / 1.00 (scaled); 0.5 kg k 1.09 (fixed) / 1.00 (scaled); 2.0 kg k 2.17 (fixed) / 1.21 (scaled)
+parts 0.320 of bed mass (f 0.52 of infauna), foraging 1.0 d: 0.1 kg k 1.00 (fixed) / 1.00 (scaled); 0.5 kg k 1.00 (fixed) / 1.00 (scaled); 2.0 kg k 1.84 (fixed) / 1.00 (scaled)
+parts 0.320 of bed mass (f 0.52 of infauna), foraging 0.5 d: 0.1 kg k 1.00 (fixed) / 1.00 (scaled); 0.5 kg k 1.16 (fixed) / 1.00 (scaled); 2.0 kg k 3.20 (fixed) / 1.39 (scaled)
+Needed (model_effect_stdout.txt): k ~2-3 on the whole infauna pair to bring the potential to the field ration.

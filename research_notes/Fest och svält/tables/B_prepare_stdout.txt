@@ -1,0 +1,85 @@
+L-W used (a, b; g, cm): {'cod': (0.00535, 3.145), 'whiting': (0.00568, 3.1), 'saithe': (0.0095, 3.0), 'haddock': (0.00399, 3.241), 'mackerel': (0.00347, 3.242), 'long_rough_dab': (0.0062, 3.15), 'plaice': (0.01013, 2.964)}
+prey records converted from mg: 1013 ; dry-weight records x4.5: 105
+
+status x species x region (regurgitated included in counts):
+status                    empty  fed_u  fed_w  unknown
+species        region                                 
+cod            Baltic     38615   2450  73787     3410
+               Kattegat     306    120   1139      106
+               NorthSea      65     46    402       42
+               Skagerrak     14      5    117      579
+haddock        NorthSea      72      0    136        0
+long_rough_dab NorthSea       0      0     15        0
+mackerel       NorthSea      12      3    807       18
+               Skagerrak      0      2     98        0
+plaice         Kattegat       0     50     31      248
+               NorthSea     726     66    378       51
+               Skagerrak     30    109    125      382
+saithe         NorthSea      35    215     10        1
+               Skagerrak      0      1      0        0
+whiting        Kattegat     179      8     95      286
+               NorthSea     210    176    533       63
+               Skagerrak     33     37     84      623
+
+regurgitated by species/region:
+                           sum    size
+species        region                 
+cod            Baltic     1821  118262
+               Kattegat     34    1671
+               NorthSea     20     555
+               Skagerrak    10     715
+haddock        NorthSea      0     208
+long_rough_dab NorthSea      0      15
+mackerel       NorthSea      0     840
+               Skagerrak     0     100
+plaice         Kattegat      0     329
+               NorthSea     27    1221
+               Skagerrak     4     646
+saithe         NorthSea     75     261
+               Skagerrak     0       1
+whiting        Kattegat     14     568
+               NorthSea     49     982
+               Skagerrak    20     777
+
+uploads with fed median content > 5 % BW after unit conversion: {}
+dropped 1009 fish with content > 20 % BW
+
+wrote 116162 fish to data/fish.csv
+status                    empty  fed_u  fed_w  regurg
+species        region                                
+cod            Baltic     37426   1388  69060    1792
+               Kattegat     280    112   1107      32
+               NorthSea      48     43    400      20
+               Skagerrak     14      4    117      10
+haddock        NorthSea      72      0    136       0
+long_rough_dab NorthSea       0      0     15       0
+mackerel       NorthSea      12      3    806       0
+               Skagerrak      0      2     98       0
+plaice         Kattegat       0     50     31       0
+               NorthSea     704     61    378      27
+               Skagerrak     30    109    125       4
+saithe         NorthSea      35    141     10      75
+               Skagerrak      0      1      0       0
+whiting        Kattegat     178      6     95      14
+               NorthSea     179    162    530      49
+               Skagerrak     33     34     84      20
+
+only uploads that code empties:
+status              empty  fed_u  fed_w  regurg
+species  region                                
+cod      Baltic     37426   1295  68767     893
+         Kattegat     280     81   1012      24
+         NorthSea      48     32    385      20
+         Skagerrak     14      0    107       1
+haddock  NorthSea      72      0    136       0
+mackerel NorthSea      12      3    806       0
+         Skagerrak      0      2     98       0
+plaice   NorthSea     704     33    374      27
+         Skagerrak     30      0     10       0
+saithe   NorthSea      35     83     10       7
+         Skagerrak      0      1      0       0
+whiting  Kattegat     178      6     91       0
+         NorthSea     179    131    530      49
+         Skagerrak     33      0     36       0
+
+DigestionStage codes among kept fed fish (ds_min): {1.0: 65259, nan: 45458, 2.0: 2795, 0.0: 2650}

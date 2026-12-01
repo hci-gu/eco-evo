@@ -214,7 +214,11 @@ def test_mareld2_open_population():
         latitude = fg.params["daylight"]["latitude_deg"]
         window = set_point.budget_gate(fg.params, latitude, 1.0, u,
                                        cut=spawning.cut_by_day(fg.params, latitude))
-        gate = (1.0 - u) if window is None else window[0]
+        gate, ref = (1.0 - u, 1.0) if window is None else (window[0], window[1])
+        # Section 340: P paid at the field mean fill f (growth_reference_fill).
+        f = fg.params.get("growth_reference_fill")
+        if f:
+            gate = gate * (f - u) / (ref - u)
         assert fg.growth_rate == pytest.approx(p / (gate * TICKS_PER_YEAR), rel=1e-9), fid
 
 

@@ -1,0 +1,30 @@
+== plaice: 13 stations, prey < 0.20 g 12-79 t/km2 (x6.6), consumers 7.6-50.0 kg/haul (x6.5); fullness 0.06-0.24 % BW; 24 tie assignments
+  ln fullness ~ ln B         [ln B]: slope -0.32 .. -0.26 (widest 95 % CI -0.69 .. +0.13); R2 0.16-0.26
+  ln fullness ~ ln P         [ln P]: slope -0.43 .. -0.39 (widest 95 % CI -0.78 .. -0.02); R2 0.33-0.40
+  ln fullness ~ ln B/P       [ln B/P]: slope +0.04 .. +0.11 (widest 95 % CI -0.39 .. +0.53); R2 0.00-0.03
+  ln fullness ~ ln B + ln P  [ln B]: slope -0.17 .. -0.09 (widest 95 % CI -0.56 .. +0.32); R2 0.36-0.44
+  ln fullness ~ ln B + ln P  [ln P]: slope -0.36 .. -0.33 (widest 95 % CI -0.80 .. +0.11); R2 0.36-0.44
+== dab: 15 stations, prey < 0.63 g 80-295 t/km2 (x3.7), consumers 7.6-50.0 kg/haul (x6.5); fullness 0.17-0.68 % BW; 16 tie assignments
+  ln fullness ~ ln B         [ln B]: slope +0.17 .. +0.35 (widest 95 % CI -0.40 .. +0.89); R2 0.03-0.13
+  ln fullness ~ ln P         [ln P]: slope -0.29 .. -0.18 (widest 95 % CI -0.66 .. +0.21); R2 0.07-0.19
+  ln fullness ~ ln B/P       [ln B/P]: slope +0.19 .. +0.30 (widest 95 % CI -0.12 .. +0.58); R2 0.12-0.30
+  ln fullness ~ ln B + ln P  [ln B]: slope +0.17 .. +0.35 (widest 95 % CI -0.39 .. +0.87); R2 0.12-0.30
+  ln fullness ~ ln B + ln P  [ln P]: slope -0.29 .. -0.18 (widest 95 % CI -0.66 .. +0.21); R2 0.12-0.30
+
+plaice: between-grab error variance of ln mean prey 0.140 vs between-station 0.376: reliability 0.63 (slope on ln B attenuated by this factor)
+
+dab: between-grab error variance of ln mean prey 0.042 vs between-station 0.138: reliability 0.70 (slope on ln B attenuated by this factor)
+
+== intake index = fullness x (1 - empty); ranges over all tie assignments of both panels
+  plaice ~ ln B            : first slope -0.29 .. -0.18 (widest CI -0.72 .. +0.28), R2 0.06-0.17; upper CI / reliability +0.45 -> X >= 1.2
+  plaice ~ ln B + swept    : first slope -0.06 .. +0.15 (widest CI -0.64 .. +0.73), R2 0.28-0.33; upper CI / reliability +1.16 -> X >= 0.0
+  plaice ~ ln B + ln P     : first slope -0.14 .. +0.01 (widest CI -0.63 .. +0.50), R2 0.23-0.34; upper CI / reliability +0.79 -> X >= 0.3
+  plaice ~ swept           : first slope +0.09 .. +0.09 (widest CI -0.01 .. +0.19), R2 0.28-0.32
+  plaice ~ ln B/P          : first slope +0.06 .. +0.18 (widest CI -0.43 .. +0.65), R2 0.01-0.06; upper CI / reliability +1.03 -> X >= 0.0
+  plaice ~ LOO ln B + swept: first slope -0.15 .. +0.24 (widest CI -0.90 .. +0.98), R2 0.19-0.51; upper CI / reliability +1.56 -> X >= 0.0
+  dab    ~ ln B            : first slope -0.14 .. +0.54 (widest CI -0.96 .. +1.30), R2 0.00-0.16; upper CI / reliability +1.86 -> X >= 0.0
+  dab    ~ ln B + swept    : first slope -0.10 .. +0.59 (widest CI -0.90 .. +1.30), R2 0.15-0.34; upper CI / reliability +1.86 -> X >= 0.0
+  dab    ~ ln B + ln P     : first slope -0.14 .. +0.54 (widest CI -0.97 .. +1.25), R2 0.05-0.37; upper CI / reliability +1.80 -> X >= 0.0
+  dab    ~ swept           : first slope +0.08 .. +0.08 (widest CI -0.03 .. +0.19), R2 0.15-0.18
+  dab    ~ ln B/P          : first slope +0.11 .. +0.48 (widest CI -0.36 .. +0.86), R2 0.02-0.37; upper CI / reliability +1.23 -> X >= 0.0
+  dab    ~ LOO ln B + swept: first slope -0.39 .. +0.76 (widest CI -1.32 .. +1.73), R2 0.08-0.56; upper CI / reliability +2.48 -> X >= 0.0

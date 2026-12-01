@@ -1,0 +1,142 @@
+DAPSTOM, North Sea IVa-c + SD21 (Kattegat), benthivore members, all years
+
+1. Coverage (stomachs; pooled = fish in pooled records)
+                records  stomachs  indiv  pooled_fish      years  indiv_nonempty
+sp                                                                              
+cod                7836   15944.0   7133       8808.0  1885-2008            6441
+dab                1452    8375.0   1205       7170.0  1888-2009             889
+haddock            4829   12115.0   4575       7540.0  1885-2008            3749
+lemon_sole          607    2235.0    476       1759.0  1888-2006             322
+long_rough_dab      349    2377.0    164       2213.0  1888-2006             105
+plaice             5066   25065.5   4492      20573.5  1888-2008            3087
+witch               147     424.0    101        323.0  1888-1977              69
+
+2. Prey names that name a part (bed classes): records, minimum number
+                                                          records    minN
+sp         pname                                                         
+lemon_sole MACTRIDAE (SIPHONS) | TROUGH SHELLS (SIPHONS)        1     1.0
+plaice     MACTRIDAE (SIPHONS) | TROUGH SHELLS (SIPHONS)      144  1476.0
+
+3. Share of bed-prey items (minimum number) and records that are named parts, and razor-clam records
+   (Ensis, Cultellus, Phaxas: siphon tips and feet are what most flatfish take, but spat are whole [J])
+            sp  bed_records  bed_items  named_part_items  named_part_share_items  bivalve_items  siphon_share_of_bivalve_items  siphon_share_of_bivalve_records  razor_share_of_bivalve_records  ophiuroid_share_of_bed_records
+           cod        12394  25205.130             0.000                   0.000        390.260                          0.000                            0.000                           0.075                           0.008
+           dab         1920   5160.000             0.000                   0.000       1338.000                          0.000                            0.000                           0.294                           0.166
+       haddock         5896  24050.000             0.000                   0.000       7794.000                          0.000                            0.000                           0.137                           0.152
+    lemon_sole          468   1139.000             1.000                   0.001         35.000                          0.029                            0.045                           0.136                           0.028
+long_rough_dab          442   1229.040             0.000                   0.000         63.090                          0.000                            0.000                           0.278                           0.233
+        plaice         6176  33896.000          1476.000                   0.044      22420.000                          0.066                            0.061                           0.181                           0.066
+         witch          153    280.000             0.000                   0.000         16.000                          0.000                            0.000                           0.182                           0.046
+
+3b. Named siphons by era and division (plaice, dab, others where present)
+                        bivalve_records  siphon_records  siphon_items  bivalve_items
+sp             era                                                                  
+cod            1950-99               87               0           0.0         129.00
+               <1950                108               0           0.0         256.26
+               >=2000                 5               0           0.0           5.00
+dab            1950-99               69               0           0.0         333.00
+               <1950                308               0           0.0         871.00
+               >=2000               106               0           0.0         134.00
+haddock        1950-99              317               0           0.0         541.00
+               <1950                359               0           0.0        7035.00
+               >=2000               199               0           0.0         218.00
+lemon_sole     1950-99                7               1           1.0          14.00
+               <1950                 11               0           0.0          17.00
+               >=2000                 4               0           0.0           4.00
+long_rough_dab 1950-99                1               0           0.0           1.00
+               <1950                 35               0           0.0          62.09
+plaice         1950-99              983             144        1476.0        2452.00
+               <1950               1190               0           0.0       19729.00
+               >=2000               201               0           0.0         239.00
+witch          <1950                 11               0           0.0          16.00
+
+3c. Plaice bivalve records by year and division: named siphons vs all bivalves (years with siphons)
+          bivalve_records  bivalve_items  siphon_records  siphon_items
+Year div                                                              
+1957 IVB              407          472.0              32          81.0
+1958 IVB              197         1481.0             112        1395.0
+
+3d. Minimum number per record: share of bed-prey records with minimum number 1, by class (individual stomachs)
+sp                       cod  dab  haddock  lemon_sole  long_rough_dab  plaice  witch
+cls                                                                                  
+bivalve                 0.89 0.96     0.94        1.00            1.00    0.97   1.00
+decapod                 0.76 0.92     0.93        0.98            0.89    0.93   1.00
+gastropod_other_mollusc 0.86 0.86     0.90        0.60            0.71    1.00   1.00
+mysid                   0.78 1.00     0.88        0.00            1.00    1.00   1.00
+ophiuroid               0.83 0.97     0.98        0.86            1.00    0.99   1.00
+other_bed               1.00 1.00     1.00        1.00             NaN    0.96    NaN
+other_echinoderm        0.96 0.96     0.78        0.75             NaN    0.91   1.00
+other_worm              1.00 1.00     1.00        1.00             NaN    1.00   1.00
+polychaete              0.92 0.92     0.95        0.96            1.00    0.96   1.00
+small_crustacean        0.73 0.95     0.75        1.00            1.00    0.88   1.00
+
+4. Bed-prey items (minimum number) per non-empty stomach, individual stomachs
+                          0     1        2           3               4       5      6
+sp                      cod   dab  haddock  lemon_sole  long_rough_dab  plaice  witch
+stomachs               6441   889     3749         322             105    3087     69
+L_med                 39.00 21.50    29.00       25.00           19.00   31.00  29.50
+bed_mean               2.51  1.28     1.67        0.86            1.21    1.55   0.86
+bed_med                1.00  1.00     1.00        1.00            1.00    1.00   1.00
+bed_p90                7.00  2.00     3.00        2.00            2.60    2.00   2.00
+bed_max               72.00 46.00   750.00       16.00            7.00  230.00   4.00
+with_bed               0.62  0.69     0.67        0.58            0.77    0.76   0.62
+ophiuroid_mean         0.01  0.25     0.18        0.02            0.20    0.09   0.03
+bivalve_mean           0.02  0.30     0.14        0.03            0.05    0.88   0.01
+polychaete_mean        0.11  0.18     0.27        0.37            0.10    0.43   0.48
+small_crustacean_mean  0.08  0.09     0.34        0.01            0.06    0.03   0.16
+decapod_mean           2.15  0.32     0.48        0.13            0.68    0.05   0.07
+
+4b. Same by era (mean / p90 bed items; n stomachs)
+                        size  mean  median  p90
+sp             era                             
+cod            1950-99  5658  2.50    1.00 7.00
+               <1950     370  3.18    2.00 8.00
+               >=2000    413  2.04    1.00 6.00
+dab            1950-99   281  1.13    1.00 2.00
+               <1950     246  1.15    1.00 2.00
+               >=2000    362  1.49    1.00 2.90
+haddock        1950-99  2828  1.47    1.00 3.00
+               <1950      47  2.09    1.00 4.40
+               >=2000    874  2.32    1.00 2.00
+lemon_sole     1950-99   177  0.53    0.00 1.00
+               <1950      40  1.35    1.00 2.00
+               >=2000    105  1.25    1.00 2.00
+long_rough_dab 1950-99    11  0.64    1.00 1.00
+               <1950      49  1.53    1.00 3.00
+               >=2000     45  1.00    1.00 2.00
+plaice         1950-99  1710  2.09    1.00 2.00
+               <1950     231  1.37    1.00 2.00
+               >=2000   1146  0.78    1.00 2.00
+witch          1950-99    44  0.55    0.00 1.70
+               <1950      25  1.40    1.00 2.60
+
+4c. Same by division (n >= 20)
+                     size  mean  median   p90
+sp             div                           
+cod            IVA   1517  0.61    0.00  2.00
+               IVB   4024  2.39    1.00  6.00
+               IVBC    22  0.36    0.00  1.00
+               IVC    878  6.41    4.00 15.00
+dab            IVB    849  1.11    1.00  2.00
+               IVC     40  4.95    1.00 16.50
+haddock        IVA   1835  1.36    1.00  3.00
+               IVB   1903  1.98    1.00  3.00
+lemon_sole     IVA     66  0.59    1.00  1.00
+               IVB    243  0.92    1.00  2.00
+long_rough_dab IVB     99  1.25    1.00  3.00
+plaice         IVA     82  1.12    1.00  2.00
+               IVB   2483  1.54    1.00  2.00
+               IVC    516  1.54    1.00  2.00
+witch          IVA     44  0.57    0.00  2.00
+               IVB     25  1.36    1.00  2.60
+
+5. Pooled records: bed items (minimum number) per fish = sum / Number of stomachs (empties in the pool included)
+                   fish    items  items_per_fish
+sp                                              
+cod             8808.00  9023.13            1.02
+dab             7170.00  4021.00            0.56
+haddock         7540.00 17779.00            2.36
+lemon_sole      1759.00   861.00            0.49
+long_rough_dab  2213.00  1101.04            0.50
+plaice         20573.50 29114.00            1.42
+witch            323.00   221.00            0.68

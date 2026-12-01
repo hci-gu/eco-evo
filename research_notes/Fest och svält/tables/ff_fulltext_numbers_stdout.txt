@@ -1,0 +1,41 @@
+== 1. Temming & Mergardt 2002 (whiting on sandeel, Scottish coast, May-June 1992)
+whiting 171.8 g -> L 27.9 cm by the LW of s0_derivation (field fish 25-29.9 cm, p. 783)
+meal 12 g = 7.0 % BW; intake 12 g / 3.9 d = 3.08 g/d = 1.79 % BW/d (paper: 3 g/d, 1.7 % BW, p. 791)
+vs authors' Cmax ~2 % BW/d (3.44 g/d): meal = 3.5 Cmax-d, intake = 0.90 Cmax (paper: 'close to (85%) Cmax')
+vs ARV 2003 Wmax (sandeel basis, the reference of the ICES whiting x statistics): 4.38 g/d = 2.55 % BW/d; meal = 2.7 Cmax-d; intake = 0.70 Cmax [D]
+this note's evacuation model (E 6.08) empties one 12 g sandeel in 4.6 d (paper: interval ~ total evacuation time of one sandeel, ~4 d, p. 789); S0 5.0 % BW, phi 1.53, G 11.7 % BW
+paper: field stomach max 19 % BW (4 sandeels, p. 786, 791); fish with two sandeels held > 10 % BW (p. 791); max / G = 1.6, max / S0 = 3.8; > 10 % BW / S0 > 2.0
+field stomach-count shares 0/1/2/3/4 sandeels: 22/57/19/2/0 % (p. 787); best simulation (p 0.3/d) 14-20/44-46/30-31/6-8/0 % (Table 3 runs 3, 3*)
+North Sea mean stomach content ~1.5 % BW (Daan 1989; Hislop et al. 1997) vs ~4 % BW at the site (p. 791)
+
+== 2. Fall et al. 2021 (Barents Sea cod 30-70 cm on capelin, Aug-Oct 2004-2015)
+  E 4.2 kJ/g: Jobling Cmax 17.9 g/d = 1.38 % BW/d; 44 g meal = 3.4 % BW = 2.5 Cmax-d; median capelin-fed rate 0.73 % BW/d = 0.53 Cmax (range 0.03-1.9)
+  E 5.0 kJ/g: Jobling Cmax 15.1 g/d = 1.16 % BW/d; 44 g meal = 3.4 % BW = 2.9 Cmax-d; median capelin-fed rate 0.73 % BW/d = 0.63 Cmax (range 0.03-2.2)
+  E 6.0 kJ/g: Jobling Cmax 12.6 g/d = 0.97 % BW/d; 44 g meal = 3.4 % BW = 3.5 Cmax-d; median capelin-fed rate 0.73 % BW/d = 0.76 Cmax (range 0.04-2.7)
+paper: 38 % of non-empty stomachs held capelin (22 % capelin only + 16 % mixed), capelin 59 % of prey mass; empties 9.2 % (excluded, p. 805); 'only every third cod had capelin' (p. 808, 811)
+paper: meal digests to the median in ~54 h (p. 811); capelin in stomachs 'generally exceeded the amount that cod can digest in a day' (p. 811)
+
+== 3. Morrisey et al. 1992 (Botany Bay, 6 m, Sept 1990; cores 10 cm diameter, 0.5 mm sieve)
+taxon               Sides 3.5 km Location 1 km    Site 100 m     Plot 10 m      Core 1 m   <=10 m  <=100 m (within 1 km)
+total individuals           0.20          0.05          0.20          0.34          0.21     0.55    0.75
+total no. taxa              0.00          0.59          0.10          0.15          0.17     0.32    0.41
+polychaetes                 0.00          0.25          0.50          0.11          0.14     0.25    0.75
+syllids                     0.00          0.15          0.47          0.16          0.22     0.38    0.85
+spionids                    0.61          0.00          0.05          0.05          0.29     0.34    0.39
+sabellids                   0.61          0.22          0.03          0.03          0.10     0.13    0.17
+cirratulids                 0.45          0.09          0.09          0.00          0.36     0.36    0.45
+amphipods                   0.32          0.00          0.09          0.38          0.21     0.58    0.68
+caprellids                  0.00          0.43          0.01          0.15          0.41     0.55    0.57
+bivalves                    0.00          0.36          0.09          0.09          0.45     0.55    0.64
+total individuals: SD among single cores 355 per core; SD of 1-km location means (Location + Sides components) 178
+  grand mean 300/core: CV single cores 1.18; CV of 1-km means 0.59; CV between 1-km locations within a side 0.27
+  grand mean 400/core: CV single cores 0.89; CV of 1-km means 0.44; CV between 1-km locations within a side 0.20
+  grand mean 555/core: CV single cores 0.64; CV of 1-km means 0.32; CV between 1-km locations within a side 0.15
+
+== 4. Bestley et al. 2008 (juvenile southern bluefin tuna, archival tags, 1998-2000)
+W(99 cm) = 19.7 kg; mean feed 0.85 kg = 4.3 % BW; daily intake 0.75 kg = 3.8 % BW/d (paper: ration 3.8 +- 0.5 %, 2.9-4.9 %, p. 1230)
+intake per feeding day 0.98 kg = 5.0 % BW; feeds per feeding day 1.17
+non-feeding days 0.237 of all days; in fasts of 5-24 d: 0.072 of all days (428 d over 54 fasts in 17 of 19 fish); isolated or short gaps: 0.165
+99.5 % of fasting days at daily SST > 15 C; 87.8 % of fasts on tortuous track sections (residency), p. 1229
+If every feeding day were one full day's ration, mean / feeding-day intake = share of days fed = 0.76; outside the >= 5 d fasts 0.82 of days are fed [D]
+

@@ -1,0 +1,7 @@
+model infauna pair: a 0.0256 per t exposed infauna -> 0.0051 km2 / t / tick per t total infauna; Cmax 1/h = 0.0089 t/t/tick = 3.57 % BW/d
+Cmax_juv  8.0 %/d (h  50.0) B50   13 t/km2: a_field 0.00154; model/field   3.3; juvenile X at B50-scaled h vs adult h: x2.2
+Cmax_juv  8.0 %/d (h  50.0) B50   22 t/km2: a_field 0.00091; model/field   5.6; juvenile X at B50-scaled h vs adult h: x2.2
+Cmax_juv  8.0 %/d (h  50.0) B50   40 t/km2: a_field 0.00050; model/field  10.2; juvenile X at B50-scaled h vs adult h: x2.2
+Cmax_juv 15.0 %/d (h  26.7) B50   13 t/km2: a_field 0.00288; model/field   1.8; juvenile X at B50-scaled h vs adult h: x4.2
+Cmax_juv 15.0 %/d (h  26.7) B50   22 t/km2: a_field 0.00170; model/field   3.0; juvenile X at B50-scaled h vs adult h: x4.2
+Cmax_juv 15.0 %/d (h  26.7) B50   40 t/km2: a_field 0.00094; model/field   5.5; juvenile X at B50-scaled h vs adult h: x4.2

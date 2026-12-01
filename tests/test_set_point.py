@@ -81,8 +81,11 @@ def test_library_block_and_growth_budget():
     mean = set_point.mean_target(plank, LAT)
     assert mean == pytest.approx(0.898, abs=0.002)
     active = [f for f, s in species.items() if isinstance(s, dict)]
-    site = growth_budget("planktivorous_fish", species, inter, active, latitude_deg=LAT)
-    none = growth_budget("planktivorous_fish", species, inter, active)
+    # The set point's own path: section 340's field fill (tests/test_field_fill.py) off.
+    bare = {k: v for k, v in plank.items() if k != "growth_reference_fill"}
+    site = growth_budget("planktivorous_fish", species, inter, active, latitude_deg=LAT,
+                         species=bare)
+    none = growth_budget("planktivorous_fish", species, inter, active, species=bare)
     assert not site.error and not none.error
     assert none.reference_fill == pytest.approx(1.0)
     # Form 2: P is paid inside the growth window (target not falling).

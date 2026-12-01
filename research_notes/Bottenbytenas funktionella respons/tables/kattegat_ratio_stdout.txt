@@ -1,0 +1,47 @@
+stations 18; B_prey 45-302 g/m2 (x6.7); consumers 7.6-50.0 kg/haul (x6.5); B/P x14.1
+corr(lnB, lnP) 0.25; corr(lnP, swept) -0.64
+
+== plaice: stations with >= 5 fish 17, fish 501
+  cond ~ ln B   : slope +0.0202 (95 % CI -0.0025 .. +0.0429), R2 0.17
+  cond ~ ln P   : slope -0.0096 (95 % CI -0.0331 .. +0.0139), R2 0.04
+  cond ~ ln B/P : slope +0.0210 (95 % CI +0.0034 .. +0.0387), R2 0.27
+  cond ~ swept  : slope +0.0002 (95 % CI -0.0049 .. +0.0052), R2 0.00
+  cond ~ ln B + ln P: B +0.0256 (+-0.0228), P -0.0170 (+-0.0219), R2 0.30
+
+== LRD: stations with >= 5 fish 18, fish 1008
+  cond ~ ln B   : slope -0.0105 (95 % CI -0.0362 .. +0.0153), R2 0.04
+  cond ~ ln P   : slope -0.0140 (95 % CI -0.0335 .. +0.0056), R2 0.11
+  cond ~ ln B/P : slope +0.0057 (95 % CI -0.0123 .. +0.0237), R2 0.02
+  cond ~ swept  : slope +0.0040 (95 % CI +0.0002 .. +0.0078), R2 0.22
+  cond ~ ln B + ln P: B -0.0071 (+-0.0258), P -0.0128 (+-0.0205), R2 0.13
+
+== dab: stations with >= 5 fish 18, fish 1121
+  cond ~ ln B   : slope +0.0103 (95 % CI -0.0150 .. +0.0356), R2 0.04
+  cond ~ ln P   : slope +0.0106 (95 % CI -0.0116 .. +0.0327), R2 0.05
+  cond ~ ln B/P : slope -0.0022 (95 % CI -0.0234 .. +0.0189), R2 0.00
+  cond ~ swept  : slope -0.0006 (95 % CI -0.0044 .. +0.0033), R2 0.01
+  cond ~ ln B + ln P: B +0.0069 (+-0.0275), P +0.0084 (+-0.0242), R2 0.07
+### fine-sediment stations only (K, O, S excluded as in 'Mättnad hos bottenbyten')
+stations 15; B_prey 98-302 g/m2 (x3.1); consumers 7.6-50.0 kg/haul (x6.5); B/P x14.1
+corr(lnB, lnP) 0.10; corr(lnP, swept) -0.64
+
+== plaice: stations with >= 5 fish 14, fish 377
+  cond ~ ln B   : slope -0.0094 (95 % CI -0.0451 .. +0.0263), R2 0.03
+  cond ~ ln P   : slope -0.0163 (95 % CI -0.0366 .. +0.0041), R2 0.20
+  cond ~ ln B/P : slope +0.0112 (95 % CI -0.0092 .. +0.0316), R2 0.11
+  cond ~ swept  : slope +0.0043 (95 % CI -0.0005 .. +0.0091), R2 0.24
+  cond ~ ln B + ln P: B -0.0039 (+-0.0349), P -0.0157 (+-0.0220), R2 0.21
+
+== LRD: stations with >= 5 fish 15, fish 909
+  cond ~ ln B   : slope -0.0197 (95 % CI -0.0562 .. +0.0167), R2 0.10
+  cond ~ ln P   : slope -0.0168 (95 % CI -0.0387 .. +0.0051), R2 0.17
+  cond ~ ln B/P : slope +0.0076 (95 % CI -0.0141 .. +0.0293), R2 0.04
+  cond ~ swept  : slope +0.0061 (95 % CI +0.0019 .. +0.0103), R2 0.43
+  cond ~ ln B + ln P: B -0.0156 (+-0.0358), P -0.0151 (+-0.0225), R2 0.23
+
+== dab: stations with >= 5 fish 15, fish 943
+  cond ~ ln B   : slope -0.0140 (95 % CI -0.0506 .. +0.0226), R2 0.05
+  cond ~ ln P   : slope +0.0076 (95 % CI -0.0154 .. +0.0305), R2 0.04
+  cond ~ ln B/P : slope -0.0116 (95 % CI -0.0325 .. +0.0094), R2 0.10
+  cond ~ swept  : slope +0.0019 (95 % CI -0.0024 .. +0.0062), R2 0.07
+  cond ~ ln B + ln P: B -0.0174 (+-0.0381), P +0.0099 (+-0.0237), R2 0.11

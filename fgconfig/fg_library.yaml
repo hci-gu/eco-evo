@@ -827,6 +827,9 @@
     # ages 0-1 / 2+ at the box J/B, herring, Norway pout, sprat (0.93 of the group; blue whiting takes their value). Was r_max 0.40.
     # research_notes/"Oppen population" (O-umlaut) summary.md (scripts/closure_249.py).
     somatic_production: 0.66
+    # Section 340 (A, user): g pays P at the field mean fill, not at the ideal-conditions s* = 1
+    # (resume 325.4 option A; the food binds since B1): start_fill mean over the set point growth window 15 Apr - 30 Aug.
+    growth_reference_fill: 0.69
     # Section 250: a window on mobile stocks. The ADULTS migrate (open_pool.migrate
     # on a staged DM): their box biomass relaxes to the stock's presence,
     # outside_density = the adults' annual mean = the summer HERAS-level adults
@@ -866,7 +869,8 @@
     # the library-only path, without a site, keeps 0.0004908):
     # 0.00049083039579 -> 0.00136331.
     # Section 279: P paid at the fill the spawning cut leaves: 0.00136331 -> 0.0013634347.
-    growth_rate: 0.0013634347
+    # Section 340: P paid at the field mean fill (growth_reference_fill): 0.0013634347 -> 0.001956877535.
+    growth_rate: 0.001956877535
     # Section 209: M1 = M0 + predation by groups that are not FGs = 0.26
     # /yr (0.11-0.38): herring M0 0.25, sprat 0.42, Norway pout 0.30,
     # blue whiting 0.20, + squid ~0.01. Was 0.580 (Ecopath 1991), which
@@ -1186,6 +1190,9 @@
     # ages 0-1 / 2+ at the box J/B, haddock and cod (0.70 of the group; flatfish, rays and hagfish take their value). Was r_max 0.31.
     # research_notes/"Oppen population" (O-umlaut) summary.md (scripts/closure_249.py).
     somatic_production: 0.74
+    # Section 340 (A, user): g pays P at the field mean fill, not at the ideal-conditions s* = 1
+    # (resume 325.4 option A; the food binds since B1): start_fill annual mean.
+    growth_reference_fill: 0.62
     # No regional K since section 223.37: it counted the box's density
     # dependence twice (K set for the full budget growth at B* while food
     # competition and predation in the box already deliver ~73 % of it),
@@ -1199,7 +1206,8 @@
     # Section 250 (somatic production instead of r_max + M1 + M2, no season factor):
     # 0.00086460317579 -> 0.0005497.
     # Section 279: P paid at the fill the spawning cut leaves: 0.00054972810745 -> 0.00056005794020.
-    growth_rate: 0.00056005794020
+    # Section 340: P paid at the field mean fill (growth_reference_fill): 0.00056005794020 -> 0.00093514633776.
+    growth_rate: 0.00093514633776
     # M1 = M0 0.20 (SMS convention) + predation by groups NOT in the model
     # 0.09 (squid, halibut, megrim, grey seal) = 0.29 /yr (0.19-0.46).
     # Predation by predatory_fish, seals and porpoises is M2 on pairs.
@@ -1372,6 +1380,9 @@
     # ages 0-1 / 2+ at the box J/B, saithe (0.80 of the group; the minor members take its value). Was r_max 0.396.
     # research_notes/"Oppen population" (O-umlaut) summary.md (scripts/closure_249.py).
     somatic_production: 0.42
+    # Section 340 (A, user): g pays P at the field mean fill, not at the ideal-conditions s* = 1
+    # (resume 325.4 option A; the food binds since B1): start_fill annual mean.
+    growth_reference_fill: 0.71
     # Section 250: a window on mobile stocks (no juveniles in the box). The group
     # migrates (open_pool.migrate): outside_density = the annual mean 0.617 t/km2
     # [J: the NS-IBTS long-run start read as the annual mean], season = the WP2
@@ -1400,7 +1411,8 @@
     # Section 250 (somatic production instead of r_max + M1 + M2, no season factor):
     # 0.00069645523574 -> 0.0003093.
     # Section 279: P paid at the fill the spawning cut leaves: 0.00030932390632 -> 0.00030940926492.
-    growth_rate: 0.00030940926492
+    # Section 340: P paid at the field mean fill (growth_reference_fill): 0.00030940926492 -> 0.00044948630137.
+    growth_rate: 0.00044948630137
     # M1 = M0 + predation by groups NOT in the model: saithe 0.29, spurdog
     # 0.10, hake 0.45, anglerfish 0.25 -> 0.276 /yr (0.19-0.31).
     # Within-group predation is a transfer inside the pool and left out.
@@ -1570,6 +1582,9 @@
     # ages 0-1 / 2+ at the box J/B, whiting. Was r_max 0.49.
     # research_notes/"Oppen population" (O-umlaut) summary.md (scripts/closure_249.py).
     somatic_production: 0.61
+    # Section 340 (A, user): g pays P at the field mean fill, not at the ideal-conditions s* = 1
+    # (resume 325.4 option A; the food binds since B1): start_fill annual mean.
+    growth_reference_fill: 0.56
     # No regional_carrying_capacity since section 243.4 (was K = B* / (1 -
     # F/r) = 0.533 t/km2): it masked the epifauna overshoot of the old bed
     # pair (a 0.27, fixed in 232 / 232.1) and counted the box's density
@@ -1581,7 +1596,8 @@
     # Section 250 (somatic production instead of r_max + M1 + M2, no season factor):
     # 0.0010910017053 -> 0.0004492.
     # Section 279: P paid at the fill the spawning cut leaves: 0.00044925614965 -> 0.00045329864682.
-    growth_rate: 0.00045329864682
+    # Section 340: P paid at the field mean fill (growth_reference_fill): 0.00045329864682 -> 0.00085266983506.
+    growth_rate: 0.00085266983506
     # M1 = SMS residual M 0.20 + grey seal and birds 0.05 = 0.25 /yr
     # (0.20-0.32). Booked on pairs: benthivores 0.18 (223.28), predatory_fish
     # 0.157, porpoises 0.019, seals 0.013; total M 0.62 vs SMS 0.685.
@@ -1728,6 +1744,9 @@
     # 0.85 x 0.1027 - 0.15 x 0.1107 = 0.0707 /yr (model/derive_library.py
     # weights). Was g = (M1 + M2 = 0.180) x 12/5.5, gross 0.39 /yr: g x 0.18.
     somatic_production: 0.0707
+    # Section 340 (A, user): g pays P at the field mean fill, not at the ideal-conditions s* = 1
+    # (resume 325.4 option A; the food binds since B1): outside_fill weighted by the presence season outside_season.
+    growth_reference_fill: 0.71
     # Section 246: a MIGRATING decision maker (ecosystem_env/open_pool.py
     # migrate, on the group total): the box total relaxes towards 0.85
     # t/km2 x the season, emigrants leave pro rata with their reserve,
@@ -1767,7 +1786,8 @@
     # season 5.5: gross 0.180 /yr x 12/5.5) -> 0.00053748.
     # Section 247 (u to the field value, g x (1 - u_old)/(1 - u_new)): 0.00053748 -> 0.00028498.
     # Section 306 (P 0.0707, no season): 0.00028498 -> 0.000051352.
-    growth_rate: 0.00005135170470
+    # Section 340: P paid at the field mean fill (growth_reference_fill): 0.00005135170470 -> 7.4157209088e-05.
+    growth_rate: 7.4157209088e-05
     # M1 = M0 + predation by groups NOT in the model (tuna, sharks, birds,
     # cetaceans other than porpoises): mackerel 0.15, horse mackerel 0.30
     # -> 0.159 /yr (0.11-0.21).
@@ -2192,7 +2212,10 @@ interaction_definitions:
     # research_notes/"Attackrater ur motesteori" (Swedish letters)/planktivores_encounter.md, summary.md.
     # Section 296: x0.36 on every planktivorous_fish pair, the measured-a level (Arrhenius & Hansson 1999 YOY herring field clearance, R ~ L; one factor
     # per predator [J]; research_notes/"Motesfaktorn per grupp" (o-umlaut), copy d). Was 0.0122.
-    max_intake_rate: 0.004392
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.12814 - one factor (no class split measured) [J]; the level
+    # sets the T = 1 potential at the field spread and start densities to potential 7.29 = field Q/B 6.2 / active share 0.851 (herring, sprat swim continuously 1.0; pout, blue whiting 0.65 [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.004392.
+    max_intake_rate: 0.000562791
     dark_ratio: 0.03
     light_threshold_deg: 0.0
     visibility_floor: 0.5
@@ -2259,7 +2282,10 @@ interaction_definitions:
     # 0.0074 (0.0054-0.0100); was 0.0062. research_notes/"Bottenfiskens
     # sillbyte" (Swedish letters) reconcile_summary.md.
     # Section 269 (rule A + band overlap; research_notes/"Bottenfiskens hojdprofil"): rule A at the bed x1.25 x member search profiles x0.87 = x1.08 (cod 0.68 / haddock 0.32; pout 0.85 of a); n/d integral
-    max_intake_rate: 0.02939
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.26 - fish (337 Q1 split, fish 1/74 x s); the level
+    # sets the T = 1 potential at the field spread and start densities to potential 6.86 = field Q/B 4.46 / active share 0.65 (cod accelerometer, van der Knaap 2021; members [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.02939.
+    max_intake_rate: 0.0076414
     dark_ratio: 0.248
     light_threshold_deg: 0.0
     # Stage access [juvenile, adult] (stages.py): cod's window (prey <= 0.30
@@ -2362,7 +2388,10 @@ interaction_definitions:
     visibility_floor: 1.0
     functional_response: 2
     # Section 269 (rule A + band overlap; research_notes/"Bottenfiskens hojdprofil"): band x0.61 x rule A x1.53 = x0.93; no table (derived shape flat +-1 %); dark_ratio 0.16 from the stomachs (228)
-    max_intake_rate: 0.04579
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.12663 - one factor (no class split measured) [J]; the level
+    # sets the T = 1 potential at the field spread and start densities to presence-weighted potential 4.99 = energetic need of the field fat cycle per tonne present (user) / active share 1.0 (continuous swimmer);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.04579.
+    max_intake_rate: 0.00579839
     dark_ratio: 0.16
     light_threshold_deg: -5.0
     # Section 232.2: window weighted by each predator length's share of a
@@ -2411,7 +2440,10 @@ interaction_definitions:
     # per predator [J]; research_notes/"Motesfaktorn per grupp" (o-umlaut), copy d). Was 0.05913.
     # Section 299: x0.154 (was x0.16): whiting's Rindorf anchor held at the Ke 0.002 chain a (whiting ->
     # planktivores x1.040 at Rindorf's bed mix) [D]; the water column's transferred factor follows. Was 0.01028.
-    max_intake_rate: 0.0098945
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.45 - one factor (337: bed ~ fish; no krill value); the level
+    # sets the T = 1 potential at the field spread and start densities to potential 6.46 = field Q/B 4.2 / active share 0.65 (cod value transferred [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.0098945.
+    max_intake_rate: 0.00445253
     dark_ratio: 0.34
     light_threshold_deg: -5.0
     # Stage access: whiting's window (0.39 x length; box whiting 22-28 cm
@@ -2629,7 +2661,10 @@ interaction_definitions:
     # (pure energy ceiling). research_notes/"Magtomning och energitak" (Swedish letters).
     handling_time: 111.9
     # Section 269 (rule A + band overlap; research_notes/"Bottenfiskens hojdprofil"): x tau_bed 0.71: members' search-time share in bed contact (0-2 m; flatfish and LRD 1, cod 0.70, haddock 0.56 by size)
-    max_intake_rate: 0.0256
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.028336 - bed (337 Q1 split, bed 1/679 x s); the level
+    # sets the T = 1 potential at the field spread and start densities to potential 6.86 = field Q/B 4.46 / active share 0.65 (cod accelerometer, van der Knaap 2021; members [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.0256.
+    max_intake_rate: 0.000725402
   # Section 221: shrimps, mysids and crabs moved to mobile_epifauna; the
   # predators' infauna is 3.9 % of their diet (M2 0.0016): unchecked.
   predatory_fish_preys_on_benthic_infauna:
@@ -2670,7 +2705,10 @@ interaction_definitions:
     handling_time: 257.6
     accessible_fraction: 0.62
     # Section 269 (rule A + band overlap; research_notes/"Bottenfiskens hojdprofil"): x tau_bed 0.74 (epifauna member weights a_enc x e)
-    max_intake_rate: 0.11
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.028336 - bed (337 Q1 split, bed 1/679 x s); the level
+    # sets the T = 1 potential at the field spread and start densities to potential 6.86 = field Q/B 4.46 / active share 0.65 (cod accelerometer, van der Knaap 2021; members [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.11.
+    max_intake_rate: 0.00311696
   # Section 223.26: the water-column group's epifauna (horse mackerel,
   # mackerel, saithe traces; 1.2 % of its diet, M2 0.007) is UNCHECKED -
   # the point of the split: 63 % of the predator biomass lost a bed food it
@@ -2709,7 +2747,10 @@ interaction_definitions:
     # per predator [J]; research_notes/"Motesfaktorn per grupp" (o-umlaut), copy d). Was 0.0116.
     # Section 299: x0.154 (was x0.16): whiting's Rindorf anchor held at the Ke 0.002 chain a (whiting ->
     # planktivores x1.040 at Rindorf's bed mix) [D]; the water column's transferred factor follows. Was 0.001856.
-    max_intake_rate: 0.0017864
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.45 - one factor (337: bed ~ fish; no krill value); the level
+    # sets the T = 1 potential at the field spread and start densities to potential 6.46 = field Q/B 4.2 / active share 0.65 (cod value transferred [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.0017864.
+    max_intake_rate: 0.00080388
   # E1 (223.15): cod on emerged Nephrops (few haddock and long rough dab):
   # 1.5 % of the group's consumption (0.5-4.3 %) = 0.069 of the measured
   # epifauna diet, 0.103 t/km2/yr; cod 4.6 % of its intake (Dorman et al.
@@ -2736,7 +2777,10 @@ interaction_definitions:
     handling_time: 285.6
     accessible_fraction: 0.02
     # Section 269 (rule A + band overlap; research_notes/"Bottenfiskens hojdprofil"): x tau_bed 0.70 (cod; with haddock / LRD weights 0.69)
-    max_intake_rate: 0.308
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.028336 - bed (337 Q1 split, bed 1/679 x s); the level
+    # sets the T = 1 potential at the field spread and start densities to potential 6.86 = field Q/B 4.46 / active share 0.65 (cod accelerometer, van der Knaap 2021; members [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.308.
+    max_intake_rate: 0.00872749
   # E1: no Nephrops in whiting, saithe or hake stomachs in the box or the
   # Skagerrak (whiting elsewhere 0.04 of its benthos): unchecked.
   predatory_fish_preys_on_norway_lobster:
@@ -2822,7 +2866,10 @@ interaction_definitions:
     # deg (was 0.10, the herring-like pool leaving the band at dusk).
     # research_notes/"Torskfonster och bottenandel" (o-umlaut, a-ring).
     # Section 269 (rule A + band overlap; research_notes/"Bottenfiskens hojdprofil"): rule A at the bed x1.19 x member search profiles x0.90 = x1.07 (cod 0.94 of a); n/d integral
-    max_intake_rate: 0.0464
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.26 - fish (337 Q1 split, fish 1/74 x s); the level
+    # sets the T = 1 potential at the field spread and start densities to potential 6.86 = field Q/B 4.46 / active share 0.65 (cod accelerometer, van der Knaap 2021; members [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.0464.
+    max_intake_rate: 0.012064
     dark_ratio: 0.182
     # Section 230: stage access from cod's window (prey <= 0.30 x its length,
     # box cod > 20 cm) on whiting's stage lengths, as benthivores ->
@@ -2962,7 +3009,10 @@ interaction_definitions:
     # per predator [J]; research_notes/"Motesfaktorn per grupp" (o-umlaut), copy d). Was 0.2455.
     # Section 299: x0.154 (was x0.16): whiting's Rindorf anchor held at the Ke 0.002 chain a (whiting ->
     # planktivores x1.040 at Rindorf's bed mix) [D]; the water column's transferred factor follows. Was 0.042992.
-    max_intake_rate: 0.0413798
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.45 - one factor (337: bed ~ fish; no krill value); the level
+    # sets the T = 1 potential at the field spread and start densities to potential 6.46 = field Q/B 4.2 / active share 0.65 (cod value transferred [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.0413798.
+    max_intake_rate: 0.0186209
     dark_ratio: 0.56
     light_threshold_deg: -5.0
     depth_access_table:
@@ -3226,7 +3276,10 @@ interaction_definitions:
     assimilation_factor: 0.8
     handling_time: 68.0
     visibility_floor: 0.5
-    max_intake_rate: 0.00084
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.12663 - one factor (no class split measured) [J]; the level
+    # sets the T = 1 potential at the field spread and start densities to presence-weighted potential 4.99 = energetic need of the field fat cycle per tonne present (user) / active share 1.0 (continuous swimmer);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.00084.
+    max_intake_rate: 0.000106369
     dark_ratio: 0.24
     light_threshold_deg: -5.0
   # Whiting on krill and mysid-sized zooplankton: encounter 0.0018 x the
@@ -3245,7 +3298,10 @@ interaction_definitions:
     # per predator [J]; research_notes/"Motesfaktorn per grupp" (o-umlaut), copy d). Was 0.000138.
     # Section 299: x0.154 (was x0.16): whiting's Rindorf anchor held at the Ke 0.002 chain a (whiting ->
     # planktivores x1.040 at Rindorf's bed mix) [D]; the water column's transferred factor follows. Was 2.208e-05.
-    max_intake_rate: 2.1252e-05
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.45 - one factor (337: bed ~ fish; no krill value); the level
+    # sets the T = 1 potential at the field spread and start densities to potential 6.46 = field Q/B 4.2 / active share 0.65 (cod value transferred [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 2.1252e-05.
+    max_intake_rate: 9.5634e-06
     dark_ratio: 0.78
     light_threshold_deg: -5.0
   planktivorous_fish_preys_on_krill:
@@ -3293,7 +3349,10 @@ interaction_definitions:
     # Section 269 (rule A + band overlap; research_notes/"Bottenfiskens hojdprofil"): band + rule A: x1.00 (2 L cap binds); dark_ratio 0.57 from the stomachs (245)
     # Section 296: x0.36 on every planktivorous_fish pair, the measured-a level (Arrhenius & Hansson 1999 YOY herring field clearance, R ~ L; one factor
     # per predator [J]; research_notes/"Motesfaktorn per grupp" (o-umlaut), copy d). Was 0.0214.
-    max_intake_rate: 0.0081
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.12814 - one factor (no class split measured) [J]; the level
+    # sets the T = 1 potential at the field spread and start densities to potential 7.29 = field Q/B 6.2 / active share 0.851 (herring, sprat swim continuously 1.0; pout, blue whiting 0.65 [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.0081.
+    max_intake_rate: 0.00103793
     functional_response: 2
     dark_ratio: 0.57
     light_threshold_deg: 0.0
@@ -3342,7 +3401,10 @@ interaction_definitions:
     # < 100 m class a is weighted by krill presence (Sep-Apr 0.43, May-Aug 0.05 of
     # beds >= 250 m), which the pool's depth shape carries.
     # Section 269 (rule A + band overlap; research_notes/"Bottenfiskens hojdprofil"): member search profiles (this note) + rule A: x0.52; LRD bed-bound, haddock >= 35 cm rise by day; n/d integral
-    max_intake_rate: 0.0072
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.081872 - pelagic (337 Q1 'rest' class 1/235 x s, [J]: rest = pelagic + unidentified); the level
+    # sets the T = 1 potential at the field spread and start densities to potential 6.86 = field Q/B 4.46 / active share 0.65 (cod accelerometer, van der Knaap 2021; members [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.0072.
+    max_intake_rate: 0.000589478
     functional_response: 2
     dark_ratio: 0.0519
     light_threshold_deg: 0.0
@@ -3454,7 +3516,10 @@ interaction_definitions:
     # < 100 m class a is weighted by krill presence (Sep-Apr 0.43, May-Aug 0.05 of
     # beds >= 250 m), which the pool's depth shape carries.
     # Section 269 (rule A + band overlap; research_notes/"Bottenfiskens hojdprofil"): band + rule A: x1.00; dark_ratio 0.42 from the stomachs (245)
-    max_intake_rate: 0.00398
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.12663 - one factor (no class split measured) [J]; the level
+    # sets the T = 1 potential at the field spread and start densities to presence-weighted potential 4.99 = energetic need of the field fat cycle per tonne present (user) / active share 1.0 (continuous swimmer);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.00398.
+    max_intake_rate: 0.000503987
     functional_response: 2
     dark_ratio: 0.42
     light_threshold_deg: -5.0
@@ -3514,7 +3579,10 @@ interaction_definitions:
     # per predator [J]; research_notes/"Motesfaktorn per grupp" (o-umlaut), copy d). Was 0.041.
     # Section 299: x0.154 (was x0.16): whiting's Rindorf anchor held at the Ke 0.002 chain a (whiting ->
     # planktivores x1.040 at Rindorf's bed mix) [D]; the water column's transferred factor follows. Was 0.00728.
-    max_intake_rate: 0.007007
+    # Section 340 (B1, user: activity-adjusted, all fish groups): a x 0.45 - one factor (337: bed ~ fish; no krill value); the level
+    # sets the T = 1 potential at the field spread and start densities to potential 6.46 = field Q/B 4.2 / active share 0.65 (cod value transferred [J]);
+    # research_notes/"Motestakt ur magar" (o-umlaut), calibrate_b1.py. Was 0.007007.
+    max_intake_rate: 0.00315315
     functional_response: 2
     depth_access_table:
       - {depth_m: 99.9, factor: 0.157}

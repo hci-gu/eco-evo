@@ -1,0 +1,21 @@
+iter 0: benthivorous_fish s 19.28 pot 6.870 / 6.862, whiting s 0.451 pot 6.470 / 6.462, planktivorous_fish s 0.1282 pot 7.290 / 7.286, mackerel s 0.1 pot 4.131 / 4.990
+iter 1: benthivorous_fish s 19.23 pot 6.860 / 6.862, whiting s 0.4498 pot 6.460 / 6.462, planktivorous_fish s 0.128 pot 7.280 / 7.286, mackerel s 0.1459 pot 5.590 / 4.990
+iter 2: benthivorous_fish s 19.24 pot 6.860 / 6.862, whiting s 0.45 pot 6.460 / 6.462, planktivorous_fish s 0.1281 pot 7.290 / 7.286, mackerel s 0.1266 pot 4.999 / 4.990
+final scales {'benthivorous_fish': 19.23983524705643, 'whiting': 0.4500024088067861, 'planktivorous_fish': 0.12814096123369226, 'mackerel': 0.12662759304175042}
+base potential (fg_library): {'benthivorous_fish': 8.43, 'mackerel': 16.040008333333336, 'planktivorous_fish': 19.73, 'predatory_fish': 4.0, 'whiting': 7.48}
+  benthivorous_fish_preys_on_benthic_infauna: a 0.0256 x 0.028336 = 0.00072539
+  benthivorous_fish_preys_on_krill: a 0.0072 x 0.081872 = 0.000589476
+  benthivorous_fish_preys_on_mobile_epifauna: a 0.11 x 0.028336 = 0.00311691
+  benthivorous_fish_preys_on_norway_lobster: a 0.308 x 0.028336 = 0.00872735
+  benthivorous_fish_preys_on_planktivorous_fish: a 0.02939 x 0.26 = 0.00764133
+  benthivorous_fish_preys_on_whiting: a 0.0464 x 0.26 = 0.0120639
+  mackerel_preys_on_krill: a 0.00398 x 0.12663 = 0.000503978
+  mackerel_preys_on_planktivorous_fish: a 0.04579 x 0.12663 = 0.00579828
+  mackerel_preys_on_zooplankton: a 0.00084 x 0.12663 = 0.000106367
+  planktivorous_fish_preys_on_krill: a 0.0081 x 0.12814 = 0.00103794
+  planktivorous_fish_preys_on_zooplankton: a 0.004392 x 0.12814 = 0.000562795
+  whiting_preys_on_benthivorous_fish: a 0.0413798 x 0.45 = 0.018621
+  whiting_preys_on_krill: a 0.007007 x 0.45 = 0.00315317
+  whiting_preys_on_mobile_epifauna: a 0.0017864 x 0.45 = 0.000803884
+  whiting_preys_on_planktivorous_fish: a 0.0098945 x 0.45 = 0.00445255
+  whiting_preys_on_zooplankton: a 2.1252e-05 x 0.45 = 9.56345e-06

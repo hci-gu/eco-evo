@@ -28719,3 +28719,372 @@ remain open exactly as described in 71.9 / 71.11.
       each FG's daylight start and env.daylight with it (each a fresh dict per env).
 326.5 Tests: tests/test_warmup_viewer_pump.py (frames count up to 0, settled world bit-identical with frames on
       the CPU engine, tensor live = blocked, baseline label, calendar regression, viewer frame / film lock).
+
+327 FIX116 ASSESSMENT: FIRST RUN ON THE 323 + 324 LIBRARY (2026-11-30; user: "Analysera fix116. Startade som
+    fix114", "Gick via fix115 ocksa")
+327.1 Lineage: fix114 (train_gpu 30x30, frame-average 8, lr 0.05, sigma 0.1, 16 deltas, 179 updates; gpu_run says
+      resume true, init_from null - its start from fix113 is assumed, not verified) -> fix115 (--init-from
+      fix114, same settings, 323 library, 72 updates) -> fix116 (323 + 324 library, lr 0.03, sigma 0.05, 32
+      deltas, 143 updates, 290-335 s/update against 155-170). fix116's gpu_run also says resume true,
+      init_from null with counters from 1; continuity with fix115 rests on its step-0 probe matching fix115's
+      last. Library and hyperparameters changed together. Training worlds are unfished (baseline maps muted).
+327.2 Long-run probe (30x30, unfished, 3 yr, one seed): flat within noise over fix116 (143 updates); in fix115
+      whiting rose 0.92 -> 1.09 (fix114 scatter 0.90-1.05), then held 1.05-1.13. Year 3 otherwise:
+      benthivores 1.18-1.23, planktivores 0.84, porpoises 1.32 in all 24 probes, seals 1.36-1.38, epifauna
+      0.88-0.93, Nephrops 0.82-0.86, zooplankton 0.61-0.63. Steps at step-0 probes: benthivores 1.42 (fix113
+      u500) -> 1.20 (fix114 u0; the 321/322 library, assuming fix114 started from fix113), porpoises 1.50 ->
+      1.32 (fix115 u0, 323); 324 moved nothing visible. Weights moved (relative change 0.22-0.32 in fix115,
+      0.09-0.17 in fix116). Porpoise move share drifts 0.07-0.45 between iterations with reward sd ~3e-4 on
+      a mean of 0.046 - drift on a flat payoff. reward_mean is not a learning curve (one fresh world per
+      update; payoffs differ between the three runs).
+327.3 Diets (probe_diets, probe 16): benthivore ration 6.05-6.35 (field 4.46), infauna 0.76-0.87 of it,
+      epifauna share 0.15 -> 0.03, Nephrops M2 5-8x booked (fix113: 8-10x, not new); mackerel 5.6 (field
+      2.75, krill M2 5x); planktivores 7.2 (6.2); porpoises 17.7 t/t/yr, 0.97 planktivores, their M2 on the
+      planktivores 1.7 -> 2.3x booked; planktivores' total M2 0.56-0.67 against booked 0.42 (water column
+      1.6x, porpoises, mackerel 3-4x). Realised M2 on the benthivores 0.10-0.12 (booked 0.25; seals 1.6x,
+      whiting 0.1-0.2x, porpoises ~0); benthivores -> whiting 0.1-0.5x booked. Crowding: benthivores Lloyd
+      9-10 (field 3.1), seals 18.5, the others 1.2-7.
+327.4 Frozen u143 (scratchpad copy), 60x60, seed 123, currents on, books2.py, 10 yr:
+      Unfished: benthivores 1.06 / 1.14 / 1.16 (yr 4-5) / 1.00 at yr 10; J/B 0.133 -> 0.088, growth 0.66 ->
+      0.59 /yr, net +0.06 -> ~0 by yr 5: a density brake (319 predicted 1.13-1.19), not a stationary level -
+      the seals' M2 on them rises 0.055 -> 0.13 as seals reach 2.60, net -0.05 at yr 10. One seed.
+      Fished: 0.83 / 0.69 / 0.59 / 0.45 (yr 5) / 0.31 (yr 10); net -0.18 /yr in years 1-2 (fix113: constant
+      -11 %/yr), braking to -0.055 by yr 10 (J/B 0.15 -> 0.28, growth 0.69 -> 0.87, import share up); same
+      ~0.30 at yr 10 as fix113. Year-1 gap fished - unfished 0.235 ~ impact 0.248 against library F 0.17
+      (trawl exposure 1.47x: ~0.08 of it is placement). Predation per B rises 0.14 -> 0.40 (water column
+      0.06 -> 0.17, seals 0.06 -> 0.19). Fill 0.96-0.97, no starvation (325).
+      Mammals: porpoises 2.18 / 2.53, seals 2.54 / 2.60 (fished / unfished); frozen fix114 on the 324 library
+      gave 2.16 / 2.54 and 2.36 / 2.62. Still ~+8-10 %/yr with no level. Planktivores 0.77 / 0.72, whiting
+      0.91 / 0.86 (falling after yr 5-6), water column 0.93, epifauna 1.04 / 0.90, Nephrops 0.85 / 0.86.
+327.5 Placement (orientation_probe, frame id, fished, 60x60, 3 yr, TODAY's library for all three checkpoints):
+      benthivores < 100 / 100-150 / 150-250 / >= 250 m, Lloyd, trawl x mean, total at yr 3:
+        fix113 final  0.03 / 0.32 / 0.44 / 0.21   11.9  1.21  0.64
+        fix115 final  0.02 / 0.23 / 0.52 / 0.24    9.3  1.36  0.62
+        fix116 u143   0.02 / 0.13 / 0.58 / 0.27   10.2  1.47  0.58
+      (field 0.31 / 0.44 / 0.19 / 0.06). Whiting < 100 m 0.16 / 0.12 / 0.08 (field 0.77); water column < 100 m
+      0.32 / 0.37 / 0.34 (field 0.04), ring 1.18 / 1.81 / 1.66. Same library, so the deeper benthivores and
+      the higher trawl exposure come from training: a steady drift over fix114-116 that the unfished
+      training worlds and the unfished probe cannot see (trawl exposure costs nothing there).
+327.6 Reading. Unfished, the policies changed little that matters; fished, the benthivores drifted deeper onto
+      the trawl grounds (fished total 0.64 -> 0.58 at yr 3). Remaining defects are mostly library and
+      structure: (a) the mammals grow without a level and drive the benthivores' late unfished decline,
+      half their fished predation rise and the planktivores' decline; (b) benthivore depth placement (the
+      298.1 / 318 vision-depth gradient) and its training drift; (c) rations 1.2-2x field Q/B, the open
+      A / B1 / B2 / C choice of 325. Nothing applied.
+
+328 SATIATION TEST: RESTING METABOLISM x k PER GROUP, WITH AND WITHOUT OPTION A (2026-12-01; user: "k kan vara
+    oresonligt hog ... mojligt att hitta ett k for varje fg som gor dem mer hungerdrivna?", "kor det med och utan
+    alternativ A"). A test, nothing applied.
+328.1 Setup (session scratchpad ktest/: make_lib.py, kbooks.py = mammal_books.py + --fill-a + --json, calibrate.py):
+      library copies with resting_metabolism x k (every action cost scales with it); frozen fix116 u143, 60x60,
+      seed 123, currents on, fished (inference maps). k per DM bracketed in log k until the mean fill of years
+      2-3 hit the field mean fill (planktivores 0.63, benthivores 0.62, whiting 0.56, water column 0.71,
+      mackerel 0.67; mammals 0.70 = their start_fill, an assumption). Option A sandbox: growth_budget's gate
+      taken at that fill instead of s* (planktivores: the set-point window gate scaled by (f - u)/(target - u)).
+328.2 Fish: a k exists. Without A: planktivores 2.33, benthivores 2.69, whiting 2.39, water column 1.27,
+      mackerel 3.98; with A: 2.27 / 2.12 / 2.26 / 1.28 / 3.97. Whiting is a knife edge (k 2.37 fill 0.58, 2.49
+      0.40, 2.92 0.13). Mammals: none. Porpoises stay at fill 0.91 up to k 2.2 (cost reaches the Holling
+      ceiling C at 2.27) while declining; seals have no viable k (fill 0.93 at 1.3, crash from ~1.3-1.6 as their
+      prey fall); in the final runs seals were left at k 1.
+328.3 Final 5-yr runs (base / A alone / k without A / k with A), year 5 over start: benthivores 0.45 / 0.76 /
+      0.18 / 0.27, whiting 0.97 / 4.04 / 0.33 / 0.41, planktivores 0.81 / 0.68 / 0.71 / 0.70, porpoises 1.49 /
+      2.37 / 0.38 / 0.55, seals (k 1) 1.61 / 2.79 / 0.05 / 0.60; water column 0.92-0.93, mackerel 1.00 (open
+      pools), zooplankton 0.62 throughout. Rations (t/t/yr, year 5; field Q/B): planktivores 7.3 -> 12.7 (6.2),
+      benthivores 6.8 -> 10.0-10.7 (4.46), whiting 3.5 -> 6.4 (4.2), water column 3.0 -> 3.5-3.6 (2.83),
+      mackerel 5.6 -> 11.3 (2.75), porpoises 17.9 -> 40-42. The hungry water column (an open pool at fixed
+      biomass) doubles its M2 on benthivores (0.12 -> 0.21-0.28) and whiting (0.20 -> 0.35-0.37): part of their
+      collapse is predation. Krill M2 by planktivores 1.87 -> 3.2, by mackerel 0.59 -> 1.6 (the open pool pays).
+      A alone lets whiting run away (x4) and the mammals grow faster: A without binding food is growth.
+328.4 Fill cycle (yr 3-5, k runs): planktivores right phase, half the amplitude (0.48-0.80, field 0.20-0.96);
+      whiting a summer low (0.42-0.47 in July, field 0.30 May-July), a month late; benthivores flat 0.61-0.70
+      (field 0.33-0.81); mackerel wrong phase (0.44 May-June, 0.49-0.58 July-September; field 0.91-1.0
+      August-October); water column 0.61-0.77 (field table flat).
+328.5 Reading. A cost-side k makes the fish hungry only by eating 1.3-4x their field ration and paying for it as
+      heat; the flows are wrong by that factor, the demersal groups collapse (A softens it), and the mammals have
+      no hungry viable state at all (their ceiling sits ~2.2x the cost). Not a model change. What the test does
+      show: once food binds, the food's own seasonality gives the planktivores (and roughly whiting) a fill cycle
+      in the field's phase; benthivores and mackerel need a driver of their own (325 option C). Caveats: frozen
+      policies trained at k 1, one seed, fished only.
+328.6 Unfished (user: "Testa mot ofiskad varld"; both trawl maps x0). Recalibrated k almost the fished ones: without
+      A planktivores 2.34, benthivores 2.69, whiting 2.39, water column 1.28, mackerel 3.97; with A 2.28 / 2.21 /
+      2.26 / 1.28 / 3.95 - k is set by each group's cost against its potential, not by the fishing. Mammals
+      again none (porpoises 0.91 at k 2.2; seals fill 0.70 only at k 1.72, where they fall to 0.06). Final
+      5-yr runs with the fished k (base / A alone / k without A / k with A), year 5: benthivores 1.16 / 3.25 /
+      0.38 / 0.69 (with A still -10 %/yr in years 3-5), whiting 1.04 / 2.18 (peak 3.36) / 0.34 / 0.39 (both k
+      runs 0.16-0.25 in year 1: fill 0.22-0.27, then a slow recovery), planktivores 0.78 / 0.56 / 0.70 / 0.68,
+      porpoises 1.59 / 2.56 / 0.41 / 0.67, seals (k 1) 1.62 / 2.83 / 0.22 / 1.98. A alone: epifauna 0.30,
+      Nephrops 0.56. Rations and the fill cycles as fished (planktivores 12.7-12.8, benthivores 8.7-10.2,
+      whiting 6.4-6.5, mackerel 11.3; the water column's M2 on whiting 0.22 -> 0.35-0.38). The unfished world
+      changes nothing in 328.5: no hungry state holds the demersal groups, with or without A.
+
+329 REST AS A TIME COST ON FORAGING: TEST (2026-12-01; user: "Kan det inte vara vila som fattas?", "Gor det"). A
+    test, nothing applied.
+329.1 Form: a predator foraging (1 - r) of the time has, on its pairs, a x (1 - r) and h / (1 - r), so the whole
+      Holling rate and the ceiling are x (1 - r) (scratchpad rest/make_rest_lib.py; kbooks.py from 328). r from
+      325.6 (sleep.md): seals 0.14 (at-sea rest, Vance 2021), porpoises 0.04 (R1) or 0.46 (R2; the wild / captive
+      bracket); R3 = R2 + benthivores and whiting 0.50 (the site's annual night share, sun < 0 deg at 58.15 N) on
+      the pairs WITHOUT a light lever only (bed prey, whiting -> krill; the visual pairs' night is already in
+      dark_ratio) - an upper bound that the field diel data contradict (bed prey are eaten at night, 325.8).
+      Frozen fix116 u143, 60x60, seed 123, currents on, 5 yr, fished and unfished; A as in 328.
+329.2 Mammals: no effect even at r 0.46 - porpoises fill 0.97, ration 17.8 (base 17.9), 1.49 at yr 5 (base
+      1.49); seals fill 0.96-0.98, 1.55-1.56 (1.61). The room cap binds, not the time: with 0.54 of the time
+      the potential still exceeds the need.
+329.3 Fish (R3): benthivores fill 0.97 -> 0.75 fished / 0.88 unfished, flat over the year (0.74-0.80; field
+      0.33-0.81), ration 6.8 -> 5.6 (field 4.46), yr 5 0.45 -> 0.23 fished, 1.16 -> 0.71 unfished; whiting fill
+      0.89 with a June-July low 0.81, 0.86 / 0.93 at yr 5; epifauna 1.16, Nephrops 0.96-1.08. With A:
+      benthivores 0.21 / 0.85, whiting 2.51 / 2.53 and mammals 2.3-2.6 run away (their fill stays far above
+      the field fill A pays at). Planktivores, water column and mackerel untouched (no lever-free pairs).
+329.4 Reading. Measured rest does not explain the satiation: the mammals' surplus survives even the captive
+      porpoise quota, and the fish have no measured rest outside the darkness the model already has; the
+      fish upper bound gives the 325.3 picture (flat lower fill, decline). A sleep-debt state would make rest
+      pay (a learned choice), but its effect on capture is unmeasured and deprivation studies in marine
+      mammals show little decrement (sleep.md section 3).
+
+330 REST AND RECOVERY AS A LIMIT ON FISH INTAKE: LITERATURE (2026-12-01; user: "Det ar inte bara somn utan
+    vila/aterhamtning inkluderat", "ja"). Research only; research_notes/"Vila och aterhamtning" (a-ring, a-umlaut):
+    summary.md, time_budgets.md, digestion_recovery.md, exercise_recovery.md, papers/.
+330.1 Needed: an incompressible non-foraging share 1 - need/potential: water column 0.29, whiting 0.44,
+      benthivores 0.47, planktivores 0.69, mackerel 0.79 (annual).
+330.2 Field budgets: wild cod (accelerometer, van der Knaap 2021) inactive ~0.35, locally active ~0.39, transit
+      ~0.26; depth tags 0.49-0.87 (upper bound, bed feeding counted as rest); rest lies opposite the feeding
+      window, no rebound, captive cod least active both satiated and starved; herring, sprat, mackerel, spurdog
+      no rest phase; no budget for haddock, whiting, saithe, hake, pout. Size near the benthivore gap, need not
+      shown (compressible / the window's shape); the stomach buffers 1-4 days.
+330.3 Digestion: lab Cmax (Bjornsson 2001, satiation feeding for 103-261 days) is a 24-h mean with every pause;
+      appetite returns with gastric emptying (whiting ~40 % fill, ~21 h); an extra post-feeding rest counts
+      digestion twice. Field / lab ceiling ~1.0 at normal oxygen (benthivores 0.55-0.95 only if 30-40 % of
+      aerobic scope is kept free, unmeasured); exceptions hypoxia, warm water, small juveniles.
+330.4 Burst recovery: PCr 0.5-1 h, lactate 4-12 h after exhaustion (lab, proxies), aerobic and concurrent with
+      swimming; a natural burst ~0.5-1 min of SMR; break-even per capture saithe 6-45 h, whiting >= 22 h, cod >=
+      31 h, herring / mackerel 23-33 s per copepod; natural captures cost minutes.
+330.5 Reading. No measured incompressible rest / recovery share of the needed size for any group: digestion is
+      inside Cmax, darkness inside dark_ratio, cod's inactivity tracks the feeding window. The field gap is
+      acquisition (encounter side of B1), consistent with "Intag under fodosok" and "Fodoniva och mattnad i
+      falt". Settling data: wild activity + feeding on the same fish, sustained aerobic scope while feeding, a
+      herring bite rate.
+
+331 B2 TRACK 1: DIEL AVAILABILITY OF BED PREY AND THE GADOID FEEDING WINDOW (2026-12-01; user: "Vadda valjer b2?
+    Vi forsoker ju losa b2 nu", "Ja, starta spar 1"). Research only; research_notes/"Bottenbytenas dygnsrytm"
+    (a-umlaut): summary.md, prey_availability.md, feeding_window.md, scripts/, tables/.
+331.1 B2 ledger so far: out - sub-km patchiness (293), adult time budgets and costs (290, 324), sleep / rest
+      (325.6, 329), digestion and burst recovery (330); in - measured-a factors (296). Left: the encounter side.
+331.2 Prey side: single bed-prey taxa have strong diel rhythms (crabs 3-100x at night, Pandalus / mysids off the
+      bed at night 0.22-0.55, Nephrops trough/peak 0.03-0.3), but the model groups pool opposite phases: infauna
+      night/day ~1.2-1.3, epifauna ~1.1-1.2, Nephrops 24-h mean 0.3-0.7 of peak. Beds >= 200 m (28 %) are darker by
+      day than any measured station. At X ~ 190 the group troughs still give >= 0.98 of the ceiling.
+331.3 Predator side: whiting on sandeel (May, 7.9 C) eat two thirds between 17 and 03 h at 0.6-1.1 of lab max;
+      Loch Gairloch dab / plaice by day, whiting early morning, haddock at midnight; no winter series; field
+      stomachs seldom full (P90 2-4 % BW vs satiation 5-8 %). Stomach model (gastric emptying 48-120 h): a window
+      cuts the ration only when the in-window rate is low (ration = r W when r W < ~0.7); with stomach-filling
+      rates any W 0.1-0.6 gives 0.8-1.0 of Cmax. Field 0.22-0.53 needs r 0.4-2.6; field in-window rates ~0.3-2.3.
+331.4 Reading. The window sets when gadoids eat, not how much. A level below Cmax then needs either a low
+      in-window rate (an unsaturated encounter, x ~ 1) or a ceiling below Cmax that does not depend on density.
+      CORRECTED (332): the first draft said the level is the unsaturated encounter and the bed pairs' a is 1-2
+      orders too high, citing 223.12's field note (P1). The later notes reject P1 ("Exponering av bottenbyten",
+      223.14: mechanistic e stands; "Mattnad hos bottenbyten": lab cod on Crangon give a ~ the library's, field
+      bed intake flat over 2-7x prey contrasts). Which of the two holds is what 332 measures. A diel
+      availability on the bed pairs is supported for timing (second item). Nothing applied.
+
+332 B2: FIELD FUNCTIONAL RESPONSE ON BED PREY (2026-12-01; user: "Ta fram responsen"). Research only;
+    research_notes/"Bottenbytenas funktionella respons" (summary.md, ices_stomach_benthos.md, literature.md,
+    scripts/, tables/). Also corrects 331.4 (see there): 223.12's P1 (bed a 1-2 orders too high) was already
+    rejected by 223.14 and "Mattnad hos bottenbyten".
+332.1 Model: X_bed = sum a h A (shared handling, accessible prey) 128 at the start (infauna 54, epifauna 66,
+      Nephrops 8; elasticity of total bed intake 0.008); frozen fix116 unfished, benthivore-weighted, 61 / 40 / 31
+      in years 1-3; whiting -> epifauna x 0.25 (unsaturated since 299).
+332.2 ICES stomachs x NSBS 1986 (25-103 rectangles, contrast x11-53): bed intake flat in cod, whiting, plaice,
+      long rough dab, haddock, but invalid: diet composition fails the slope-1 check (-0.38..0.19), the 1986 map
+      does not describe the prey met at the haul. No X excluded.
+332.3 Juvenile plaice, Wadden Sea 1986 (van der Veer & Witte 1993, DEB f): X ~6 (4-11), 2-18 over x10 food;
+      B50 13-40 t WW/km2 total macrofauna. X is not comparable with the model's (juvenile Cmax 8-15 % BW/d vs the
+      group's 3.6 %); on an a basis the model's infauna pair per t of total infauna is 1.8-10x the juvenile field a,
+      with uncorrected size, temperature (raise juvenile a) and tidal access (lowers it). Adult flatfish: Kattegat
+      condition shows nothing on the 15 fine-sediment stations (an 18-station plaice slope on ln B and ln B/P is
+      carried by coarse stations K and S); Irish Sea flat at constant B/P (cannot separate). Gadoids: no
+      total-intake-vs-density study. Level below Cmax (bed ration 0.11-0.32, all food haddock 0.30, whiting 0.43),
+      density independence not shown.
+332.4 Reading (judgement): no adult response could be derived. Weak direction: bed-pair a on infauna possibly a
+      few-fold high; the level below Cmax may need something else (time/risk, cropped parts). Needs Hiddink et al.
+      2016 (doi 10.1111/1365-2664.12697) full text / stomach data - behind bot checks, user fetch. Nothing applied.
+332.5 Hiddink et al. 2016 PDF (user): station stomach data not in the public DAPSTOM portal (no IIIa flatfish).
+      Fig. 7 fullness and fraction empty digitised, prey recomputed from Dryad (reproduces Fig. 4), 13 plaice /
+      15 dab stations. The paper's "fullness mirrors prey/consumer ratio" is not reproduced at station level.
+      Intake index (fullness x (1 - empty)) on own prey: plaice -0.29..-0.18 alone, -0.06..+0.15 with trawling;
+      dab ~-1..+1.3; with grab reliability (0.63 / 0.70), trawling and leave-one-out no X is excluded. Plaice
+      intake rises with trawling (confounded with consumers). No bound on X or a, no level claim.
+      research_notes/"Bottenbytenas funktionella respons"/hiddink2016.md.
+
+333 B2: HANDLING (BITE-RATE) CEILING ON BED PREY (2026-12-01; user: "Ja, starta det"). Research only;
+    research_notes/"Hanteringstak for bottenbyten" (o-umlaut): summary.md, literature.md, stomach_parts.md.
+333.1 Model: with fixed attack and shared handling a factor k on the infauna pair's h lowers the whole intake
+      (k 2 -> 0.61-0.71, k 3 -> 0.44-0.55 of today); the 1.89x surplus needs k ~2-3 on the whole pair.
+333.2 Field: handling 2.6-6.8 s per item (Holmes 1979, 15 C), bite masses arm tip 2 mg, siphon tips 0.2-15 mg
+      (rising with fish size). Parts share of bed mass: plaice 0.53-0.88 (180 g fish, 1-3 h/d handling, not
+      binding), cod < 0.01, long rough dab 0, haddock unresolved; group 0.02-0.17 (max 0.32).
+333.3 Effective k 1.00-1.09 for 0.1-0.5 kg fish; 1.2-3.2 only for 2-kg fish on fixed 2-mg bites with a half-day
+      window and high parts shares, which the stomachs do not show. Handling caps a cropping specialist, not the
+      group ration: not the B2 mechanism. Left: risk, the wild Cmax (aerobic scope), prey activity windows.
+
+334 B2: PREDATION RISK AND INTAKE (2026-12-01; user: "Ta risk"). Research only; research_notes/"Risk och fodointag"
+    (o-umlaut): summary.md, literature.md.
+334.1 Theory, box numbers (booked predation on benthivores 0.25 /yr, r 1.3-5, mu/g): at X 30-128 risk cuts the
+      foraging time to 0.08-0.36 of the day, intake stays 0.83-0.96 of the ceiling; at X 1-3 intake 0.48-0.75
+      (0.50-0.75 without risk). Linear growth-ration slopes give the same: risk lowers time, not feeding level.
+334.2 Evidence: Persson 2012's 0.22-0.44 is acute (one odour pulse, starved cod); chronic costs (proxies,
+      juveniles) 0-0.3 except where feeding cannot be shifted; no adult field measurement. Not the B2 mechanism.
+334.3 B2 ledger: out - patchiness, time budgets, sleep/rest/recovery, digestion, feeding windows, field response
+      (no adult bound), handling of cropped parts, risk. Left - the wild Cmax (aerobic scope), and the field
+      ration estimates themselves.
+334.4 Swain, Benoit & Hammill 2015 (full text, user): grey seal risk shifted cod, hake and skate into low-risk deep
+      areas (non-prey did not); condition poorer there (intake not measured; deep water warmer). Risk acts on
+      habitat choice; at the model's saturation a poorer habitat costs little - the 332 question again.
+
+335 B2: CMAX OF WILD FISH (2026-12-01; user: "Ta Cmax for vild fisk"). Research only; research_notes/"Cmax for vild
+    fisk" (o-umlaut): summary.md, literature.md.
+335.1 Wild gadoids reach lab Cmax in single meals: North Sea / Skagerrak / Kattegat cod 4.5 % of stomachs above the
+      Bjornsson-Cmax fill (>= 40 cm 7.5-19 %), Barents cod bursts 1.45-2.7x, whiting 1.3-1.9x. Aerobic scope: wild
+      cod 0.54-0.79 of scope at field ration, haddock 0.33-0.45, plaice 0.20-0.37 (peak-season plaice near MMR,
+      abstract only). The wild Cmax is the lab Cmax: not the B2 mechanism; the ceilings stand.
+335.2 Feast and famine is the field's reading of mean 0.4 of Cmax (Armstrong & Schindler, Essington et al. 2000),
+      unsplit; ~80 % of intake variance within hauls; gaps > 2-5 d matter. B2 left: temporal variability of food
+      (the model's mean-field Holling never starves at X 30-128) and the field ration estimates themselves.
+335.3 Jones, Hunter & Trueman 2025 (full text, user): plaice otolith FMR median 70 mg O2/kg/h (IQR 44), max 180 =
+      the 15 C lab MMR (RMR 51); generic Cresp conversion. Only the upper tail in peak months / years nears MMR:
+      a seasonal ceiling for the most active plaice, not a year-round group ceiling. 335.1 stands.
+
+336 B2: FEAST AND FAMINE (2026-12-01; user: "Ja, starta fest och svalt"). Research only; research_notes/"Fest och
+    svalt" (a-umlaut): summary.md, stomach_meals.md, literature.md.
+336.1 ICES single-fish stomachs (cod 1 959, whiting 1 184, plaice 1 151, haddock 206, mackerel 910; Baltic cod
+      107 000), stochastic meal + square-root evacuation fits: steady feeding rejected (dAIC +36..+288), satiation
+      feasts rejected (meals 0.04-1.1 % BW vs 5-8 %). Empty time ~1/3 of the log gap to Cmax (cod 0.25-0.39,
+      whiting ~0.32, haddock 0.31); fed fish at 0.63-0.84 (cod) / ~0.4 (whiting, haddock) of Cmax.
+336.2 Theory: Poisson meals cost nothing beyond Holling II; feast-famine reaching 0.4 needs 7-14 d gaps and 50-75 %
+      empties (not seen); regional famine needs between-haul share 0.34-0.67 (field 0.12-0.17).
+336.3 Reading: encounter-limited small meals with a soft fullness brake; field X ~0.25-0.6 vs the model's bed pairs
+      30-128. The acquisition step is seen directly in the stomach distributions; no separable physical mechanism
+      found (325-336). Nothing applied.
+336.4 Full text of 4 papers (user): Temming & Mergardt 2002 - whiting on a rich sandeel site eat ~0.85 of Cmax in
+      2.7-3.5 Cmax-day meals every 3.9 d, stomachs up to 19 % BW, 22 % empty; appetite-only fails, encounter
+      p ~0.3/night needed: big meals occur where prey is met, whiting branch closes at 0-10 % of the gap. Fall 2021
+      (cod-capelin: vertical access sets intake), Bestley 2008 (tuna fasts in warm water), Morrisey 1992 (benthos
+      variance 75 % at <= 100 m) confirm. Central result unchanged: encounter / access per fish-day.
+336.5 Combined (user: "sammantaget?"): in the saturated response the factors multiply in X, not in intake, and the
+      1.89x surplus (333.1) needs X ~1.1, a factor ~30 (realised X 31) to ~115 (start X 128). Ceiling side (handling k
+      <= 1.09, wild Cmax 1.0, digestion inside Cmax) gives <= 0.92 of today's intake. Encounter side without double
+      counting: active share 0.65 x group diel prey 0.8 -> x1.9 on X (0.90 of today); the juvenile plaice per-day a
+      (2-10x, already holds tidal access, windows, rest and diel prey) -> 0.73-0.91. All upper ends stacked (10 x 1.9,
+      double counts) -> 0.60 (X 31) / 0.81 (X 128), need 0.53. Risk is endogenous (the fish cuts time only while the
+      stomach still fills) and the empties are the symptom, so neither multiplies. Combined, the tested mechanisms
+      reach a factor ~2-20 on X against ~30-115 needed. Scratchpad combo.py; nothing applied.
+
+337 B2: ENCOUNTER RATE PER GROUP FROM STOMACHS (2026-12-01; user: "Ja, ta fram motestakten per grupp"). Research
+    only; research_notes/"Motestakt ur magar" (o-umlaut): summary.md, scripts/model_encounter.py (budget_gate run
+    unchanged with potential_ration wrapped: lambda_j = a_j B_vis,j at the field spread and START densities, by
+    month), scripts/field_encounter.py, tables/.
+337.1 What it is: the field ration from ICES single-fish stomachs (square-root evacuation at each prey class's
+      energy, empties included) read as an encounter rate per searching fish-day - independent of model output,
+      not of the field ration (B1's input). Meal rate and size are not separately identified; the stomach shape
+      (small meals, empties) makes ration / density an encounter measure. Readings: R1 parallel digestion, R2 the
+      engine's Holling, R3 appetite gate (only stomachs below 0.4 of a satiation meal, down to only empty ones,
+      search); all assume a hungry fish eats what it meets, so none separates low a A from a plateau. Haul prey
+      density unmeasured: the model's start densities are the denominator [J].
+337.2 Model at field densities: benthivores 3.4-3.6 t/t/d (bed 3.0-3.2), whiting 0.18-0.37 (krill 75-87 %),
+      mackerel 0.09 (Q2). Field rations 0.2-2.7 % BW/d.
+337.3 Factors field / model (same quarter; class intakes weighted over members first): benthivores Q1 (cod,
+      haddock, plaice; coverage 0.74) R1 1/394, R2 1/230, R3 1/364-1/95, bed 1/679 vs fish 1/74; cod (+ plaice) Q3 /
+      Q4 R1 1/180-1/190, bed 1/380 vs fish 1/23-1/36 (member values; R2 unstable, cod's field ration at the group's
+      fish ceiling). Whiting (after 296) total 0.03-0.08: fish 0.19-0.26, bed 0.14-0.52; its "rest" 0.003-0.005 is
+      not a krill value (krill anchor stays 0.0099). Mackerel Q2 0.13 (R1, one cruise). Open: planktivores, water
+      column (no single-fish data), LRD, dab, witch.
+337.4 Reading: field X ~0.3-1 against the engine's ~100 for the benthivores; the step is prey-specific (bed pairs
+      x9-17 beyond the fish pairs), as 294.8 found for the 296 groups, so one factor per group would break the
+      booked diets. Quarter values only, no annual factor. 325.3 still applies (a lower encounter alone gives a
+      flat lower fill and decline unless g is paid at the field fill). The step is measured per prey class, not
+      explained: the bed-pair size (1/380-1/680) is far beyond 325-336 combined (336.5). Nothing applied.
+
+338 B1 TEST WITH THE 337 FACTORS ON FROZEN FIX116 (2026-12-01; user: "Ja, kor B1-testet"). Test only; research_notes/
+    "Motestakt ur magar" (o-umlaut) b1_test.md, scripts/make_b1_lib.py, potential_lib.py, tables/b1_test/.
+338.1 Setup: library copies with the 337 R1 factors on a per prey class (h unchanged): Q1 corner benthivores bed
+      1/679, fish 1/74, krill 1/235, whiting bed 0.137, fish 0.19; Q3 corner bed 1/379, fish 1/36, krill 1/406,
+      whiting 0.517 / 0.257; whiting krill and zoo the 0.0099 anchor. Frozen fix116 u143, 60x60, seed 123, currents
+      on, 5 yr, fished / unfished, with and without A (benthivores 0.62, whiting 0.56); 328's kbooks.py.
+338.2 First corners (design error): the 337 R1 factors per quarter put the engine potential (budget_gate 298,
+      T = 1) at benthivores 2.32 / 3.38, whiting 2.16 / 3.00 t/t/yr against field Q/B 4.46 / 4.2 (base 8.43 / 7.48)
+      before any run: R1 enters the field ration as the engine's encounter (Holling then gives I / (1 + hI)) and a
+      quarter's ration does not bracket the annual need. Both groups starved (benthivores 0.02-0.07, whiting
+      0.06-0.48 of start; A irrelevant); this says nothing about B1. Per-quarter R2 is unstable (Q3 load 0.90): the
+      only stable form is a level meeting the annual Q/B at T = 1, so the stomachs give the class split only.
+338.3 Scaled corners (Q1 class split kept, level scaled; scripts/judge.py: fill cycle vs start_fill, diet shares vs
+      booked): s10 potential 1.00x Q/B, s15 1.50x. Year 5 fished / unfished: s10 benthivores 0.06 / 0.10 (fill
+      0.29-0.34), whiting 0.49-0.53 / 0.58-0.64; s15 benthivores 0.18-0.19 / 0.49-0.52 (ration 4.4-4.7, fill 0.79-0.86,
+      with A 0.62-0.68), whiting 0.78 / 0.90 (with A 1.30 / 1.45); base 0.45 / 1.16 and 0.97 / 1.04. Fill cycles:
+      whiting s10 + A mean 0.54-0.57 (field 0.56), r +0.97-0.98, amplitude 0.30 (0.43); benthivores r +0.71-0.95 but
+      amplitude 0.08-0.23 (0.48). Diets: benthivores at s10 meet the booking (infauna 0.51 / 0.57, epifauna 0.32-0.34 /
+      0.31); at s15 and base infauna 0.77-0.88, epifauna 0.02-0.05; whiting krill 0.15-0.35 vs 0.57 (the 0.0099 anchor
+      too deep), epifauna x2.3-3.0, planktivores x1.2-2.7.
+338.4 Reading: frozen fix116 realises ~0.6-0.7 of the T = 1 potential at every level, not mainly eat share (fix114
+      ate 0.79-0.95 of the ticks): move time, deep placement, stage access (unseparated) - a retrain need not recover
+      it, and a group needs ~1.5x Q/B potential to eat Q/B. Benthivores decline even at the field ration with the
+      field fill (s15 + A: growth 0.47-0.64 below P 0.74; M2 0.16 -> 0.30-0.61 as they thin, predators open pools):
+      a growth / loss-side problem, not intake. Whiting at ~1.0x + A has the field fill cycle and a slow decline
+      (~3 %/yr). Nothing applied; the frozen-hold levels are not library values.
+
+339 WHY THE BENTHIVORES DECLINE AT THE FIELD RATION WITH A (2026-12-01; user: "Gor analysen"). Research only;
+    research_notes/"Motestakt ur magar" (o-umlaut) growth_analysis.md, scripts/kgrowth.py (kbooks + the material
+    law's caps, unclamped I - C, I < C and fill > 0.95 biomass shares, assimilated intake, and benthivore-weighted
+    local prey / box mean, summed inside TensorEcosystem.income_growth), tables/b1_test/h_*.txt. Frozen fix116
+    u143, 60x60, seed 123, currents on, 5 yr, unfished; benthivores 1.5x Q/B potential, whiting 1.0x, A on both.
+339.1 Year 1 on fresh beds holds (ration 4.98, 1.11x field; growth payable from summed I - C 0.83 > ceiling 0.78).
+339.2 Years 2-5: ration 4.09-4.25, assimilated intake 10 766 -> 8 270-8 530 MJ/t/yr (-21 %), summed I - C pays only
+      0.47-0.51 /yr (ceiling 0.66-0.68, P 0.74); only 3-6 % of the biomass at I < C - an energy shortfall, not tick
+      timing (a gut buffer cannot pay more than the summed net income). Benthivores 0.51 at yr 5.
+339.3 Cause: the frozen clumps stand on beds they ate down - local / box mean epifauna 0.41 -> 0.09, Nephrops 0.78 ->
+      0.18-0.24, exposed infauna 0.56 -> 0.40, while the box mean is unchanged. The satiated base draws down the
+      same (epifauna 0.41 -> 0.08) at no cost (0.68-0.78 of the biomass at fill > 0.95). M2 0.15 -> 0.24 as the
+      group thins adds to it. The material and reserve caps never bind.
+339.4 Reading: B1 + A meets the 278-282 placement defect (clumps on eaten beds, free when satiated); no library
+      energy contradiction is shown. Whether policies trained under binding food leave eaten beds is a retraining
+      question. CORRECTED the same day: a first reading blamed the per-tick net-income cap and proposed a gut
+      buffer; NONET (net cap dropped) lets the reserve build tissue beyond income and is not a buffer bound.
+      Nothing applied.
+
+340 B1 + A IN THE LIBRARY FOR EVERY FISH GROUP (2026-12-01; user: "Lagg in B1+A i biblioteket och reflektera i
+    fgconfig. Jag tranar fix117 fran borjan sedan", "Ta aktivitetsjusterad, for alla fiskgrupper", mackerel:
+    "Energibehovet 4,99", after the frozen check: "Lagg in som beslutat"). Not committed.
+340.1 B1 level (user): each fish group's potential (budget_gate 298: T = 1, field spread, start densities, annual
+      mean; mackerel weighted by its presence season) = field ration per ACTIVE fish-day = ration / active share:
+      cod accelerometer 0.65 (van der Knaap 2021; members without data 0.65 [J]); herring, sprat, mackerel,
+      spurdog swim continuously (1.0). Benthivores 4.46 / 0.65 = 6.86 (was 8.43), whiting 4.2 / 0.65 = 6.46 (7.48),
+      planktivores 6.2 / 0.851 = 7.29 (19.73), mackerel 4.99 (energetic need of the field fat cycle per tonne
+      present; Q/B 2.75 is below the model's need, so 2.75 would starve it - user choice) / 1.0 (16.0); water
+      column 2.83 / 0.684 = 4.14 vs 4.00 today: unchanged (no a raised). research_notes/"Motestakt ur magar"
+      scripts/calibrate_b1.py (secant in log scale on potential_lib.py), tables/calibrate_b1_stdout.txt.
+340.2 Factors on max_intake_rate (apply_b1_library.py, in place, comments kept): benthivores bed x0.028336
+      (infauna 0.0256 -> 0.000725, epifauna 0.11 -> 0.00312, Nephrops 0.308 -> 0.00873), fish x0.26 (planktivores
+      0.02939 -> 0.00764, whiting 0.0464 -> 0.0121), krill x0.081872 [J: the 337 'rest' class]; whiting x0.45 on
+      every pair (337's split bed 0.137 / fish 0.19 with the krill anchor 0.0099 would have raised its fish pairs
+      x2.1 above the 296 measured-a anchor at this level); planktivores x0.12814, mackerel x0.12663 on every pair
+      (no class split measured). Loaded library = calibration copy within 2e-5.
+340.3 A: growth_reference_fill (lib/world/growth_budget.py FIELD_FILL_KEY, field_fill, _field_fill_gate; the
+      gate x (f - u)/(ref - u), ref the ideal s* or the set point's window target; GrowthBudget.field_fill) =
+      the field mean fill: planktivores 0.69 (start_fill over the set point's growth window 15 Apr - 30 Aug),
+      benthivores 0.62, whiting 0.56, water column 0.71 (start_fill annual means), mackerel 0.71 (outside_fill
+      weighted by outside_season). Loader and FG editor through the shared budget (loader refuses a bad value
+      via the budget error). FG editor: DM field "Growth paid at fill s*" after Gross production, in
+      OPTIONAL_ZERO_KEYS (0 = off) and GROWTH_BUDGET_KEYS; the gate's budget text names the field fill.
+      tests/test_field_fill.py (g ratio (s* - u)/(f - u), set point window, 0 = off, refusals, the library's
+      five fills, FG editor Apply round-trip of the fills and every max_intake_rate).
+340.4 Checks: budget_gate potentials benthivores 6.86, whiting 6.46, planktivores 7.29, mackerel 4.05 equal-month
+      (4.99 presence-weighted), water column 4.00; new diet-gate OFF pairs benthivores -> planktivores (encounter
+      0.343 vs booked 0.073; prey side implied M2 0.48 vs 0.10) and -> whiting (0.65 vs 0.18): the stomach split
+      is cod-heavy (Kattegat cod eat fish and gobies; gobies sit under epifauna in the model); the frozen s10 run
+      (same split) realised 0.09-0.10 / 0.07 and 0.01 / 0.01 - reported, not re-tuned. Frozen fix116 on the
+      calibration copy, A on all five, 5 yr fished / unfished: planktivores 0.66 / 0.65 (-32 % in yr 1, then
+      flat; fill 0.36-0.39, starvation 0.24 /yr, ration 4.8-5.0 vs 6.2), benthivores 0.28 / 0.87 (base 0.45 /
+      1.16), whiting 1.97 / 1.85 (fill 0.86-0.87: not food-limited at 1.54x, A is growth), water column 0.93 and
+      mackerel 1.00 (exchange-set; mackerel fill 0.53-0.61), seals 0.32 / 0.89. Frozen policies realise ~0.65 of
+      a potential and are not the judge; to watch in fix117: whiting growth, planktivore fill.
+340.5 AGENTS.md: the benthic-pair "stay saturated" line, the 296 note, the 340 paragraph after 299, s* in the
+      appetite paragraph, growth_budget.py in the repository map. Checkpoints before 340 are invalid (payoffs
+      changed): fix117 trains from scratch (user). pytest 2226 passed, 12 skipped (8 tests updated: stored fish g,
+      s* = 1 assumptions, pre-340 a, field help); 1-generation train_gpu.py smoke (16x16) clean.

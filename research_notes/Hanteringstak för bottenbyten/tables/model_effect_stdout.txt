@@ -1,0 +1,17 @@
+per-prey ceilings MJ/t/tick: inf 23.24, epi 14.56, neph 12.61 (group 26.18)
+
+== start (X 128): intake 17.93 MJ/t/tick = 0.68 of the group ceiling; infauna share of encounters 0.42
+  infauna h x1.5 : intake 14.84 = 0.57 of ceiling (0.83 of today); infauna share of energy (invariant in k) 0.54
+  infauna h x2   : intake 12.67 = 0.48 of ceiling (0.71 of today); infauna share of energy (invariant in k) 0.54
+  infauna h x3   : intake 9.79 = 0.37 of ceiling (0.55 of today); infauna share of energy (invariant in k) 0.54
+  infauna h x5   : intake 6.73 = 0.26 of ceiling (0.38 of today); infauna share of energy (invariant in k) 0.54
+  infauna h x10  : intake 3.78 = 0.14 of ceiling (0.21 of today); infauna share of energy (invariant in k) 0.54
+  infauna h x30  : intake 1.37 = 0.05 of ceiling (0.08 of today); infauna share of energy (invariant in k) 0.54
+
+== fix116 yr 3 (X 31): intake 19.45 MJ/t/tick = 0.74 of the group ceiling; infauna share of encounters 0.66
+  infauna h x1.5 : intake 14.74 = 0.56 of ceiling (0.76 of today); infauna share of energy (invariant in k) 0.76
+  infauna h x2   : intake 11.87 = 0.45 of ceiling (0.61 of today); infauna share of energy (invariant in k) 0.76
+  infauna h x3   : intake 8.54 = 0.33 of ceiling (0.44 of today); infauna share of energy (invariant in k) 0.76
+  infauna h x5   : intake 5.47 = 0.21 of ceiling (0.28 of today); infauna share of energy (invariant in k) 0.76
+  infauna h x10  : intake 2.88 = 0.11 of ceiling (0.15 of today); infauna share of energy (invariant in k) 0.76
+  infauna h x30  : intake 1.00 = 0.04 of ceiling (0.05 of today); infauna share of energy (invariant in k) 0.76

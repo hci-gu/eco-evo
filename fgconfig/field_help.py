@@ -418,6 +418,18 @@ FIELD_HELP = {
         "combined with Growth Q10 or Material growth share; Starve Rate "
         "must be set."
     ),
+    "growth_reference_fill": (
+        "Growth paid at fill s* (0-1; 0 = off, the ideal-conditions s*). "
+        "The reserve fill at which Max Growth pays the gross production P "
+        "(section 340, option A of resume 325.4): g = P / ((s* - u) x ticks "
+        "per year). Without it s* is the fill the group settles at with food "
+        "at the Holling ceilings every tick, 1 for appetite reserve_room. A "
+        "group whose food binds lives at its field mean fill, and at s* = 1 "
+        "it would get only (s - u)/(1 - u) of P there. Set it to the field "
+        "mean reserve fill (the Start Fill table's mean; with a reserve set "
+        "point the mean over its growth window). Only where the food binds: "
+        "on a satiated group (fill ~1) it is growth above P."
+    ),
     "somatic_production": (
         "Gross production P (1/yr, > 0; 0 = off). The group's measured "
         "gross production rate at ideal conditions, before every loss the "

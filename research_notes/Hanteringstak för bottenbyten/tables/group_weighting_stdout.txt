@@ -1,0 +1,42 @@
+1. Parts share of bed-prey wet mass (ICES; members with mass data; brackets as in ices_parts_stdout.txt 4)
+  lo (counted items below the floor)                            0.000   covered weight 0.864 of 0.935   [cod 0, haddock 0, long_rough_dab 0, plaice 0.000261]
+  arms, stage 0/1 mass only                                     0.009   covered weight 0.864 of 0.935   [cod 0.000185, haddock 0.00531, long_rough_dab 0, plaice 0.143]
+  arms (uncounted ophiuroid mass net of cruise control)         0.024   covered weight 0.864 of 0.935   [cod 0.000357, haddock 0.00531, long_rough_dab 0, plaice 0.482]
+  arms + bivalve siphons                                        0.030   covered weight 0.864 of 0.935   [cod 0.000462, haddock 0.00533, long_rough_dab 0, plaice 0.632]
+  hi (all uncounted + small soft-class mass)                    0.321   covered weight 0.864 of 0.935   [cod 0.00662, haddock 0.636, long_rough_dab 0, plaice 0.779]
+  oph, haddock at [J] 0.33 (its ophiuroid mass = arms)          0.169   covered weight 0.864 of 0.935   [cod 0.000357, haddock 0.33, long_rough_dab 0, plaice 0.482]
+  oph_biv, haddock at [J] 0.33 (its ophiuroid mass = arms)      0.175   covered weight 0.864 of 0.935   [cod 0.000462, haddock 0.33, long_rough_dab 0, plaice 0.632]
+
+2. Bed items per stomach with prey (ICES individual stomachs). Branch 1: haddock net of its failed control
+   (its uncounted mass carries no parts information). Branch 2: haddock raw (its uncounted ophiuroid mass = arms,
+   polychaete mass = fragments).
+  B1 counted items (lower bound)                                1.805   covered weight 0.864 of 0.935   [cod 1.68, haddock 0.321, long_rough_dab 6.87, plaice 1.15]
+  B1 arms from stage-0/1 mass only                              5.731   covered weight 0.864 of 0.935   [cod 2.15, haddock 3.21, long_rough_dab 6.87, plaice 57.1]
+  B2 arms from stage-0/1 mass only                            111.770   covered weight 0.864 of 0.935   [cod 2.15, haddock 241, long_rough_dab 6.87, plaice 57.1]
+  B1 counted + arms (2 mg)                                     11.747   covered weight 0.864 of 0.935   [cod 2.59, haddock 3.21, long_rough_dab 6.87, plaice 190]
+  B2 counted + arms (2 mg)                                    117.786   covered weight 0.864 of 0.935   [cod 2.59, haddock 241, long_rough_dab 6.87, plaice 190]
+  B1 counted + arms (10 mg)                                     3.794   covered weight 0.864 of 0.935   [cod 1.86, haddock 0.899, long_rough_dab 6.87, plaice 39]
+  B2 counted + arms (10 mg)                                   110.865   covered weight 0.864 of 0.935   [cod 1.86, haddock 241, long_rough_dab 6.87, plaice 39]
+  B1 counted + arms (0.5 mg)                                   41.572   covered weight 0.864 of 0.935   [cod 5.34, haddock 11.9, long_rough_dab 6.87, plaice 758]
+  B2 counted + arms (0.5 mg)                                  143.740   covered weight 0.864 of 0.935   [cod 5.34, haddock 241, long_rough_dab 6.87, plaice 758]
+  B1 counted + arms + siphons                                  13.564   covered weight 0.864 of 0.935   [cod 2.78, haddock 3.25, long_rough_dab 6.87, plaice 230]
+  B2 counted + arms + siphons                                 119.584   covered weight 0.864 of 0.935   [cod 2.78, haddock 241, long_rough_dab 6.87, plaice 230]
+  B1 counted + arms + siphons + polychaete fragments           14.957   covered weight 0.864 of 0.935   [cod 3.58, haddock 4.95, long_rough_dab 6.87, plaice 237]
+  B2 counted + arms + siphons + polychaete fragments          120.220   covered weight 0.864 of 0.935   [cod 3.58, haddock 241, long_rough_dab 6.87, plaice 237]
+  B1 same at the lightest part masses                          51.666   covered weight 0.864 of 0.935   [cod 8.56, haddock 17.6, long_rough_dab 6.87, plaice 902]
+  B2 same at the lightest part masses                         151.254   covered weight 0.864 of 0.935   [cod 8.56, haddock 241, long_rough_dab 6.87, plaice 902]
+  B1 items_C per kg predator (median W)                        99.726   covered weight 0.864 of 0.935   [cod 17.5, haddock 13.9, long_rough_dab 85.8, plaice 1.7e+03]
+
+3. DAPSTOM minimum number of bed items per non-empty stomach (all seven members)
+  mean                                                          1.846   covered weight 0.935 of 0.935   [cod 2.51, dab 1.28, haddock 1.67, lemon_sole 0.863, long_rough_dab 1.21, plaice 1.55, witch 0.855]
+  p90                                                           4.173   covered weight 0.935 of 0.935   [cod 7, dab 2, haddock 3, lemon_sole 2, long_rough_dab 2.6, plaice 2, witch 2]
+  ophiuroid items                                               0.123   covered weight 0.935 of 0.935   [cod 0.0104, dab 0.247, haddock 0.184, lemon_sole 0.0248, long_rough_dab 0.2, plaice 0.0868, witch 0.029]
+  bivalve items                                                 0.120   covered weight 0.935 of 0.935   [cod 0.0152, dab 0.305, haddock 0.14, lemon_sole 0.0311, long_rough_dab 0.0476, plaice 0.878, witch 0.0145]
+  polychaete items                                              0.201   covered weight 0.935 of 0.935   [cod 0.113, dab 0.182, haddock 0.272, lemon_sole 0.366, long_rough_dab 0.0952, plaice 0.434, witch 0.478]
+
+4. Bites per day = items in the stomach / residence time of an item, 1 d - 0.5 d [J]
+  counted only                      1.8 -      3.6 bites/d per fish (covered weight 0.864)
+  B1 arms+siphons+fragments        15.0 -     29.9 bites/d per fish (covered weight 0.864)
+  B2 same, haddock raw            120.2 -    240.4 bites/d per fish (covered weight 0.864)
+  B1 lightest parts                51.7 -    103.3 bites/d per fish (covered weight 0.864)
+  B1 arms stage 0/1 only            5.7 -     11.5 bites/d per fish (covered weight 0.864)

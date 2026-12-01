@@ -1,0 +1,88 @@
+Predator records (rows) and fish (sum Number) by species x area
+                                  rows      fish  with_bed  hauls  rects    y0    y1
+sp             area                                                                 
+cod            Baltic_or_Belts  119365  119365.0     59626   2909     74  1963  2025
+               CSNS                654    1491.0       378    390     71  1981  2023
+               Kattegat           1554    1554.0       702    167     14  2021  2025
+               NNS                 276     747.0       177    202     47  1981  2023
+               Skagerrak           564     594.0        64     54     11  1981  2025
+haddock        CSNS                 21      86.0        14      8      8  1982  2025
+               NNS                 475     753.0       271     45     30  2025  2025
+long_rough_dab CSNS                 63     586.0        49     49     32  1991  1991
+               NNS                  48     297.0        25     42     31  1991  1991
+plaice         CSNS               1228    1229.0       372    193     86  2024  2024
+               Kattegat            527     527.0       150     43     10  2024  2024
+               NNS                 148     151.0        55     31     23  2024  2024
+               Skagerrak           501     501.0       182     45     10  2024  2024
+whiting        Baltic_or_Belts     933     933.0        86     68     13  2020  2024
+               CSNS               1544    4400.0       541    609     90  1981  2023
+               Kattegat            686     767.0        42     61     11  1991  2022
+               NNS                 251    1635.0        81    244     43  1981  2022
+               Skagerrak           599     749.0        66     65     10  1981  2022
+               other                82      82.0        17      5      1  2023  2023
+
+Pooled records (Number > 1) share by species:
+sp
+cod               0.002
+haddock           0.558
+long_rough_dab    0.865
+plaice            0.002
+whiting           0.169
+
+StomachEmpty values: {'0': 77731, '1': 40839, nan: 10554, '2': 130, '3': 96, '4': 62, '5': 47, '6': 33, '7': 13, '8': 7, '9': 6, '19': 1}
+IndWgt present share by sp: {'cod': 0.99, 'haddock': 0.98, 'long_rough_dab': 0.0, 'plaice': 1.0, 'whiting': 0.81}
+Length present share by sp: {'cod': 1.0, 'haddock': 1.0, 'long_rough_dab': 1.0, 'plaice': 1.0, 'whiting': 1.0}
+
+North Sea / Skagerrak / Kattegat: species x year x quarter (rects with >=1 bed-prey stomach / hauls / fish)
+                           fish  with_bed  hauls  rects  rects_bed                                                       cruises
+sp             Year Q                                                                                                           
+cod            1981 1.0   860.0       179    223     56         53                                 DE134006DA1981,NO134058M21981
+                    3.0    77.0        11     16      7          6                                                NO134058G21981
+                    4.0   568.0       125    148     38         35                                 DK134026D41981,NO134058G21981
+               1986 1.0   117.0        19     19      5          5                                 BE1340AA311986,DK1340AA311986
+               1987 1.0    63.0        11     17      5          4                                                NO1340AA311987
+                    3.0     9.0         1      1      1          1                                                NO1340AA311987
+               1989 1.0   100.0        30     36     12         10                  DK134026D41989,NL134064SS1989,NL134064T11989
+               1991 1.0    55.0        24     36     16         14                                 NO134026HK1991,NO1340AA311991
+               2021 4.0    52.0        31      8      1          1                                           SE448477U32021SSSQ4
+               2022 1.0   152.0       108     10      1          1                                           SE448477U32022SSSQ1
+                    4.0   118.0        96     10      1          1                                           SE448477U32022SSSQ4
+               2023 1.0   933.0       234    133     83         49  DE157006NI2023Q1,DK219526D42023,NL134064T22023,SE448477SE202
+                    3.0   428.0        74     64     40         21          DE157006NI2023Q3,DK219526D42023,SE448477SE2023IBTSQ3
+                    4.0    58.0        37      7      1          1                                           SE448477U32023SSSQ4
+               2024 1.0   123.0        57      8      1          1                                           SE448477U32024SSSQ1
+                    4.0   258.0       147     42     13         12                            DK219526HI2024,SE448477U32024SSSQ4
+               2025 1.0   415.0       137     35     14         14                                                DK219526HI2025
+haddock        1982 3.0    76.0        11      7      7          7                                              NL134064T11982_a
+               2025 1.0   763.0       274     46     31         30                                              NO135158G22025Q1
+long_rough_dab 1991 1.0   195.0        18     19     18         16                                            GB-SCT1340747S1991
+                    2.0   182.0        23     18     18         17                                            GB-SCT1340747S1991
+                    3.0   506.0        33     54     50         30                             GB-SCT1340747S1991,NL134064SS1991
+plaice         2024 1.0  1268.0       242    180    111         75  DE157026D42024Q1,DK219526D42024,NL134064T22024,SE448477SE202
+                    3.0  1140.0       517    132     86         74  DE157026D42024Q3,DK219526D42024,NO135158G22024Q3,SE448477SE2
+whiting        1981 1.0  1586.0       140    228     60         55                                 DE134006DA1981,NO134058M21981
+                    3.0   178.0        11     28      8          5                                                NO134058G21981
+                    4.0  1108.0       102    143     38         31   DK134026D41981,FR134035TH1981,NO134058G21981,NO134058J21981
+               1986 1.0   201.0        13     26     11          7                                 DK1340AA311986,NO1340AA311986
+               1991 1.0    47.0         4     12      9          3                 DE134006W21991,NO134026HK1991,UNK1340AA311991
+                    2.0  2125.0        71    282     75         13                                 DE134006W21991,SE134077AR1991
+               2020 4.0    36.0         0      3      3          0                                                     SOLEA 783
+               2022 1.0   904.0       145     94     65         44  DE157006NI2022Q1,DK219526D42022,DK219526HF2022,NL134064T2202
+                    3.0  1032.0       157    119     72         47          DE157006NI2022Q3,DK219526D42022,SE448477SE2022IBTSQ3
+                    4.0    58.0        33      5      1          1                                                BE147811BU2022
+               2023 1.0   276.0        54     39     26         13                                 BE147811BU2023,NL134064T22023
+
+NS/Sk/Kt rectangles with >= 1 bed-prey stomach, by species (all years):
+sp
+cod               127
+haddock            37
+long_rough_dab     48
+plaice            111
+whiting           123
+
+Baltic/other: species x area rows:
+                             fish  with_bed  rects
+sp      area                                      
+cod     Baltic_or_Belts  119365.0     59626     74
+whiting Baltic_or_Belts     933.0        86     13
+        other                82.0        17      1

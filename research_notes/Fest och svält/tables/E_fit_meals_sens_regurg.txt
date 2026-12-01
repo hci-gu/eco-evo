@@ -1,0 +1,470 @@
+cap 10.0 % BW, detection 0.03 % BW (x_det 0.055), regurgitated added as fed
+bin edges x: [0.0, 0.055, 0.069, 0.087, 0.11, 0.139, 0.176, 0.222, 0.28, 0.354, 0.447, 0.564, 0.713, 0.9, inf]
+
+==============================================================================================================
+cod NS+Sk+Kat Q1: n 1454 (empty/trace 359, weighed fed 959, censored fed 136), hauls 287, median L 29.5 cm, T 7.2 C, median t_cap 94 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.247
+PULSED      -3147.7  4    10.0     27.3   9   0.0013  0.220
+POISSON     -3156.3  3    25.2     47.4  10  7.8e-07  0.234
+INDEP       -3144.9  3     2.4     21.4  10    0.018  0.231
+DAILY       -3173.9  2    58.4     83.0  11  3.9e-13  0.317
+CONT        -3285.7  2   282.1    340.2  11  2.9e-66  0.197
+CONT0       -3174.1  3    60.8     88.3  10  1.2e-14  0.247
+PULSED2     -3141.7  5     0.0     14.3   8    0.073  0.246
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.247 0.033 0.029 0.043 0.057 0.064 0.082 0.086 0.109 0.082 0.088 0.049 0.024 0.006
+  PULSED 0.220 0.022 0.030 0.041 0.053 0.067 0.081 0.098 0.102 0.100 0.083 0.060 0.032 0.009
+  PULSED20.246 0.024 0.033 0.042 0.058 0.072 0.085 0.093 0.098 0.092 0.075 0.047 0.027 0.008
+  POISSON0.234 0.023 0.032 0.039 0.056 0.059 0.080 0.087 0.090 0.091 0.085 0.065 0.046 0.014
+  INDEP  0.231 0.022 0.027 0.039 0.051 0.065 0.085 0.096 0.115 0.106 0.084 0.050 0.024 0.005
+  DAILY  0.317 0.030 0.041 0.047 0.055 0.062 0.068 0.073 0.075 0.074 0.062 0.049 0.035 0.011
+  CONT   0.197 0.062 0.070 0.077 0.081 0.081 0.079 0.073 0.065 0.055 0.045 0.035 0.026 0.054
+  CONT0  0.247 0.016 0.028 0.045 0.065 0.083 0.096 0.100 0.093 0.078 0.059 0.040 0.025 0.025
+  PULSED best: lam' 12.015 per t_cap, meal median y 0.113 (= 0.13 % BW), sigma 0.8, alpha 0.5; POISSON best lam' 7.604 mu 0.149 sig 0.8; INDEP lam' 6.049 mu 0.256
+  CONT lognormal x: median 0.145 sd 1.14; CONT0 p0 0.233 median 0.242 sd 0.71
+  PULSED2 best: pi (fasting, empty) 0.09; feeding state lam' 12.015, meal median 0.13 % BW, sigma 0.8, alpha 1.0
+  derived (PULSED best): lam_d 3.072, gap_d 0.326, meal_bw 0.423, p_gap 0.092, P0_true 0.147, pi 0.000, intake_bw 1.289, I_cmax 0.513, I_jobl 0.352, Cempty_cmax 1.011, C40_cmax 1.650, wait_state_log 0.000, I_ref 0.508, fed_ref 0.596, wait_log 0.235, wait_add 0.178, overlap 1.863, Inw_e 0.279, Inw_40 1.384
+  data: ration/lab Cmax from contents (pooled sqrt) 0.460; model intake/Cmax 0.471 (Jobling 0.323)
+  derived (PULSED2 best): lam_d 3.072, gap_d 0.326, meal_bw 0.426, p_gap 0.093, P0_true 0.170, pi 0.090, intake_bw 1.184, I_cmax 0.471, I_jobl 0.323, Cempty_cmax 1.011, C40_cmax 1.650, wait_state_log 0.124, I_ref 0.466, fed_ref 0.562, wait_log 0.244, wait_add 0.178, overlap 1.863, Inw_e 0.279, Inw_40 1.384
+  PULSED+H: logL -3096.4 vs PULSED -3147.7 (dlogL 51.3, +1 par.); mean lam' 30.000, between-haul CV of lam' 0.5, meal median 0.07 % BW sigma 0.8, alpha 0.5
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 0.771-3.161, gap_d 0.320-1.301, meal_bw 0.414-1.775, p_gap 0.090-0.364, P0_true 0.135-0.207, pi 0.038-0.142, intake_bw 1.103-1.317, I_cmax 0.439-0.524, I_jobl 0.301-0.359, Cempty_cmax 1.011-1.011, C40_cmax 1.650-1.650, wait_state_log 0.054-0.194, I_ref 0.434-0.519, fed_ref 0.545-0.602, wait_log 0.202-0.300, wait_add 0.148-0.226, overlap 1.142-1.882, Inw_e 0.276-0.478, Inw_40 1.383-1.457
+
+==============================================================================================================
+cod NS+Sk+Kat Q4: n 475 (empty/trace 80, weighed fed 373, censored fed 22), hauls 110, median L 24.5 cm, T 10.5 C, median t_cap 70 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.168
+PULSED      -1074.4  4     2.9     17.4   9    0.043  0.166
+POISSON     -1079.6  3    11.3     28.3  10   0.0016  0.141
+INDEP       -1074.0  3     0.0     16.4  10    0.088  0.169
+DAILY       -1077.3  2     4.6     23.4  11    0.015  0.176
+CONT        -1160.6  2   171.2    198.1  11  1.8e-36  0.090
+CONT0       -1077.8  3     7.6     24.5  10   0.0064  0.168
+PULSED2     -1072.2  5     0.4     12.6   8     0.12  0.169
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.168 0.009 0.011 0.022 0.058 0.054 0.094 0.123 0.138 0.109 0.103 0.080 0.027 0.004
+  PULSED 0.166 0.012 0.018 0.027 0.035 0.058 0.079 0.099 0.130 0.137 0.124 0.080 0.032 0.004
+  PULSED20.169 0.011 0.018 0.029 0.037 0.062 0.089 0.120 0.141 0.127 0.107 0.060 0.026 0.005
+  POISSON0.141 0.014 0.018 0.024 0.036 0.048 0.082 0.094 0.127 0.136 0.127 0.098 0.047 0.008
+  INDEP  0.169 0.019 0.024 0.032 0.048 0.062 0.086 0.113 0.126 0.118 0.098 0.063 0.033 0.010
+  DAILY  0.176 0.020 0.026 0.038 0.052 0.070 0.091 0.102 0.116 0.111 0.095 0.061 0.031 0.008
+  CONT   0.090 0.045 0.059 0.072 0.084 0.092 0.095 0.093 0.086 0.075 0.062 0.048 0.035 0.063
+  CONT0  0.168 0.004 0.010 0.023 0.045 0.075 0.107 0.129 0.133 0.116 0.086 0.055 0.029 0.021
+  PULSED best: lam' 9.558 per t_cap, meal median y 0.195 (= 0.38 % BW), sigma 0.5, alpha 0.5; POISSON best lam' 6.049 mu 0.256 sig 0.5; INDEP lam' 7.604 mu 0.256
+  CONT lognormal x: median 0.203 sd 0.97; CONT0 p0 0.167 median 0.292 sd 0.57
+  PULSED2 best: pi (fasting, empty) 0.12; feeding state lam' 6.049, meal median 0.66 % BW, sigma 0.5, alpha 8.0
+  derived (PULSED best): lam_d 3.272, gap_d 0.306, meal_bw 0.623, p_gap 0.070, P0_true 0.121, pi 0.000, intake_bw 2.028, I_cmax 0.601, I_jobl 0.395, Cempty_cmax 1.009, C40_cmax 1.647, wait_state_log 0.000, I_ref 0.596, fed_ref 0.678, wait_log 0.249, wait_add 0.203, overlap 2.115, Inw_e 0.281, Inw_40 1.361
+  data: ration/lab Cmax from contents (pooled sqrt) 0.560; model intake/Cmax 0.570 (Jobling 0.375)
+  derived (PULSED2 best): lam_d 2.071, gap_d 0.483, meal_bw 1.061, p_gap 0.063, P0_true 0.138, pi 0.120, intake_bw 1.922, I_cmax 0.570, I_jobl 0.375, Cempty_cmax 1.009, C40_cmax 1.647, wait_state_log 0.224, I_ref 0.565, fed_ref 0.655, wait_log 0.261, wait_add 0.208, overlap 1.755, Inw_e 0.365, Inw_40 1.408
+  PULSED+H: logL -1062.8 vs PULSED -1074.4 (dlogL 11.6, +1 par.); mean lam' 30.000, between-haul CV of lam' 0.5, meal median 0.07 % BW sigma 0.8, alpha 0.5
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 2.071-8.169, gap_d 0.122-0.483, meal_bw 0.256-1.067, p_gap 0.003-0.104, P0_true 0.104-0.171, pi 0.019-0.171, intake_bw 1.724-2.143, I_cmax 0.511-0.635, I_jobl 0.336-0.418, Cempty_cmax 1.009-1.009, C40_cmax 1.647-1.647, wait_state_log 0.043-0.276, I_ref 0.506-0.630, fed_ref 0.611-0.717, wait_log 0.218-0.298, wait_add 0.168-0.237, overlap 1.755-2.828, Inw_e 0.217-0.365, Inw_40 1.361-1.408
+
+==============================================================================================================
+cod NS+Sk+Kat Q3: n 75 (empty/trace 6, weighed fed 69, censored fed 0), hauls 17, median L 33.5 cm, T 8.9 C, median t_cap 91 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.080
+PULSED       -168.8  4     2.0     14.5   6    0.024  0.072
+POISSON      -168.8  3     0.0     14.5   7    0.043  0.072
+INDEP        -169.8  3     2.0     16.5   7    0.021  0.052
+DAILY        -171.3  2     3.0     19.5   8    0.012  0.075
+CONT         -187.8  2    36.1     52.6   8  1.3e-08  0.011
+CONT0        -170.5  3     3.4     17.9   7    0.012  0.080
+PULSED2      -166.9  5     0.2     10.8   5    0.057  0.080
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.080 0.013 0.000 0.000 0.013 0.040 0.093 0.053 0.227 0.160 0.147 0.107 0.067 0.000
+  PULSED 0.072 0.006 0.011 0.015 0.018 0.030 0.049 0.088 0.139 0.186 0.193 0.142 0.048 0.003
+  PULSED20.080 0.004 0.006 0.011 0.019 0.035 0.067 0.101 0.152 0.177 0.169 0.119 0.052 0.008
+  POISSON0.072 0.006 0.011 0.015 0.018 0.030 0.049 0.088 0.139 0.186 0.193 0.142 0.048 0.003
+  INDEP  0.052 0.009 0.015 0.019 0.030 0.047 0.066 0.100 0.141 0.166 0.158 0.116 0.061 0.022
+  DAILY  0.075 0.016 0.023 0.030 0.043 0.061 0.085 0.106 0.136 0.149 0.124 0.091 0.050 0.011
+  CONT   0.011 0.013 0.024 0.040 0.061 0.084 0.105 0.119 0.123 0.115 0.099 0.077 0.054 0.074
+  CONT0  0.080 0.000 0.001 0.005 0.017 0.042 0.083 0.131 0.167 0.170 0.138 0.090 0.047 0.028
+  PULSED best: lam' 6.049 per t_cap, meal median y 0.336 (= 1.13 % BW), sigma 0.25, alpha 1.0; POISSON best lam' 6.049 mu 0.336 sig 0.25; INDEP lam' 12.015 mu 0.256
+  CONT lognormal x: median 0.303 sd 0.75; CONT0 p0 0.080 median 0.361 sd 0.49
+  PULSED2 best: pi (fasting, empty) 0.07; feeding state lam' 7.604, meal median 0.66 % BW, sigma 0.5, alpha 8.0
+  derived (PULSED best): lam_d 1.592, gap_d 0.628, meal_bw 1.277, p_gap 0.056, P0_true 0.050, pi 0.000, intake_bw 2.072, I_cmax 0.796, I_jobl 0.537, Cempty_cmax 1.030, C40_cmax 1.682, wait_state_log 0.000, I_ref 0.773, fed_ref 0.813, wait_log 0.198, wait_add 0.178, overlap 2.101, Inw_e 0.370, Inw_40 1.381
+  data: ration/lab Cmax from contents (pooled sqrt) 0.772; model intake/Cmax 0.772 (Jobling 0.521)
+  derived (PULSED2 best): lam_d 2.002, gap_d 0.500, meal_bw 1.060, p_gap 0.011, P0_true 0.073, pi 0.070, intake_bw 2.010, I_cmax 0.772, I_jobl 0.521, Cempty_cmax 1.030, C40_cmax 1.682, wait_state_log 0.252, I_ref 0.750, fed_ref 0.809, wait_log 0.263, wait_add 0.236, overlap 2.206, Inw_e 0.364, Inw_40 1.409
+  PULSED+H: logL -169.8 vs PULSED -168.8 (dlogL -1.0, +1 par.); mean lam' 6.049, between-haul CV of lam' 0.05, meal median 1.13 % BW sigma 0.25, alpha 1.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 1.981-7.898, gap_d 0.127-0.506, meal_bw 0.256-1.060, p_gap 0.000-0.044, P0_true 0.056-0.119, pi 0.000-0.111, intake_bw 1.812-2.049, I_cmax 0.696-0.787, I_jobl 0.470-0.531, Cempty_cmax 1.030-1.030, C40_cmax 1.682-1.682, wait_state_log 0.000-0.353, I_ref 0.676-0.764, fed_ref 0.762-0.816, wait_log 0.190-0.364, wait_add 0.166-0.326, overlap 2.184-3.555, Inw_e 0.213-0.364, Inw_40 1.335-1.409
+
+==============================================================================================================
+cod NS+Sk+Kat Q1 L<30: n 762 (empty/trace 199, weighed fed 513, censored fed 50), hauls 148, median L 21.6 cm, T 7.2 C, median t_cap 87 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.261
+PULSED      -1678.0  4     1.9     14.1   9     0.12  0.289
+POISSON     -1679.6  3     3.1     17.8  10    0.058  0.280
+INDEP       -1682.0  3     7.8     22.8  10    0.012  0.231
+DAILY       -1693.1  2    28.0     46.4  11  2.8e-06  0.317
+CONT        -1748.3  2   138.5    167.6  11  3.7e-30  0.210
+CONT0       -1688.0  3    19.9     36.4  10  7.1e-05  0.261
+PULSED2     -1676.1  5     0.0     10.1   8     0.26  0.258
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.261 0.035 0.023 0.052 0.059 0.072 0.091 0.086 0.104 0.081 0.072 0.042 0.019 0.004
+  PULSED 0.289 0.023 0.028 0.046 0.053 0.069 0.088 0.102 0.104 0.084 0.064 0.034 0.015 0.002
+  PULSED20.258 0.026 0.031 0.046 0.055 0.072 0.089 0.105 0.104 0.090 0.065 0.034 0.020 0.005
+  POISSON0.280 0.029 0.044 0.051 0.062 0.071 0.093 0.087 0.083 0.077 0.060 0.037 0.022 0.006
+  INDEP  0.231 0.022 0.027 0.039 0.051 0.065 0.085 0.096 0.115 0.106 0.084 0.050 0.024 0.005
+  DAILY  0.317 0.030 0.041 0.047 0.055 0.062 0.068 0.073 0.075 0.074 0.062 0.049 0.035 0.011
+  CONT   0.210 0.065 0.073 0.080 0.083 0.082 0.078 0.071 0.062 0.052 0.042 0.032 0.024 0.045
+  CONT0  0.261 0.017 0.031 0.048 0.069 0.087 0.098 0.100 0.090 0.073 0.053 0.034 0.020 0.018
+  PULSED best: lam' 3.828 per t_cap, meal median y 0.256 (= 0.66 % BW), sigma 0.5, alpha 2.0; POISSON best lam' 9.558 mu 0.113 sig 0.8; INDEP lam' 6.049 mu 0.256
+  CONT lognormal x: median 0.135 sd 1.12; CONT0 p0 0.246 median 0.228 sd 0.70
+  PULSED2 best: pi (fasting, empty) 0.11; feeding state lam' 18.986, meal median 0.07 % BW, sigma 0.8, alpha 0.5
+  derived (PULSED best): lam_d 1.051, gap_d 0.951, meal_bw 1.063, p_gap 0.313, P0_true 0.213, pi 0.000, intake_bw 1.124, I_cmax 0.364, I_jobl 0.249, Cempty_cmax 0.895, C40_cmax 1.461, wait_state_log 0.000, I_ref 0.407, fed_ref 0.517, wait_log 0.266, wait_add 0.186, overlap 1.111, Inw_e 0.370, Inw_40 1.412
+  data: ration/lab Cmax from contents (pooled sqrt) 0.373; model intake/Cmax 0.387 (Jobling 0.265)
+  derived (PULSED2 best): lam_d 5.214, gap_d 0.192, meal_bw 0.256, p_gap 0.056, P0_true 0.188, pi 0.110, intake_bw 1.195, I_cmax 0.387, I_jobl 0.265, Cempty_cmax 0.895, C40_cmax 1.461, wait_state_log 0.139, I_ref 0.433, fed_ref 0.533, wait_log 0.249, wait_add 0.177, overlap 2.250, Inw_e 0.219, Inw_40 1.364
+  PULSED+H: logL -1660.4 vs PULSED -1678.0 (dlogL 17.6, +1 par.); mean lam' 12.015, between-haul CV of lam' 0.5, meal median 0.13 % BW sigma 0.8, alpha 2.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 1.041-5.214, gap_d 0.192-0.963, meal_bw 0.256-1.104, p_gap 0.056-0.314, P0_true 0.160-0.234, pi 0.000-0.180, intake_bw 1.090-1.347, I_cmax 0.353-0.437, I_jobl 0.241-0.298, Cempty_cmax 0.895-0.895, C40_cmax 1.461-1.461, wait_state_log 0.000-0.230, I_ref 0.395-0.488, fed_ref 0.489-0.597, wait_log 0.207-0.299, wait_add 0.139-0.213, overlap 1.111-2.250, Inw_e 0.219-0.376, Inw_40 1.364-1.415
+
+==============================================================================================================
+cod NS+Sk+Kat Q1 L30-49: n 511 (empty/trace 128, weighed fed 319, censored fed 64), hauls 142, median L 35.5 cm, T 7.2 C, median t_cap 100 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.250
+PULSED      -1067.7  4     1.6     20.8   9    0.013  0.294
+POISSON     -1070.7  3     5.6     28.8  10   0.0013  0.234
+INDEP       -1067.9  3     0.0     22.0  10    0.015  0.231
+DAILY       -1074.7  2    11.5     36.3  11  0.00015  0.317
+CONT        -1113.8  2    89.8    131.3  11  9.6e-23  0.206
+CONT0       -1081.9  3    28.1     55.9  10  2.1e-08  0.250
+PULSED2     -1066.0  5     0.2     17.7   8    0.024  0.254
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.250 0.035 0.047 0.033 0.061 0.061 0.066 0.078 0.103 0.087 0.106 0.047 0.021 0.005
+  PULSED 0.294 0.026 0.032 0.038 0.057 0.066 0.074 0.092 0.099 0.085 0.066 0.045 0.021 0.005
+  PULSED20.254 0.024 0.033 0.041 0.057 0.071 0.084 0.092 0.097 0.091 0.074 0.047 0.027 0.008
+  POISSON0.234 0.023 0.032 0.039 0.056 0.059 0.080 0.087 0.090 0.091 0.085 0.065 0.046 0.014
+  INDEP  0.231 0.022 0.027 0.039 0.051 0.065 0.085 0.096 0.115 0.106 0.084 0.050 0.024 0.005
+  DAILY  0.317 0.030 0.041 0.047 0.055 0.062 0.068 0.073 0.075 0.074 0.062 0.049 0.035 0.011
+  CONT   0.206 0.062 0.070 0.076 0.080 0.080 0.077 0.071 0.063 0.054 0.044 0.035 0.026 0.055
+  CONT0  0.250 0.019 0.031 0.048 0.066 0.082 0.093 0.096 0.089 0.075 0.058 0.040 0.025 0.028
+  PULSED best: lam' 2.423 per t_cap, meal median y 0.336 (= 1.13 % BW), sigma 0.5, alpha 50.0; POISSON best lam' 7.604 mu 0.149 sig 0.8; INDEP lam' 6.049 mu 0.256
+  CONT lognormal x: median 0.141 sd 1.16; CONT0 p0 0.232 median 0.237 sd 0.74
+  PULSED2 best: pi (fasting, empty) 0.10; feeding state lam' 12.015, meal median 0.13 % BW, sigma 0.8, alpha 1.0
+  derived (PULSED best): lam_d 0.584, gap_d 1.713, meal_bw 1.788, p_gap 0.580, P0_true 0.205, pi 0.000, intake_bw 1.040, I_cmax 0.467, I_jobl 0.321, Cempty_cmax 1.078, C40_cmax 1.760, wait_state_log 0.000, I_ref 0.433, fed_ref 0.545, wait_log 0.275, wait_add 0.198, overlap 0.918, Inw_e 0.469, Inw_40 1.459
+  data: ration/lab Cmax from contents (pooled sqrt) 0.476; model intake/Cmax 0.497 (Jobling 0.341)
+  derived (PULSED2 best): lam_d 2.896, gap_d 0.345, meal_bw 0.426, p_gap 0.093, P0_true 0.179, pi 0.100, intake_bw 1.107, I_cmax 0.497, I_jobl 0.341, Cempty_cmax 1.078, C40_cmax 1.760, wait_state_log 0.136, I_ref 0.461, fed_ref 0.562, wait_log 0.254, wait_add 0.186, overlap 1.863, Inw_e 0.278, Inw_40 1.394
+  PULSED+H: logL -1051.9 vs PULSED -1067.7 (dlogL 15.8, +1 par.); mean lam' 7.604, between-haul CV of lam' 0.5, meal median 0.22 % BW sigma 0.8, alpha 50.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 0.584-2.896, gap_d 0.345-1.713, meal_bw 0.426-1.788, p_gap 0.093-0.580, P0_true 0.127-0.205, pi 0.000-0.120, intake_bw 1.040-1.259, I_cmax 0.467-0.565, I_jobl 0.321-0.388, Cempty_cmax 1.078-1.078, C40_cmax 1.760-1.760, wait_state_log 0.000-0.160, I_ref 0.433-0.524, fed_ref 0.545-0.603, wait_log 0.197-0.275, wait_add 0.145-0.201, overlap 0.918-1.863, Inw_e 0.278-0.469, Inw_40 1.394-1.459
+
+==============================================================================================================
+cod NS+Sk+Kat Q1 L>=50: n 181 (empty/trace 32, weighed fed 127, censored fed 22), hauls 123, median L 61.5 cm, T 7.2 C, median t_cap 120 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.177
+PULSED       -386.7  4     1.0     11.7   9     0.23  0.193
+POISSON      -387.2  3     0.0     12.7  10     0.24  0.143
+INDEP        -387.7  3     1.0     14.0  10     0.17  0.203
+DAILY        -393.2  2     9.9     26.7  11   0.0052  0.214
+CONT         -413.7  2    51.0     73.9  11  2.2e-11  0.110
+CONT0        -389.7  3     5.0     18.8  10    0.043  0.177
+PULSED2      -386.0  5     1.6     10.1   8     0.26  0.173
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.177 0.019 0.006 0.032 0.039 0.032 0.084 0.104 0.149 0.078 0.110 0.091 0.058 0.019
+  PULSED 0.193 0.015 0.020 0.028 0.035 0.046 0.071 0.082 0.099 0.109 0.113 0.093 0.074 0.023
+  PULSED20.173 0.015 0.017 0.031 0.037 0.046 0.064 0.091 0.108 0.118 0.114 0.106 0.060 0.020
+  POISSON0.143 0.016 0.027 0.030 0.050 0.060 0.077 0.090 0.117 0.108 0.110 0.088 0.066 0.020
+  INDEP  0.203 0.015 0.018 0.024 0.034 0.052 0.064 0.079 0.099 0.116 0.120 0.090 0.060 0.026
+  DAILY  0.214 0.027 0.039 0.043 0.059 0.066 0.079 0.088 0.086 0.091 0.081 0.063 0.051 0.014
+  CONT   0.110 0.046 0.057 0.067 0.076 0.082 0.085 0.084 0.079 0.071 0.062 0.051 0.040 0.091
+  CONT0  0.177 0.005 0.012 0.023 0.042 0.065 0.090 0.110 0.118 0.111 0.092 0.067 0.043 0.045
+  PULSED best: lam' 9.558 per t_cap, meal median y 0.149 (= 0.22 % BW), sigma 0.8, alpha 0.5; POISSON best lam' 9.558 mu 0.149 sig 0.8; INDEP lam' 4.812 mu 0.336
+  CONT lognormal x: median 0.209 sd 1.09; CONT0 p0 0.174 median 0.318 sd 0.65
+  PULSED2 best: pi (fasting, empty) 0.05; feeding state lam' 2.423, meal median 1.95 % BW, sigma 0.5, alpha 50.0
+  derived (PULSED best): lam_d 1.918, gap_d 0.521, meal_bw 0.672, p_gap 0.087, P0_true 0.136, pi 0.000, intake_bw 1.277, I_cmax 0.838, I_jobl 0.579, Cempty_cmax 1.305, C40_cmax 2.131, wait_state_log 0.000, I_ref 0.642, fed_ref 0.743, wait_log 0.330, wait_add 0.282, overlap 1.931, Inw_e 0.351, Inw_40 1.430
+  data: ration/lab Cmax from contents (pooled sqrt) 0.803; model intake/Cmax 0.853 (Jobling 0.589)
+  derived (PULSED2 best): lam_d 0.486, gap_d 2.057, meal_bw 2.839, p_gap 0.319, P0_true 0.129, pi 0.050, intake_bw 1.299, I_cmax 0.853, I_jobl 0.589, Cempty_cmax 1.305, C40_cmax 2.131, wait_state_log 0.121, I_ref 0.653, fed_ref 0.750, wait_log 0.325, wait_add 0.279, overlap 1.183, Inw_e 0.595, Inw_40 1.512
+  PULSED+H: logL -387.7 vs PULSED -386.7 (dlogL -1.0, +1 par.); mean lam' 9.558, between-haul CV of lam' 0.05, meal median 0.22 % BW sigma 0.8, alpha 0.5
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 0.486-4.851, gap_d 0.207-2.057, meal_bw 0.284-2.839, p_gap 0.012-0.319, P0_true 0.100-0.209, pi 0.010-0.162, intake_bw 1.120-1.352, I_cmax 0.736-0.888, I_jobl 0.508-0.613, Cempty_cmax 1.305-1.305, C40_cmax 2.131-2.131, wait_state_log 0.025-0.384, I_ref 0.564-0.680, fed_ref 0.656-0.823, wait_log 0.250-0.498, wait_add 0.207-0.439, overlap 1.183-2.974, Inw_e 0.265-0.595, Inw_40 1.369-1.512
+
+==============================================================================================================
+whiting NS+Sk+Kat Q1: n 841 (empty/trace 311, weighed fed 367, censored fed 163), hauls 123, median L 24.8 cm, T 7.2 C, median t_cap 99 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.370
+PULSED      -1459.2  4     0.0     10.4   9     0.32  0.373
+POISSON     -1462.7  3     5.0     20.2  10    0.027  0.381
+INDEP       -1460.8  3     1.3     14.2  10     0.16  0.393
+DAILY       -1469.8  2    17.1     36.2  11  0.00016  0.317
+CONT        -1495.9  2    69.4    115.1  11  1.7e-19  0.343
+CONT0       -1460.2  3     0.0     13.2  10     0.21  0.370
+PULSED2     -1459.2  5     2.0     10.4   8     0.24  0.373
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.370 0.026 0.033 0.055 0.072 0.076 0.058 0.072 0.067 0.062 0.046 0.034 0.019 0.010
+  PULSED 0.373 0.034 0.042 0.056 0.061 0.075 0.068 0.071 0.065 0.057 0.039 0.032 0.021 0.006
+  PULSED20.373 0.034 0.042 0.056 0.061 0.075 0.068 0.071 0.065 0.057 0.039 0.032 0.021 0.006
+  POISSON0.381 0.036 0.039 0.053 0.063 0.067 0.078 0.071 0.068 0.058 0.040 0.026 0.016 0.004
+  INDEP  0.393 0.029 0.036 0.043 0.052 0.067 0.065 0.069 0.068 0.059 0.047 0.035 0.027 0.009
+  DAILY  0.317 0.030 0.041 0.047 0.055 0.062 0.068 0.073 0.075 0.074 0.062 0.049 0.035 0.011
+  CONT   0.343 0.067 0.070 0.071 0.069 0.066 0.060 0.053 0.046 0.038 0.031 0.024 0.018 0.042
+  CONT0  0.370 0.024 0.036 0.050 0.064 0.075 0.079 0.077 0.068 0.055 0.040 0.027 0.017 0.018
+  PULSED best: lam' 4.812 per t_cap, meal median y 0.149 (= 0.22 % BW), sigma 0.8, alpha 50.0; POISSON best lam' 7.604 mu 0.113 sig 0.8; INDEP lam' 6.049 mu 0.149
+  CONT lognormal x: median 0.093 sd 1.31; CONT0 p0 0.341 median 0.205 sd 0.77
+  PULSED2 best: pi (fasting, empty) 0.00; feeding state lam' 4.812, meal median 0.22 % BW, sigma 0.8, alpha 50.0
+  derived (PULSED best): lam_d 1.165, gap_d 0.858, meal_bw 0.704, p_gap 0.507, P0_true 0.231, pi 0.000, intake_bw 0.822, I_cmax 0.209, I_jobl nan, Cempty_cmax 0.617, C40_cmax 1.008, wait_state_log 0.000, I_ref 0.339, fed_ref 0.440, wait_log 0.242, wait_add 0.154, overlap 0.972, Inw_e 0.362, Inw_40 1.421
+  data: ration/lab Cmax from contents (pooled sqrt) 0.194; model intake/Cmax 0.209 (Jobling nan)
+  derived (PULSED2 best): lam_d 1.165, gap_d 0.858, meal_bw 0.704, p_gap 0.507, P0_true 0.231, pi 0.000, intake_bw 0.822, I_cmax 0.209, I_jobl nan, Cempty_cmax 0.617, C40_cmax 1.008, wait_state_log 0.000, I_ref 0.339, fed_ref 0.440, wait_log 0.242, wait_add 0.154, overlap 0.972, Inw_e 0.362, Inw_40 1.421
+  PULSED+H: logL -1392.4 vs PULSED -1459.2 (dlogL 66.8, +1 par.); mean lam' 6.049, between-haul CV of lam' 0.5, meal median 0.22 % BW sigma 0.8, alpha 50.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 1.165-3.656, gap_d 0.274-0.858, meal_bw 0.291-0.704, p_gap 0.082-0.507, P0_true 0.188-0.298, pi 0.000-0.232, intake_bw 0.788-0.963, I_cmax 0.201-0.245, I_jobl nan-nan, Cempty_cmax 0.617-0.617, C40_cmax 1.008-1.008, wait_state_log 0.000-0.284, I_ref 0.325-0.397, fed_ref 0.440-0.534, wait_log 0.217-0.357, wait_add 0.138-0.249, overlap 0.972-1.863, Inw_e 0.274-0.362, Inw_40 1.397-1.431
+
+==============================================================================================================
+whiting NS+Sk+Kat Q3: n 326 (empty/trace 102, weighed fed 222, censored fed 2), hauls 67, median L 22.5 cm, T 8.9 C, median t_cap 86 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.313
+PULSED       -739.9  4     2.0     13.2   9     0.15  0.303
+POISSON      -739.9  3     0.0     13.2  10     0.21  0.303
+INDEP        -743.2  3     6.6     19.8  10    0.031  0.340
+DAILY        -747.8  2    13.7     29.0  11   0.0023  0.357
+CONT         -798.9  2   116.0    132.2  11  6.2e-23  0.247
+CONT0        -747.8  3    15.7     29.0  10   0.0013  0.313
+PULSED2      -738.8  5     1.8     11.0   8      0.2  0.314
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.313 0.012 0.022 0.015 0.037 0.050 0.074 0.077 0.096 0.065 0.065 0.105 0.053 0.015
+  PULSED 0.303 0.019 0.027 0.031 0.041 0.051 0.063 0.074 0.083 0.084 0.078 0.071 0.057 0.018
+  PULSED20.314 0.013 0.021 0.024 0.040 0.048 0.061 0.072 0.093 0.087 0.088 0.071 0.052 0.016
+  POISSON0.303 0.019 0.027 0.031 0.041 0.051 0.063 0.074 0.083 0.084 0.078 0.071 0.057 0.018
+  INDEP  0.340 0.019 0.024 0.027 0.040 0.046 0.053 0.060 0.075 0.073 0.082 0.068 0.060 0.031
+  DAILY  0.357 0.022 0.031 0.029 0.040 0.046 0.045 0.055 0.063 0.072 0.071 0.070 0.071 0.027
+  CONT   0.247 0.056 0.061 0.065 0.067 0.067 0.065 0.062 0.057 0.051 0.044 0.037 0.031 0.090
+  CONT0  0.313 0.006 0.013 0.023 0.039 0.057 0.075 0.088 0.092 0.087 0.073 0.055 0.037 0.043
+  PULSED best: lam' 4.812 per t_cap, meal median y 0.195 (= 0.38 % BW), sigma 0.8, alpha 1.0; POISSON best lam' 4.812 mu 0.195 sig 0.8; INDEP lam' 3.828 mu 0.256
+  CONT lognormal x: median 0.141 sd 1.38; CONT0 p0 0.309 median 0.311 sd 0.69
+  PULSED2 best: pi (fasting, empty) 0.20; feeding state lam' 9.558, meal median 0.22 % BW, sigma 0.8, alpha 1.0
+  derived (PULSED best): lam_d 1.338, gap_d 0.747, meal_bw 1.073, p_gap 0.233, P0_true 0.239, pi 0.000, intake_bw 1.439, I_cmax 0.308, I_jobl nan, Cempty_cmax 0.596, C40_cmax 0.973, wait_state_log 0.000, I_ref 0.516, fed_ref 0.678, wait_log 0.412, wait_add 0.335, overlap 1.257, Inw_e 0.431, Inw_40 1.459
+  data: ration/lab Cmax from contents (pooled sqrt) 0.311; model intake/Cmax 0.310 (Jobling nan)
+  derived (PULSED2 best): lam_d 2.658, gap_d 0.376, meal_bw 0.680, p_gap 0.085, P0_true 0.269, pi 0.200, intake_bw 1.449, I_cmax 0.310, I_jobl nan, Cempty_cmax 0.596, C40_cmax 0.973, wait_state_log 0.341, I_ref 0.520, fed_ref 0.711, wait_log 0.479, wait_add 0.398, overlap 1.931, Inw_e 0.355, Inw_40 1.430
+  PULSED+H: logL -723.2 vs PULSED -739.9 (dlogL 16.7, +1 par.); mean lam' 7.604, between-haul CV of lam' 0.5, meal median 0.22 % BW sigma 0.8, alpha 1.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 0.657-6.635, gap_d 0.151-1.558, meal_bw 0.285-2.913, p_gap 0.047-0.481, P0_true 0.231-0.323, pi 0.070-0.270, intake_bw 1.335-1.574, I_cmax 0.285-0.336, I_jobl nan-nan, Cempty_cmax 0.596-0.596, C40_cmax 0.973-0.973, wait_state_log 0.132-0.446, I_ref 0.479-0.565, fed_ref 0.667-0.754, wait_log 0.435-0.576, wait_add 0.362-0.492, overlap 1.000-2.365, Inw_e 0.323-0.603, Inw_40 1.430-1.521
+
+==============================================================================================================
+haddock NS+Sk+Kat Q1: n 206 (empty/trace 73, weighed fed 133, censored fed 0), hauls 20, median L 32.8 cm, T 7.2 C, median t_cap 119 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.354
+PULSED       -405.1  4     3.7     17.2   7    0.016  0.369
+POISSON      -405.1  3     1.7     17.2   8    0.028  0.369
+INDEP        -409.5  3    10.4     25.9   8   0.0011  0.276
+DAILY        -422.6  2    34.7     52.2   9  4.1e-08  0.268
+CONT         -456.2  2   101.8    119.3   9  1.8e-21  0.278
+CONT0        -404.3  3     0.0     15.5   8     0.05  0.354
+PULSED2      -403.1  5     1.8     13.2   6    0.039  0.356
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.354 0.005 0.019 0.053 0.039 0.073 0.170 0.141 0.097 0.039 0.005 0.005 0.000 0.000
+  PULSED 0.369 0.021 0.029 0.038 0.054 0.079 0.113 0.118 0.102 0.057 0.017 0.003 0.000 0.000
+  PULSED20.356 0.014 0.027 0.041 0.070 0.105 0.126 0.127 0.084 0.037 0.011 0.003 0.000 0.000
+  POISSON0.369 0.021 0.029 0.038 0.054 0.079 0.113 0.118 0.102 0.057 0.017 0.003 0.000 0.000
+  INDEP  0.276 0.025 0.030 0.042 0.067 0.088 0.121 0.138 0.126 0.067 0.019 0.002 0.000 0.000
+  DAILY  0.268 0.044 0.055 0.078 0.090 0.106 0.113 0.096 0.071 0.045 0.023 0.008 0.003 0.000
+  CONT   0.278 0.079 0.086 0.089 0.087 0.081 0.072 0.061 0.050 0.038 0.028 0.019 0.013 0.019
+  CONT0  0.354 0.003 0.012 0.034 0.072 0.116 0.138 0.124 0.083 0.042 0.016 0.004 0.001 0.000
+  PULSED best: lam' 3.828 per t_cap, meal median y 0.256 (= 0.66 % BW), sigma 0.25, alpha 1.0; POISSON best lam' 3.828 mu 0.256 sig 0.25; INDEP lam' 6.049 mu 0.256
+  CONT lognormal x: median 0.101 sd 1.05; CONT0 p0 0.354 median 0.203 sd 0.43
+  PULSED2 best: pi (fasting, empty) 0.32; feeding state lam' 18.986, meal median 0.13 % BW, sigma 0.5, alpha 2.0
+  derived (PULSED best): lam_d 0.771, gap_d 1.297, meal_bw 0.743, p_gap 0.309, P0_true 0.301, pi 0.000, intake_bw 0.586, I_cmax 0.240, I_jobl nan, Cempty_cmax 0.843, C40_cmax 1.377, wait_state_log 0.000, I_ref 0.284, fed_ref 0.407, wait_log 0.285, wait_add 0.171, overlap 1.013, Inw_e 0.284, Inw_40 1.335
+  data: ration/lab Cmax from contents (pooled sqrt) 0.243; model intake/Cmax 0.231 (Jobling nan)
+  derived (PULSED2 best): lam_d 3.823, gap_d 0.262, meal_bw 0.212, p_gap 0.017, P0_true 0.327, pi 0.320, intake_bw 0.563, I_cmax 0.231, I_jobl nan, Cempty_cmax 0.843, C40_cmax 1.377, wait_state_log 0.297, I_ref 0.273, fed_ref 0.406, wait_log 0.306, wait_add 0.183, overlap 2.438, Inw_e 0.162, Inw_40 1.306
+  PULSED+H: logL -406.1 vs PULSED -405.1 (dlogL -1.0, +1 par.); mean lam' 3.828, between-haul CV of lam' 0.05, meal median 0.66 % BW sigma 0.25, alpha 1.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 0.969-6.041, gap_d 0.166-1.032, meal_bw 0.144-0.743, p_gap 0.002-0.223, P0_true 0.285-0.371, pi 0.169-0.370, intake_bw 0.520-0.645, I_cmax 0.213-0.264, I_jobl nan-nan, Cempty_cmax 0.843-0.843, C40_cmax 1.377-1.377, wait_state_log 0.152-0.341, I_ref 0.253-0.313, fed_ref 0.401-0.454, wait_log 0.277-0.341, wait_add 0.164-0.206, overlap 1.273-3.087, Inw_e 0.126-0.284, Inw_40 1.289-1.335
+
+==============================================================================================================
+plaice NS+Sk+Kat Q1: n 740 (empty/trace 558, weighed fed 123, censored fed 59), hauls 126, median L 24.5 cm, T 7.2 C, median t_cap 92 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.754
+PULSED       -655.2  4     3.0     18.3   4   0.0011  0.741
+POISSON      -657.3  3     5.2     24.4   5  0.00018  0.739
+INDEP        -657.1  3     4.8     24.3   5  0.00019  0.752
+DAILY        -658.0  2     4.7     24.3   6  0.00046  0.714
+CONT         -657.3  2     3.2     24.9   6  0.00035  0.752
+CONT0        -654.7  3     0.0     17.2   5   0.0041  0.754
+PULSED2      -653.7  5     2.1     14.4   3   0.0024  0.753
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.754 0.058 0.040 0.048 0.028 0.026 0.030 0.008 0.008 0.000 0.000 0.000 0.000 0.000
+  PULSED 0.741 0.055 0.046 0.044 0.036 0.030 0.020 0.013 0.009 0.004 0.002 0.002 0.000 0.000
+  PULSED20.753 0.045 0.050 0.048 0.041 0.030 0.021 0.008 0.004 0.001 0.000 0.000 0.000 0.000
+  POISSON0.739 0.044 0.046 0.047 0.042 0.031 0.022 0.013 0.008 0.004 0.002 0.002 0.000 0.000
+  INDEP  0.752 0.049 0.053 0.046 0.042 0.031 0.015 0.007 0.002 0.001 0.000 0.000 0.000 0.000
+  DAILY  0.714 0.049 0.057 0.052 0.048 0.034 0.023 0.013 0.006 0.002 0.001 0.000 0.000 0.000
+  CONT   0.752 0.064 0.053 0.041 0.031 0.022 0.015 0.010 0.006 0.003 0.002 0.001 0.001 0.000
+  CONT0  0.754 0.049 0.050 0.046 0.037 0.027 0.017 0.010 0.005 0.002 0.001 0.000 0.000 0.000
+  PULSED best: lam' 9.558 per t_cap, meal median y 0.050 (= 0.03 % BW), sigma 0.8, alpha 8.0; POISSON best lam' 9.558 mu 0.050 sig 0.8; INDEP lam' 6.049 mu 0.086
+  CONT lognormal x: median 0.027 sd 1.06; CONT0 p0 0.629 median 0.073 sd 0.68
+  PULSED2 best: pi (fasting, empty) 0.29; feeding state lam' 7.604, meal median 0.07 % BW, sigma 0.5, alpha 1.0
+  derived (PULSED best): lam_d 2.481, gap_d 0.403, meal_bw 0.089, p_gap 0.710, P0_true 0.423, pi 0.000, intake_bw 0.220, I_cmax nan, I_jobl nan, Cempty_cmax nan, C40_cmax nan, wait_state_log 0.000, I_ref 0.085, fed_ref 0.147, wait_log 0.223, wait_add 0.068, overlap 0.659, Inw_e 0.130, Inw_40 1.314
+  data: ration/lab Cmax from contents (pooled sqrt) nan; model intake/Cmax nan (Jobling nan)
+  derived (PULSED2 best): lam_d 1.974, gap_d 0.507, meal_bw 0.122, p_gap 0.439, P0_true 0.596, pi 0.290, intake_bw 0.171, I_cmax nan, I_jobl nan, Cempty_cmax nan, C40_cmax nan, wait_state_log 0.126, I_ref 0.066, fed_ref 0.163, wait_log 0.333, wait_add 0.104, overlap 0.744, Inw_e 0.121, Inw_40 1.293
+  PULSED+H: logL -635.1 vs PULSED -655.2 (dlogL 20.1, +1 par.); mean lam' 3.045, between-haul CV of lam' 0.75, meal median 0.13 % BW sigma 0.5, alpha 8.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 1.249-2.513, gap_d 0.399-0.800, meal_bw 0.089-0.127, p_gap 0.333-0.951, P0_true 0.440-0.646, pi 0.000-0.453, intake_bw 0.153-0.213, I_cmax nan-nan, I_jobl nan-nan, Cempty_cmax nan-nan, C40_cmax nan-nan, wait_state_log 0.000-0.221, I_ref 0.059-0.082, fed_ref 0.126-0.191, wait_log 0.232-0.386, wait_add 0.070-0.132, overlap 0.471-0.947, Inw_e 0.121-0.132, Inw_40 1.293-1.314
+
+==============================================================================================================
+plaice NS+Sk+Kat Q3: n 438 (empty/trace 260, weighed fed 177, censored fed 1), hauls 71, median L 25.5 cm, T 8.9 C, median t_cap 84 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.594
+PULSED       -654.0  4     7.9      7.9   5     0.16  0.581
+POISSON      -654.0  3     5.9      7.9   6     0.24  0.581
+INDEP        -655.9  3     9.8     11.8   6    0.065  0.554
+DAILY        -657.7  2    11.3     15.4   7    0.032  0.578
+CONT         -676.8  2    49.5     53.8   7  2.6e-09  0.572
+CONT0        -651.0  3     0.0      2.0   6     0.92  0.594
+PULSED2      -651.0  5     4.0      2.0   4     0.74  0.595
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.594 0.032 0.048 0.080 0.078 0.073 0.048 0.028 0.014 0.005 0.000 0.000 0.000 0.000
+  PULSED 0.581 0.047 0.062 0.069 0.069 0.066 0.051 0.031 0.016 0.005 0.001 0.001 0.000 0.000
+  PULSED20.595 0.039 0.049 0.070 0.074 0.079 0.050 0.030 0.011 0.004 0.000 0.000 0.000 0.000
+  POISSON0.581 0.047 0.062 0.069 0.069 0.066 0.051 0.031 0.016 0.005 0.001 0.001 0.000 0.000
+  INDEP  0.554 0.051 0.069 0.072 0.075 0.069 0.050 0.032 0.018 0.006 0.003 0.000 0.000 0.000
+  DAILY  0.578 0.046 0.060 0.063 0.069 0.062 0.048 0.035 0.023 0.010 0.003 0.002 0.000 0.000
+  CONT   0.572 0.086 0.079 0.068 0.056 0.044 0.033 0.023 0.016 0.010 0.006 0.003 0.002 0.002
+  CONT0  0.594 0.030 0.053 0.075 0.083 0.072 0.050 0.027 0.012 0.004 0.001 0.000 0.000 0.000
+  PULSED best: lam' 6.049 per t_cap, meal median y 0.113 (= 0.13 % BW), sigma 0.5, alpha 1.0; POISSON best lam' 6.049 mu 0.113 sig 0.5; INDEP lam' 7.604 mu 0.113
+  CONT lognormal x: median 0.045 sd 1.03; CONT0 p0 0.574 median 0.122 sd 0.48
+  PULSED2 best: pi (fasting, empty) 0.49; feeding state lam' 18.986, meal median 0.07 % BW, sigma 0.5, alpha 2.0
+  derived (PULSED best): lam_d 1.729, gap_d 0.578, meal_bw 0.211, p_gap 0.422, P0_true 0.420, pi 0.000, intake_bw 0.365, I_cmax nan, I_jobl nan, Cempty_cmax nan, C40_cmax nan, wait_state_log 0.000, I_ref 0.128, fed_ref 0.220, wait_log 0.265, wait_add 0.106, overlap 0.777, Inw_e 0.167, Inw_40 1.305
+  data: ration/lab Cmax from contents (pooled sqrt) nan; model intake/Cmax nan (Jobling nan)
+  derived (PULSED2 best): lam_d 5.427, gap_d 0.184, meal_bw 0.123, p_gap 0.073, P0_true 0.514, pi 0.490, intake_bw 0.339, I_cmax nan, I_jobl nan, Cempty_cmax nan, C40_cmax nan, wait_state_log 0.316, I_ref 0.119, fed_ref 0.244, wait_log 0.338, wait_add 0.142, overlap 1.857, Inw_e 0.129, Inw_40 1.289
+  PULSED+H: logL -642.8 vs PULSED -654.0 (dlogL 11.2, +1 par.); mean lam' 4.812, between-haul CV of lam' 0.5, meal median 0.22 % BW sigma 0.25, alpha 1.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 1.729-5.497, gap_d 0.182-0.578, meal_bw 0.122-0.213, p_gap 0.027-0.422, P0_true 0.454-0.562, pi 0.143-0.561, intake_bw 0.304-0.375, I_cmax nan-nan, I_jobl nan-nan, Cempty_cmax nan-nan, C40_cmax nan-nan, wait_state_log 0.070-0.368, I_ref 0.107-0.131, fed_ref 0.220-0.254, wait_log 0.300-0.373, wait_add 0.124-0.155, overlap 0.777-1.881, Inw_e 0.129-0.167, Inw_40 1.289-1.305
+
+==============================================================================================================
+mackerel NS+Sk+Kat Q2: n 910 (empty/trace 7, weighed fed 898, censored fed 5), hauls 16, median L 30.2 cm, T 6.9 C, median t_cap 108 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.008
+PULSED      -1936.3  4    84.4    113.3   9  3.2e-20  0.009
+POISSON     -1985.4  3   180.6    211.9  10  5.2e-40  0.030
+INDEP       -1968.6  3   147.0    177.9  10  6.4e-33  0.058
+DAILY       -2073.3  2   354.4    388.0  11  2.2e-76  0.108
+CONT        -1903.8  2    15.2     47.7  11  1.6e-06  0.001
+CONT0       -1895.1  3     0.0     30.5  10  0.00072  0.008
+PULSED2     -1936.3  5    86.4    113.3   8    8e-21  0.009
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.008 0.004 0.015 0.035 0.096 0.130 0.169 0.232 0.189 0.070 0.031 0.011 0.008 0.001
+  PULSED 0.009 0.005 0.012 0.027 0.053 0.099 0.156 0.213 0.207 0.139 0.061 0.015 0.003 0.000
+  PULSED20.009 0.005 0.012 0.027 0.053 0.099 0.156 0.213 0.207 0.139 0.061 0.015 0.003 0.000
+  POISSON0.030 0.011 0.019 0.035 0.065 0.102 0.155 0.203 0.196 0.130 0.047 0.008 0.000 0.000
+  INDEP  0.058 0.018 0.029 0.046 0.066 0.102 0.142 0.172 0.168 0.118 0.058 0.018 0.006 0.000
+  DAILY  0.108 0.025 0.031 0.053 0.063 0.088 0.119 0.131 0.133 0.115 0.077 0.037 0.017 0.003
+  CONT   0.001 0.004 0.016 0.043 0.092 0.151 0.194 0.194 0.150 0.091 0.042 0.015 0.004 0.001
+  CONT0  0.008 0.003 0.013 0.038 0.086 0.150 0.199 0.201 0.155 0.091 0.041 0.014 0.004 0.001
+  PULSED best: lam' 15.104 per t_cap, meal median y 0.149 (= 0.22 % BW), sigma 0.5, alpha 8.0; POISSON best lam' 23.866 mu 0.113 sig 0.5; INDEP lam' 23.866 mu 0.149
+  CONT lognormal x: median 0.222 sd 0.46; CONT0 p0 0.007 median 0.224 sd 0.44
+  PULSED2 best: pi (fasting, empty) 0.00; feeding state lam' 15.104, meal median 0.22 % BW, sigma 0.5, alpha 8.0
+  derived (PULSED best): lam_d 3.365, gap_d 0.297, meal_bw 0.363, p_gap 0.002, P0_true 0.000, pi 0.000, intake_bw 1.245, I_cmax nan, I_jobl nan, Cempty_cmax nan, C40_cmax nan, wait_state_log 0.000, I_ref 0.548, fed_ref 0.549, wait_log 0.001, wait_add 0.000, overlap 2.546, Inw_e 0.214, Inw_40 1.332
+  data: ration/lab Cmax from contents (pooled sqrt) nan; model intake/Cmax nan (Jobling nan)
+  derived (PULSED2 best): lam_d 3.365, gap_d 0.297, meal_bw 0.363, p_gap 0.002, P0_true 0.000, pi 0.000, intake_bw 1.245, I_cmax nan, I_jobl nan, Cempty_cmax nan, C40_cmax nan, wait_state_log 0.000, I_ref 0.548, fed_ref 0.549, wait_log 0.001, wait_add 0.000, overlap 2.546, Inw_e 0.214, Inw_40 1.332
+  PULSED+H: logL -1857.9 vs PULSED -1936.3 (dlogL 78.4, +1 par.); mean lam' 23.866, between-haul CV of lam' 0.25, meal median 0.13 % BW sigma 0.5, alpha 8.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 2.610-6.683, gap_d 0.150-0.392, meal_bw 0.153-0.383, p_gap 0.002-0.012, P0_true 0.000-0.002, pi 0.000-0.000, intake_bw 0.911-1.257, I_cmax nan-nan, I_jobl nan-nan, Cempty_cmax nan-nan, C40_cmax nan-nan, wait_state_log 0.000-0.000, I_ref 0.401-0.553, fed_ref 0.402-0.553, wait_log 0.001-0.003, wait_add 0.000-0.002, overlap 2.004-2.921, Inw_e 0.166-0.227, Inw_40 1.303-1.337
+
+==============================================================================================================
+cod Baltic Q1: n 40030 (empty/trace 12840, weighed fed 25968, censored fed 1222), hauls 1020, median L 37.5 cm, T 7.2 C, median t_cap 104 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.321
+PULSED     -86157.8  4  1861.4   2224.6   9        0  0.303
+POISSON    -86487.1  3  2518.0   2913.1  10        0  0.343
+INDEP      -86193.1  3  1929.9   2301.2  10        0  0.325
+DAILY      -88299.8  2  6141.3   6597.5  11        0  0.214
+CONT       -92806.8  2 15155.3  16106.2  11        0  0.252
+CONT0      -85228.1  3     0.0    280.6  10  1.9e-54  0.321
+PULSED2    -85443.0  5   433.8    730.5   8 1.9e-152  0.323
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.321 0.007 0.014 0.023 0.036 0.058 0.088 0.111 0.115 0.092 0.062 0.037 0.022 0.015
+  PULSED 0.303 0.019 0.029 0.039 0.049 0.062 0.081 0.094 0.094 0.086 0.070 0.047 0.022 0.005
+  PULSED20.323 0.011 0.014 0.027 0.042 0.063 0.088 0.106 0.104 0.092 0.066 0.043 0.017 0.005
+  POISSON0.343 0.021 0.027 0.035 0.045 0.057 0.076 0.086 0.091 0.086 0.069 0.043 0.017 0.002
+  INDEP  0.325 0.020 0.029 0.039 0.049 0.060 0.083 0.097 0.091 0.087 0.063 0.037 0.017 0.004
+  DAILY  0.214 0.027 0.039 0.043 0.059 0.066 0.079 0.088 0.086 0.091 0.081 0.063 0.051 0.014
+  CONT   0.252 0.062 0.067 0.071 0.073 0.072 0.069 0.064 0.057 0.049 0.041 0.033 0.026 0.064
+  CONT0  0.321 0.004 0.011 0.023 0.043 0.067 0.091 0.105 0.104 0.089 0.065 0.040 0.021 0.015
+  PULSED best: lam' 2.423 per t_cap, meal median y 0.336 (= 1.13 % BW), sigma 0.5, alpha 8.0; POISSON best lam' 3.828 mu 0.256 sig 0.5; INDEP lam' 4.812 mu 0.256
+  CONT lognormal x: median 0.129 sd 1.28; CONT0 p0 0.319 median 0.277 sd 0.59
+  PULSED2 best: pi (fasting, empty) 0.31; feeding state lam' 23.866, meal median 0.07 % BW, sigma 0.8, alpha 50.0
+  derived (PULSED best): lam_d 0.559, gap_d 1.788, meal_bw 1.781, p_gap 0.525, P0_true 0.228, pi 0.000, intake_bw 1.031, I_cmax 0.447, I_jobl 0.307, Cempty_cmax 1.036, C40_cmax 1.692, wait_state_log 0.000, I_ref 0.432, fed_ref 0.559, wait_log 0.308, wait_add 0.224, overlap 0.918, Inw_e 0.473, Inw_40 1.463
+  data: ration/lab Cmax from contents (pooled sqrt) 0.452; model intake/Cmax 0.437 (Jobling 0.300)
+  derived (PULSED2 best): lam_d 5.510, gap_d 0.181, meal_bw 0.256, p_gap 0.003, P0_true 0.310, pi 0.310, intake_bw 1.007, I_cmax 0.437, I_jobl 0.300, Cempty_cmax 1.036, C40_cmax 1.692, wait_state_log 0.430, I_ref 0.422, fed_ref 0.611, wait_log 0.430, wait_add 0.328, overlap 2.828, Inw_e 0.224, Inw_40 1.368
+  PULSED+H: logL -82619.5 vs PULSED -86157.8 (dlogL 3538.3, +1 par.); mean lam' 2.423, between-haul CV of lam' 0.5, meal median 1.13 % BW sigma 0.5, alpha 8.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 5.510-5.510, gap_d 0.181-0.181, meal_bw 0.256-0.257, p_gap 0.003-0.010, P0_true 0.294-0.314, pi 0.290-0.310, intake_bw 1.007-1.037, I_cmax 0.437-0.450, I_jobl 0.300-0.309, Cempty_cmax 1.036-1.036, C40_cmax 1.692-1.692, wait_state_log 0.411-0.431, I_ref 0.421-0.434, fed_ref 0.611-0.616, wait_log 0.418-0.438, wait_add 0.320-0.335, overlap 2.828-2.828, Inw_e 0.224-0.224, Inw_40 1.368-1.368
+
+==============================================================================================================
+cod Baltic Q2: n 37098 (empty/trace 19089, weighed fed 17939, censored fed 70), hauls 637, median L 40.5 cm, T 6.9 C, median t_cap 107 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.515
+PULSED     -67991.1  4  1964.4   2039.1   9        0  0.490
+POISSON    -67991.1  3  1962.4   2039.1  10        0  0.490
+INDEP      -67990.0  3  1960.2   2036.8  10        0  0.541
+DAILY      -69798.5  2  5575.2   5668.2  11        0  0.505
+CONT       -74289.6  2 14557.5  14684.5  11        0  0.471
+CONT0      -67009.9  3     0.0     69.3  10  5.9e-11  0.515
+PULSED2    -67352.6  5   689.5    757.5   8 2.9e-158  0.519
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.515 0.004 0.008 0.013 0.024 0.042 0.062 0.076 0.079 0.070 0.049 0.030 0.016 0.012
+  PULSED 0.490 0.015 0.020 0.026 0.032 0.042 0.049 0.057 0.071 0.069 0.065 0.038 0.021 0.006
+  PULSED20.519 0.008 0.010 0.019 0.030 0.045 0.062 0.075 0.074 0.065 0.047 0.030 0.012 0.004
+  POISSON0.490 0.015 0.020 0.026 0.032 0.042 0.049 0.057 0.071 0.069 0.065 0.038 0.021 0.006
+  INDEP  0.541 0.016 0.020 0.024 0.030 0.040 0.049 0.057 0.060 0.059 0.045 0.036 0.017 0.006
+  DAILY  0.505 0.027 0.031 0.042 0.041 0.044 0.045 0.049 0.045 0.048 0.042 0.035 0.033 0.012
+  CONT   0.471 0.054 0.053 0.052 0.050 0.047 0.043 0.039 0.035 0.030 0.026 0.022 0.018 0.061
+  CONT0  0.515 0.002 0.006 0.014 0.027 0.045 0.063 0.075 0.077 0.067 0.050 0.031 0.017 0.012
+  PULSED best: lam' 1.927 per t_cap, meal median y 0.336 (= 1.13 % BW), sigma 0.5, alpha 1.0; POISSON best lam' 1.927 mu 0.336 sig 0.5; INDEP lam' 1.927 mu 0.336
+  CONT lognormal x: median 0.062 sd 1.73; CONT0 p0 0.514 median 0.289 sd 0.58
+  PULSED2 best: pi (fasting, empty) 0.51; feeding state lam' 23.866, meal median 0.07 % BW, sigma 0.8, alpha 50.0
+  derived (PULSED best): lam_d 0.432, gap_d 2.316, meal_bw 1.764, p_gap 0.449, P0_true 0.442, pi 0.000, intake_bw 0.783, I_cmax 0.365, I_jobl 0.252, Cempty_cmax 1.074, C40_cmax 1.754, wait_state_log 0.000, I_ref 0.340, fed_ref 0.610, wait_log 0.541, wait_add 0.409, overlap 0.730, Inw_e 0.486, Inw_40 1.459
+  data: ration/lab Cmax from contents (pooled sqrt) 0.347; model intake/Cmax 0.322 (Jobling 0.221)
+  derived (PULSED2 best): lam_d 5.346, gap_d 0.187, meal_bw 0.256, p_gap 0.003, P0_true 0.510, pi 0.510, intake_bw 0.689, I_cmax 0.322, I_jobl 0.221, Cempty_cmax 1.074, C40_cmax 1.754, wait_state_log 0.591, I_ref 0.299, fed_ref 0.611, wait_log 0.592, wait_add 0.445, overlap 2.828, Inw_e 0.212, Inw_40 1.374
+  PULSED+H: logL -64412.3 vs PULSED -67991.1 (dlogL 3578.8, +1 par.); mean lam' 1.927, between-haul CV of lam' 0.75, meal median 1.13 % BW sigma 0.5, alpha 1.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 3.282-5.346, gap_d 0.187-0.318, meal_bw 0.256-0.457, p_gap 0.003-0.034, P0_true 0.479-0.521, pi 0.478-0.521, intake_bw 0.675-0.777, I_cmax 0.315-0.362, I_jobl 0.217-0.250, Cempty_cmax 1.074-1.074, C40_cmax 1.754-1.754, wait_state_log 0.570-0.605, I_ref 0.293-0.337, fed_ref 0.611-0.656, wait_log 0.571-0.614, wait_add 0.430-0.478, overlap 2.312-2.828, Inw_e 0.212-0.286, Inw_40 1.374-1.396
+
+==============================================================================================================
+cod Baltic Q3: n 8742 (empty/trace 1942, weighed fed 6781, censored fed 19), hauls 187, median L 36.5 cm, T 8.9 C, median t_cap 87 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.222
+PULSED     -21158.2  4   980.9   1127.0   9 7.1e-237  0.206
+POISSON    -21158.2  3   978.9   1127.0  10 8.1e-236  0.206
+INDEP      -21020.5  3   703.6    850.9  10 2.4e-176  0.205
+DAILY      -21276.8  2  1214.1   1364.5  11 5.4e-286  0.182
+CONT       -22009.5  2  2679.6   2833.6  11        0  0.151
+CONT0      -20668.7  3     0.0    145.3  10  3.4e-26  0.222
+PULSED2    -21151.0  5   968.6   1112.6   8 7.2e-235  0.221
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.222 0.007 0.010 0.020 0.030 0.051 0.085 0.116 0.126 0.096 0.072 0.060 0.042 0.063
+  PULSED 0.206 0.016 0.022 0.033 0.038 0.052 0.061 0.079 0.089 0.101 0.106 0.098 0.069 0.030
+  PULSED20.221 0.016 0.021 0.033 0.037 0.051 0.060 0.078 0.087 0.099 0.103 0.096 0.067 0.030
+  POISSON0.206 0.016 0.022 0.033 0.038 0.052 0.061 0.079 0.089 0.101 0.106 0.098 0.069 0.030
+  INDEP  0.205 0.020 0.024 0.036 0.045 0.050 0.069 0.082 0.094 0.099 0.097 0.076 0.065 0.039
+  DAILY  0.182 0.020 0.029 0.033 0.042 0.058 0.067 0.083 0.093 0.099 0.100 0.092 0.077 0.025
+  CONT   0.151 0.048 0.057 0.064 0.070 0.074 0.075 0.074 0.070 0.064 0.056 0.048 0.039 0.110
+  CONT0  0.222 0.005 0.011 0.022 0.038 0.058 0.080 0.098 0.107 0.103 0.088 0.067 0.046 0.054
+  PULSED best: lam' 6.049 per t_cap, meal median y 0.195 (= 0.38 % BW), sigma 0.8, alpha 1.0; POISSON best lam' 6.049 mu 0.195 sig 0.8; INDEP lam' 7.604 mu 0.195
+  CONT lognormal x: median 0.197 sd 1.24; CONT0 p0 0.219 median 0.330 sd 0.67
+  PULSED2 best: pi (fasting, empty) 0.02; feeding state lam' 6.049, meal median 0.38 % BW, sigma 0.8, alpha 1.0
+  derived (PULSED best): lam_d 1.661, gap_d 0.602, meal_bw 1.058, p_gap 0.147, P0_true 0.147, pi 0.000, intake_bw 1.793, I_cmax 0.686, I_jobl 0.463, Cempty_cmax 1.071, C40_cmax 1.748, wait_state_log 0.000, I_ref 0.640, fed_ref 0.751, wait_log 0.358, wait_add 0.308, overlap 1.580, Inw_e 0.430, Inw_40 1.457
+  data: ration/lab Cmax from contents (pooled sqrt) 0.671; model intake/Cmax 0.672 (Jobling 0.453)
+  derived (PULSED2 best): lam_d 1.661, gap_d 0.602, meal_bw 1.058, p_gap 0.147, P0_true 0.165, pi 0.020, intake_bw 1.758, I_cmax 0.672, I_jobl 0.453, Cempty_cmax 1.071, C40_cmax 1.748, wait_state_log 0.043, I_ref 0.627, fed_ref 0.751, wait_log 0.386, wait_add 0.332, overlap 1.580, Inw_e 0.430, Inw_40 1.457
+  PULSED+H: logL -20582.5 vs PULSED -21158.2 (dlogL 575.7, +1 par.); mean lam' 9.558, between-haul CV of lam' 0.5, meal median 0.22 % BW sigma 0.8, alpha 1.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 1.661-8.239, gap_d 0.121-0.602, meal_bw 0.280-1.058, p_gap 0.010-0.147, P0_true 0.156-0.214, pi 0.010-0.210, intake_bw 1.565-1.930, I_cmax 0.598-0.738, I_jobl 0.404-0.498, Cempty_cmax 1.071-1.071, C40_cmax 1.748-1.748, wait_state_log 0.022-0.575, I_ref 0.559-0.689, fed_ref 0.695-0.844, wait_log 0.336-0.586, wait_add 0.275-0.536, overlap 1.580-2.973, Inw_e 0.307-0.430, Inw_40 1.424-1.457
+
+==============================================================================================================
+cod Baltic Q4: n 22511 (empty/trace 4616, weighed fed 17018, censored fed 877), hauls 667, median L 36.5 cm, T 10.5 C, median t_cap 78 h
+model          logL  k    dAIC        G  df        p  P(empty bin) obs 0.205
+PULSED     -51705.8  4  1133.2   1418.2   9 9.1e-300  0.190
+POISSON    -51914.0  3  1547.7   1849.8  10        0  0.240
+INDEP      -51567.7  3   855.1   1119.3  10 3.7e-234  0.169
+DAILY      -51770.9  2  1259.5   1550.5  11        0  0.176
+CONT       -54801.5  2  7320.7   7880.6  11        0  0.130
+CONT0      -51140.2  3     0.0    230.3  10  7.4e-44  0.205
+PULSED2    -51485.0  5   693.8    955.6   8 5.7e-201  0.206
+  obs vs expected bin shares (bins: empty/trace, 12 log bins, >= 0.9; censored fed fish spread over fed bins):
+  obs    0.205 0.009 0.015 0.023 0.038 0.063 0.091 0.123 0.134 0.116 0.079 0.050 0.029 0.027
+  PULSED 0.190 0.022 0.026 0.039 0.047 0.068 0.086 0.106 0.115 0.110 0.086 0.064 0.034 0.008
+  PULSED20.206 0.015 0.021 0.033 0.045 0.060 0.089 0.104 0.111 0.107 0.095 0.064 0.039 0.011
+  POISSON0.240 0.015 0.021 0.031 0.040 0.061 0.078 0.095 0.108 0.115 0.097 0.063 0.029 0.005
+  INDEP  0.169 0.019 0.024 0.032 0.048 0.062 0.086 0.113 0.126 0.118 0.098 0.063 0.033 0.010
+  DAILY  0.176 0.020 0.026 0.038 0.052 0.070 0.091 0.102 0.116 0.111 0.095 0.061 0.031 0.008
+  CONT   0.130 0.051 0.062 0.072 0.080 0.084 0.085 0.082 0.076 0.067 0.056 0.045 0.035 0.074
+  CONT0  0.205 0.005 0.012 0.025 0.045 0.072 0.098 0.117 0.120 0.107 0.082 0.055 0.032 0.026
+  PULSED best: lam' 3.045 per t_cap, meal median y 0.336 (= 1.13 % BW), sigma 0.5, alpha 8.0; POISSON best lam' 4.812 mu 0.256 sig 0.5; INDEP lam' 7.604 mu 0.256
+  CONT lognormal x: median 0.186 sd 1.09; CONT0 p0 0.203 median 0.293 sd 0.61
+  PULSED2 best: pi (fasting, empty) 0.15; feeding state lam' 15.104, meal median 0.13 % BW, sigma 0.8, alpha 2.0
+  derived (PULSED best): lam_d 0.940, gap_d 1.064, meal_bw 1.770, p_gap 0.332, P0_true 0.129, pi 0.000, intake_bw 1.701, I_cmax 0.591, I_jobl 0.390, Cempty_cmax 1.097, C40_cmax 1.791, wait_state_log 0.000, I_ref 0.539, fed_ref 0.619, wait_log 0.224, wait_add 0.174, overlap 1.153, Inw_e 0.473, Inw_40 1.458
+  data: ration/lab Cmax from contents (pooled sqrt) 0.608; model intake/Cmax 0.598 (Jobling 0.394)
+  derived (PULSED2 best): lam_d 4.663, gap_d 0.214, meal_bw 0.425, p_gap 0.033, P0_true 0.170, pi 0.150, intake_bw 1.719, I_cmax 0.598, I_jobl 0.394, Cempty_cmax 1.097, C40_cmax 1.791, wait_state_log 0.268, I_ref 0.545, fed_ref 0.656, wait_log 0.307, wait_add 0.245, overlap 2.342, Inw_e 0.288, Inw_40 1.389
+  PULSED+H: logL -50502.7 vs PULSED -51705.8 (dlogL 1203.0, +1 par.); mean lam' 3.045, between-haul CV of lam' 0.25, meal median 1.13 % BW sigma 0.5, alpha 8.0
+  haul-bootstrap 90 % intervals (PULSED2): lam_d 4.663-4.663, gap_d 0.214-0.214, meal_bw 0.425-0.429, p_gap 0.022-0.033, P0_true 0.160-0.196, pi 0.140-0.190, intake_bw 1.655-1.739, I_cmax 0.575-0.605, I_jobl 0.380-0.399, Cempty_cmax 1.097-1.097, C40_cmax 1.791-1.791, wait_state_log 0.253-0.327, I_ref 0.525-0.551, fed_ref 0.653-0.656, wait_log 0.293-0.339, wait_add 0.234-0.270, overlap 2.342-2.342, Inw_e 0.288-0.288, Inw_40 1.389-1.389
+
+
+SUMMARY
+                stratum     n  hauls  P0_obs best_model  dAIC_CONT0  dAIC_DAILY  G_df_P2  G_df_C0   pi  lam_tcap  alpha  pi_lo  pi_hi  dAIC_P1  lam_d  lam_d_lo  lam_d_hi  gap_d  meal_bw  meal_lo  meal_hi  p_gap  I_cmax  I_lo  I_hi  Cempty_cmax  I_ref  P0_true  overlap  wait_state  wait_log  wl_lo  wl_hi  wait_add  Inw_e  Inw_40  cv_haul
+       cod NS+Sk+Kat Q1  1454    287   0.247    PULSED2      60.790      58.397    1.792    8.831 0.09    12.015    1.0  0.038  0.142   10.037  3.072     0.771     3.161  0.326    0.426    0.414    1.775  0.093   0.471 0.439 0.524        1.011  0.466    0.170    1.863       0.124     0.244  0.202  0.300     0.178  0.279   1.384     0.50
+       cod NS+Sk+Kat Q4   475    110   0.168      INDEP       7.175       4.202    1.581    2.448 0.12     6.049    8.0  0.020  0.171    2.478  2.071     2.071     8.169  0.483    1.061    0.256    1.067  0.063   0.570 0.511 0.635        1.009  0.565    0.138    1.755       0.224     0.261  0.218  0.298     0.208  0.365   1.408     0.50
+       cod NS+Sk+Kat Q3    75     17   0.080    POISSON       3.166       2.780    2.150    2.560 0.07     7.604    8.0  0.000  0.111    1.755  2.002     1.981     7.898  0.500    1.060    0.256    1.060  0.011   0.772 0.696 0.787        1.030  0.750    0.073    2.206       0.252     0.263  0.190  0.364     0.236  0.364   1.409     0.05
+  cod NS+Sk+Kat Q1 L<30   762    148   0.261    PULSED2      19.938      28.045    1.267    3.641 0.11    18.986    0.5  0.000  0.180    1.888  5.214     1.041     5.214  0.192    0.256    0.256    1.104  0.056   0.387 0.353 0.437        0.895  0.433    0.188    2.250       0.139     0.249  0.207  0.299     0.177  0.219   1.364     0.50
+cod NS+Sk+Kat Q1 L30-49   511    142   0.250      INDEP      27.842      11.294    2.212    5.593 0.10    12.015    1.0  0.000  0.120    1.393  2.896     0.584     2.896  0.345    0.426    0.426    1.788  0.093   0.497 0.467 0.565        1.078  0.461    0.179    1.863       0.136     0.254  0.197  0.275     0.186  0.278   1.394     0.50
+ cod NS+Sk+Kat Q1 L>=50   181    123   0.177    POISSON       3.428       8.347    1.261    1.881 0.05     2.423   50.0  0.010  0.162   -0.612  0.486     0.486     4.851  2.057    2.839    0.284    2.839  0.319   0.853 0.736 0.888        1.305  0.653    0.129    1.183       0.121     0.325  0.250  0.498     0.279  0.595   1.512     0.05
+   whiting NS+Sk+Kat Q1   841    123   0.370      CONT0      -2.022      15.107    1.297    1.325 0.00     4.812   50.0  0.000  0.232   -2.000  1.165     1.165     3.656  0.858    0.704    0.291    0.704  0.507   0.209 0.201 0.245        0.617  0.339    0.231    0.972       0.000     0.242  0.217  0.357     0.154  0.362   1.421     0.50
+   whiting NS+Sk+Kat Q3   326     67   0.313    POISSON      13.822      11.872    1.375    2.898 0.20     9.558    1.0  0.070  0.270    0.161  2.658     0.657     6.635  0.376    0.680    0.285    2.913  0.085   0.310 0.285 0.336        0.596  0.520    0.269    1.931       0.341     0.479  0.435  0.576     0.398  0.355   1.430     0.50
+   haddock NS+Sk+Kat Q1   206     20   0.354      CONT0      -1.758      32.974    2.208    1.936 0.32    18.986    2.0  0.168  0.370    1.922  3.823     0.969     6.041  0.262    0.212    0.144    0.743  0.017   0.231 0.213 0.264        0.843  0.273    0.327    2.438       0.297     0.306  0.277  0.341     0.183  0.162   1.306     0.05
+    plaice NS+Sk+Kat Q1   740    126   0.754      CONT0      -2.110       2.625    4.811    3.446 0.29     7.604    1.0  0.000  0.453    0.869  1.974     1.249     2.513  0.507    0.122    0.089    0.127  0.439     NaN   NaN   NaN          NaN  0.066    0.596    0.744       0.126     0.333  0.232  0.386     0.104  0.121   1.293     0.75
+    plaice NS+Sk+Kat Q3   438     71   0.594      CONT0      -3.970       7.335    0.488    0.330 0.49    18.986    2.0  0.143  0.561    3.958  5.427     1.729     5.497  0.184    0.123    0.122    0.213  0.073     NaN   NaN   NaN          NaN  0.119    0.514    1.857       0.316     0.338  0.300  0.373     0.142  0.129   1.289     0.50
+  mackerel NS+Sk+Kat Q2   910     16   0.008      CONT0     -86.363     268.006   14.160    3.046 0.00    15.104    8.0  0.000  0.000   -2.000  3.365     2.610     6.683  0.297    0.363    0.153    0.383  0.002     NaN   NaN   NaN          NaN  0.548    0.000    2.546       0.000     0.001  0.001  0.003     0.000  0.214   1.332     0.25
+          cod Baltic Q1 40030   1020   0.321      CONT0    -433.763    5707.543   91.319   28.061 0.31    23.866   50.0  0.290  0.310 1427.589  5.510     5.510     5.510  0.181    0.256    0.256    0.257  0.003   0.437 0.437 0.450        1.036  0.422    0.310    2.828       0.430     0.430  0.418  0.438     0.328  0.224   1.368     0.50
+          cod Baltic Q2 37098    637   0.515      CONT0    -689.513    4885.637   94.690    6.935 0.51    23.866   50.0  0.478  0.521 1274.924  5.346     3.282     5.346  0.187    0.256    0.256    0.457  0.003   0.322 0.315 0.362        1.074  0.299    0.510    2.828       0.591     0.592  0.571  0.614     0.445  0.212   1.374     0.75
+          cod Baltic Q3  8742    187   0.222      CONT0    -968.596     245.483  139.076   14.531 0.02     6.049    1.0  0.010  0.210   12.345  1.661     1.661     8.239  0.602    1.058    0.280    1.058  0.147   0.672 0.598 0.738        1.071  0.627    0.165    1.580       0.043     0.386  0.336  0.586     0.332  0.430   1.457     0.50
+          cod Baltic Q4 22511    667   0.205      CONT0    -693.757     565.697  119.450   23.031 0.15    15.104    2.0  0.140  0.190  439.470  4.663     4.663     4.663  0.214    0.425    0.425    0.429  0.033   0.598 0.575 0.605        1.097  0.545    0.170    2.342       0.268     0.307  0.293  0.339     0.245  0.288   1.389     0.25

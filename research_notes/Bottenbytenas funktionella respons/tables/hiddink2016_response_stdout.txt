@@ -1,0 +1,17 @@
+== plaice: 13 stations, prey < 0.20 g 12-79 t/km2 (x6.6), consumers 7.6-50.0 kg/haul (x6.5); fullness 0.06-0.24 % BW; 24 tie assignments
+  ln fullness ~ ln B         [ln B]: slope -0.32 .. -0.26 (widest 95 % CI -0.69 .. +0.13); R2 0.16-0.26
+  ln fullness ~ ln P         [ln P]: slope -0.43 .. -0.39 (widest 95 % CI -0.78 .. -0.02); R2 0.33-0.40
+  ln fullness ~ ln B/P       [ln B/P]: slope +0.04 .. +0.11 (widest 95 % CI -0.39 .. +0.53); R2 0.00-0.03
+  ln fullness ~ ln B + ln P  [ln B]: slope -0.17 .. -0.09 (widest 95 % CI -0.56 .. +0.32); R2 0.36-0.44
+  ln fullness ~ ln B + ln P  [ln P]: slope -0.36 .. -0.33 (widest 95 % CI -0.80 .. +0.11); R2 0.36-0.44
+== dab: 15 stations, prey < 0.63 g 80-295 t/km2 (x3.7), consumers 7.6-50.0 kg/haul (x6.5); fullness 0.17-0.68 % BW; 16 tie assignments
+  ln fullness ~ ln B         [ln B]: slope +0.17 .. +0.35 (widest 95 % CI -0.40 .. +0.89); R2 0.03-0.13
+  ln fullness ~ ln P         [ln P]: slope -0.29 .. -0.18 (widest 95 % CI -0.66 .. +0.21); R2 0.07-0.19
+  ln fullness ~ ln B/P       [ln B/P]: slope +0.19 .. +0.30 (widest 95 % CI -0.12 .. +0.58); R2 0.12-0.30
+  ln fullness ~ ln B + ln P  [ln B]: slope +0.17 .. +0.35 (widest 95 % CI -0.39 .. +0.87); R2 0.12-0.30
+  ln fullness ~ ln B + ln P  [ln P]: slope -0.29 .. -0.18 (widest 95 % CI -0.66 .. +0.21); R2 0.12-0.30
+
+# trawling confound, plaice (13 stations, digitised fullness, one tie assignment; inline check 2026-12-01)
+corr ln P vs swept -0.72
+ln fullness ~ swept       : +0.105 /pass (95 % CI +-0.075), R2 0.47
+ln fullness ~ swept + ln P: swept +0.074 (+-0.109), ln P -0.189 (+-0.483), R2 0.50

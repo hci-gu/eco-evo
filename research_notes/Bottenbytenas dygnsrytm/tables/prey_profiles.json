@@ -1,0 +1,2459 @@
+{
+ "infauna|stock x f|21 Jun|central|shallow <150": {
+  "trough/peak": 0.6778737508598056,
+  "mean/peak": 0.7832358781827441,
+  "night share of availability": 0.3085490251383519,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1328079286402626,
+   0.8654784206676038,
+   0.8654784206676038,
+   1.1362352300245275
+  ],
+  "night mean / day mean": 1.4002519294079567
+ },
+ "infauna|stock x f|21 Jun|central|mid 150-200": {
+  "trough/peak": 0.841289141751301,
+  "mean/peak": 0.8932008183034796,
+  "night share of availability": 0.2705625226874305,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0573783411963498,
+   0.9418812931107944,
+   0.9418812931107944,
+   1.058859072582062
+  ],
+  "night mean / day mean": 1.163919545012667
+ },
+ "infauna|stock x f|21 Jun|central|deep >=200": {
+  "trough/peak": 0.955403707933928,
+  "mean/peak": 0.9699904117972057,
+  "night share of availability": 0.2491433561893719,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0148464209589316,
+   0.9849620123190168,
+   0.9849620123190168,
+   1.0152295544030336
+  ],
+  "night mean / day mean": 1.0412036383592242
+ },
+ "infauna|stock x f|21 Jun|central|box": {
+  "trough/peak": 0.75207602525107,
+  "mean/peak": 0.8331678253251992,
+  "night share of availability": 0.29005760822837834,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0960896245380414,
+   0.9026705093388862,
+   0.9026705093388862,
+   1.0985693567841845
+  ],
+  "night mean / day mean": 1.2820487707127401
+ },
+ "infauna|stock x f|21 Jun|low amplitude|shallow <150": {
+  "trough/peak": 0.9809344123926321,
+  "mean/peak": 0.9871704483392088,
+  "night share of availability": 0.24480743631785237,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.006236608894209,
+   0.9936829187329628,
+   0.9936829187329628,
+   1.0063975536398655
+  ],
+  "night mean / day mean": 1.01720923753332
+ },
+ "infauna|stock x f|21 Jun|low amplitude|mid 150-200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.24166666666666667,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock x f|21 Jun|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.24166666666666667,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock x f|21 Jun|low amplitude|box": {
+  "trough/peak": 0.988051512410827,
+  "mean/peak": 0.9919596635597857,
+  "night share of availability": 0.243625497633051,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0038896397965997,
+   0.9960601713027993,
+   0.9960601713027993,
+   1.0039900175978018
+  ],
+  "night mean / day mean": 1.0107162621449328
+ },
+ "infauna|stock x f|21 Jun|high amplitude|shallow <150": {
+  "trough/peak": 0.3947938837732811,
+  "mean/peak": 0.5927467176224371,
+  "night share of availability": 0.40770646126226473,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.3297043001471252,
+   0.6660414508187185,
+   0.6660414508187185,
+   1.3382127982154386
+  ],
+  "night mean / day mean": 2.1600012056192543
+ },
+ "infauna|stock x f|21 Jun|high amplitude|mid 150-200": {
+  "trough/peak": 0.52198148669013,
+  "mean/peak": 0.6783333754185666,
+  "night share of availability": 0.356265334161902,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.2275579390852334,
+   0.7695058294426994,
+   0.7695058294426994,
+   1.2334304020293678
+  ],
+  "night mean / day mean": 1.7366410539993642
+ },
+ "infauna|stock x f|21 Jun|high amplitude|deep >=200": {
+  "trough/peak": 0.6221488772989396,
+  "mean/peak": 0.7457376820157448,
+  "night share of availability": 0.32406390677944075,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.163615743151233,
+   0.8342730859693964,
+   0.8342730859693964,
+   1.1678380849099743
+  ],
+  "night mean / day mean": 1.5044176519615464
+ },
+ "infauna|stock x f|21 Jun|high amplitude|box": {
+  "trough/peak": 0.4539740049044366,
+  "mean/peak": 0.6325700074669438,
+  "night share of availability": 0.382039400878954,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.2787373605581878,
+   0.7176660283378359,
+   0.7176660283378359,
+   1.285930582766141
+  ],
+  "night mean / day mean": 1.9399510164861595
+ },
+ "infauna|stock x f|21 Mar/Sep|central|shallow <150": {
+  "trough/peak": 0.6951352403856008,
+  "mean/peak": 0.8729730168273336,
+  "night share of availability": 0.5679824276073873,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1455107783678395,
+   0.8544892216321605,
+   0.8544892216321606,
+   1.1455107783678395
+  ],
+  "night mean / day mean": 1.3368168048395983
+ },
+ "infauna|stock x f|21 Mar/Sep|central|mid 150-200": {
+  "trough/peak": 0.8503141453007663,
+  "mean/peak": 0.9376308938753195,
+  "night share of availability": 0.5288150556601288,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.066517759314546,
+   0.9334822406854547,
+   0.9334822406854547,
+   1.066517759314546
+  ],
+  "night mean / day mean": 1.1411712324716503
+ },
+ "infauna|stock x f|21 Mar/Sep|central|deep >=200": {
+  "trough/peak": 0.959287071383335,
+  "mean/peak": 0.9830362797430561,
+  "night share of availability": 0.5043896583989078,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0172564539137636,
+   0.9827435460862366,
+   0.9827435460862365,
+   1.0172564539137636
+  ],
+  "night mean / day mean": 1.0348185912707468
+ },
+ "infauna|stock x f|21 Mar/Sep|central|box": {
+  "trough/peak": 0.7697207902937141,
+  "mean/peak": 0.9040503292890475,
+  "night share of availability": 0.5484576657621049,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1061331074193712,
+   0.8938668925806286,
+   0.8938668925806286,
+   1.1061331074193712
+  ],
+  "night mean / day mean": 1.2350457517975602
+ },
+ "infauna|stock x f|21 Mar/Sep|low amplitude|shallow <150": {
+  "trough/peak": 0.9827275998560634,
+  "mean/peak": 0.9928031666066933,
+  "night share of availability": 0.49942763078410046,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0072490032620514,
+   0.9927509967379483,
+   0.9927509967379483,
+   1.0072490032620514
+  ],
+  "night mean / day mean": 1.0144814290756927
+ },
+ "infauna|stock x f|21 Mar/Sep|low amplitude|mid 150-200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.49583333333333335,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock x f|21 Mar/Sep|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.49583333333333335,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock x f|21 Mar/Sep|low amplitude|box": {
+  "trough/peak": 0.9891983184161808,
+  "mean/peak": 0.9954992993400754,
+  "night share of availability": 0.49807501990410763,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0045210485460994,
+   0.9954789514539003,
+   0.9954789514539002,
+   1.0045210485460994
+  ],
+  "night mean / day mean": 1.0090074188880491
+ },
+ "infauna|stock x f|21 Mar/Sep|high amplitude|shallow <150": {
+  "trough/peak": 0.41653374123280457,
+  "mean/peak": 0.7568890588470019,
+  "night share of availability": 0.6550938047494769,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.3211975894107097,
+   0.6788024105892899,
+   0.67880241058929,
+   1.3211975894107097
+  ],
+  "night mean / day mean": 1.9312607133003443
+ },
+ "infauna|stock x f|21 Mar/Sep|high amplitude|mid 150-200": {
+  "trough/peak": 0.5348088222495161,
+  "mean/peak": 0.8061703426039649,
+  "night share of availability": 0.6150478467513084,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.2404326321034786,
+   0.7595673678965206,
+   0.7595673678965206,
+   1.2404326321034786
+  ],
+  "night mean / day mean": 1.6245779639740108
+ },
+ "infauna|stock x f|21 Mar/Sep|high amplitude|deep >=200": {
+  "trough/peak": 0.6294189845545558,
+  "mean/peak": 0.8455912435643985,
+  "night share of availability": 0.5863747255036137,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1826044884106497,
+   0.8173955115893503,
+   0.8173955115893506,
+   1.1826044884106497
+  ],
+  "night mean / day mean": 1.4414732359693965
+ },
+ "infauna|stock x f|21 Mar/Sep|high amplitude|box": {
+  "trough/peak": 0.4757697271295639,
+  "mean/peak": 0.7815707196373183,
+  "night share of availability": 0.634406229500794,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.27947474857303,
+   0.7205252514269702,
+   0.72052525142697,
+   1.27947474857303
+  ],
+  "night mean / day mean": 1.7644406746630734
+ },
+ "infauna|stock x f|21 Dec|central|shallow <150": {
+  "trough/peak": 0.7087143590126709,
+  "mean/peak": 0.947811322656437,
+  "night share of availability": 0.7737123579385139,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0550623062797917,
+   0.9449376937202083,
+   0.9449376937202084,
+   1.0550623062797917
+  ],
+  "night mean / day mean": 1.2433288259940871
+ },
+ "infauna|stock x f|21 Dec|central|mid 150-200": {
+  "trough/peak": 0.8572232748162336,
+  "mean/peak": 0.9744191700712419,
+  "night share of availability": 0.7525850843838774,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0262523877961964,
+   0.9737476122038035,
+   0.9737476122038036,
+   1.0262523877961964
+  ],
+  "night mean / day mean": 1.1061067305939165
+ },
+ "infauna|stock x f|21 Dec|central|deep >=200": {
+  "trough/peak": 0.9623274913039294,
+  "mean/peak": 0.9932503421919538,
+  "night share of availability": 0.7383167185374203,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0067955252782999,
+   0.9932044747216994,
+   0.9932044747216989,
+   1.0067955252782999
+  ],
+  "night mean / day mean": 1.0259685114017194
+ },
+ "infauna|stock x f|21 Dec|central|box": {
+  "trough/peak": 0.7832228905990136,
+  "mean/peak": 0.9611607678989901,
+  "night share of availability": 0.762966360909979,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.040408673968153,
+   0.9595913260318465,
+   0.9595913260318466,
+   1.040408673968153
+  ],
+  "night mean / day mean": 1.1704765370994736
+ },
+ "infauna|stock x f|21 Dec|low amplitude|shallow <150": {
+  "trough/peak": 0.9841125362019031,
+  "mean/peak": 0.9971534960695076,
+  "night share of availability": 0.735426728406331,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.002854629644997,
+   0.9971453703550033,
+   0.997145370355003,
+   1.002854629644997
+  ],
+  "night mean / day mean": 1.0107895617263298
+ },
+ "infauna|stock x f|21 Dec|low amplitude|mid 150-200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.7333333333333333,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock x f|21 Dec|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.7333333333333333,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock x f|21 Dec|low amplitude|box": {
+  "trough/peak": 0.9900807025216345,
+  "mean/peak": 0.998222792535126,
+  "night share of availability": 0.7346389391399599,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0017803715544906,
+   0.998219628445509,
+   0.9982196284455092,
+   1.0017803715544906
+  ],
+  "night mean / day mean": 1.0067092419238926
+ },
+ "infauna|stock x f|21 Dec|high amplitude|shallow <150": {
+  "trough/peak": 0.43252268226957125,
+  "mean/peak": 0.8983269805732981,
+  "night share of availability": 0.8163323034841183,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1131804138419794,
+   0.8868195861580206,
+   0.8868195861580203,
+   1.1131804138419794
+  ],
+  "night mean / day mean": 1.6162238433267055
+ },
+ "infauna|stock x f|21 Dec|high amplitude|mid 150-200": {
+  "trough/peak": 0.5433589256283081,
+  "mean/peak": 0.9181851408417383,
+  "night share of availability": 0.7986769777836484,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.089104969704975,
+   0.910895030295025,
+   0.9108950302950247,
+   1.089104969704975
+  ],
+  "night mean / day mean": 1.4425970200726401
+ },
+ "infauna|stock x f|21 Dec|high amplitude|deep >=200": {
+  "trough/peak": 0.6340222164631721,
+  "mean/peak": 0.9344289804496515,
+  "night share of availability": 0.7847930112146669,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0701722880200004,
+   0.9298277119799998,
+   0.9298277119799996,
+   1.0701722880200004
+  ],
+  "night mean / day mean": 1.3260688159620901
+ },
+ "infauna|stock x f|21 Dec|high amplitude|box": {
+  "trough/peak": 0.49070456889934605,
+  "mean/peak": 0.9087512352611327,
+  "night share of availability": 0.8069681832373052,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1004111589599614,
+   0.8995888410400379,
+   0.899588841040038,
+   1.1004111589599614
+  ],
+  "night mean / day mean": 1.5201793188498192
+ },
+ "infauna|stock|21 Jun|central|shallow <150": {
+  "trough/peak": 0.5854458931096764,
+  "mean/peak": 0.7210396322383865,
+  "night share of availability": 0.33516419328635205,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1856575205643372,
+   0.8119468985251553,
+   0.8119468985251553,
+   1.1904486823853522
+  ],
+  "night mean / day mean": 1.5819276175261872
+ },
+ "infauna|stock|21 Jun|central|mid 150-200": {
+  "trough/peak": 0.8022415550220228,
+  "mean/peak": 0.8669250464002363,
+  "night share of availability": 0.2787630460904872,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.073662075080929,
+   0.9253874465309302,
+   0.9253874465309302,
+   1.075563031857211
+  ],
+  "night mean / day mean": 1.212831939423937
+ },
+ "infauna|stock|21 Jun|central|deep >=200": {
+  "trough/peak": 0.9788201032519966,
+  "mean/peak": 0.9857476944799894,
+  "night share of availability": 0.24516077290361082,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0069382273948073,
+   0.9929722470904209,
+   0.9929722470904209,
+   1.0071172784243503
+  ],
+  "night mean / day mean": 1.0191542385671282
+ },
+ "infauna|stock|21 Jun|central|box": {
+  "trough/peak": 0.6823911907735354,
+  "mean/peak": 0.786275738791358,
+  "night share of availability": 0.3073561280653912,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.130439199532003,
+   0.8678777140224221,
+   0.8678777140224221,
+   1.1338053724231514
+  ],
+  "night mean / day mean": 1.392436101688201
+ },
+ "infauna|stock|21 Jun|low amplitude|shallow <150": {
+  "trough/peak": 0.9957151656356285,
+  "mean/peak": 0.9971166635423084,
+  "night share of availability": 0.2423654879140556,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0013876454789616,
+   0.9985944494180843,
+   0.9985944494180843,
+   1.001423455684871
+  ],
+  "night mean / day mean": 1.0038167138389262
+ },
+ "infauna|stock|21 Jun|low amplitude|mid 150-200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.24166666666666667,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock|21 Jun|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.24166666666666667,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock|21 Jun|low amplitude|box": {
+  "trough/peak": 0.9973247374780568,
+  "mean/peak": 0.9981997712612759,
+  "night share of availability": 0.2421025065566873,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0008654448547436,
+   0.9991233881148728,
+   0.9991233881148728,
+   1.0008877789155113
+  ],
+  "night mean / day mean": 1.0023795769514794
+ },
+ "infauna|stock|21 Jun|high amplitude|shallow <150": {
+  "trough/peak": 0.31852717023409316,
+  "mean/peak": 0.5414255749700252,
+  "night share of availability": 0.446352514249158,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.406443553435928,
+   0.5883120136165115,
+   0.5883120136165115,
+   1.4169324193310486
+  ],
+  "night mean / day mean": 2.529810832396994
+ },
+ "infauna|stock|21 Jun|high amplitude|mid 150-200": {
+  "trough/peak": 0.4746180218408727,
+  "mean/peak": 0.6464617105304208,
+  "night share of availability": 0.37382982275683363,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.2624356467681337,
+   0.7341780868219552,
+   0.7341780868219552,
+   1.2692081795879564
+  ],
+  "night mean / day mean": 1.8733760327079831
+ },
+ "infauna|stock|21 Jun|high amplitude|deep >=200": {
+  "trough/peak": 0.6436522941439649,
+  "mean/peak": 0.760207689601043,
+  "night share of availability": 0.31789558297350723,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1513673367467956,
+   0.8466795363274392,
+   0.8466795363274392,
+   1.155273590598326
+  ],
+  "night mean / day mean": 1.462436528246105
+ },
+ "infauna|stock|21 Jun|high amplitude|box": {
+  "trough/peak": 0.39393916043789773,
+  "mean/peak": 0.5921715600446688,
+  "night share of availability": 0.4081024537018248,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.3304906201402729,
+   0.6652449847611426,
+   0.6652449847611426,
+   1.3390194103374418
+  ],
+  "night mean / day mean": 2.1635456384784595
+ },
+ "infauna|stock|21 Mar/Sep|central|shallow <150": {
+  "trough/peak": 0.5961438820788276,
+  "mean/peak": 0.8317266175328448,
+  "night share of availability": 0.5961494112141394,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.2023181402638108,
+   0.7976818597361891,
+   0.7976818597361891,
+   1.2023181402638108
+  ],
+  "night mean / day mean": 1.5009727505215769
+ },
+ "infauna|stock|21 Mar/Sep|central|mid 150-200": {
+  "trough/peak": 0.809332216745551,
+  "mean/peak": 0.9205550903106464,
+  "night share of availability": 0.5386242915304629,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0863010921622787,
+   0.9136989078377218,
+   0.9136989078377217,
+   1.0863010921622787
+  ],
+  "night mean / day mean": 1.1870516600203205
+ },
+ "infauna|stock|21 Mar/Sep|central|deep >=200": {
+  "trough/peak": 0.9808,
+  "mean/peak": 0.9919999999999998,
+  "night share of availability": 0.49983198924731187,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0080645161290323,
+   0.9919354838709677,
+   0.9919354838709677,
+   1.0080645161290323
+  ],
+  "night mean / day mean": 1.0161236143768895
+ },
+ "infauna|stock|21 Mar/Sep|central|box": {
+  "trough/peak": 0.6991298033590421,
+  "mean/peak": 0.8746374180662675,
+  "night share of availability": 0.5669015789760852,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1433309155820202,
+   0.8566690844179797,
+   0.8566690844179793,
+   1.1433309155820202
+  ],
+  "night mean / day mean": 1.330943057338244
+ },
+ "infauna|stock|21 Mar/Sep|low amplitude|shallow <150": {
+  "trough/peak": 0.996135265700483,
+  "mean/peak": 0.9983896940418683,
+  "night share of availability": 0.49663306451612904,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0016129032258065,
+   0.9983870967741937,
+   0.9983870967741937,
+   1.0016129032258065
+  ],
+  "night mean / day mean": 1.0032042295830497
+ },
+ "infauna|stock|21 Mar/Sep|low amplitude|mid 150-200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.49583333333333335,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock|21 Mar/Sep|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.49583333333333335,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock|21 Mar/Sep|low amplitude|box": {
+  "trough/peak": 0.9975881862002012,
+  "mean/peak": 0.998995077583417,
+  "night share of availability": 0.49633210859533067,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0010059333015067,
+   0.9989940666984924,
+   0.9989940666984924,
+   1.0010059333015067
+  ],
+  "night mean / day mean": 1.0019972154641457
+ },
+ "infauna|stock|21 Mar/Sep|high amplitude|shallow <150": {
+  "trough/peak": 0.33260929572441617,
+  "mean/peak": 0.7219205398851734,
+  "night share of availability": 0.6868253581096324,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.3851939995488383,
+   0.6148060004511616,
+   0.6148060004511616,
+   1.3851939995488383
+  ],
+  "night mean / day mean": 2.2299654825938378
+ },
+ "infauna|stock|21 Mar/Sep|high amplitude|mid 150-200": {
+  "trough/peak": 0.4871587284620077,
+  "mean/peak": 0.7863161368591699,
+  "night share of availability": 0.6305775884415529,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.2717531195459888,
+   0.7282468804540111,
+   0.7282468804540111,
+   1.2717531195459888
+  ],
+  "night mean / day mean": 1.735616224255507
+ },
+ "infauna|stock|21 Mar/Sep|high amplitude|deep >=200": {
+  "trough/peak": 0.6483188711106654,
+  "mean/peak": 0.8534661962961106,
+  "night share of availability": 0.5809642320752252,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1716925688912103,
+   0.8283074311087897,
+   0.8283074311087895,
+   1.1716925688912103
+  ],
+  "night mean / day mean": 1.409732490716718
+ },
+ "infauna|stock|21 Mar/Sep|high amplitude|box": {
+  "trough/peak": 0.4141951929587511,
+  "mean/peak": 0.7559146637328129,
+  "night share of availability": 0.6559382389605178,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.3229006500044054,
+   0.6770993499955945,
+   0.6770993499955942,
+   1.3229006500044054
+  ],
+  "night mean / day mean": 1.9384961846060877
+ },
+ "infauna|stock|21 Dec|central|shallow <150": {
+  "trough/peak": 0.6052307741412635,
+  "mean/peak": 0.9292705137003094,
+  "night share of availability": 0.7891494699570698,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0761129135778218,
+   0.9238870864221769,
+   0.9238870864221771,
+   1.0761129135778218
+  ],
+  "night mean / day mean": 1.3609804232520804
+ },
+ "infauna|stock|21 Dec|central|mid 150-200": {
+  "trough/peak": 0.8151532610093672,
+  "mean/peak": 0.9668816259308449,
+  "night share of availability": 0.7584520314235284,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.034252770122993,
+   0.9657472298770069,
+   0.9657472298770069,
+   1.034252770122993
+  ],
+  "night mean / day mean": 1.1418052502153377
+ },
+ "infauna|stock|21 Dec|central|deep >=200": {
+  "trough/peak": 0.9823308547449018,
+  "mean/peak": 0.9968342781417953,
+  "night share of availability": 0.7356622353520432,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.003175775480059,
+   0.9968242245199408,
+   0.9968242245199409,
+   1.003175775480059
+  ],
+  "night mean / day mean": 1.012014081621249
+ },
+ "infauna|stock|21 Dec|central|box": {
+  "trough/peak": 0.7126815902687305,
+  "mean/peak": 0.9485221182564813,
+  "night share of availability": 0.7731325598198012,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0542716724815473,
+   0.9457283275184528,
+   0.9457283275184527,
+   1.0542716724815473
+  ],
+  "night mean / day mean": 1.239221954628834
+ },
+ "infauna|stock|21 Dec|low amplitude|shallow <150": {
+  "trough/peak": 0.9964571985297374,
+  "mean/peak": 0.9993652480699111,
+  "night share of availability": 0.7337991137370753,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.000635155096012,
+   0.9993648449039887,
+   0.9993648449039884,
+   1.000635155096012
+  ],
+  "night mean / day mean": 1.0023859991787722
+ },
+ "infauna|stock|21 Dec|low amplitude|mid 150-200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.7333333333333333,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock|21 Dec|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.7333333333333333,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|stock|21 Dec|low amplitude|box": {
+  "trough/peak": 0.9977899024451077,
+  "mean/peak": 0.9996040241880816,
+  "night share of availability": 0.7336238306253077,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0003961326708741,
+   0.9996038673291262,
+   0.9996038673291258,
+   1.0003961326708741
+  ],
+  "night mean / day mean": 1.0014871175293347
+ },
+ "infauna|stock|21 Dec|high amplitude|shallow <150": {
+  "trough/peak": 0.34369489999735175,
+  "mean/peak": 0.882412002916192,
+  "night share of availability": 0.8310554830507925,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1332574768874442,
+   0.8667425231125561,
+   0.8667425231125558,
+   1.1332574768874442
+  ],
+  "night mean / day mean": 1.7887647334983197
+ },
+ "infauna|stock|21 Dec|high amplitude|mid 150-200": {
+  "trough/peak": 0.49605802409113164,
+  "mean/peak": 0.9097103959829944,
+  "night share of availability": 0.8061173496219359,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0992509313026397,
+   0.9007490686973602,
+   0.90074906869736,
+   1.0992509313026397
+  ],
+  "night mean / day mean": 1.5119123918984203
+ },
+ "infauna|stock|21 Dec|high amplitude|deep >=200": {
+  "trough/peak": 0.6514314165153934,
+  "mean/peak": 0.9375481287923413,
+  "night share of availability": 0.7821820670453924,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0666119096073534,
+   0.933388090392647,
+   0.9333880903926468,
+   1.0666119096073534
+  ],
+  "night mean / day mean": 1.3058146255626937
+ },
+ "infauna|stock|21 Dec|high amplitude|box": {
+  "trough/peak": 0.428538437922069,
+  "mean/peak": 0.8976131367943706,
+  "night share of availability": 0.816981507147136,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1140656915642764,
+   0.8859343084357235,
+   0.8859343084357235,
+   1.1140656915642764
+  ],
+  "night mean / day mean": 1.6232468084849683
+ },
+ "infauna|diet|21 Jun|central|shallow <150": {
+  "trough/peak": 0.617471306811956,
+  "mean/peak": 0.7425900668755455,
+  "night share of availability": 0.32543751586050895,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1663433110927157,
+   0.8315103236028629,
+   0.8315103236028629,
+   1.1706360417015598
+  ],
+  "night mean / day mean": 1.513870849349657
+ },
+ "infauna|diet|21 Jun|central|mid 150-200": {
+  "trough/peak": 0.7727822346098367,
+  "mean/peak": 0.8471013787062025,
+  "night share of availability": 0.2852865934839696,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0866158469949643,
+   0.9122665291728415,
+   0.9122665291728415,
+   1.0888510946593504
+  ],
+  "night mean / day mean": 1.2525435331891124
+ },
+ "infauna|diet|21 Jun|central|deep >=200": {
+  "trough/peak": 0.9830076465590484,
+  "mean/peak": 0.9885655621636931,
+  "night share of availability": 0.24446195165622198,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.005550581915846,
+   0.9943777976723367,
+   0.9943777976723367,
+   1.0056938227394803
+  ],
+  "night mean / day mean": 1.0153092177605882
+ },
+ "infauna|diet|21 Jun|central|box": {
+  "trough/peak": 0.7018171782366992,
+  "mean/peak": 0.7993478095217789,
+  "night share of availability": 0.3023298041077352,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1204584558987805,
+   0.8779872414444614,
+   0.8779872414444614,
+   1.1235670612122968
+  ],
+  "night mean / day mean": 1.35979733768827
+ },
+ "infauna|diet|21 Jun|low amplitude|shallow <150": {
+  "trough/peak": 0.9830076465590484,
+  "mean/peak": 0.9885655621636931,
+  "night share of availability": 0.24446195165622198,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.005550581915846,
+   0.9943777976723367,
+   0.9943777976723367,
+   1.0056938227394803
+  ],
+  "night mean / day mean": 1.0153092177605882
+ },
+ "infauna|diet|21 Jun|low amplitude|mid 150-200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.24166666666666667,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|diet|21 Jun|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.24166666666666667,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|diet|21 Jun|low amplitude|box": {
+  "trough/peak": 0.9893564324806201,
+  "mean/peak": 0.9928377660234172,
+  "night share of availability": 0.24341002622674882,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0034617794189737,
+   0.9964935524594908,
+   0.9964935524594908,
+   1.003551115662044
+  ],
+  "night mean / day mean": 1.0095347571048943
+ },
+ "infauna|diet|21 Jun|high amplitude|shallow <150": {
+  "trough/peak": 0.3275724485854607,
+  "mean/peak": 0.5475122935272997,
+  "night share of availability": 0.44139039346450193,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.3965902976875986,
+   0.5982924081486904,
+   0.5982924081486904,
+   1.4068248860150205
+  ],
+  "night mean / day mean": 2.4794643661159452
+ },
+ "infauna|diet|21 Jun|high amplitude|mid 150-200": {
+  "trough/peak": 0.4424091177900092,
+  "mean/peak": 0.624787802179527,
+  "night share of availability": 0.38679799097170264,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.2881864665393055,
+   0.7080949984085747,
+   0.7080949984085747,
+   1.2956235366435451
+  ],
+  "night mean / day mean": 1.9793565612562718
+ },
+ "infauna|diet|21 Jun|high amplitude|deep >=200": {
+  "trough/peak": 0.5897496961565735,
+  "mean/peak": 0.7239357330386942,
+  "night share of availability": 0.333823370829175,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1829950568402532,
+   0.8146437166198717,
+   0.8146437166198717,
+   1.1877175099200017
+  ],
+  "night mean / day mean": 1.5724278959835811
+ },
+ "infauna|diet|21 Jun|high amplitude|box": {
+  "trough/peak": 0.388868254729194,
+  "mean/peak": 0.5887592630781867,
+  "night share of availability": 0.4104677103561317,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.3351872971734857,
+   0.6604877054436293,
+   0.6604877054436293,
+   1.3438372919392534
+  ],
+  "night mean / day mean": 2.184815640476059
+ },
+ "infauna|diet|21 Mar/Sep|central|shallow <150": {
+  "trough/peak": 0.627214411393208,
+  "mean/peak": 0.8446726714138368,
+  "night share of availability": 0.587012401506247,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1838905576596583,
+   0.816109442340342,
+   0.8161094423403422,
+   1.1838905576596583
+  ],
+  "night mean / day mean": 1.4452689580276576
+ },
+ "infauna|diet|21 Mar/Sep|central|mid 150-200": {
+  "trough/peak": 0.7779924595641542,
+  "mean/peak": 0.9074968581517309,
+  "night share of availability": 0.5463747106994736,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1019321896459968,
+   0.8980678103540024,
+   0.8980678103540022,
+   1.1019321896459968
+  ],
+  "night mean / day mean": 1.2247057032538309
+ },
+ "infauna|diet|21 Mar/Sep|central|deep >=200": {
+  "trough/peak": 0.9846153846153846,
+  "mean/peak": 0.993589743589744,
+  "night share of availability": 0.49903225806451607,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0064516129032266,
+   0.9935483870967748,
+   0.9935483870967748,
+   1.0064516129032266
+  ],
+  "night mean / day mean": 1.0128783000643915
+ },
+ "infauna|diet|21 Mar/Sep|central|box": {
+  "trough/peak": 0.7157639835353304,
+  "mean/peak": 0.8815683264730542,
+  "night share of availability": 0.5624445870430088,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1343420242884206,
+   0.8656579757115789,
+   0.8656579757115789,
+   1.1343420242884206
+  ],
+  "night mean / day mean": 1.307028596402316
+ },
+ "infauna|diet|21 Mar/Sep|low amplitude|shallow <150": {
+  "trough/peak": 0.9846153846153846,
+  "mean/peak": 0.993589743589744,
+  "night share of availability": 0.49903225806451607,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0064516129032266,
+   0.9935483870967748,
+   0.9935483870967748,
+   1.0064516129032266
+  ],
+  "night mean / day mean": 1.0128783000643915
+ },
+ "infauna|diet|21 Mar/Sep|low amplitude|mid 150-200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.49583333333333335,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|diet|21 Mar/Sep|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.49583333333333335,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|diet|21 Mar/Sep|low amplitude|box": {
+  "trough/peak": 0.9903817416111941,
+  "mean/peak": 0.9959923923379976,
+  "night share of availability": 0.4978284343813227,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0040237332060291,
+   0.9959762667939713,
+   0.9959762667939713,
+   1.0040237332060291
+  ],
+  "night mean / day mean": 1.0080126663505362
+ },
+ "infauna|diet|21 Mar/Sep|high amplitude|shallow <150": {
+  "trough/peak": 0.33615904673784797,
+  "mean/peak": 0.7233996028074369,
+  "night share of availability": 0.6854210748928492,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.3823618317166708,
+   0.6176381682833295,
+   0.6176381682833295,
+   1.3823618317166708
+  ],
+  "night mean / day mean": 2.215471861589049
+ },
+ "infauna|diet|21 Mar/Sep|high amplitude|mid 150-200": {
+  "trough/peak": 0.4500628067405704,
+  "mean/peak": 0.770859502808571,
+  "night share of availability": 0.6432214061405487,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.2972532560817789,
+   0.7027467439182211,
+   0.7027467439182211,
+   1.2972532560817789
+  ],
+  "night mean / day mean": 1.8331588867657185
+ },
+ "infauna|diet|21 Mar/Sep|high amplitude|deep >=200": {
+  "trough/peak": 0.5946055952025615,
+  "mean/peak": 0.8310856646677341,
+  "night share of availability": 0.5966091756997954,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.203245396369336,
+   0.7967546036306649,
+   0.7967546036306651,
+   1.203245396369336
+  ],
+  "night mean / day mean": 1.5038423883882883
+ },
+ "infauna|diet|21 Mar/Sep|high amplitude|box": {
+  "trough/peak": 0.40191498723186964,
+  "mean/peak": 0.7507979113466123,
+  "night share of availability": 0.6604085145149368,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.3319163317948297,
+   0.6680836682051698,
+   0.6680836682051695,
+   1.3319163317948297
+  ],
+  "night mean / day mean": 1.9773988629918973
+ },
+ "infauna|diet|21 Dec|central|shallow <150": {
+  "trough/peak": 0.6348432432298338,
+  "mean/peak": 0.9345760810786785,
+  "night share of availability": 0.784669486177013,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.070003844786836,
+   0.9299961552131639,
+   0.9299961552131637,
+   1.070003844786836
+  ],
+  "night mean / day mean": 1.3250995111839234
+ },
+ "infauna|diet|21 Dec|central|mid 150-200": {
+  "trough/peak": 0.7821668626426846,
+  "mean/peak": 0.9609715628901478,
+  "night share of availability": 0.7631165808151634,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0406135192934047,
+   0.9593864807065954,
+   0.9593864807065953,
+   1.0406135192934047
+  ],
+  "night mean / day mean": 1.171449396640609
+ },
+ "infauna|diet|21 Dec|central|deep >=200": {
+  "trough/peak": 0.9858557284299859,
+  "mean/peak": 0.9974658180103723,
+  "night share of availability": 0.7351964549483013,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0025406203840466,
+   0.9974593796159527,
+   0.9974593796159522,
+   1.0025406203840466
+  ],
+  "night mean / day mean": 1.0095943594091656
+ },
+ "infauna|diet|21 Dec|central|box": {
+  "trough/peak": 0.7267137213621656,
+  "mean/peak": 0.9510362084107211,
+  "night share of availability": 0.7710887628125203,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0514846765625274,
+   0.9485153234374721,
+   0.9485153234374721,
+   1.0514846765625274
+  ],
+  "night mean / day mean": 1.22491109302931
+ },
+ "infauna|diet|21 Dec|low amplitude|shallow <150": {
+  "trough/peak": 0.9858557284299859,
+  "mean/peak": 0.9974658180103723,
+  "night share of availability": 0.7351964549483013,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0025406203840466,
+   0.9974593796159527,
+   0.9974593796159522,
+   1.0025406203840466
+  ],
+  "night mean / day mean": 1.0095943594091656
+ },
+ "infauna|diet|21 Dec|low amplitude|mid 150-200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.7333333333333333,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|diet|21 Dec|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.7333333333333333,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "infauna|diet|21 Dec|low amplitude|box": {
+  "trough/peak": 0.9911700990620103,
+  "mean/peak": 0.9984179760819435,
+  "night share of availability": 0.734495322501231,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0015845306834965,
+   0.9984154693165033,
+   0.9984154693165032,
+   1.0015845306834965
+  ],
+  "night mean / day mean": 1.0059679953604734
+ },
+ "infauna|diet|21 Dec|high amplitude|shallow <150": {
+  "trough/peak": 0.3423755960246351,
+  "mean/peak": 0.8821756276210808,
+  "night share of availability": 0.8312781609155051,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1335611285211438,
+   0.8664388714788568,
+   0.8664388714788565,
+   1.1335611285211438
+  ],
+  "night mean / day mean": 1.791605456921656
+ },
+ "infauna|diet|21 Dec|high amplitude|mid 150-200": {
+  "trough/peak": 0.4552094734561155,
+  "mean/peak": 0.902391697327554,
+  "night share of availability": 0.8126552310987685,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1081662242255936,
+   0.8918337757744065,
+   0.8918337757744067,
+   1.1081662242255936
+  ],
+  "night mean / day mean": 1.5773645288309002
+ },
+ "infauna|diet|21 Dec|high amplitude|deep >=200": {
+  "trough/peak": 0.5979496854146586,
+  "mean/peak": 0.9279659853034596,
+  "night share of availability": 0.7902588510219172,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.077625705938978,
+   0.9223742940610222,
+   0.922374294061022,
+   1.077625705938978
+  ],
+  "night mean / day mean": 1.3701024158453978
+ },
+ "infauna|diet|21 Dec|high amplitude|box": {
+  "trough/peak": 0.4108134697215845,
+  "mean/peak": 0.8944374133251174,
+  "night share of availability": 0.819882221392248,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.118021210989429,
+   0.8819787890105708,
+   0.881978789010571,
+   1.118021210989429
+  ],
+  "night mean / day mean": 1.6552446510371832
+ },
+ "epifauna|stock x f|21 Jun|central|shallow <150": {
+  "trough/peak": 0.6200506044094626,
+  "mean/peak": 0.7353426367891773,
+  "night share of availability": 0.31642879468357776,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1546339137828179,
+   0.8432131817037978,
+   0.8432131817037978,
+   1.1589397228095863
+  ],
+  "night mean / day mean": 1.4525651860685789
+ },
+ "epifauna|stock x f|21 Jun|central|mid 150-200": {
+  "trough/peak": 0.7569782016438066,
+  "mean/peak": 0.8263714738890072,
+  "night share of availability": 0.2802269516190555,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0827481145941646,
+   0.916026539591659,
+   0.916026539591659,
+   1.085198806222516
+  ],
+  "night mean / day mean": 1.2216807091650648
+ },
+ "epifauna|stock x f|21 Jun|central|deep >=200": {
+  "trough/peak": 0.8981711357417808,
+  "mean/peak": 0.9202358873253648,
+  "night share of availability": 0.25039763942356913,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0235162146436956,
+   0.9760227221221349,
+   0.9760227221221349,
+   1.0244383411120348
+  ],
+  "night mean / day mean": 1.0481964372473804
+ },
+ "epifauna|stock x f|21 Jun|central|box": {
+  "trough/peak": 0.7285463739860532,
+  "mean/peak": 0.8074701255809766,
+  "night share of availability": 0.2870724923138749,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0963412668225878,
+   0.9022579918506114,
+   0.9022579918506114,
+   1.0991427494761894
+  ],
+  "night mean / day mean": 1.2635417669626725
+ },
+ "epifauna|stock x f|21 Jun|low amplitude|shallow <150": {
+  "trough/peak": 0.7715759108647531,
+  "mean/peak": 0.8404249488389339,
+  "night share of availability": 0.2805747169674418,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.080789213873195,
+   0.9180783030426484,
+   0.9180783030426484,
+   1.0830541800415086
+  ],
+  "night mean / day mean": 1.223788116192057
+ },
+ "epifauna|stock x f|21 Jun|low amplitude|mid 150-200": {
+  "trough/peak": 0.957331669086242,
+  "mean/peak": 0.9681285595014558,
+  "night share of availability": 0.24264427001956287,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.005470935531085,
+   0.9943684301375604,
+   0.9943684301375604,
+   1.0057922041937957
+  ],
+  "night mean / day mean": 1.0053412882391055
+ },
+ "epifauna|stock x f|21 Jun|low amplitude|deep >=200": {
+  "trough/peak": 0.8842472082098881,
+  "mean/peak": 0.969348545283674,
+  "night share of availability": 0.22412294454880757,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.9686932421654338,
+   1.031620674385348,
+   1.031620674385348,
+   0.9680654090638704
+  ],
+  "night mean / day mean": 0.906435289326071
+ },
+ "epifauna|stock x f|21 Jun|low amplitude|box": {
+  "trough/peak": 0.8981947420678206,
+  "mean/peak": 0.9250384188251325,
+  "night share of availability": 0.2542721853730117,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0285604226213105,
+   0.9709810141816534,
+   0.9709810141816534,
+   1.0294775490153825
+  ],
+  "night mean / day mean": 1.069946119800867
+ },
+ "epifauna|stock x f|21 Jun|high amplitude|shallow <150": {
+  "trough/peak": 0.44499191034787455,
+  "mean/peak": 0.614815799613945,
+  "night share of availability": 0.3740252935704462,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.2724577925036578,
+   0.7237808635160216,
+   0.7237808635160216,
+   1.2799804804642985
+  ],
+  "night mean / day mean": 1.8749408950892015
+ },
+ "epifauna|stock x f|21 Jun|high amplitude|mid 150-200": {
+  "trough/peak": 0.5011763036420984,
+  "mean/peak": 0.6519165792415791,
+  "night share of availability": 0.351655460553639,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.2280381390273463,
+   0.7687736738113832,
+   0.7687736738113832,
+   1.2344145133498885
+  ],
+  "night mean / day mean": 1.7019817642929094
+ },
+ "epifauna|stock x f|21 Jun|high amplitude|deep >=200": {
+  "trough/peak": 0.5969015705286986,
+  "mean/peak": 0.7151277634036642,
+  "night share of availability": 0.31888858640215245,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1629731385770787,
+   0.8346782226545563,
+   0.8346782226545563,
+   1.167670416113808
+  ],
+  "night mean / day mean": 1.4691434790791371
+ },
+ "epifauna|stock x f|21 Jun|high amplitude|box": {
+  "trough/peak": 0.5032747221126291,
+  "mean/peak": 0.6533022480488228,
+  "night share of availability": 0.3508691936161872,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.2264768531261387,
+   0.7703551053371213,
+   0.7703551053371213,
+   1.232812936199618
+  ],
+  "night mean / day mean": 1.6961193658727407
+ },
+ "epifauna|stock x f|21 Mar/Sep|central|shallow <150": {
+  "trough/peak": 0.7081889688951265,
+  "mean/peak": 0.8458808182406893,
+  "night share of availability": 0.5477155542605343,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1052827721994873,
+   0.8947172278005127,
+   0.8947172278005125,
+   1.1052827721994873
+  ],
+  "night mean / day mean": 1.2313508964097637
+ },
+ "epifauna|stock x f|21 Mar/Sep|central|mid 150-200": {
+  "trough/peak": 0.8131979162280273,
+  "mean/peak": 0.888014163781862,
+  "night share of availability": 0.5199035302777686,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0491912952594566,
+   0.9508087047405438,
+   0.9508087047405437,
+   1.0491912952594566
+  ],
+  "night mean / day mean": 1.1011149593373886
+ },
+ "epifauna|stock x f|21 Mar/Sep|central|deep >=200": {
+  "trough/peak": 0.9127460902617497,
+  "mean/peak": 0.9358737071936127,
+  "night share of availability": 0.49134951867087107,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.9916033726909236,
+   1.0083966273090774,
+   1.0083966273090774,
+   0.9916033726909235
+  ],
+  "night mean / day mean": 0.9822216081838434
+ },
+ "epifauna|stock x f|21 Mar/Sep|central|box": {
+  "trough/peak": 0.8002483262932856,
+  "mean/peak": 0.8828183251300636,
+  "night share of availability": 0.523189776831845,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0558190194021317,
+   0.9441809805978688,
+   0.9441809805978688,
+   1.0558190194021317
+  ],
+  "night mean / day mean": 1.115711988702903
+ },
+ "epifauna|stock x f|21 Mar/Sep|low amplitude|shallow <150": {
+  "trough/peak": 0.8107541578979182,
+  "mean/peak": 0.9023154423846416,
+  "night share of availability": 0.5286413016123892,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0665181021887657,
+   0.9334818978112343,
+   0.9334818978112343,
+   1.0665181021887657
+  ],
+  "night mean / day mean": 1.1403757503771756
+ },
+ "epifauna|stock x f|21 Mar/Sep|low amplitude|mid 150-200": {
+  "trough/peak": 0.9509710691992458,
+  "mean/peak": 0.9690260985332314,
+  "night share of availability": 0.49081123831228995,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.9902221762053726,
+   1.0097778237946275,
+   1.0097778237946275,
+   0.9902221762053726
+  ],
+  "night mean / day mean": 0.9801083689144034
+ },
+ "epifauna|stock x f|21 Mar/Sep|low amplitude|deep >=200": {
+  "trough/peak": 0.8753087443801664,
+  "mean/peak": 0.9353481142922415,
+  "night share of availability": 0.46822246402780593,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.9446649843711192,
+   1.0553350156288808,
+   1.0553350156288808,
+   0.9446649843711192
+  ],
+  "night mean / day mean": 0.8952836796069761
+ },
+ "epifauna|stock x f|21 Mar/Sep|low amplitude|box": {
+  "trough/peak": 0.9279917888167656,
+  "mean/peak": 0.9501657763662601,
+  "night share of availability": 0.5009678762019064,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0107061517810696,
+   0.9892938482189302,
+   0.9892938482189301,
+   1.0107061517810696
+  ],
+  "night mean / day mean": 1.0207509298128135
+ },
+ "epifauna|stock x f|21 Mar/Sep|high amplitude|shallow <150": {
+  "trough/peak": 0.572679954391571,
+  "mean/peak": 0.7698162026742658,
+  "night share of availability": 0.5763707667749034,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1635666282988966,
+   0.8364333717011033,
+   0.8364333717011031,
+   1.1635666282988966
+  ],
+  "night mean / day mean": 1.3834212194387818
+ },
+ "epifauna|stock x f|21 Mar/Sep|high amplitude|mid 150-200": {
+  "trough/peak": 0.6156435855372331,
+  "mean/peak": 0.7865822773271871,
+  "night share of availability": 0.5626418614343942,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.1358780797129953,
+   0.8641219202870043,
+   0.8641219202870045,
+   1.1358780797129953
+  ],
+  "night mean / day mean": 1.3080767835922407
+ },
+ "epifauna|stock x f|21 Mar/Sep|high amplitude|deep >=200": {
+  "trough/peak": 0.6902531783646918,
+  "mean/peak": 0.8156978332011368,
+  "night share of availability": 0.5401416116146605,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0904994246143729,
+   0.9095005753856275,
+   0.9095005753856273,
+   1.0904994246143729
+  ],
+  "night mean / day mean": 1.1943233738158503
+ },
+ "epifauna|stock x f|21 Mar/Sep|high amplitude|box": {
+  "trough/peak": 0.619870208227175,
+  "mean/peak": 0.7882316693748253,
+  "night share of availability": 0.5613228104597223,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.133217808839708,
+   0.8667821911602921,
+   0.8667821911602919,
+   1.133217808839708
+  ],
+  "night mean / day mean": 1.3010861309481578
+ },
+ "epifauna|stock x f|21 Dec|central|shallow <150": {
+  "trough/peak": 0.7268931076782799,
+  "mean/peak": 0.9177408490185028,
+  "night share of availability": 0.7627489117886025,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.033941920202285,
+   0.9658260368759922,
+   0.9662901227194376,
+   1.033941920202285
+  ],
+  "night mean / day mean": 1.169070467669519
+ },
+ "epifauna|stock x f|21 Dec|central|mid 150-200": {
+  "trough/peak": 0.8094179058840738,
+  "mean/peak": 0.9320084192515237,
+  "night share of availability": 0.7505165153719365,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0172613796341046,
+   0.9825065774441722,
+   0.9829706632876184,
+   1.0172613796341046
+  ],
+  "night mean / day mean": 1.0939204929967814
+ },
+ "epifauna|stock x f|21 Dec|central|deep >=200": {
+  "trough/peak": 0.910953304059498,
+  "mean/peak": 0.9495626993721848,
+  "night share of availability": 0.7359706029490328,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.9974260445119629,
+   1.0023419125663144,
+   1.0028059984097597,
+   0.9974260445119629
+  ],
+  "night mean / day mean": 1.0136207437082732
+ },
+ "epifauna|stock x f|21 Dec|central|box": {
+  "trough/peak": 0.8042844297366323,
+  "mean/peak": 0.9311209014015492,
+  "night share of availability": 0.7512665004306088,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.018284086532294,
+   0.9814838705459834,
+   0.9819479563894286,
+   1.018284086532294
+  ],
+  "night mean / day mean": 1.0983153407616892
+ },
+ "epifauna|stock x f|21 Dec|low amplitude|shallow <150": {
+  "trough/peak": 0.809277199598983,
+  "mean/peak": 0.9512345145287915,
+  "night share of availability": 0.7555855105019451,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.027737034088767,
+   0.9721649307572072,
+   0.9723610010652604,
+   1.027737034088767
+  ],
+  "night mean / day mean": 1.1241492598066265
+ },
+ "epifauna|stock x f|21 Dec|low amplitude|mid 150-200": {
+  "trough/peak": 0.9518867034960183,
+  "mean/peak": 0.9763992933180428,
+  "night share of availability": 0.7357163514193065,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0006427262488045,
+   0.9992592385971687,
+   0.9994553089052218,
+   1.0006427262488045
+  ],
+  "night mean / day mean": 1.0122957668198067
+ },
+ "epifauna|stock x f|21 Dec|low amplitude|deep >=200": {
+  "trough/peak": 0.9246438402828887,
+  "mean/peak": 0.9418848341361893,
+  "night share of availability": 0.7218215141426523,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.9816952208715489,
+   1.0182067439744247,
+   1.0184028142824773,
+   0.9816952208715489
+  ],
+  "night mean / day mean": 0.9435688377854297
+ },
+ "epifauna|stock x f|21 Dec|low amplitude|box": {
+  "trough/peak": 0.9180297686860461,
+  "mean/peak": 0.9704249209817487,
+  "night share of availability": 0.7403402075646107,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.006947984628765,
+   0.9929539802172087,
+   0.9931500505252614,
+   1.006947984628765
+  ],
+  "night mean / day mean": 1.0367974895442233
+ },
+ "epifauna|stock x f|21 Dec|high amplitude|shallow <150": {
+  "trough/peak": 0.5954946777550504,
+  "mean/peak": 0.8680146699692505,
+  "night share of availability": 0.7762793612255511,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0469136650831,
+   0.9526482490964925,
+   0.9535244207373074,
+   1.0469136650831
+  ],
+  "night mean / day mean": 1.261767379301163
+ },
+ "epifauna|stock x f|21 Dec|high amplitude|mid 150-200": {
+  "trough/peak": 0.6284867361288935,
+  "mean/peak": 0.8735464835704428,
+  "night share of availability": 0.7709293353931859,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0396181753116929,
+   0.9599437388678999,
+   0.9608199105087147,
+   1.0396181753116929
+  ],
+  "night mean / day mean": 1.2238055039660345
+ },
+ "epifauna|stock x f|21 Dec|high amplitude|deep >=200": {
+  "trough/peak": 0.6869238780980158,
+  "mean/peak": 0.8833447014656882,
+  "night share of availability": 0.7616175643062477,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0269203056476868,
+   0.9726416085319064,
+   0.9735177801727214,
+   1.0269203056476868
+  ],
+  "night mean / day mean": 1.1617963410765122
+ },
+ "epifauna|stock x f|21 Dec|high amplitude|box": {
+  "trough/peak": 0.6328610484399513,
+  "mean/peak": 0.8742799291791999,
+  "night share of availability": 0.7702250757366039,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0386578212345354,
+   0.9609040929450569,
+   0.9617802645858714,
+   1.0386578212345354
+  ],
+  "night mean / day mean": 1.2189399980014242
+ },
+ "nephrops|stock x f|21 Jun|central|shallow <150": {
+  "trough/peak": 0.1,
+  "mean/peak": 0.8575000000000002,
+  "night share of availability": 0.11564625850340135,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.8338192419825073,
+   1.1661807580174928,
+   1.1661807580174928,
+   0.8338192419825075
+  ],
+  "night mean / day mean": 0.41034482758620683
+ },
+ "nephrops|stock x f|21 Jun|central|mid 150-200": {
+  "trough/peak": 0.12,
+  "mean/peak": 0.507956577932684,
+  "night share of availability": 0.057091494154925926,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.40207539309581486,
+   1.597924606904186,
+   1.5979246069041853,
+   0.4020753930958146
+  ],
+  "night mean / day mean": 0.18999634662662426
+ },
+ "nephrops|stock x f|21 Jun|central|deep >=200": {
+  "trough/peak": 0.3,
+  "mean/peak": 0.608601823355544,
+  "night share of availability": 0.1191255057375101,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.603032333758281,
+   1.3969676662417192,
+   1.3969676662417185,
+   0.6030323337582807
+  ],
+  "night mean / day mean": 0.42435968334530616
+ },
+ "nephrops|stock x f|21 Jun|central|box": {
+  "trough/peak": 0.14906313988867886,
+  "mean/peak": 0.6999146492846922,
+  "night share of availability": 0.10366359238038726,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.6973952418947955,
+   1.3026047581052043,
+   1.3026047581052043,
+   0.6973952418947955
+  ],
+  "night mean / day mean": 0.36290972999775084
+ },
+ "nephrops|stock x f|21 Jun|low amplitude|shallow <150": {
+  "trough/peak": 0.3,
+  "mean/peak": 0.8891666666666667,
+  "night share of availability": 0.1471415182755389,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.8753514526710402,
+   1.1246485473289596,
+   1.1246485473289596,
+   0.8753514526710402
+  ],
+  "night mean / day mean": 0.5413793103448276
+ },
+ "nephrops|stock x f|21 Jun|low amplitude|mid 150-200": {
+  "trough/peak": 0.3,
+  "mean/peak": 0.608601823355544,
+  "night share of availability": 0.1191255057375101,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.603032333758281,
+   1.3969676662417192,
+   1.3969676662417185,
+   0.6030323337582807
+  ],
+  "night mean / day mean": 0.42435968334530616
+ },
+ "nephrops|stock x f|21 Jun|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.24166666666666667,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "nephrops|stock x f|21 Jun|low amplitude|box": {
+  "trough/peak": 0.40816463457447283,
+  "mean/peak": 0.8242967783861427,
+  "night share of availability": 0.15881573758812448,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.8399571021014973,
+   1.1600428978985027,
+   1.1600428978985027,
+   0.839957102101497
+  ],
+  "night mean / day mean": 0.5924419345568228
+ },
+ "nephrops|stock x f|21 Jun|high amplitude|shallow <150": {
+  "trough/peak": 0.030000000000000002,
+  "mean/peak": 0.8464166666666666,
+  "night share of availability": 0.104066161268091,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.8185487840897904,
+   1.18145121591021,
+   1.18145121591021,
+   0.8185487840897903
+  ],
+  "night mean / day mean": 0.36448275862068974
+ },
+ "nephrops|stock x f|21 Jun|high amplitude|mid 150-200": {
+  "trough/peak": 0.09000000000000001,
+  "mean/peak": 0.49118237036220735,
+  "night share of availability": 0.04428090524495236,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.3605759528733233,
+   1.6394240471266777,
+   1.6394240471266768,
+   0.36057595287332295
+  ],
+  "night mean / day mean": 0.14538835476415754
+ },
+ "nephrops|stock x f|21 Jun|high amplitude|deep >=200": {
+  "trough/peak": 0.09999999999999999,
+  "mean/peak": 0.4967737728856994,
+  "night share of availability": 0.048647227341100135,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.374720495649195,
+   1.6252795043508057,
+   1.6252795043508048,
+   0.3747204956491945
+  ],
+  "night mean / day mean": 0.16045745469216008
+ },
+ "nephrops|stock x f|21 Jun|high amplitude|box": {
+  "trough/peak": 0.06468013175210177,
+  "mean/peak": 0.6571588032414029,
+  "night share of availability": 0.08077705435028393,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.6365288446590721,
+   1.363471155340928,
+   1.3634711553409278,
+   0.6365288446590719
+  ],
+  "night mean / day mean": 0.27574684348278455
+ },
+ "nephrops|stock x f|21 Mar/Sep|central|shallow <150": {
+  "trough/peak": 0.1,
+  "mean/peak": 0.6287499999999999,
+  "night share of availability": 0.19814446653412865,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.4095427435387674,
+   1.590457256461232,
+   1.590457256461232,
+   0.4095427435387675
+  ],
+  "night mean / day mean": 0.25126050420168083
+ },
+ "nephrops|stock x f|21 Mar/Sep|central|mid 150-200": {
+  "trough/peak": 0.11999999999999998,
+  "mean/peak": 0.39830528991717973,
+  "night share of availability": 0.14938290177459587,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.30127644055380676,
+   1.698723559446194,
+   1.6987235594461922,
+   0.30127644055380676
+  ],
+  "night mean / day mean": 0.1785686404565557
+ },
+ "nephrops|stock x f|21 Mar/Sep|central|deep >=200": {
+  "trough/peak": 0.3,
+  "mean/peak": 0.5213792078886657,
+  "night share of availability": 0.2853009819903747,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.5753969384679822,
+   1.424603061532018,
+   1.424603061532017,
+   0.5753969384679822
+  ],
+  "night mean / day mean": 0.4058994753980492
+ },
+ "nephrops|stock x f|21 Mar/Sep|central|box": {
+  "trough/peak": 0.1447161695727005,
+  "mean/peak": 0.5404204473741919,
+  "night share of availability": 0.203960926799662,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.41727183944917484,
+   1.5827281605508252,
+   1.5827281605508243,
+   0.4172718394491751
+  ],
+  "night mean / day mean": 0.2605259572272246
+ },
+ "nephrops|stock x f|21 Mar/Sep|low amplitude|shallow <150": {
+  "trough/peak": 0.3,
+  "mean/peak": 0.7112500000000002,
+  "night share of availability": 0.2911540714704158,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.59402460456942,
+   1.4059753954305803,
+   1.4059753954305803,
+   0.59402460456942
+  ],
+  "night mean / day mean": 0.41764705882352915
+ },
+ "nephrops|stock x f|21 Mar/Sep|low amplitude|mid 150-200": {
+  "trough/peak": 0.3,
+  "mean/peak": 0.5213792078886657,
+  "night share of availability": 0.2853009819903747,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.5753969384679822,
+   1.424603061532018,
+   1.424603061532017,
+   0.5753969384679822
+  ],
+  "night mean / day mean": 0.4058994753980492
+ },
+ "nephrops|stock x f|21 Mar/Sep|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.49583333333333335,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "nephrops|stock x f|21 Mar/Sep|low amplitude|box": {
+  "trough/peak": 0.39110295134507655,
+  "mean/peak": 0.694273776180619,
+  "night share of availability": 0.3282598342244806,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.666108425727371,
+   1.3338915742726292,
+   1.3338915742726292,
+   0.666108425727371
+  ],
+  "night mean / day mean": 0.4968838000671142
+ },
+ "nephrops|stock x f|21 Mar/Sep|high amplitude|shallow <150": {
+  "trough/peak": 0.03,
+  "mean/peak": 0.599875,
+  "night share of availability": 0.1595471278738626,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.33298603875807475,
+   1.6670139612419264,
+   1.6670139612419264,
+   0.33298603875807464
+  ],
+  "night mean / day mean": 0.19302521008403356
+ },
+ "nephrops|stock x f|21 Mar/Sep|high amplitude|mid 150-200": {
+  "trough/peak": 0.09,
+  "mean/peak": 0.3777929702552654,
+  "night share of availability": 0.11812024974908342,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.23822571377966414,
+   1.7617742862203372,
+   1.7617742862203356,
+   0.23822571377966414
+  ],
+  "night mean / day mean": 0.1361925636646126
+ },
+ "nephrops|stock x f|21 Mar/Sep|high amplitude|deep >=200": {
+  "trough/peak": 0.1,
+  "mean/peak": 0.38463041014257016,
+  "night share of availability": 0.1289116305571221,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.2599898431404143,
+   1.7400101568595867,
+   1.740010156859585,
+   0.2599898431404143
+  ],
+  "night mean / day mean": 0.1504763663267895
+ },
+ "nephrops|stock x f|21 Mar/Sep|high amplitude|box": {
+  "trough/peak": 0.06330444972874981,
+  "mean/peak": 0.48701130029399614,
+  "night share of availability": 0.14486522008290964,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.29885505671168155,
+   1.701144943288319,
+   1.7011449432883183,
+   0.29885505671168144
+  ],
+  "night mean / day mean": 0.17225346591377852
+ },
+ "nephrops|stock x f|21 Dec|central|shallow <150": {
+  "trough/peak": 0.10000000000000002,
+  "mean/peak": 0.41312499999999985,
+  "night share of availability": 0.35451336359051955,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.24205748865355528,
+   1.7488653555219358,
+   1.7670196671709522,
+   0.24205748865355528
+  ],
+  "night mean / day mean": 0.1997159090909091
+ },
+ "nephrops|stock x f|21 Dec|central|mid 150-200": {
+  "trough/peak": 0.12,
+  "mean/peak": 0.2674759703401771,
+  "night share of availability": 0.32900151698891394,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.44863843225760996,
+   1.5513615677423913,
+   1.5513615677423886,
+   0.44863843225760996
+  ],
+  "night mean / day mean": 0.17829684909543886
+ },
+ "nephrops|stock x f|21 Dec|central|deep >=200": {
+  "trough/peak": 0.3,
+  "mean/peak": 0.4173104309524136,
+  "night share of availability": 0.5271854803578752,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.7188892913971026,
+   1.2811107086028983,
+   1.2811107086028963,
+   0.7188892913971026
+  ],
+  "night mean / day mean": 0.40545246195977364
+ },
+ "nephrops|stock x f|21 Dec|central|box": {
+  "trough/peak": 0.13924379396852155,
+  "mean/peak": 0.3703103794940209,
+  "night share of availability": 0.381377192011835,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.3760191495544341,
+   1.618563936821365,
+   1.6293977640697657,
+   0.3760191495544341
+  ],
+  "night mean / day mean": 0.22417960263709533
+ },
+ "nephrops|stock x f|21 Dec|low amplitude|shallow <150": {
+  "trough/peak": 0.3,
+  "mean/peak": 0.5435416666666667,
+  "night share of availability": 0.5093905711000383,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.5519356075124568,
+   1.44269835185895,
+   1.453430433116137,
+   0.5519356075124568
+  ],
+  "night mean / day mean": 0.377556818181818
+ },
+ "nephrops|stock x f|21 Dec|low amplitude|mid 150-200": {
+  "trough/peak": 0.3,
+  "mean/peak": 0.4173104309524136,
+  "night share of availability": 0.5271854803578752,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.7188892913971026,
+   1.2811107086028983,
+   1.2811107086028963,
+   0.7188892913971026
+  ],
+  "night mean / day mean": 0.40545246195977364
+ },
+ "nephrops|stock x f|21 Dec|low amplitude|deep >=200": {
+  "trough/peak": 1.0,
+  "mean/peak": 1.0,
+  "night share of availability": 0.7333333333333333,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "night mean / day mean": 1.0
+ },
+ "nephrops|stock x f|21 Dec|low amplitude|box": {
+  "trough/peak": 0.37280140633013126,
+  "mean/peak": 0.5548020842116376,
+  "night share of availability": 0.5552101657482944,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.6719538677650688,
+   1.3248438760270387,
+   1.3312483884428237,
+   0.6719538677650688
+  ],
+  "night mean / day mean": 0.45391011704732626
+ },
+ "nephrops|stock x f|21 Dec|high amplitude|shallow <150": {
+  "trough/peak": 0.03,
+  "mean/peak": 0.36747916666666663,
+  "night share of availability": 0.2743352797777652,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.08163728102500144,
+   1.90736436305913,
+   1.9293610748908672,
+   0.08163728102500144
+  ],
+  "night mean / day mean": 0.13747159090909095
+ },
+ "nephrops|stock x f|21 Dec|high amplitude|mid 150-200": {
+  "trough/peak": 0.09000000000000001,
+  "mean/peak": 0.24250356023813763,
+  "night share of availability": 0.2721609527513255,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.3711285719336256,
+   1.6288714280663759,
+   1.628871428066372,
+   0.3711285719336256
+  ],
+  "night mean / day mean": 0.13597459432330614
+ },
+ "nephrops|stock x f|21 Dec|high amplitude|deep >=200": {
+  "trough/peak": 0.09999999999999999,
+  "mean/peak": 0.25082769693881746,
+  "night share of availability": 0.29236537363424026,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.3986800549557821,
+   1.6013199450442197,
+   1.601319945044217,
+   0.3986800549557821
+  ],
+  "night mean / day mean": 0.15023951253989418
+ },
+ "nephrops|stock x f|21 Dec|high amplitude|box": {
+  "trough/peak": 0.06241331612804824,
+  "mean/peak": 0.3066458024231121,
+  "night share of availability": 0.2772459887754991,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.20353553068347538,
+   1.7899010539520321,
+   1.803027884681017,
+   0.20353553068347538
+  ],
+  "night mean / day mean": 0.13948967646721924
+ },
+ "nephrops crepuscular|21 Jun|central|shallow <150": {
+  "trough/peak": 0.1,
+  "mean/peak": 0.3152083333333333,
+  "night share of availability": 0.5155320555188367,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.6708526107072041,
+   0.3172504957038996,
+   0.3172504957038996,
+   1.6946463978849968
+  ],
+  "night mean / day mean": 3.3391353436515034
+ },
+ "nephrops crepuscular|21 Jun|low amplitude|shallow <150": {
+  "trough/peak": 0.29999999999999993,
+  "mean/peak": 0.44979166666666665,
+  "night share of availability": 0.3612783696155626,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.3265400648448362,
+   0.6669754515979617,
+   0.6669754515979617,
+   1.3395090319592404
+  ],
+  "night mean / day mean": 1.7748993523542793
+ },
+ "nephrops crepuscular|21 Jun|high amplitude|shallow <150": {
+  "trough/peak": 0.03,
+  "mean/peak": 0.26810416666666664,
+  "night share of availability": 0.6061077006760431,
+  "night share of 24 h": 0.24166666666666667,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.8730282073199158,
+   0.11189680627865407,
+   0.11189680627865407,
+   1.9031781801227754
+  ],
+  "night mean / day mean": 4.828538581370193
+ },
+ "nephrops crepuscular|21 Mar/Sep|central|shallow <150": {
+  "trough/peak": 0.1,
+  "mean/peak": 0.41875,
+  "night share of availability": 0.6915422885572138,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.4029850746268655,
+   0.5970149253731344,
+   0.5970149253731343,
+   1.4029850746268655
+  ],
+  "night mean / day mean": 2.279615071835185
+ },
+ "nephrops crepuscular|21 Mar/Sep|low amplitude|shallow <150": {
+  "trough/peak": 0.3,
+  "mean/peak": 0.5020833333333333,
+  "night share of availability": 0.5767634854771784,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.170124481327801,
+   0.8298755186721988,
+   0.8298755186721991,
+   1.170124481327801
+  ],
+  "night mean / day mean": 1.385648376997858
+ },
+ "nephrops crepuscular|21 Mar/Sep|high amplitude|shallow <150": {
+  "trough/peak": 0.029999999999999995,
+  "mean/peak": 0.38958333333333334,
+  "night share of availability": 0.7433155080213903,
+  "night share of 24 h": 0.49583333333333335,
+  "blocks 00-06,06-12,12-18,18-24": [
+   1.5080213903743316,
+   0.4919786096256684,
+   0.49197860962566853,
+   1.5080213903743322
+  ],
+  "night mean / day mean": 2.9445028011204486
+ },
+ "nephrops crepuscular|21 Dec|central|shallow <150": {
+  "trough/peak": 0.1,
+  "mean/peak": 0.5127083333333333,
+  "night share of availability": 0.794392523364486,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.9752133279154817,
+   1.0207232832182043,
+   1.028850060950833,
+   0.9752133279154817
+  ],
+  "night mean / day mean": 1.4049586776859508
+ },
+ "nephrops crepuscular|21 Dec|low amplitude|shallow <150": {
+  "trough/peak": 0.3,
+  "mean/peak": 0.5485416666666668,
+  "night share of availability": 0.7424990505127231,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.9115077857956705,
+   1.0846942650968479,
+   1.0922901633118116,
+   0.9115077857956705
+  ],
+  "night mean / day mean": 1.0485384821668007
+ },
+ "nephrops crepuscular|21 Dec|high amplitude|shallow <150": {
+  "trough/peak": 0.03,
+  "mean/peak": 0.5001666666666666,
+  "night share of availability": 0.814311896034655,
+  "night share of 24 h": 0.7333333333333333,
+  "blocks 00-06,06-12,12-18,18-24": [
+   0.9996667777407531,
+   0.9961679440186603,
+   1.0044985004998332,
+   0.9996667777407531
+  ],
+  "night mean / day mean": 1.5946816754353763
+ }
+}

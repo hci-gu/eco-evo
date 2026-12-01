@@ -1,0 +1,172 @@
+Hours per day that the light AT THE BED exceeds prey-relevant thresholds, by bed depth and date (58.15 N).
+
+=== K set: median ===
+
+21 Jun: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   1.28e+00     3.33e-06          6.8 h        19.9 h        21.8 h
+    100   5.05e-02     1.31e-07          0.0 h        18.2 h        19.5 h
+    125   3.25e-03     8.43e-09          0.0 h        16.7 h        18.1 h
+    150   2.64e-04     6.85e-10          0.0 h        10.7 h        16.7 h
+    175   2.42e-05     6.28e-11          0.0 h         0.0 h        12.0 h
+    200   2.42e-06     6.30e-12          0.0 h         0.0 h         0.0 h
+    250   2.44e-08     6.33e-14          0.0 h         0.0 h         0.0 h
+    300   2.45e-10     6.36e-16          0.0 h         0.0 h         0.0 h
+
+21 Mar/Sep: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   8.15e-01     7.21e-09          0.0 h        13.0 h        13.8 h
+    100   3.21e-02     2.84e-10          0.0 h        12.1 h        12.9 h
+    125   2.06e-03     1.82e-11          0.0 h        11.0 h        12.0 h
+    150   1.67e-04     1.48e-12          0.0 h         4.8 h        11.1 h
+    175   1.53e-05     1.36e-13          0.0 h         0.0 h         6.5 h
+    200   1.54e-06     1.36e-14          0.0 h         0.0 h         0.0 h
+    250   1.55e-08     1.37e-16          0.0 h         0.0 h         0.0 h
+    300   1.55e-10     1.37e-18          0.0 h         0.0 h         0.0 h
+
+21 Dec: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   1.10e+00     3.46e-08          1.8 h         8.2 h         9.0 h
+    100   4.32e-02     1.36e-09          0.0 h         7.0 h         8.0 h
+    125   2.78e-03     8.76e-11          0.0 h         5.7 h         7.0 h
+    150   2.26e-04     7.12e-12          0.0 h         3.8 h         5.8 h
+    175   2.07e-05     6.52e-13          0.0 h         0.0 h         4.0 h
+    200   2.07e-06     6.54e-14          0.0 h         0.0 h         0.0 h
+    250   2.08e-08     6.57e-16          0.0 h         0.0 h         0.0 h
+    300   2.09e-10     6.61e-18          0.0 h         0.0 h         0.0 h
+
+15 Feb: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   4.97e-01     7.21e-09          0.0 h        10.2 h        11.0 h
+    100   1.96e-02     2.84e-10          0.0 h         9.2 h        10.0 h
+    125   1.26e-03     1.82e-11          0.0 h         8.0 h         9.2 h
+    150   1.02e-04     1.48e-12          0.0 h         0.0 h         8.1 h
+    175   9.36e-06     1.36e-13          0.0 h         0.0 h         0.0 h
+    200   9.39e-07     1.36e-14          0.0 h         0.0 h         0.0 h
+    250   9.44e-09     1.37e-16          0.0 h         0.0 h         0.0 h
+    300   9.48e-11     1.37e-18          0.0 h         0.0 h         0.0 h
+
+15 Aug: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   3.21e+00     2.07e-08         11.7 h        16.8 h        17.7 h
+    100   1.26e-01     8.15e-10          0.0 h        15.6 h        16.6 h
+    125   8.11e-03     5.24e-11          0.0 h        14.6 h        15.6 h
+    150   6.59e-04     4.26e-12          0.0 h        12.8 h        14.6 h
+    175   6.04e-05     3.90e-13          0.0 h         0.0 h        13.3 h
+    200   6.06e-06     3.91e-14          0.0 h         0.0 h         0.0 h
+    250   6.09e-08     3.93e-16          0.0 h         0.0 h         0.0 h
+    300   6.12e-10     3.95e-18          0.0 h         0.0 h         0.0 h
+
+=== K set: p25 bright ===
+
+21 Jun: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   1.60e+00     4.15e-06          9.2 h        20.0 h        22.1 h
+    100   1.04e-01     2.70e-07          0.0 h        18.5 h        19.9 h
+    125   1.00e-02     2.60e-08          0.0 h        17.3 h        18.6 h
+    150   1.22e-03     3.16e-09          0.0 h        16.1 h        17.6 h
+    175   1.72e-04     4.46e-10          0.0 h         6.7 h        16.5 h
+    200   2.57e-05     6.67e-11          0.0 h         0.0 h        12.3 h
+    250   5.74e-07     1.49e-12          0.0 h         0.0 h         0.0 h
+    300   1.28e-08     3.34e-14          0.0 h         0.0 h         0.0 h
+
+21 Mar/Sep: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   1.02e+00     8.98e-09          1.3 h        13.1 h        13.8 h
+    100   6.59e-02     5.83e-10          0.0 h        12.3 h        13.1 h
+    125   6.35e-03     5.61e-11          0.0 h        11.5 h        12.4 h
+    150   7.73e-04     6.84e-12          0.0 h        10.6 h        11.7 h
+    175   1.09e-04     9.64e-13          0.0 h         0.0 h        10.9 h
+    200   1.63e-05     1.44e-13          0.0 h         0.0 h         6.9 h
+    250   3.64e-07     3.22e-15          0.0 h         0.0 h         0.0 h
+    300   8.15e-09     7.21e-17          0.0 h         0.0 h         0.0 h
+
+21 Dec: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   1.37e+00     4.32e-08          3.1 h         8.3 h         9.1 h
+    100   8.87e-02     2.80e-09          0.0 h         7.3 h         8.3 h
+    125   8.55e-03     2.70e-10          0.0 h         6.3 h         7.4 h
+    150   1.04e-03     3.29e-11          0.0 h         5.0 h         6.5 h
+    175   1.47e-04     4.63e-12          0.0 h         1.7 h         5.5 h
+    200   2.19e-05     6.93e-13          0.0 h         0.0 h         4.1 h
+    250   4.91e-07     1.55e-14          0.0 h         0.0 h         0.0 h
+    300   1.10e-08     3.47e-16          0.0 h         0.0 h         0.0 h
+
+15 Feb: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   6.20e-01     8.98e-09          0.0 h        10.3 h        11.0 h
+    100   4.02e-02     5.83e-10          0.0 h         9.4 h        10.3 h
+    125   3.87e-03     5.61e-11          0.0 h         8.5 h         9.5 h
+    150   4.72e-04     6.84e-12          0.0 h         7.5 h         8.8 h
+    175   6.65e-05     9.64e-13          0.0 h         0.0 h         7.8 h
+    200   9.94e-06     1.44e-13          0.0 h         0.0 h         0.0 h
+    250   2.22e-07     3.22e-15          0.0 h         0.0 h         0.0 h
+    300   4.98e-09     7.21e-17          0.0 h         0.0 h         0.0 h
+
+15 Aug: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   4.00e+00     2.58e-08         12.4 h        16.9 h        17.8 h
+    100   2.59e-01     1.67e-09          0.0 h        15.9 h        16.8 h
+    125   2.50e-02     1.61e-10          0.0 h        15.1 h        16.0 h
+    150   3.04e-03     1.97e-11          0.0 h        14.2 h        15.3 h
+    175   4.29e-04     2.77e-12          0.0 h        11.7 h        14.4 h
+    200   6.41e-05     4.14e-13          0.0 h         0.0 h        13.4 h
+    250   1.43e-06     9.27e-15          0.0 h         0.0 h         0.0 h
+    300   3.21e-08     2.07e-16          0.0 h         0.0 h         0.0 h
+
+=== K set: p75 dark ===
+
+21 Jun: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   1.04e+00     2.70e-06          2.8 h        19.8 h        21.6 h
+    100   2.19e-02     5.69e-08          0.0 h        17.7 h        19.0 h
+    125   7.39e-04     1.92e-09          0.0 h        15.0 h        17.3 h
+    150   3.83e-05     9.95e-11          0.0 h         0.0 h        14.0 h
+    175   2.26e-06     5.87e-12          0.0 h         0.0 h         0.0 h
+    200   1.48e-07     3.85e-13          0.0 h         0.0 h         0.0 h
+    250   6.36e-10     1.65e-15          0.0 h         0.0 h         0.0 h
+    300   2.73e-12     7.10e-18          0.0 h         0.0 h         0.0 h
+
+21 Mar/Sep: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   6.60e-01     5.84e-09          0.0 h        13.0 h        13.7 h
+    100   1.39e-02     1.23e-10          0.0 h        11.8 h        12.6 h
+    125   4.69e-04     4.15e-12          0.0 h         9.7 h        11.5 h
+    150   2.43e-05     2.15e-13          0.0 h         0.0 h         8.7 h
+    175   1.43e-06     1.27e-14          0.0 h         0.0 h         0.0 h
+    200   9.40e-08     8.32e-16          0.0 h         0.0 h         0.0 h
+    250   4.04e-10     3.57e-18          0.0 h         0.0 h         0.0 h
+    300   1.74e-12     1.54e-20          0.0 h         0.0 h         0.0 h
+
+21 Dec: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   8.90e-01     2.81e-08          0.0 h         8.2 h         9.0 h
+    100   1.87e-02     5.91e-10          0.0 h         6.7 h         7.7 h
+    125   6.32e-04     1.99e-11          0.0 h         4.7 h         6.3 h
+    150   3.27e-05     1.03e-12          0.0 h         0.0 h         4.4 h
+    175   1.93e-06     6.10e-14          0.0 h         0.0 h         0.0 h
+    200   1.27e-07     4.00e-15          0.0 h         0.0 h         0.0 h
+    250   5.44e-10     1.72e-17          0.0 h         0.0 h         0.0 h
+    300   2.34e-12     7.38e-20          0.0 h         0.0 h         0.0 h
+
+15 Feb: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   4.03e-01     5.84e-09          0.0 h        10.2 h        10.9 h
+    100   8.49e-03     1.23e-10          0.0 h         8.9 h         9.8 h
+    125   2.86e-04     4.15e-12          0.0 h         6.4 h         8.5 h
+    150   1.48e-05     2.15e-13          0.0 h         0.0 h         4.9 h
+    175   8.75e-07     1.27e-14          0.0 h         0.0 h         0.0 h
+    200   5.74e-08     8.32e-16          0.0 h         0.0 h         0.0 h
+    250   2.46e-10     3.57e-18          0.0 h         0.0 h         0.0 h
+    300   1.06e-12     1.54e-20          0.0 h         0.0 h         0.0 h
+
+15 Aug: noon bed light (lx) and hours/day above threshold
+  bed m   noon lx    midnight lx   >      1 lx  >1.35e-4 lx  >   1e-5 lx
+     75   2.60e+00     1.68e-08         10.9 h        16.7 h        17.6 h
+    100   5.48e-02     3.54e-10          0.0 h        15.4 h        16.3 h
+    125   1.85e-03     1.19e-11          0.0 h        13.9 h        15.1 h
+    150   9.57e-05     6.18e-13          0.0 h         0.0 h        13.8 h
+    175   5.65e-06     3.65e-14          0.0 h         0.0 h         0.0 h
+    200   3.70e-07     2.39e-15          0.0 h         0.0 h         0.0 h
+    250   1.59e-09     1.03e-17          0.0 h         0.0 h         0.0 h
+    300   6.83e-12     4.41e-20          0.0 h         0.0 h         0.0 h

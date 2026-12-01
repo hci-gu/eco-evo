@@ -1,0 +1,8 @@
+realised x: /tmp/claude-1001/-home-simon-eco-evo/21d0b33c-eaec-4527-8feb-286e574cfc83/scratchpad/ck116 60x60 seed 123 scales {'bottom_trawling': 0.0, 'pelagic_trawling': 0.0} warm-up 60 d
+yr 1 benthivorous_fish: x[benthi] 29.02 x[mobile] 25.83 x[norway] 6.32 | X_bed mean 61.17 (5-d min 50.43) | biomass share X<1 0.000, X<3 0.000, X<10 0.008
+yr 1 whiting: x[mobile] 0.27 | X_bed mean 0.27 (5-d min 0.25) | biomass share X<1 1.000, X<3 1.000, X<10 1.000
+yr 2 benthivorous_fish: x[benthi] 23.33 x[mobile] 11.26 x[norway] 5.10 | X_bed mean 39.69 (5-d min 31.20) | biomass share X<1 0.000, X<3 0.000, X<10 0.043
+yr 2 whiting: x[mobile] 0.25 | X_bed mean 0.25 (5-d min 0.24) | biomass share X<1 1.000, X<3 1.000, X<10 1.000
+yr 3 benthivorous_fish: x[benthi] 20.54 x[mobile] 7.28 x[norway] 3.31 | X_bed mean 31.12 (5-d min 26.70) | biomass share X<1 0.000, X<3 0.003, X<10 0.139
+yr 3 whiting: x[mobile] 0.26 | X_bed mean 0.26 (5-d min 0.24) | biomass share X<1 1.000, X<3 1.000, X<10 1.000
+end totals t: benthic_infauna 353501, mobile_epifauna 12405, norway_lobster 14684; infauna exposed 60731

@@ -1,0 +1,20 @@
+== cod
+   all matched        fish  1340  content bed  0.44 % BW, all food  1.13 % BW | ration/Cmax: bed soft 0.29, bed armoured 0.15, all food 0.81
+   top B quartile     fish   255  content bed  0.44 % BW, all food  1.19 % BW | ration/Cmax: bed soft 0.32, bed armoured 0.16, all food 0.74
+   bottom B quartile  fish   399  content bed  0.38 % BW, all food  1.02 % BW | ration/Cmax: bed soft 0.24, bed armoured 0.12, all food 0.79
+== haddock
+   all matched        fish   385  content bed  0.29 % BW, all food  0.33 % BW | ration/Cmax: bed soft 0.26, bed armoured 0.13, all food 0.29
+   top B quartile     fish   120  content bed  0.31 % BW, all food  0.31 % BW | ration/Cmax: bed soft 0.29, bed armoured 0.15, all food 0.30
+   bottom B quartile  fish   123  content bed  0.32 % BW, all food  0.36 % BW | ration/Cmax: bed soft 0.28, bed armoured 0.14, all food 0.32
+== whiting
+   all matched        fish   805  content bed  0.35 % BW, all food  1.12 % BW | ration/Cmax: bed soft 0.10, bed armoured 0.05, all food 0.37
+   top B quartile     fish   189  content bed  0.48 % BW, all food  1.31 % BW | ration/Cmax: bed soft 0.11, bed armoured 0.06, all food 0.43
+   bottom B quartile  fish   217  content bed  0.41 % BW, all food  1.18 % BW | ration/Cmax: bed soft 0.11, bed armoured 0.06, all food 0.32
+== plaice
+   all matched        fish  1188  content bed  0.06 % BW, all food  0.08 % BW
+   top B quartile     fish   284  content bed  0.05 % BW, all food  0.06 % BW
+   bottom B quartile  fish   295  content bed  0.08 % BW, all food  0.13 % BW
+== long_rough_dab
+   all matched        fish   323  content bed  0.20 % BW, all food  0.55 % BW
+   top B quartile     fish    90  content bed  0.19 % BW, all food  0.62 % BW
+   bottom B quartile  fish    81  content bed  0.14 % BW, all food  0.43 % BW

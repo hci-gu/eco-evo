@@ -128,13 +128,18 @@ def test_library_appetite_and_benthivore_budget():
             "whiting", "mackerel"}
     mammals = {"porpoises", "seals"}
     assert {f for f, a in forms.items() if a == "reserve_room"} == fish | mammals
-    for fid in fish | mammals:
+    # Section 340: the fish take s* from the field mean fill
+    # (growth_reference_fill, option A); the mammals keep the ideal s* = 1.
+    for fid in fish:
+        assert growth_budget.growth_budget(
+            fid, sd, inter).reference_fill == pytest.approx(growth_budget.field_fill(sd[fid]))
+    for fid in mammals:
         assert growth_budget.growth_budget(
             fid, sd, inter).reference_fill == pytest.approx(1.0)
     b = growth_budget.growth_budget("benthivorous_fish", sd, inter)
-    assert b.reference_fill == pytest.approx(1.0)
-    # Section 247: u 0.078 (the gadoid danger level), gate 1 - u.
-    assert b.gate == pytest.approx(1.0 - 0.078)
+    assert b.reference_fill == pytest.approx(0.62)
+    # Section 247: u 0.078 (the gadoid danger level); section 340: gate f - u.
+    assert b.gate == pytest.approx(0.62 - 0.078)
     # C nets SDA: (0.8 - 0.10) x herring quality / h, below the 0.8 value.
     assert sd["benthivorous_fish"]["sda_fraction"] == pytest.approx(0.10)
     # Section 267: feeding_cost net of SDA and the growth cost's synthesis.

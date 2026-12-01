@@ -1,0 +1,15 @@
+== cod NS+Sk+Kat
+  hauls 79 fish 923 n_harm 9.6 mean x 0.51 total var 0.199
+  variance shares: fish within haul 0.82, haul within quarter 0.12, quarter 0.06
+  all fish n 1212: mean 0.533; share of fish x>=1 0.157 carrying 0.396 of the eaten energy; mean x of the rest 0.382
+  capped at 1 (a Type I cap at lab Cmax, Armstrong & Schindler's C(x)): mean 0.479
+== cod Baltic
+  hauls 2104 fish 97549 n_harm 24.3 mean x 0.48 total var 0.302
+  variance shares: fish within haul 0.79, haul within quarter 0.17, quarter 0.05
+  all fish n 98225: mean 0.477; share of fish x>=1 0.139 carrying 0.444 of the eaten energy; mean x of the rest 0.308
+  capped at 1 (a Type I cap at lab Cmax, Armstrong & Schindler's C(x)): mean 0.405
+== whiting NS+Sk+Kat
+  hauls 55 fish 465 n_harm 6.9 mean x 0.18 total var 0.092
+  variance shares: fish within haul 0.83, haul within quarter 0.15, quarter 0.01
+  all fish n 569: mean 0.202; share of fish x>=1 0.026 carrying 0.171 of the eaten energy; mean x of the rest 0.172
+  capped at 1 (a Type I cap at lab Cmax, Armstrong & Schindler's C(x)): mean 0.194

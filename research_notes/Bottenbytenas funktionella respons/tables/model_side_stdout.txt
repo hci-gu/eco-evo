@@ -1,0 +1,23 @@
+start densities t/km2: infauna 93.6 (exposed share 0.2), epifauna 3.78, Nephrops 4.58
+
+== benthivorous_fish
+  benthic_infauna  a 0.0256 h  111.9 A  18.722 t/km2  x   53.63
+  mobile_epifauna  a 0.11 h  257.6 A   2.342 t/km2  x   66.37
+  norway_lobster   a 0.308 h  285.6 A   0.092 t/km2  x    8.06
+  X_bed 128.1; elasticity of total bed intake 0.0077; share of ceiling while foraging 0.992
+  all bed prey x0.9  : intake ratio 0.999
+  all bed prey x0.45 : intake ratio 0.991
+  all bed prey x0.3  : intake ratio 0.982
+  all bed prey x0.1  : intake ratio 0.935
+  all bed prey x0.03 : intake ratio 0.800
+  half-saturation of the bed set (X = 1) at today's mix: all bed prey x0.0078 of today
+
+== whiting
+  mobile_epifauna  a 0.001786 h  119.7 A   1.096 t/km2  x    0.23
+  X_bed 0.2; elasticity of total bed intake 0.8102; share of ceiling while foraging 0.190
+  all bed prey x0.9  : intake ratio 0.917
+  all bed prey x0.45 : intake ratio 0.502
+  all bed prey x0.3  : intake ratio 0.346
+  all bed prey x0.1  : intake ratio 0.121
+  all bed prey x0.03 : intake ratio 0.037
+  half-saturation of the bed set (X = 1) at today's mix: all bed prey x4.2687 of today

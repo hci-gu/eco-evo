@@ -1,0 +1,100 @@
+Check: DEB max growth at 10 C, L=6 cm, f=1 (paper: female 0.065, male 0.048 cm/d):
+   female: 0.0609 cm/d
+   male: 0.0428 cm/d
+c(T): 10C 1.02, 15C 1.58, 18C 1.97, 20C 2.00
+f = 1 length gain over 1 Jun-1 Oct from 4.0 cm: female 12.02 cm, male 8.50 cm
+
+==============================================================================
+female, L0 = 3.5 cm on 1 June, Wadden Sea temperatures (Fig. 6, J)
+  intertidal: f per station Balgzand 0.39, Lutjeswaard 0.33, Wadplaat 0.34, Vlie 0.48, H.Tjaars 0.39, Ballastplaat 0.39, Robbenplaat 0.32
+    e(f on B) = 0.152 (95% CI 0.085 to 0.219); X_slope = 5.6 (CI 3.6 to 10.8)
+    f at mid food (15.1 g AFDW m-2) = 0.37; X_level (ceiling = ad lib) = 0.60
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.44 of ad lib; B50 = Bmid/X_slope = 2.71 g AFDW m-2 = 14/22/41 t WW km-2 (x5/x8/x15, J)
+      X at 4.9 g AFDW m-2 = 1.8 (e = 0.36)
+      X at 48.2 g AFDW m-2 = 17.8 (e = 0.05)
+  sublittoral: f per station Breehorn 0.33, Vlieter 0.30, Wadden 0.25, Pollen 0.24, Kimstergat 0.24
+    e(f on B) = 0.113 (95% CI -0.202 to 0.427); X_slope = 7.9 (CI 1.3 to unbounded)
+    f at mid food (20.2 g AFDW m-2) = 0.27; X_level (ceiling = ad lib) = 0.37
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.30 of ad lib; B50 = Bmid/X_slope = 2.58 g AFDW m-2 = 13/21/39 t WW km-2 (x5/x8/x15, J)
+      X at 7.9 g AFDW m-2 = 3.1 (e = 0.25)
+      X at 58.4 g AFDW m-2 = 22.7 (e = 0.04)
+
+==============================================================================
+female, L0 = 4.0 cm on 1 June, Wadden Sea temperatures (Fig. 6, J)
+  intertidal: f per station Balgzand 0.39, Lutjeswaard 0.34, Wadplaat 0.35, Vlie 0.48, H.Tjaars 0.39, Ballastplaat 0.40, Robbenplaat 0.33
+    e(f on B) = 0.150 (95% CI 0.083 to 0.216); X_slope = 5.7 (CI 3.6 to 11.0)
+    f at mid food (15.1 g AFDW m-2) = 0.38; X_level (ceiling = ad lib) = 0.61
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.45 of ad lib; B50 = Bmid/X_slope = 2.66 g AFDW m-2 = 13/21/40 t WW km-2 (x5/x8/x15, J)
+      X at 4.9 g AFDW m-2 = 1.8 (e = 0.35)
+      X at 48.2 g AFDW m-2 = 18.1 (e = 0.05)
+  sublittoral: f per station Breehorn 0.34, Vlieter 0.31, Wadden 0.26, Pollen 0.25, Kimstergat 0.24
+    e(f on B) = 0.111 (95% CI -0.197 to 0.418); X_slope = 8.0 (CI 1.4 to unbounded)
+    f at mid food (20.2 g AFDW m-2) = 0.28; X_level (ceiling = ad lib) = 0.38
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.31 of ad lib; B50 = Bmid/X_slope = 2.51 g AFDW m-2 = 13/20/38 t WW km-2 (x5/x8/x15, J)
+      X at 7.9 g AFDW m-2 = 3.1 (e = 0.24)
+      X at 58.4 g AFDW m-2 = 23.2 (e = 0.04)
+
+==============================================================================
+female, L0 = 4.5 cm on 1 June, Wadden Sea temperatures (Fig. 6, J)
+  intertidal: f per station Balgzand 0.40, Lutjeswaard 0.35, Wadplaat 0.36, Vlie 0.49, H.Tjaars 0.40, Ballastplaat 0.41, Robbenplaat 0.33
+    e(f on B) = 0.147 (95% CI 0.082 to 0.213); X_slope = 5.8 (CI 3.7 to 11.2)
+    f at mid food (15.1 g AFDW m-2) = 0.39; X_level (ceiling = ad lib) = 0.63
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.45 of ad lib; B50 = Bmid/X_slope = 2.61 g AFDW m-2 = 13/21/39 t WW km-2 (x5/x8/x15, J)
+      X at 4.9 g AFDW m-2 = 1.9 (e = 0.35)
+      X at 48.2 g AFDW m-2 = 18.5 (e = 0.05)
+  sublittoral: f per station Breehorn 0.35, Vlieter 0.31, Wadden 0.26, Pollen 0.26, Kimstergat 0.25
+    e(f on B) = 0.108 (95% CI -0.192 to 0.409); X_slope = 8.2 (CI 1.4 to unbounded)
+    f at mid food (20.2 g AFDW m-2) = 0.28; X_level (ceiling = ad lib) = 0.40
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.32 of ad lib; B50 = Bmid/X_slope = 2.46 g AFDW m-2 = 12/20/37 t WW km-2 (x5/x8/x15, J)
+      X at 7.9 g AFDW m-2 = 3.2 (e = 0.24)
+      X at 58.4 g AFDW m-2 = 23.8 (e = 0.04)
+
+==============================================================================
+male, L0 = 3.5 cm on 1 June, Wadden Sea temperatures (Fig. 6, J)
+  intertidal: f per station Balgzand 0.58, Lutjeswaard 0.50, Wadplaat 0.51, Vlie 0.72, H.Tjaars 0.58, Ballastplaat 0.59, Robbenplaat 0.48
+    e(f on B) = 0.152 (95% CI 0.085 to 0.219); X_slope = 5.6 (CI 3.6 to 10.8)
+    f at mid food (15.1 g AFDW m-2) = 0.56; X_level (ceiling = ad lib) = 1.28
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.66 of ad lib; B50 = Bmid/X_slope = 2.71 g AFDW m-2 = 14/22/41 t WW km-2 (x5/x8/x15, J)
+      X at 4.9 g AFDW m-2 = 1.8 (e = 0.36)
+      X at 48.2 g AFDW m-2 = 17.8 (e = 0.05)
+  sublittoral: f per station Breehorn 0.50, Vlieter 0.45, Wadden 0.37, Pollen 0.36, Kimstergat 0.35
+    e(f on B) = 0.113 (95% CI -0.202 to 0.428); X_slope = 7.8 (CI 1.3 to unbounded)
+    f at mid food (20.2 g AFDW m-2) = 0.40; X_level (ceiling = ad lib) = 0.68
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.46 of ad lib; B50 = Bmid/X_slope = 2.58 g AFDW m-2 = 13/21/39 t WW km-2 (x5/x8/x15, J)
+      X at 7.9 g AFDW m-2 = 3.1 (e = 0.25)
+      X at 58.4 g AFDW m-2 = 22.7 (e = 0.04)
+
+==============================================================================
+male, L0 = 4.0 cm on 1 June, Wadden Sea temperatures (Fig. 6, J)
+  intertidal: f per station Balgzand 0.59, Lutjeswaard 0.51, Wadplaat 0.52, Vlie 0.73, H.Tjaars 0.59, Ballastplaat 0.60, Robbenplaat 0.49
+    e(f on B) = 0.150 (95% CI 0.083 to 0.216); X_slope = 5.7 (CI 3.6 to 11.0)
+    f at mid food (15.1 g AFDW m-2) = 0.57; X_level (ceiling = ad lib) = 1.33
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.67 of ad lib; B50 = Bmid/X_slope = 2.66 g AFDW m-2 = 13/21/40 t WW km-2 (x5/x8/x15, J)
+      X at 4.9 g AFDW m-2 = 1.8 (e = 0.35)
+      X at 48.2 g AFDW m-2 = 18.1 (e = 0.05)
+  sublittoral: f per station Breehorn 0.51, Vlieter 0.46, Wadden 0.39, Pollen 0.37, Kimstergat 0.36
+    e(f on B) = 0.111 (95% CI -0.197 to 0.418); X_slope = 8.0 (CI 1.4 to unbounded)
+    f at mid food (20.2 g AFDW m-2) = 0.42; X_level (ceiling = ad lib) = 0.71
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.47 of ad lib; B50 = Bmid/X_slope = 2.52 g AFDW m-2 = 13/20/38 t WW km-2 (x5/x8/x15, J)
+      X at 7.9 g AFDW m-2 = 3.1 (e = 0.24)
+      X at 58.4 g AFDW m-2 = 23.2 (e = 0.04)
+
+==============================================================================
+male, L0 = 4.5 cm on 1 June, Wadden Sea temperatures (Fig. 6, J)
+  intertidal: f per station Balgzand 0.60, Lutjeswaard 0.52, Wadplaat 0.53, Vlie 0.74, H.Tjaars 0.60, Ballastplaat 0.61, Robbenplaat 0.50
+    e(f on B) = 0.147 (95% CI 0.082 to 0.213); X_slope = 5.8 (CI 3.7 to 11.2)
+    f at mid food (15.1 g AFDW m-2) = 0.58; X_level (ceiling = ad lib) = 1.39
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.68 of ad lib; B50 = Bmid/X_slope = 2.61 g AFDW m-2 = 13/21/39 t WW km-2 (x5/x8/x15, J)
+      X at 4.9 g AFDW m-2 = 1.9 (e = 0.35)
+      X at 48.2 g AFDW m-2 = 18.4 (e = 0.05)
+  sublittoral: f per station Breehorn 0.52, Vlieter 0.47, Wadden 0.40, Pollen 0.39, Kimstergat 0.37
+    e(f on B) = 0.108 (95% CI -0.192 to 0.409); X_slope = 8.2 (CI 1.4 to unbounded)
+    f at mid food (20.2 g AFDW m-2) = 0.43; X_level (ceiling = ad lib) = 0.74
+    Holling II through the slope: plateau f_max = f/(1-e) = 0.48 of ad lib; B50 = Bmid/X_slope = 2.46 g AFDW m-2 = 12/20/37 t WW km-2 (x5/x8/x15, J)
+      X at 7.9 g AFDW m-2 = 3.2 (e = 0.24)
+      X at 58.4 g AFDW m-2 = 23.8 (e = 0.04)
+
+Temperature sensitivity (female, L0 4.0, intertidal): +-1.5 C on all days
+   dT -1.5: f range 0.36-0.54, e = 0.154, X_slope = 5.5
+   dT +0.0: f range 0.33-0.48, e = 0.150, X_slope = 5.7
+   dT +1.5: f range 0.30-0.45, e = 0.146, X_slope = 5.8

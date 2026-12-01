@@ -1,0 +1,29 @@
+stratum            n    P0   s40  I %BW/d  comp bed/fish/rest   | model lambda %BW/d bed/fish/rest = total | factor R1  R2  R3(s40..P0)
+cod Q1          1427  0.19  0.87    1.051  0.15/0.84/0.01   |  302.4/ 27.5/ 11.1 =  341.0 | 0.0031 0.0068 0.0035..0.0165  (engine load hI 0.54; bed E 3.45)
+               per class R1 (field I_j / model lambda_j): bed 0.0007, fish 0.0302, rest 0.0009
+cod Q3           101  0.06  0.71    1.982  0.33/0.66/0.01   |  306.6/ 37.6/ 12.7 =  356.9 | 0.0056 0.1442 0.0078..0.0935  (engine load hI 0.96; bed E 3.37)
+               per class R1 (field I_j / model lambda_j): bed 0.0026, fish 0.0310, rest 0.0015
+cod Q4           597  0.12  0.83    1.987  0.35/0.64/0.01   |  318.4/ 26.5/ 13.1 =  358.0 | 0.0055 0.0779 0.0067..0.0480  (engine load hI 0.93; bed E 3.56)
+               per class R1 (field I_j / model lambda_j): bed 0.0026, fish 0.0431, rest 0.0015
+haddock Q1       206  0.35  0.99    0.781  0.79/0.07/0.14   |  302.4/ 27.5/ 11.1 =  341.0 | 0.0023 0.0035 0.0023..0.0066  (engine load hI 0.34; bed E 2.77)
+               per class R1 (field I_j / model lambda_j): bed 0.0022, fish 0.0013, rest 0.0073
+mackerel Q2      910  0.00  0.96    1.197  0.33/0.33/0.33   |    0.0/  1.0/  8.2 =    9.2 | 0.1299 0.1542 0.1348..59.1033  (engine load hI 0.16; bed E 3.00)
+               per class R1 (field I_j / model lambda_j): bed nan, fish 0.3330, rest 0.0455
+plaice Q1        753  0.66  1.00    0.209  0.88/0.04/0.08   |  302.4/ 27.5/ 11.1 =  341.0 | 0.0006 0.0007 0.0006..0.0009  (engine load hI 0.09; bed E 2.60)
+               per class R1 (field I_j / model lambda_j): bed 0.0006, fish 0.0002, rest 0.0011
+plaice Q3        735  0.33  0.95    1.021  0.81/0.01/0.18   |  306.6/ 37.6/ 12.7 =  356.9 | 0.0029 0.0050 0.0030..0.0088  (engine load hI 0.42; bed E 2.62)
+               per class R1 (field I_j / model lambda_j): bed 0.0029, fish 0.0001, rest 0.0105
+whiting Q1       821  0.34  0.92    0.743  0.11/0.80/0.10   |    0.8/  2.9/ 23.9 =   27.6 | 0.0269 0.0411 0.0293..0.0782  (engine load hI 0.34; bed E 3.38)
+               per class R1 (field I_j / model lambda_j): bed 0.1369, fish 0.1905, rest 0.0033
+whiting Q3       369  0.27  0.78    1.425  0.23/0.73/0.05   |    0.8/  3.7/ 13.4 =   17.9 | 0.0798 0.2010 0.1022..0.2916  (engine load hI 0.60; bed E 3.44)
+               per class R1 (field I_j / model lambda_j): bed 0.5173, fish 0.2566, rest 0.0053
+whiting Q4        68  0.09  0.71    2.722  0.33/0.33/0.33   |    0.8/  3.0/ 33.5 =   37.4 | 0.0728 inf 0.1023..0.8246  (engine load hI 1.01; bed E 3.00)
+               per class R1 (field I_j / model lambda_j): bed 1.3542, fish 0.2411, rest 0.0254
+
+Benthivores: class intakes biomass-weighted over the covered members (haddock 0.386, cod 0.314, plaice 0.038), then divided by the model's class encounter; R2 on the weighted intake.
+  Q1 [cod, haddock, plaice; coverage 0.74] intake 0.87 % BW/d (bed 0.45, fish 0.37, rest 0.05); engine load hI 0.42
+     R1 0.0025 (1/394); R2 0.0044 (1/230); R3 0.0027..0.0105 (1/364..1/95); per class R1: bed 0.0015 (1/679), fish 0.0136 (1/74), rest 0.0043 (1/235)
+  Q3 [cod, plaice; coverage 0.35] intake 1.88 % BW/d (bed 0.81, fish 1.04, rest 0.03); engine load hI 0.90
+     R1 0.0053 (1/190); R2 0.0544 (1/18); R3 0.0073..0.0844 (1/138..1/12); per class R1: bed 0.0026 (1/379), fish 0.0276 (1/36), rest 0.0025 (1/406)
+  Q4 [cod; coverage 0.31] intake 1.99 % BW/d (bed 0.82, fish 1.14, rest 0.02); engine load hI 0.93
+     R1 0.0055 (1/180); R2 0.0779 (1/13); R3 0.0067..0.0480 (1/149..1/21); per class R1: bed 0.0026 (1/386), fish 0.0431 (1/23), rest 0.0015 (1/651)

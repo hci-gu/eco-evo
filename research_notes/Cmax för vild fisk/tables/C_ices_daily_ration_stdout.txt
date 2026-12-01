@@ -1,0 +1,168 @@
+length-weight fits (g, cm): {'cod': (0.0055, 3.138), 'haddock': (0.0035, 3.272), 'whiting': (0.00509, 3.134)}
+quarter temperatures (C): [7.17, 6.87, 8.9, 10.53]
+records kept (single fish, weighed, not regurgitated):
+species  region   
+cod      Baltic       99244
+         Kattegat       841
+         NorthSea       250
+         Skagerrak      121
+haddock  NorthSea        74
+whiting  Baltic         280
+         Kattegat       233
+         NorthSea       258
+         Skagerrak       78
+
+####################################################################################################
+# content cap 20.0 % BW (None = no filter); prey E 4.2 kJ/g; x = evacuation rate / denominator
+####################################################################################################
+
+== cod NS+Sk+Kat, single fish (empties included), empty share 0.165
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n   1212 mean  0.53 cv 0.86 p50  0.47 p90  1.16 p95  1.41 p99  1.85 max   2.80 >1 0.157 >2 0.006
+  vs lab (Jobling 1988 cod):                        n   1212 mean  0.36 cv 0.87 p50  0.31 p90  0.78 p95  0.94 p99  1.26 max   1.94 >1 0.045 >2 0.000
+  vs library ceiling:                               n   1212 mean  0.60 cv 0.85 p50  0.51 p90  1.30 p95  1.54 p99  2.12 max   3.09 >1 0.198 >2 0.013
+    Q1 lab:  n    773 mean  0.48 cv 0.95 p50  0.36 p90  1.11 p95  1.36 p99  1.79 max   2.80 >1 0.144 >2 0.005
+    Q3 lab:  n     75 mean  0.82 cv 0.61 p50  0.83 p90  1.59 p95  1.84 p99  2.12 max   2.20 >1 0.240 >2 0.027
+    Q4 lab:  n    364 mean  0.58 cv 0.73 p50  0.53 p90  1.19 p95  1.37 p99  1.77 max   2.07 >1 0.168 >2 0.003
+    L   <30 lab:  n    789 mean  0.46 cv 0.85 p50  0.40 p90  1.03 p95  1.19 p99  1.72 max   2.07 >1 0.109 >2 0.001
+    L 30-49 lab:  n    298 mean  0.58 cv 0.85 p50  0.49 p90  1.25 p95  1.52 p99  1.85 max   2.20 >1 0.201 >2 0.010
+    L  >=50 lab:  n    125 mean  0.87 cv 0.68 p50  0.83 p90  1.72 p95  1.86 p99  2.40 max   2.80 >1 0.352 >2 0.024
+  HAUL means (>= 5 fish; 79 hauls, median 10 fish/haul)
+    vs lab:     n     79 mean  0.52 cv 0.44 p50  0.51 p90  0.82 p95  0.92 p99  1.07 max   1.10 >1 0.025 >2 0.000
+    vs library: n     79 mean  0.64 cv 0.44 p50  0.62 p90  1.00 p95  1.11 p99  1.20 max   1.35 >1 0.114 >2 0.000
+    mean within-haul SD 0.38; between-haul SD of means 0.23
+
+== cod Baltic, single fish (empties included), empty share 0.365
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n  98225 mean  0.48 cv 1.14 p50  0.38 p90  1.17 p95  1.54 p99  2.42 max   3.94 >1 0.139 >2 0.022
+  vs lab (Jobling 1988 cod):                        n  98225 mean  0.32 cv 1.14 p50  0.26 p90  0.79 p95  1.04 p99  1.63 max   2.72 >1 0.056 >2 0.003
+  vs library ceiling:                               n  98225 mean  0.45 cv 1.14 p50  0.36 p90  1.10 p95  1.43 p99  2.26 max   3.96 >1 0.125 >2 0.017
+    Q1 lab:  n  34895 mean  0.47 cv 1.08 p50  0.39 p90  1.12 p95  1.46 p99  2.26 max   3.94 >1 0.128 >2 0.017
+    Q2 lab:  n  34783 mean  0.35 cv 1.43 p50  0.00 p90  1.01 p95  1.34 p99  2.14 max   3.58 >1 0.102 >2 0.013
+    Q3 lab:  n   8301 mean  0.66 cv 0.96 p50  0.53 p90  1.55 p95  2.03 p99  2.75 max   3.83 >1 0.216 >2 0.053
+    Q4 lab:  n  20246 mean  0.63 cv 0.91 p50  0.55 p90  1.34 p95  1.75 p99  2.62 max   3.92 >1 0.192 >2 0.034
+    L   <30 lab:  n  21494 mean  0.44 cv 0.95 p50  0.39 p90  0.94 p95  1.23 p99  2.01 max   2.86 >1 0.085 >2 0.010
+    L 30-49 lab:  n  58270 mean  0.50 cv 1.09 p50  0.41 p90  1.19 p95  1.54 p99  2.35 max   3.47 >1 0.151 >2 0.020
+    L  >=50 lab:  n  18461 mean  0.46 cv 1.45 p50  0.00 p90  1.38 p95  1.85 p99  2.91 max   3.94 >1 0.168 >2 0.041
+  HAUL means (>= 5 fish; 2104 hauls, median 48 fish/haul)
+    vs lab:     n   2104 mean  0.51 cv 0.52 p50  0.48 p90  0.85 p95  0.98 p99  1.25 max   1.78 >1 0.045 >2 0.000
+    vs library: n   2104 mean  0.49 cv 0.59 p50  0.45 p90  0.84 p95  1.01 p99  1.40 max   2.18 >1 0.051 >2 0.000
+    mean within-haul SD 0.45; between-haul SD of means 0.27
+
+== whiting NS+Sk+Kat, single fish (empties included), empty share 0.462
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n    569 mean  0.20 cv 1.47 p50  0.09 p90  0.59 p95  0.82 p99  1.23 max   2.02 >1 0.026 >2 0.004
+  vs library ceiling:                               n    569 mean  0.27 cv 1.41 p50  0.12 p90  0.81 p95  1.13 p99  1.71 max   2.01 >1 0.065 >2 0.002
+    Q1 lab:  n    346 mean  0.15 cv 1.70 p50  0.00 p90  0.40 p95  0.61 p99  1.26 max   2.02 >1 0.012 >2 0.006
+    Q3 lab:  n    205 mean  0.25 cv 1.29 p50  0.12 p90  0.75 p95  0.97 p99  1.22 max   1.37 >1 0.044 >2 0.000
+    L   <30 lab:  n    452 mean  0.18 cv 1.40 p50  0.08 p90  0.54 p95  0.75 p99  1.08 max   1.37 >1 0.018 >2 0.000
+    L 30-49 lab:  n    117 mean  0.27 cv 1.50 p50  0.11 p90  0.81 p95  1.05 p99  1.93 max   2.02 >1 0.060 >2 0.017
+  HAUL means (>= 5 fish; 55 hauls, median 6 fish/haul)
+    vs lab:     n     55 mean  0.20 cv 0.79 p50  0.17 p90  0.46 p95  0.50 p99  0.62 max   0.71 >1 0.000 >2 0.000
+    vs library: n     55 mean  0.27 cv 0.78 p50  0.19 p90  0.58 p95  0.69 p99  0.82 max   0.92 >1 0.000 >2 0.000
+    mean within-haul SD 0.22; between-haul SD of means 0.16
+
+== whiting Baltic, single fish (empties included), empty share 0.736
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n    280 mean  0.10 cv 2.47 p50  0.00 p90  0.33 p95  0.66 p99  1.17 max   1.41 >1 0.029 >2 0.000
+  vs library ceiling:                               n    280 mean  0.10 cv 2.41 p50  0.00 p90  0.34 p95  0.70 p99  1.13 max   1.28 >1 0.029 >2 0.000
+    Q1 lab:  n    280 mean  0.10 cv 2.47 p50  0.00 p90  0.33 p95  0.66 p99  1.17 max   1.41 >1 0.029 >2 0.000
+    L   <30 lab:  n     87 mean  0.05 cv 2.82 p50  0.00 p90  0.17 p95  0.24 p99  0.78 max   0.96 >1 0.000 >2 0.000
+    L 30-49 lab:  n    193 mean  0.12 cv 2.28 p50  0.00 p90  0.42 p95  0.91 p99  1.30 max   1.41 >1 0.041 >2 0.000
+  HAUL means (>= 5 fish; 14 hauls, median 16 fish/haul)
+    vs lab:     n     14 mean  0.11 cv 0.69 p50  0.08 p90  0.24 p95  0.27 p99  0.27 max   0.27 >1 0.000 >2 0.000
+    vs library: n     14 mean  0.11 cv 0.67 p50  0.09 p90  0.23 p95  0.26 p99  0.26 max   0.27 >1 0.000 >2 0.000
+    mean within-haul SD 0.23; between-haul SD of means 0.08
+
+== haddock NS+Sk+Kat, single fish (empties included), empty share 0.973
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n     74 mean  0.01 cv 7.36 p50  0.00 p90  0.00 p95  0.00 p99  0.21 max   0.54 >1 0.000 >2 0.000
+  vs library ceiling:                               n     74 mean  0.01 cv 7.16 p50  0.00 p90  0.00 p95  0.00 p99  0.20 max   0.47 >1 0.000 >2 0.000
+    Q1 lab:  n     72 mean  0.00 cv  nan p50  0.00 p90  0.00 p95  0.00 p99  0.00 max   0.00 >1 0.000 >2 0.000
+    L   <30 lab:  n     34 mean  0.00 cv  nan p50  0.00 p90  0.00 p95  0.00 p99  0.00 max   0.00 >1 0.000 >2 0.000
+    L 30-49 lab:  n     39 mean  0.02 cv 5.30 p50  0.00 p90  0.00 p95  0.01 p99  0.37 max   0.54 >1 0.000 >2 0.000
+
+-- prey energy sensitivity (E 5.5 kJ/g; cap 20) --
+  cod NS+Sk+Kat vs lab: n   1212 mean  0.56 cv 0.86 p50  0.48 p90  1.20 p95  1.46 p99  1.92 max   2.92 >1 0.168 >2 0.007
+  cod Baltic vs lab: n  98225 mean  0.50 cv 1.14 p50  0.39 p90  1.22 p95  1.60 p99  2.52 max   4.10 >1 0.151 >2 0.025
+  whiting NS+Sk+Kat vs lab: n    569 mean  0.21 cv 1.47 p50  0.09 p90  0.61 p95  0.85 p99  1.28 max   2.10 >1 0.030 >2 0.004
+  whiting Baltic vs lab: n    280 mean  0.11 cv 2.47 p50  0.00 p90  0.34 p95  0.68 p99  1.22 max   1.47 >1 0.032 >2 0.000
+
+####################################################################################################
+# content cap 10.0 % BW (None = no filter); prey E 4.2 kJ/g; x = evacuation rate / denominator
+####################################################################################################
+
+== cod NS+Sk+Kat, single fish (empties included), empty share 0.166
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n   1207 mean  0.53 cv 0.85 p50  0.46 p90  1.14 p95  1.37 p99  1.79 max   2.51 >1 0.153 >2 0.003
+  vs lab (Jobling 1988 cod):                        n   1207 mean  0.36 cv 0.86 p50  0.31 p90  0.78 p95  0.92 p99  1.23 max   1.73 >1 0.041 >2 0.000
+  vs library ceiling:                               n   1207 mean  0.59 cv 0.84 p50  0.51 p90  1.30 p95  1.51 p99  2.04 max   2.80 >1 0.195 >2 0.011
+  HAUL means (>= 5 fish; 79 hauls, median 10 fish/haul)
+    vs lab:     n     79 mean  0.51 cv 0.44 p50  0.50 p90  0.82 p95  0.92 p99  1.07 max   1.10 >1 0.025 >2 0.000
+    vs library: n     79 mean  0.63 cv 0.44 p50  0.61 p90  0.99 p95  1.11 p99  1.20 max   1.35 >1 0.101 >2 0.000
+    mean within-haul SD 0.37; between-haul SD of means 0.23
+
+== cod Baltic, single fish (empties included), empty share 0.370
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n  96828 mean  0.45 cv 1.08 p50  0.37 p90  1.11 p95  1.41 p99  1.97 max   2.84 >1 0.127 >2 0.009
+  vs lab (Jobling 1988 cod):                        n  96828 mean  0.30 cv 1.08 p50  0.25 p90  0.75 p95  0.96 p99  1.34 max   1.97 >1 0.043 >2 0.000
+  vs library ceiling:                               n  96828 mean  0.42 cv 1.07 p50  0.35 p90  1.04 p95  1.31 p99  1.84 max   2.85 >1 0.112 >2 0.006
+  HAUL means (>= 5 fish; 2102 hauls, median 47 fish/haul)
+    vs lab:     n   2102 mean  0.48 cv 0.49 p50  0.46 p90  0.79 p95  0.88 p99  1.08 max   1.78 >1 0.019 >2 0.000
+    vs library: n   2102 mean  0.47 cv 0.55 p50  0.44 p90  0.80 p95  0.92 p99  1.21 max   2.18 >1 0.029 >2 0.000
+    mean within-haul SD 0.41; between-haul SD of means 0.24
+
+== whiting NS+Sk+Kat, single fish (empties included), empty share 0.467
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n    563 mean  0.19 cv 1.41 p50  0.08 p90  0.55 p95  0.76 p99  1.03 max   1.52 >1 0.016 >2 0.000
+  vs library ceiling:                               n    563 mean  0.26 cv 1.38 p50  0.11 p90  0.77 p95  1.03 p99  1.44 max   1.86 >1 0.055 >2 0.000
+  HAUL means (>= 5 fish; 55 hauls, median 6 fish/haul)
+    vs lab:     n     55 mean  0.19 cv 0.78 p50  0.15 p90  0.40 p95  0.45 p99  0.58 max   0.71 >1 0.000 >2 0.000
+    vs library: n     55 mean  0.26 cv 0.79 p50  0.19 p90  0.55 p95  0.62 p99  0.80 max   0.92 >1 0.000 >2 0.000
+    mean within-haul SD 0.20; between-haul SD of means 0.15
+
+== whiting Baltic, single fish (empties included), empty share 0.736
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n    280 mean  0.10 cv 2.47 p50  0.00 p90  0.33 p95  0.66 p99  1.17 max   1.41 >1 0.029 >2 0.000
+  vs library ceiling:                               n    280 mean  0.10 cv 2.41 p50  0.00 p90  0.34 p95  0.70 p99  1.13 max   1.28 >1 0.029 >2 0.000
+  HAUL means (>= 5 fish; 14 hauls, median 16 fish/haul)
+    vs lab:     n     14 mean  0.11 cv 0.69 p50  0.08 p90  0.24 p95  0.27 p99  0.27 max   0.27 >1 0.000 >2 0.000
+    vs library: n     14 mean  0.11 cv 0.67 p50  0.09 p90  0.23 p95  0.26 p99  0.26 max   0.27 >1 0.000 >2 0.000
+    mean within-haul SD 0.23; between-haul SD of means 0.08
+
+== haddock NS+Sk+Kat, single fish (empties included), empty share 0.973
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n     74 mean  0.01 cv 7.36 p50  0.00 p90  0.00 p95  0.00 p99  0.21 max   0.54 >1 0.000 >2 0.000
+  vs library ceiling:                               n     74 mean  0.01 cv 7.16 p50  0.00 p90  0.00 p95  0.00 p99  0.20 max   0.47 >1 0.000 >2 0.000
+
+####################################################################################################
+# content cap None % BW (None = no filter); prey E 4.2 kJ/g; x = evacuation rate / denominator
+####################################################################################################
+
+== cod NS+Sk+Kat, single fish (empties included), empty share 0.165
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n   1212 mean  0.53 cv 0.86 p50  0.47 p90  1.16 p95  1.41 p99  1.85 max   2.80 >1 0.157 >2 0.006
+  vs lab (Jobling 1988 cod):                        n   1212 mean  0.36 cv 0.87 p50  0.31 p90  0.78 p95  0.94 p99  1.26 max   1.94 >1 0.045 >2 0.000
+  vs library ceiling:                               n   1212 mean  0.60 cv 0.85 p50  0.51 p90  1.30 p95  1.54 p99  2.12 max   3.09 >1 0.198 >2 0.013
+  HAUL means (>= 5 fish; 79 hauls, median 10 fish/haul)
+    vs lab:     n     79 mean  0.52 cv 0.44 p50  0.51 p90  0.82 p95  0.92 p99  1.07 max   1.10 >1 0.025 >2 0.000
+    vs library: n     79 mean  0.64 cv 0.44 p50  0.62 p90  1.00 p95  1.11 p99  1.20 max   1.35 >1 0.114 >2 0.000
+    mean within-haul SD 0.38; between-haul SD of means 0.23
+
+== cod Baltic, single fish (empties included), empty share 0.361
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n  99244 mean  0.52 cv 1.31 p50  0.38 p90  1.22 p95  1.66 p99  3.11 max  15.95 >1 0.148 >2 0.032
+  vs lab (Jobling 1988 cod):                        n  99244 mean  0.35 cv 1.31 p50  0.26 p90  0.83 p95  1.13 p99  2.10 max  10.59 >1 0.066 >2 0.012
+  vs library ceiling:                               n  99244 mean  0.49 cv 1.31 p50  0.37 p90  1.14 p95  1.54 p99  3.05 max  12.55 >1 0.134 >2 0.027
+  HAUL means (>= 5 fish; 2106 hauls, median 48 fish/haul)
+    vs lab:     n   2106 mean  0.54 cv 0.61 p50  0.49 p90  0.90 p95  1.16 p99  1.75 max   2.71 >1 0.072 >2 0.004
+    vs library: n   2106 mean  0.52 cv 0.68 p50  0.47 p90  0.91 p95  1.16 p99  1.73 max   3.46 >1 0.077 >2 0.007
+    mean within-haul SD 0.52; between-haul SD of means 0.33
+
+== whiting NS+Sk+Kat, single fish (empties included), empty share 0.462
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n    569 mean  0.20 cv 1.47 p50  0.09 p90  0.59 p95  0.82 p99  1.23 max   2.02 >1 0.026 >2 0.004
+  vs library ceiling:                               n    569 mean  0.27 cv 1.41 p50  0.12 p90  0.81 p95  1.13 p99  1.71 max   2.01 >1 0.065 >2 0.002
+  HAUL means (>= 5 fish; 55 hauls, median 6 fish/haul)
+    vs lab:     n     55 mean  0.20 cv 0.79 p50  0.17 p90  0.46 p95  0.50 p99  0.62 max   0.71 >1 0.000 >2 0.000
+    vs library: n     55 mean  0.27 cv 0.78 p50  0.19 p90  0.58 p95  0.69 p99  0.82 max   0.92 >1 0.000 >2 0.000
+    mean within-haul SD 0.22; between-haul SD of means 0.16
+
+== whiting Baltic, single fish (empties included), empty share 0.736
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n    280 mean  0.10 cv 2.47 p50  0.00 p90  0.33 p95  0.66 p99  1.17 max   1.41 >1 0.029 >2 0.000
+  vs library ceiling:                               n    280 mean  0.10 cv 2.41 p50  0.00 p90  0.34 p95  0.70 p99  1.13 max   1.28 >1 0.029 >2 0.000
+  HAUL means (>= 5 fish; 14 hauls, median 16 fish/haul)
+    vs lab:     n     14 mean  0.11 cv 0.69 p50  0.08 p90  0.24 p95  0.27 p99  0.27 max   0.27 >1 0.000 >2 0.000
+    vs library: n     14 mean  0.11 cv 0.67 p50  0.09 p90  0.23 p95  0.26 p99  0.26 max   0.27 >1 0.000 >2 0.000
+    mean within-haul SD 0.23; between-haul SD of means 0.08
+
+== haddock NS+Sk+Kat, single fish (empties included), empty share 0.973
+  vs lab (FB4 cod / ARV whiting / cod FB4 for haddock): n     74 mean  0.01 cv 7.36 p50  0.00 p90  0.00 p95  0.00 p99  0.21 max   0.54 >1 0.000 >2 0.000
+  vs library ceiling:                               n     74 mean  0.01 cv 7.16 p50  0.00 p90  0.00 p95  0.00 p99  0.20 max   0.47 >1 0.000 >2 0.000

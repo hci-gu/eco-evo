@@ -1,0 +1,145 @@
+Targets, single stomachs NS+Sk+Kat (Cmax för vild fisk tables; x = evacuation / lab Cmax):
+  cod vs Jobling 1988:  mean 0.36, empty 0.165, cv 0.87, p95 0.94, P(x>1) 0.045
+  whiting vs ARV 2003:  mean 0.20, empty 0.46,  cv 1.47, p95 0.82, P(x>1) 0.026
+
+############################## cod47 {'S0': 1.47, 'phi': 2.02} G = 6.00 Cmax-d
+1. Mean-field cell (the model): food always there, ingestion up to X Cmax/day
+   T_on  1.000 T_off   0.00 E_on     0.4 avail   0.36 | mean 0.36 empty 0.00 cv 0.00 p95 0.35 P(x>1) 0.00
+   T_on  1.000 T_off   0.00 E_on     1.0 avail   1.00 | mean 1.00 empty 0.00 cv 0.00 p95 0.99 P(x>1) 0.00
+   T_on  1.000 T_off   0.00 E_on     3.0 avail   3.00 | mean 1.00 empty 0.00 cv 0.00 p95 0.99 P(x>1) 0.00
+   T_on  1.000 T_off   0.00 E_on    30.0 avail  30.00 | mean 1.00 empty 0.00 cv 0.00 p95 0.99 P(x>1) 0.00
+2. Poisson meals (no clumping beyond Poisson): contact 0.02 d, meal ~ m Cmax-d, mean gap T_off
+   m 0.25 T_on  0.020 T_off   0.50 E_on    12.5 avail   0.48 | mean 0.48 empty 0.05 cv 0.43 p95 0.78 P(x>1) 0.00
+   m 0.25 T_on  0.020 T_off   1.00 E_on    12.5 avail   0.25 | mean 0.25 empty 0.31 cv 0.80 p95 0.55 P(x>1) 0.00
+   m 0.25 T_on  0.020 T_off   2.00 E_on    12.5 avail   0.12 | mean 0.12 empty 0.59 cv 1.31 p95 0.41 P(x>1) 0.00
+   m 0.25 T_on  0.020 T_off   3.00 E_on    12.5 avail   0.08 | mean 0.08 empty 0.71 cv 1.69 p95 0.38 P(x>1) 0.00
+   m 0.50 T_on  0.020 T_off   0.50 E_on    25.0 avail   0.96 | mean 0.95 empty 0.01 cv 0.29 p95 1.37 P(x>1) 0.44
+   m 0.50 T_on  0.020 T_off   1.00 E_on    25.0 avail   0.49 | mean 0.49 empty 0.14 cv 0.60 p95 0.93 P(x>1) 0.03
+   m 0.50 T_on  0.020 T_off   2.00 E_on    25.0 avail   0.25 | mean 0.25 empty 0.43 cv 1.04 p95 0.68 P(x>1) 0.00
+   m 0.50 T_on  0.020 T_off   3.00 E_on    25.0 avail   0.17 | mean 0.17 empty 0.59 cv 1.36 p95 0.58 P(x>1) 0.00
+   m 0.50 T_on  0.020 T_off   5.00 E_on    25.0 avail   0.10 | mean 0.10 empty 0.74 cv 1.85 p95 0.52 P(x>1) 0.00
+   m 1.00 T_on  0.020 T_off   0.50 E_on    50.0 avail   1.92 | mean 1.00 empty 0.00 cv 0.19 p95 1.23 P(x>1) 0.58
+   m 1.00 T_on  0.020 T_off   1.00 E_on    50.0 avail   0.98 | mean 0.95 empty 0.04 cv 0.42 p95 1.54 P(x>1) 0.48
+   m 1.00 T_on  0.020 T_off   2.00 E_on    50.0 avail   0.50 | mean 0.50 empty 0.27 cv 0.80 p95 1.12 P(x>1) 0.10
+   m 1.00 T_on  0.020 T_off   3.00 E_on    50.0 avail   0.33 | mean 0.33 empty 0.44 cv 1.08 p95 0.95 P(x>1) 0.04
+   m 1.00 T_on  0.020 T_off   5.00 E_on    50.0 avail   0.20 | mean 0.20 empty 0.63 cv 1.50 p95 0.79 P(x>1) 0.01
+   m 1.00 T_on  0.020 T_off   8.00 E_on    50.0 avail   0.12 | mean 0.12 empty 0.75 cv 1.97 p95 0.72 P(x>1) 0.00
+   m 2.00 T_on  0.020 T_off   1.00 E_on   100.0 avail   1.96 | mean 1.00 empty 0.03 cv 0.35 p95 1.46 P(x>1) 0.58
+   m 2.00 T_on  0.020 T_off   2.00 E_on   100.0 avail   0.99 | mean 0.92 empty 0.13 cv 0.59 p95 1.73 P(x>1) 0.49
+   m 2.00 T_on  0.020 T_off   3.00 E_on   100.0 avail   0.66 | mean 0.66 empty 0.28 cv 0.83 p95 1.54 P(x>1) 0.31
+   m 2.00 T_on  0.020 T_off   5.00 E_on   100.0 avail   0.40 | mean 0.40 empty 0.49 cv 1.20 p95 1.26 P(x>1) 0.16
+   m 2.00 T_on  0.020 T_off   8.00 E_on   100.0 avail   0.25 | mean 0.25 empty 0.66 cv 1.61 p95 1.10 P(x>1) 0.08
+   m 4.00 T_on  0.020 T_off   2.00 E_on   200.0 avail   1.98 | mean 1.00 empty 0.11 cv 0.55 p95 1.76 P(x>1) 0.57
+   m 4.00 T_on  0.020 T_off   3.00 E_on   200.0 avail   1.32 | mean 0.94 empty 0.19 cv 0.67 p95 1.85 P(x>1) 0.52
+   m 4.00 T_on  0.020 T_off   5.00 E_on   200.0 avail   0.80 | mean 0.70 empty 0.37 cv 0.95 p95 1.78 P(x>1) 0.37
+   m 4.00 T_on  0.020 T_off   8.00 E_on   200.0 avail   0.50 | mean 0.47 empty 0.54 cv 1.30 p95 1.61 P(x>1) 0.24
+3. Feast and famine: food-rich spells (ingestion up to 30 Cmax/day, the model's X)
+   of mean T_on, separated by empty spells of mean T_off
+   T_on  0.250 T_off   1.00 E_on    30.0 avail   6.00 | mean 1.00 empty 0.03 cv 0.35 p95 1.47 P(x>1) 0.59
+   T_on  0.250 T_off   2.00 E_on    30.0 avail   3.33 | mean 0.99 empty 0.12 cv 0.57 p95 1.86 P(x>1) 0.55
+   T_on  0.250 T_off   4.00 E_on    30.0 avail   1.76 | mean 0.83 empty 0.29 cv 0.85 p95 1.95 P(x>1) 0.43
+   T_on  0.250 T_off   7.00 E_on    30.0 avail   1.03 | mean 0.55 empty 0.50 cv 1.22 p95 1.87 P(x>1) 0.28
+   T_on  0.250 T_off  14.00 E_on    30.0 avail   0.53 | mean 0.30 empty 0.71 cv 1.85 p95 1.66 P(x>1) 0.15
+   T_on  0.250 T_off  30.00 E_on    30.0 avail   0.25 | mean 0.15 empty 0.85 cv 2.80 p95 1.26 P(x>1) 0.07
+   T_on  1.000 T_off   1.00 E_on    30.0 avail  15.00 | mean 1.00 empty 0.02 cv 0.31 p95 1.39 P(x>1) 0.66
+   T_on  1.000 T_off   2.00 E_on    30.0 avail  10.00 | mean 1.00 empty 0.11 cv 0.53 p95 1.81 P(x>1) 0.59
+   T_on  1.000 T_off   4.00 E_on    30.0 avail   6.00 | mean 0.94 empty 0.25 cv 0.77 p95 2.01 P(x>1) 0.51
+   T_on  1.000 T_off   7.00 E_on    30.0 avail   3.75 | mean 0.75 empty 0.42 cv 1.04 p95 2.01 P(x>1) 0.39
+   T_on  1.000 T_off  14.00 E_on    30.0 avail   2.00 | mean 0.45 empty 0.64 cv 1.56 p95 2.01 P(x>1) 0.23
+   T_on  1.000 T_off  30.00 E_on    30.0 avail   0.97 | mean 0.23 empty 0.81 cv 2.36 p95 1.74 P(x>1) 0.11
+   T_on  3.000 T_off   1.00 E_on    30.0 avail  22.50 | mean 1.00 empty 0.01 cv 0.24 p95 1.28 P(x>1) 0.67
+   T_on  3.000 T_off   2.00 E_on    30.0 avail  18.00 | mean 1.00 empty 0.08 cv 0.45 p95 1.69 P(x>1) 0.66
+   T_on  3.000 T_off   4.00 E_on    30.0 avail  12.86 | mean 0.97 empty 0.21 cv 0.69 p95 2.01 P(x>1) 0.57
+   T_on  3.000 T_off   7.00 E_on    30.0 avail   9.00 | mean 0.86 empty 0.36 cv 0.92 p95 2.01 P(x>1) 0.47
+   T_on  3.000 T_off  14.00 E_on    30.0 avail   5.29 | mean 0.59 empty 0.57 cv 1.33 p95 2.01 P(x>1) 0.31
+   T_on  3.000 T_off  30.00 E_on    30.0 avail   2.73 | mean 0.33 empty 0.76 cv 2.00 p95 2.01 P(x>1) 0.17
+4. Regional famine over local Poisson meals (meal m 1 Cmax-d every 1 d inside a region)
+   region on    3 d off    3 d: T_on  3.000 T_off   3.00 E_on    50.0 avail   0.50 | mean 0.49 empty 0.39 cv 0.99 p95 1.33 P(x>1) 0.18
+   region on    7 d off    7 d: T_on  7.000 T_off   7.00 E_on    50.0 avail   0.50 | mean 0.49 empty 0.44 cv 1.06 p95 1.39 P(x>1) 0.21
+   region on   14 d off   14 d: T_on 14.000 T_off  14.00 E_on    50.0 avail   0.50 | mean 0.49 empty 0.47 cv 1.11 p95 1.43 P(x>1) 0.22
+   region on   14 d off   42 d: T_on 14.000 T_off  42.00 E_on    50.0 avail   0.25 | mean 0.24 empty 0.74 cv 1.87 p95 1.26 P(x>1) 0.11
+   region on   30 d off   30 d: T_on 30.000 T_off  30.00 E_on    50.0 avail   0.50 | mean 0.48 empty 0.50 cv 1.14 p95 1.44 P(x>1) 0.23
+
+############################## whiting30 {'S0': 1.58, 'phi': 1.6} G = 4.04 Cmax-d
+1. Mean-field cell (the model): food always there, ingestion up to X Cmax/day
+   T_on  1.000 T_off   0.00 E_on     0.4 avail   0.36 | mean 0.36 empty 0.00 cv 0.00 p95 0.35 P(x>1) 0.00
+   T_on  1.000 T_off   0.00 E_on     1.0 avail   1.00 | mean 1.00 empty 0.00 cv 0.00 p95 0.99 P(x>1) 0.00
+   T_on  1.000 T_off   0.00 E_on     3.0 avail   3.00 | mean 1.00 empty 0.00 cv 0.00 p95 0.99 P(x>1) 0.00
+   T_on  1.000 T_off   0.00 E_on    30.0 avail  30.00 | mean 1.00 empty 0.00 cv 0.00 p95 0.99 P(x>1) 0.00
+2. Poisson meals (no clumping beyond Poisson): contact 0.02 d, meal ~ m Cmax-d, mean gap T_off
+   m 0.25 T_on  0.020 T_off   0.50 E_on    12.5 avail   0.48 | mean 0.48 empty 0.04 cv 0.41 p95 0.77 P(x>1) 0.00
+   m 0.25 T_on  0.020 T_off   1.00 E_on    12.5 avail   0.25 | mean 0.25 empty 0.29 cv 0.78 p95 0.54 P(x>1) 0.00
+   m 0.25 T_on  0.020 T_off   2.00 E_on    12.5 avail   0.12 | mean 0.12 empty 0.58 cv 1.28 p95 0.40 P(x>1) 0.00
+   m 0.25 T_on  0.020 T_off   3.00 E_on    12.5 avail   0.08 | mean 0.08 empty 0.70 cv 1.65 p95 0.37 P(x>1) 0.00
+   m 0.50 T_on  0.020 T_off   0.50 E_on    25.0 avail   0.96 | mean 0.95 empty 0.00 cv 0.28 p95 1.35 P(x>1) 0.43
+   m 0.50 T_on  0.020 T_off   1.00 E_on    25.0 avail   0.49 | mean 0.49 empty 0.13 cv 0.58 p95 0.92 P(x>1) 0.02
+   m 0.50 T_on  0.020 T_off   2.00 E_on    25.0 avail   0.25 | mean 0.25 empty 0.42 cv 1.01 p95 0.67 P(x>1) 0.00
+   m 0.50 T_on  0.020 T_off   3.00 E_on    25.0 avail   0.17 | mean 0.17 empty 0.57 cv 1.33 p95 0.56 P(x>1) 0.00
+   m 0.50 T_on  0.020 T_off   5.00 E_on    25.0 avail   0.10 | mean 0.10 empty 0.73 cv 1.81 p95 0.51 P(x>1) 0.00
+   m 1.00 T_on  0.020 T_off   0.50 E_on    50.0 avail   1.92 | mean 1.00 empty 0.00 cv 0.18 p95 1.22 P(x>1) 0.58
+   m 1.00 T_on  0.020 T_off   1.00 E_on    50.0 avail   0.98 | mean 0.93 empty 0.03 cv 0.40 p95 1.45 P(x>1) 0.46
+   m 1.00 T_on  0.020 T_off   2.00 E_on    50.0 avail   0.50 | mean 0.49 empty 0.25 cv 0.77 p95 1.10 P(x>1) 0.09
+   m 1.00 T_on  0.020 T_off   3.00 E_on    50.0 avail   0.33 | mean 0.33 empty 0.43 cv 1.05 p95 0.93 P(x>1) 0.03
+   m 1.00 T_on  0.020 T_off   5.00 E_on    50.0 avail   0.20 | mean 0.20 empty 0.62 cv 1.47 p95 0.77 P(x>1) 0.01
+   m 1.00 T_on  0.020 T_off   8.00 E_on    50.0 avail   0.12 | mean 0.12 empty 0.75 cv 1.93 p95 0.70 P(x>1) 0.00
+   m 2.00 T_on  0.020 T_off   1.00 E_on   100.0 avail   1.96 | mean 1.00 empty 0.02 cv 0.32 p95 1.43 P(x>1) 0.59
+   m 2.00 T_on  0.020 T_off   2.00 E_on   100.0 avail   0.99 | mean 0.85 empty 0.13 cv 0.56 p95 1.50 P(x>1) 0.45
+   m 2.00 T_on  0.020 T_off   3.00 E_on   100.0 avail   0.66 | mean 0.62 empty 0.28 cv 0.80 p95 1.41 P(x>1) 0.28
+   m 2.00 T_on  0.020 T_off   5.00 E_on   100.0 avail   0.40 | mean 0.39 empty 0.48 cv 1.17 p95 1.20 P(x>1) 0.14
+   m 2.00 T_on  0.020 T_off   8.00 E_on   100.0 avail   0.25 | mean 0.25 empty 0.65 cv 1.57 p95 1.06 P(x>1) 0.07
+   m 4.00 T_on  0.020 T_off   2.00 E_on   200.0 avail   1.98 | mean 0.97 empty 0.10 cv 0.50 p95 1.55 P(x>1) 0.57
+   m 4.00 T_on  0.020 T_off   3.00 E_on   200.0 avail   1.32 | mean 0.82 empty 0.21 cv 0.67 p95 1.54 P(x>1) 0.46
+   m 4.00 T_on  0.020 T_off   5.00 E_on   200.0 avail   0.80 | mean 0.59 empty 0.39 cv 0.97 p95 1.51 P(x>1) 0.31
+   m 4.00 T_on  0.020 T_off   8.00 E_on   200.0 avail   0.50 | mean 0.41 empty 0.55 cv 1.31 p95 1.46 P(x>1) 0.21
+3. Feast and famine: food-rich spells (ingestion up to 30 Cmax/day, the model's X)
+   of mean T_on, separated by empty spells of mean T_off
+   T_on  0.250 T_off   1.00 E_on    30.0 avail   6.00 | mean 1.00 empty 0.02 cv 0.33 p95 1.44 P(x>1) 0.59
+   T_on  0.250 T_off   2.00 E_on    30.0 avail   3.33 | mean 0.95 empty 0.11 cv 0.53 p95 1.59 P(x>1) 0.54
+   T_on  0.250 T_off   4.00 E_on    30.0 avail   1.76 | mean 0.66 empty 0.32 cv 0.88 p95 1.57 P(x>1) 0.34
+   T_on  0.250 T_off   7.00 E_on    30.0 avail   1.03 | mean 0.43 empty 0.53 cv 1.28 p95 1.50 P(x>1) 0.21
+   T_on  0.250 T_off  14.00 E_on    30.0 avail   0.53 | mean 0.23 empty 0.73 cv 1.92 p95 1.34 P(x>1) 0.11
+   T_on  0.250 T_off  30.00 E_on    30.0 avail   0.25 | mean 0.11 empty 0.86 cv 2.90 p95 1.01 P(x>1) 0.05
+   T_on  1.000 T_off   1.00 E_on    30.0 avail  15.00 | mean 1.00 empty 0.02 cv 0.29 p95 1.36 P(x>1) 0.66
+   T_on  1.000 T_off   2.00 E_on    30.0 avail  10.00 | mean 0.99 empty 0.09 cv 0.49 p95 1.59 P(x>1) 0.60
+   T_on  1.000 T_off   4.00 E_on    30.0 avail   6.00 | mean 0.82 empty 0.26 cv 0.75 p95 1.59 P(x>1) 0.47
+   T_on  1.000 T_off   7.00 E_on    30.0 avail   3.75 | mean 0.58 empty 0.45 cv 1.09 p95 1.59 P(x>1) 0.31
+   T_on  1.000 T_off  14.00 E_on    30.0 avail   2.00 | mean 0.33 empty 0.67 cv 1.66 p95 1.59 P(x>1) 0.17
+   T_on  1.000 T_off  30.00 E_on    30.0 avail   0.97 | mean 0.17 empty 0.83 cv 2.51 p95 1.37 P(x>1) 0.09
+   T_on  3.000 T_off   1.00 E_on    30.0 avail  22.50 | mean 1.00 empty 0.01 cv 0.22 p95 1.26 P(x>1) 0.68
+   T_on  3.000 T_off   2.00 E_on    30.0 avail  18.00 | mean 1.00 empty 0.07 cv 0.42 p95 1.59 P(x>1) 0.67
+   T_on  3.000 T_off   4.00 E_on    30.0 avail  12.86 | mean 0.92 empty 0.21 cv 0.65 p95 1.59 P(x>1) 0.57
+   T_on  3.000 T_off   7.00 E_on    30.0 avail   9.00 | mean 0.74 empty 0.37 cv 0.91 p95 1.59 P(x>1) 0.44
+   T_on  3.000 T_off  14.00 E_on    30.0 avail   5.29 | mean 0.48 empty 0.59 cv 1.36 p95 1.59 P(x>1) 0.27
+   T_on  3.000 T_off  30.00 E_on    30.0 avail   2.73 | mean 0.26 empty 0.78 cv 2.07 p95 1.59 P(x>1) 0.14
+4. Regional famine over local Poisson meals (meal m 1 Cmax-d every 1 d inside a region)
+   region on    3 d off    3 d: T_on  3.000 T_off   3.00 E_on    50.0 avail   0.50 | mean 0.48 empty 0.38 cv 0.97 p95 1.28 P(x>1) 0.16
+   region on    7 d off    7 d: T_on  7.000 T_off   7.00 E_on    50.0 avail   0.50 | mean 0.48 empty 0.43 cv 1.04 p95 1.33 P(x>1) 0.19
+   region on   14 d off   14 d: T_on 14.000 T_off  14.00 E_on    50.0 avail   0.50 | mean 0.47 empty 0.47 cv 1.08 p95 1.36 P(x>1) 0.21
+   region on   14 d off   42 d: T_on 14.000 T_off  42.00 E_on    50.0 avail   0.25 | mean 0.23 empty 0.74 cv 1.85 p95 1.21 P(x>1) 0.10
+   region on   30 d off   30 d: T_on 30.000 T_off  30.00 E_on    50.0 avail   0.50 | mean 0.47 empty 0.49 cv 1.12 p95 1.37 P(x>1) 0.22
+
+5. Sensitivity of block 3 (T_on 0.25 d) to S0 1.1 / 1.7, phi 1.45 / 2.7, D_cap S0 / 10 G
+   S0 1.10 phi 2.02 Dcap 2G T_on  0.250 T_off   2.00 E_on    30.0 avail   3.33 | mean 0.98 empty 0.18 cv 0.66 p95 1.94 P(x>1) 0.53
+   S0 1.70 phi 2.02 Dcap 2G T_on  0.250 T_off   2.00 E_on    30.0 avail   3.33 | mean 1.00 empty 0.10 cv 0.53 p95 1.80 P(x>1) 0.56
+   S0 1.47 phi 1.45 Dcap 2G T_on  0.250 T_off   2.00 E_on    30.0 avail   3.33 | mean 0.86 empty 0.14 cv 0.57 p95 1.44 P(x>1) 0.48
+   S0 1.47 phi 2.70 Dcap 2G T_on  0.250 T_off   2.00 E_on    30.0 avail   3.33 | mean 1.00 empty 0.12 cv 0.59 p95 1.92 P(x>1) 0.54
+   S0 1.47 phi 2.02 Dcap 1.5 T_on  0.250 T_off   2.00 E_on    30.0 avail   3.33 | mean 0.76 empty 0.16 cv 0.61 p95 1.34 P(x>1) 0.39
+   S0 1.47 phi 2.02 Dcap 60.0 T_on  0.250 T_off   2.00 E_on    30.0 avail   3.33 | mean 1.00 empty 0.12 cv 0.57 p95 1.87 P(x>1) 0.55
+   S0 1.10 phi 2.02 Dcap 2G T_on  0.250 T_off   4.00 E_on    30.0 avail   1.76 | mean 0.74 empty 0.38 cv 0.98 p95 1.96 P(x>1) 0.38
+   S0 1.70 phi 2.02 Dcap 2G T_on  0.250 T_off   4.00 E_on    30.0 avail   1.76 | mean 0.87 empty 0.25 cv 0.79 p95 1.94 P(x>1) 0.46
+   S0 1.47 phi 1.45 Dcap 2G T_on  0.250 T_off   4.00 E_on    30.0 avail   1.76 | mean 0.55 empty 0.38 cv 0.96 p95 1.43 P(x>1) 0.27
+   S0 1.47 phi 2.70 Dcap 2G T_on  0.250 T_off   4.00 E_on    30.0 avail   1.76 | mean 0.96 empty 0.27 cv 0.85 p95 2.37 P(x>1) 0.48
+   S0 1.47 phi 2.02 Dcap 1.5 T_on  0.250 T_off   4.00 E_on    30.0 avail   1.76 | mean 0.50 empty 0.40 cv 1.00 p95 1.33 P(x>1) 0.23
+   S0 1.47 phi 2.02 Dcap 60.0 T_on  0.250 T_off   4.00 E_on    30.0 avail   1.76 | mean 0.85 empty 0.29 cv 0.84 p95 1.97 P(x>1) 0.44
+   S0 1.10 phi 2.02 Dcap 2G T_on  0.250 T_off   7.00 E_on    30.0 avail   1.03 | mean 0.48 empty 0.58 cv 1.40 p95 1.86 P(x>1) 0.24
+   S0 1.70 phi 2.02 Dcap 2G T_on  0.250 T_off   7.00 E_on    30.0 avail   1.03 | mean 0.59 empty 0.46 cv 1.15 p95 1.87 P(x>1) 0.30
+   S0 1.47 phi 1.45 Dcap 2G T_on  0.250 T_off   7.00 E_on    30.0 avail   1.03 | mean 0.35 empty 0.58 cv 1.38 p95 1.36 P(x>1) 0.16
+   S0 1.47 phi 2.70 Dcap 2G T_on  0.250 T_off   7.00 E_on    30.0 avail   1.03 | mean 0.73 empty 0.45 cv 1.16 p95 2.38 P(x>1) 0.35
+   S0 1.47 phi 2.02 Dcap 1.5 T_on  0.250 T_off   7.00 E_on    30.0 avail   1.03 | mean 0.33 empty 0.59 cv 1.41 p95 1.28 P(x>1) 0.14
+   S0 1.47 phi 2.02 Dcap 60.0 T_on  0.250 T_off   7.00 E_on    30.0 avail   1.03 | mean 0.56 empty 0.50 cv 1.22 p95 1.87 P(x>1) 0.28
+   S0 1.10 phi 2.02 Dcap 2G T_on  0.250 T_off  14.00 E_on    30.0 avail   0.53 | mean 0.26 empty 0.76 cv 2.08 p95 1.62 P(x>1) 0.13
+   S0 1.70 phi 2.02 Dcap 2G T_on  0.250 T_off  14.00 E_on    30.0 avail   0.53 | mean 0.33 empty 0.68 cv 1.75 p95 1.67 P(x>1) 0.16
+   S0 1.47 phi 1.45 Dcap 2G T_on  0.250 T_off  14.00 E_on    30.0 avail   0.53 | mean 0.19 empty 0.76 cv 2.06 p95 1.20 P(x>1) 0.08
+   S0 1.47 phi 2.70 Dcap 2G T_on  0.250 T_off  14.00 E_on    30.0 avail   0.53 | mean 0.41 empty 0.67 cv 1.75 p95 2.10 P(x>1) 0.19
+   S0 1.47 phi 2.02 Dcap 1.5 T_on  0.250 T_off  14.00 E_on    30.0 avail   0.53 | mean 0.18 empty 0.77 cv 2.09 p95 1.14 P(x>1) 0.07
+   S0 1.47 phi 2.02 Dcap 60.0 T_on  0.250 T_off  14.00 E_on    30.0 avail   0.53 | mean 0.30 empty 0.71 cv 1.85 p95 1.66 P(x>1) 0.15

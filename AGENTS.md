@@ -48,7 +48,7 @@ fabricates mass.
 | `lib/environments/ecosystem.py` | Re-exports `EcosystemEnvironment` - "The Tick" pipeline, heavily optimised, in `lib/environments/ecosystem_env/environment.py`. |
 | `lib/runners/trainer.py`, `parallel_worker.py` | ARS trainer (CRN, ARS-V2 obs-norm, top-b) + multiprocessing worker. |
 | `lib/world/`, `lib/config/config_loader.py` | Grid, `FunctionalGroup`, project/library loading. |
-| `lib/world/growth_budget.py` | Derives every FG's `growth_rate`: from a measured gross production `somatic_production` P where one exists (sections 250, 268, 306; M1 and M2 stay out), else from `r_max`, `natural_mortality` and the checked `predation_mortality` pairs (the booking, needed only because r_max is net; today the benthos), paid at the ideal-conditions reserve s* (section 160); shared by loader, FG editor and tests (section 129). |
+| `lib/world/growth_budget.py` | Derives every FG's `growth_rate`: from a measured gross production `somatic_production` P where one exists (sections 250, 268, 306; M1 and M2 stay out), else from `r_max`, `natural_mortality` and the checked `predation_mortality` pairs (the booking, needed only because r_max is net; today the benthos), paid at the ideal-conditions reserve s* (section 160) or, with `growth_reference_fill`, at the field mean fill (section 340); shared by loader, FG editor and tests (section 129). |
 | `lib/world/daylight.py` | Daylight calendar (section 137): sun elevation from latitude and date, per-tick light level, and the per-pair attack-rate multiplier (annual mean exactly 1), and the light-limited producer growth factor (section 138: P-I curve over the mixed layer, 1 on the reference day in April). Off unless `simulation_settings.daylight.enabled` in the manifest; turning it on adds one observation channel (checkpoints invalid). The live viewer shows the month and a day-length frame around each heatmap (section 142), and the inference plot a month / clock-time band under its x axis (section 155). An optional `inference_start_day_of_year` in the block fixes the start day of inference worlds and the long-run probe (mode `inference`) while training worlds keep `start_day_of_year` (section 232.6). |
 | `lib/world/set_point.py` | Light-entrained reserve set point (section 271): a DM with `appetite: reserve_room` and a `reserve_set_point` block (member_share, depth, onset / low / top day lengths, observed) has its room end at s_T(t) B ME, s_T = 1 - share x depth x g, g an annual clock read from the day length and the sign of its change only (onset on falling days, low and top on rising days; linear in the photoperiod travelled). Per-tick table `env.set_point_table` on the daylight calendar (both engines), inert without daylight; `observed` adds one last observation slot, the own room max(s_T - s, 0) (checkpoints invalid); growth runs only while the target is not falling (form 2, user: `env.set_point_growth` on the material/income law's g ceiling, both engines; a set point needs such a law) and the budget pays P inside that window, g = P / (1460 mean(w (s_T - u))) (needs the site latitude: loader and FG editor pass it; reopens section 250's season refusal for the clock's window only). Planktivores: herring 0.554, depth 0.5, 13.64 / 14.11 / 17.44 h, window 15 Apr - 30 Aug, g 0.00136. research_notes/"Ljusstyrd aptit" design.md. |
 | `lib/world/spawning.py` | Spawning in the box (section 279): a `reserve_room` DM's `spawning` list, one entry per member whose mature fish build gonads AND spawn in the box (share = member share x in-box x mature, gamete_energy MJ/t/yr, reserve_share, fast_cut, fast_loss MJ/t/d, spawning_days, spawn_start / spawn_end as {day_length_h, rising}: day length and its sign only, a second use of 271.4's clock exception). Energy only (SMS P is net of the spawning loss): the gametes leave the reserve while shed (`env.spawn_shed_table`, CPU `movement.apply_energy_costs`, GPU `shed_gametes`; book `env.gamete_energy_shed`, GPU `gamete_book`), and the spawners' accumulated deficit (fast + reserve-paid gametes) is subtracted from `env.set_point_table`, so the room cap and an observed room of both engines read it; each fish refills at once after its spawning (user). No new observation slot; the set point's growth window is unchanged; the growth budget pays P at the lowered fill (`set_point.budget_gate(..., cut=)`). Inert without daylight. Library: benthivores 0.40 of the group (cod, haddock, long rough dab, dab, plaice, witch; room cut up to 0.09 in March, 181 MJ/t/yr), whiting 0.34 (0.03, 275), water column 0.06 (spurdog, hake), planktivores 0.04 (pout, sprat), mackerel none. FG editor: a Spawning text, one '\|'-separated line per entry. research_notes/"Lek i rutan" summary.md, design.md. |
@@ -310,8 +310,8 @@ fabricates mass.
   type (buried bodies found only by a cue, cropped arm tips and siphons,
   crab size window, flatfish chemo-tactile width; infauna e 0.165,
   epifauna 0.43 / 0.39; research_notes/"Exponering av bottenbyten",
-  Swedish letters). They stay saturated: the field feeding level (0.22-
-  0.53 of Cmax) is a time-budget matter, not a. The benthivores' ceiling
+  Swedish letters). Since section 340 they carry the B1 factor (below):
+  saturated at the chain a, they were the year-round satiation of 325. The benthivores' ceiling
   is 26.18 MJ/t/tick at the bottom temperature (223.15), per prey since
   223.28: ceiling_j = 26.18 (E_j/4.184)^0.25 / armour_j (gastric
   evacuation ~E^-0.75; armour epifauna 1.75, Nephrops 2.0), h = E /
@@ -328,7 +328,8 @@ fabricates mass.
   the diet shares (budget_gate unchanged). The step the chain takes as 1
   (search effort, encounter realisation) is unmeasured; ration / density
   anchors sit x5-30 lower (research_notes/"Motesfaktorn per grupp",
-  "Krillsidan", o-umlaut / a-umlaut). Mackerel and the benthivores unchanged.
+  "Krillsidan", o-umlaut / a-umlaut). Mackerel and the benthivores unchanged
+  then; section 340 sets every fish group's level (below).
   Since section 299 the gadoid-eye Ke is 0.002 lx (Aksnes & Utne 1997 fit of
   Anthony 1981's cod thresholds at F 1; one corner of an unmeasured 2e-4 -
   0.07 lx bracket): 13 visual pairs re-derived through the 280 chain (a x1.04
@@ -339,6 +340,26 @@ fabricates mass.
   bed depths (budget_gate's section 298 block: 1.10x, 5 short months; now
   1.41x, none); research_notes/"Morkersyn i synparen", "Djupgradientens
   barare" (o-umlaut / a-umlaut). Checkpoints before 299 are invalid.
+  Section 340 (B1, user: activity-adjusted, every fish group; the values
+  listed above are before it): each fish group's pairs x a factor so its
+  potential (budget_gate 298: T = 1, field spread, start densities, annual
+  mean) is its field ration per ACTIVE fish-day = field Q/B / active share
+  (cod accelerometer 0.65, van der Knaap 2021; herring, sprat, mackerel,
+  spurdog swim continuously 1.0; members without data take 0.65 [J]):
+  benthivores 4.46/0.65 = 6.86 (was 8.43), whiting 4.2/0.65 = 6.46 (7.48),
+  planktivores 6.2/0.851 = 7.29 (19.7), mackerel 4.99 (its energetic need
+  per tonne present, user; presence-weighted) / 1.0 (16.0); water column
+  2.83/0.684 = 4.14 against 4.00 today: unchanged (no a is raised). Class
+  split from ICES single-fish stomachs only for the benthivores (resume 337:
+  bed x0.0283, fish x0.260, krill x0.0819); whiting x0.45, planktivores
+  x0.128, mackerel x0.127 on every pair (no split measured). The diet gate
+  now flags benthivores -> planktivores and -> whiting (encounter share x4.7
+  and x3.6 the booking; the stomach split is cod-heavy, Kattegat cod eating
+  fish and gobies). Frozen fix116 realises ~0.65 of a potential (move time,
+  placement, clumps on eaten beds; resume 338-339). Scripts and notes:
+  research_notes/"Motestakt ur magar" (o-umlaut) calibrate_b1.py,
+  apply_b1_library.py, b1_test.md, growth_analysis.md. Checkpoints before
+  340 are invalid (payoffs changed): retrain.
 - Daylight (opt-in, section 137): a pair with `dark_ratio` < 1 has
   `a(t) = a * m(t)`, m from the sun's elevation vs `light_threshold_deg`,
   normalised so the library `a` is the annual mean; every DM then also
@@ -736,7 +757,13 @@ fabricates mass.
   (`predation._reserve_room_cap`, both engines; the reserve is clipped at
   B ME, so h = 1 alone would discard energy). Its ideal reserve s* is then
   min(1, (C - cost - P ec)/(P ME)), in practice 1, so g = gross/((1 - u)
-  1460). Set on every fish group since 244.10 (benthivores since 240:
+  1460). Since section 340 every fish group takes s* from the field instead
+  (`growth_reference_fill`, option A of 325.4; FG editor "Growth paid at
+  fill s*", 0 = off): g pays P at the field mean fill - planktivores 0.69
+  (start_fill over the set point's growth window; the window gate x (f -
+  u)/(target - u)), benthivores 0.62, whiting 0.56, water column 0.71,
+  mackerel 0.71 (outside_fill, presence-weighted). Only where the food binds
+  (B1): on a satiated group it is growth above P (328.3). Set on every fish group since 244.10 (benthivores since 240:
   cod eat at Cmax at livers above the wild maximum, research_notes/
   "Tillvaxt mot ranson", a-umlaut; herring fatten fast; no fish data
   support the gate). Each frozen fix89 probe reached fill ~1; the web

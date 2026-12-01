@@ -1,0 +1,143 @@
+books: /tmp/claude-1001/-home-simon-eco-evo/21d0b33c-eaec-4527-8feb-286e574cfc83/scratchpad/ck116 60x60 seed 123 scales {'bottom_trawling': 0.0, 'pelagic_trawling': 0.0} warm-up 60 d library /tmp/claude-1001/-home-simon-eco-evo/21d0b33c-eaec-4527-8feb-286e574cfc83/scratchpad/b1/lib_s15.yaml groups ['benthivorous_fish', 'whiting', 'predatory_fish', 'seals', 'porpoises']
+  benthivorous_fish: growth_rate 0.000935146 /tick, resting_metabolism 3.33
+  whiting: growth_rate 0.00085267 /tick, resting_metabolism 3.87
+  predatory_fish: growth_rate 0.000309409 /tick, resting_metabolism 3.29
+  seals: growth_rate 0.000160005 /tick, resting_metabolism 50.0
+  porpoises: growth_rate 0.000150379 /tick, resting_metabolism 60.0
+  GROWTH benthivorous_fish yr 1: paid/ceiling 0.89  paid/material 0.42  paid/net 0.72  binding share of paid: ceiling 0.73 material 0.00 net 0.27 reserve 0.00; gains/cost 2.20; paid tonnes/(B tick-sum) 0.640 /yr; J/B 0.14; import 0.160; M2 0.161
+  GROWTH whiting yr 1: paid/ceiling 0.89  paid/material 0.49  paid/net 0.51  binding share of paid: ceiling 0.86 material 0.00 net 0.14 reserve 0.00; gains/cost 1.85; paid tonnes/(B tick-sum) 0.960 /yr; J/B 0.21; import 0.301; M2 0.390
+  GROWTH predatory_fish yr 1: paid/ceiling 0.89  paid/material 0.22  paid/net 0.38  binding share of paid: ceiling 0.98 material 0.00 net 0.02 reserve 0.00; gains/cost 1.34; paid tonnes/(B tick-sum) 0.357 /yr; J/B 0.00; import 1.334; M2 0.000
+  GROWTH seals yr 1: paid/ceiling 0.00  paid/material 0.00  paid/net 0.00  binding share of paid: ceiling 0.00 material 0.00 net 0.00 reserve 0.00; gains/cost 1.21; paid tonnes/(B tick-sum) 0.000 /yr; J/B 0.00; import 0.000; M2 0.000
+  GROWTH porpoises yr 1: paid/ceiling 0.00  paid/material 0.00  paid/net 0.00  binding share of paid: ceiling 0.00 material 0.00 net 0.00 reserve 0.00; gains/cost 1.02; paid tonnes/(B tick-sum) 0.000 /yr; J/B 0.00; import 0.000; M2 0.000
+  year 1 done
+  GROWTH benthivorous_fish yr 2: paid/ceiling 0.79  paid/material 0.34  paid/net 0.64  binding share of paid: ceiling 0.72 material 0.00 net 0.28 reserve 0.00; gains/cost 1.92; paid tonnes/(B tick-sum) 0.455 /yr; J/B 0.11; import 0.164; M2 0.200
+  GROWTH whiting yr 2: paid/ceiling 0.94  paid/material 0.65  paid/net 0.60  binding share of paid: ceiling 0.91 material 0.00 net 0.09 reserve 0.00; gains/cost 2.06; paid tonnes/(B tick-sum) 1.401 /yr; J/B 0.34; import 0.173; M2 0.395
+  GROWTH predatory_fish yr 2: paid/ceiling 0.92  paid/material 0.23  paid/net 0.42  binding share of paid: ceiling 0.99 material 0.00 net 0.01 reserve 0.00; gains/cost 1.31; paid tonnes/(B tick-sum) 0.370 /yr; J/B 0.00; import 1.426; M2 0.000
+  GROWTH seals yr 2: paid/ceiling 0.00  paid/material 0.00  paid/net 0.00  binding share of paid: ceiling 0.00 material 0.00 net 0.00 reserve 0.00; gains/cost 1.20; paid tonnes/(B tick-sum) 0.000 /yr; J/B 0.00; import 0.000; M2 0.000
+  GROWTH porpoises yr 2: paid/ceiling 0.00  paid/material 0.00  paid/net 0.00  binding share of paid: ceiling 0.00 material 0.00 net 0.00 reserve 0.00; gains/cost 1.02; paid tonnes/(B tick-sum) 0.000 /yr; J/B 0.00; import 0.000; M2 0.000
+  year 2 done
+  GROWTH benthivorous_fish yr 3: paid/ceiling 0.88  paid/material 0.41  paid/net 0.67  binding share of paid: ceiling 0.83 material 0.00 net 0.17 reserve 0.00; gains/cost 2.35; paid tonnes/(B tick-sum) 0.691 /yr; J/B 0.10; import 0.175; M2 0.407
+  GROWTH whiting yr 3: paid/ceiling 0.94  paid/material 0.71  paid/net 0.64  binding share of paid: ceiling 0.89 material 0.00 net 0.11 reserve 0.00; gains/cost 2.15; paid tonnes/(B tick-sum) 1.608 /yr; J/B 0.44; import 0.093; M2 0.565
+  GROWTH predatory_fish yr 3: paid/ceiling 0.93  paid/material 0.23  paid/net 0.43  binding share of paid: ceiling 0.99 material 0.00 net 0.01 reserve 0.00; gains/cost 1.30; paid tonnes/(B tick-sum) 0.373 /yr; J/B 0.00; import 1.426; M2 0.000
+  GROWTH seals yr 3: paid/ceiling 0.00  paid/material 0.00  paid/net 0.00  binding share of paid: ceiling 0.00 material 0.00 net 0.00 reserve 0.00; gains/cost 1.20; paid tonnes/(B tick-sum) 0.000 /yr; J/B 0.00; import 0.000; M2 0.000
+  GROWTH porpoises yr 3: paid/ceiling 0.00  paid/material 0.00  paid/net 0.00  binding share of paid: ceiling 0.00 material 0.00 net 0.00 reserve 0.00; gains/cost 1.02; paid tonnes/(B tick-sum) 0.000 /yr; J/B 0.00; import 0.000; M2 0.000
+  year 3 done
+  GROWTH benthivorous_fish yr 4: paid/ceiling 0.90  paid/material 0.42  paid/net 0.71  binding share of paid: ceiling 0.81 material 0.00 net 0.19 reserve 0.00; gains/cost 2.38; paid tonnes/(B tick-sum) 0.734 /yr; J/B 0.07; import 0.199; M2 0.610
+  GROWTH whiting yr 4: paid/ceiling 0.84  paid/material 0.55  paid/net 0.63  binding share of paid: ceiling 0.80 material 0.00 net 0.20 reserve 0.00; gains/cost 1.66; paid tonnes/(B tick-sum) 0.984 /yr; J/B 0.39; import 0.076; M2 0.766
+  GROWTH predatory_fish yr 4: paid/ceiling 0.91  paid/material 0.23  paid/net 0.41  binding share of paid: ceiling 0.99 material 0.00 net 0.01 reserve 0.00; gains/cost 1.30; paid tonnes/(B tick-sum) 0.365 /yr; J/B 0.00; import 1.425; M2 0.000
+  GROWTH seals yr 4: paid/ceiling 0.00  paid/material 0.00  paid/net 0.00  binding share of paid: ceiling 0.00 material 0.00 net 0.00 reserve 0.00; gains/cost 1.20; paid tonnes/(B tick-sum) 0.000 /yr; J/B 0.00; import 0.000; M2 0.000
+  GROWTH porpoises yr 4: paid/ceiling 0.00  paid/material 0.00  paid/net 0.00  binding share of paid: ceiling 0.00 material 0.00 net 0.00 reserve 0.00; gains/cost 1.02; paid tonnes/(B tick-sum) 0.000 /yr; J/B 0.00; import 0.000; M2 0.000
+  year 4 done
+  GROWTH benthivorous_fish yr 5: paid/ceiling 0.81  paid/material 0.39  paid/net 0.71  binding share of paid: ceiling 0.65 material 0.00 net 0.35 reserve 0.00; gains/cost 2.09; paid tonnes/(B tick-sum) 0.574 /yr; J/B 0.07; import 0.219; M2 0.381
+  GROWTH whiting yr 5: paid/ceiling 0.81  paid/material 0.40  paid/net 0.49  binding share of paid: ceiling 0.84 material 0.00 net 0.16 reserve 0.00; gains/cost 1.56; paid tonnes/(B tick-sum) 0.664 /yr; J/B 0.23; import 0.118; M2 0.684
+  GROWTH predatory_fish yr 5: paid/ceiling 0.80  paid/material 0.20  paid/net 0.34  binding share of paid: ceiling 0.97 material 0.00 net 0.03 reserve 0.00; gains/cost 1.30; paid tonnes/(B tick-sum) 0.319 /yr; J/B 0.00; import 1.427; M2 0.000
+  GROWTH seals yr 5: paid/ceiling 0.00  paid/material 0.00  paid/net 0.00  binding share of paid: ceiling 0.00 material 0.00 net 0.00 reserve 0.00; gains/cost 1.20; paid tonnes/(B tick-sum) 0.000 /yr; J/B 0.00; import 0.000; M2 0.000
+  GROWTH porpoises yr 5: paid/ceiling 0.00  paid/material 0.00  paid/net 0.00  binding share of paid: ceiling 0.00 material 0.00 net 0.00 reserve 0.00; gains/cost 1.02; paid tonnes/(B tick-sum) 0.000 /yr; J/B 0.00; import 0.000; M2 0.000
+  year 5 done
+
+== benthivorous_fish: start B 5500 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    1.08   1.081  0.62 (0.52-0.70) |  0.722 | 0.000 0.161  0.000 0.350 | +0.073
+  2    0.99   0.916  0.51 (0.47-0.56) |  0.565 | 0.000 0.200  0.000 0.341 | -0.085
+  3    0.92   0.934  0.69 (0.57-0.75) |  0.768 | 0.000 0.407  0.000 0.338 | -0.065
+  4    0.78   0.846  0.79 (0.71-0.86) |  0.810 | 0.000 0.610  0.000 0.326 | -0.161
+  5    0.76   0.972  0.69 (0.49-0.79) |  0.700 | 0.000 0.381  0.000 0.328 | -0.027
+
+== whiting: start B 1605 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    1.58   1.584  0.92 (0.81-0.98) |  1.133 | 0.000 0.390  0.000 0.310 | +0.456
+  2    2.99   1.886  0.94 (0.86-0.98) |  1.479 | 0.000 0.395  0.000 0.361 | +0.630
+  3    5.27   1.765  0.93 (0.80-0.99) |  1.680 | 0.000 0.565  0.000 0.401 | +0.552
+  4    4.37   0.829  0.68 (0.42-0.81) |  1.165 | 0.005 0.766  0.000 0.385 | -0.177
+  5    3.04   0.696  0.67 (0.43-0.81) |  0.817 | 0.059 0.684  0.000 0.318 | -0.405
+
+== predatory_fish: start B 2722 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    0.93   0.931  0.97 (0.91-1.00) |  0.408 | 0.000 0.000  0.000 0.277 | -0.083
+  2    0.93   1.000  0.97 (0.92-1.00) |  0.403 | 0.001 0.000  0.000 0.276 | +0.000
+  3    0.93   1.000  0.97 (0.92-1.00) |  0.402 | 0.002 0.000  0.000 0.276 | +0.000
+  4    0.93   1.000  0.96 (0.91-0.99) |  0.403 | 0.001 0.000  0.000 0.276 | -0.000
+  5    0.93   1.000  0.96 (0.90-1.00) |  0.399 | 0.001 0.000  0.000 0.276 | -0.000
+
+== seals: start B 15 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    1.11   1.111  0.98 (0.98-0.98) |  0.205 | 0.000 0.000  0.000 0.100 | +0.105
+  2    1.23   1.111  0.98 (0.98-0.98) |  0.206 | 0.001 0.000  0.000 0.100 | +0.105
+  3    1.37   1.112  0.98 (0.98-0.98) |  0.206 | 0.000 0.000  0.000 0.100 | +0.106
+  4    1.52   1.112  0.98 (0.98-0.98) |  0.206 | 0.000 0.000  0.000 0.100 | +0.106
+  5    1.70   1.114  0.98 (0.97-0.98) |  0.208 | 0.000 0.000  0.000 0.100 | +0.108
+
+== porpoises: start B 84 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    1.10   1.097  0.97 (0.97-0.97) |  0.193 | 0.000 0.000  0.000 0.100 | +0.093
+  2    1.20   1.097  0.97 (0.97-0.97) |  0.193 | 0.000 0.000  0.000 0.100 | +0.093
+  3    1.32   1.097  0.97 (0.97-0.97) |  0.193 | 0.000 0.000  0.000 0.100 | +0.093
+  4    1.45   1.097  0.97 (0.97-0.97) |  0.193 | 0.000 0.000  0.000 0.100 | +0.093
+  5    1.59   1.098  0.97 (0.97-0.97) |  0.193 | 0.000 0.000  0.000 0.100 | +0.093
+
+monthly mean fill, calendar Jan..Dec (5-day samples; start day 173)
+benthivorous yr  1: 0.60 0.60 0.59 0.57 0.54 0.58 0.70 0.69 0.69 0.66 0.63 0.60
+benthivorous yr  2: 0.51 0.54 0.55 0.54 0.53 0.54 0.51 0.50 0.50 0.49 0.48 0.47
+benthivorous yr  3: 0.73 0.73 0.72 0.72 0.72 0.69 0.59 0.61 0.65 0.68 0.69 0.71
+benthivorous yr  4: 0.80 0.75 0.71 0.71 0.73 0.75 0.80 0.83 0.85 0.85 0.83 0.82
+benthivorous yr  5: 0.71 0.67 0.62 0.56 0.52 0.58 0.76 0.78 0.79 0.78 0.74 0.72
+     whiting yr  1: 0.93 0.90 0.87 0.84 0.82 0.85 0.94 0.97 0.98 0.98 0.97 0.95
+     whiting yr  2: 0.97 0.95 0.92 0.89 0.87 0.88 0.93 0.97 0.98 0.98 0.98 0.98
+     whiting yr  3: 0.97 0.94 0.89 0.84 0.80 0.84 0.93 0.97 0.98 0.99 0.99 0.98
+     whiting yr  4: 0.69 0.64 0.59 0.55 0.48 0.56 0.81 0.81 0.80 0.79 0.77 0.73
+     whiting yr  5: 0.80 0.80 0.78 0.72 0.63 0.52 0.46 0.53 0.60 0.67 0.74 0.78
+predatory_fi yr  1: 0.99 1.00 0.99 0.94 0.91 0.93 0.96 0.97 0.98 0.99 0.99 0.99
+predatory_fi yr  2: 0.99 1.00 0.99 0.94 0.92 0.92 0.93 0.95 0.97 0.99 0.99 0.99
+predatory_fi yr  3: 0.99 1.00 0.99 0.94 0.92 0.93 0.93 0.94 0.97 0.98 0.99 0.99
+predatory_fi yr  4: 0.99 0.99 0.99 0.94 0.91 0.92 0.93 0.95 0.98 0.99 0.99 0.99
+predatory_fi yr  5: 0.99 0.99 0.99 0.94 0.90 0.91 0.93 0.94 0.96 0.97 0.98 0.98
+       seals yr  1: 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98
+       seals yr  2: 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98
+       seals yr  3: 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98
+       seals yr  4: 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98
+       seals yr  5: 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.98 0.97 0.98
+   porpoises yr  1: 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97
+   porpoises yr  2: 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97
+   porpoises yr  3: 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97
+   porpoises yr  4: 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97
+   porpoises yr  5: 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97 0.97
+
+as predators: ration (t prey / t / yr) and M2 they cause on each prey (/yr on the prey mean B)
+== benthivorous_fish: yr  ration | benthic_in      krill mobile_epi norway_lob planktivor    whiting
+  1    4.94 |     0.0542     0.0581     0.4158     0.1002     0.1202     0.1489
+  2    4.13 |     0.0455     0.0549     0.1046     0.0718     0.1460     0.1894
+  3    4.45 |     0.0380     0.0305     0.1313     0.0468     0.2372     0.3600
+  4    4.66 |     0.0340     0.0244     0.1731     0.0362     0.3099     0.3904
+  5    4.49 |     0.0370     0.0246     0.0721     0.0293     0.2832     0.1879
+== whiting: yr  ration | benthivoro      krill mobile_epi planktivor zooplankto
+  1    3.78 |     0.0382     0.0601     0.2194     0.2050     0.0003
+  2    3.95 |     0.0780     0.1060     0.2985     0.3411     0.0006
+  3    4.06 |     0.2848     0.2298     0.4859     0.7469     0.0009
+  4    3.51 |     0.4564     0.4700     0.8044     0.8838     0.0013
+  5    3.42 |     0.1855     0.3369     0.6188     0.5685     0.0009
+== predatory_fish: yr  ration | benthivoro      krill   mackerel planktivor    whiting zooplankto
+  1    2.84 |     0.0584     0.1030     0.0002     0.2266     0.2222     0.0003
+  2    2.82 |     0.0508     0.0739     0.0002     0.1818     0.1868     0.0003
+  3    2.90 |     0.0562     0.0653     0.0002     0.1913     0.1748     0.0003
+  4    3.14 |     0.0728     0.0851     0.0002     0.2185     0.3130     0.0003
+  5    3.31 |     0.0699     0.1525     0.0003     0.2107     0.4314     0.0004
+== seals: yr  ration | benthivoro planktivor predatory_    whiting
+  1   29.42 |     0.0635     0.0034     0.0000     0.0098
+  2   30.25 |     0.0707     0.0033     0.0000     0.0104
+  3   28.27 |     0.0645     0.0050     0.0000     0.0134
+  4   28.55 |     0.0783     0.0070     0.0000     0.0183
+  5   29.57 |     0.1235     0.0072     0.0000     0.0171
+== porpoises: yr  ration | benthivoro planktivor predatory_    whiting
+  1   17.85 |     0.0012     0.0873     0.0000     0.0089
+  2   18.22 |     0.0006     0.0726     0.0000     0.0086
+  3   18.99 |     0.0010     0.0886     0.0000     0.0169
+  4   19.20 |     0.0029     0.1471     0.0001     0.0444
+  5   18.79 |     0.0019     0.1955     0.0001     0.0479
+
+all groups end-of-year / start
+ yr benthiv whiting plankti predato mackere porpois   seals zooplan   krill mobile_ norway_ benthic
+  1    1.08    1.58    1.44    0.93    1.00    1.10    1.11    0.59    0.93    0.96    1.01    1.06
+  2    0.99    2.99    1.66    0.93    1.00    1.20    1.23    0.60    0.94    0.94    1.04    1.09
+  3    0.92    5.27    1.12    0.93    1.00    1.32    1.37    0.61    0.98    0.79    1.07    1.10
+  4    0.78    4.37    0.79    0.93    1.00    1.45    1.52    0.62    0.99    0.59    1.10    1.11
+  5    0.76    3.04    0.80    0.93    1.00    1.59    1.70    0.62    0.99    0.66    1.14    1.11

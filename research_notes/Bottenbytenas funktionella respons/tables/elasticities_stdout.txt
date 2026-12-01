@@ -1,0 +1,69 @@
+SUPERSEDED for X: the phi-based conversion below is a cross-check only; use deb_feeding_level.py
+==============================================================================
+1. van der Veer & Witte 1993 MEPS 101:81-90, 0-group plaice, western Wadden Sea 1986
+   Table 1 (food abundance = macrofauna minus Mytilus and Hydrobia, g AFDW m-2)
+   Table 3 (length increment mm, 1 Jun - 1 Oct). Richel has no food value; Pannenplaat no growth.
+
+   start length L0 = 35 mm (1 June; paper: ~4 cm -> 8-10 cm by October)
+   intertidal  n=7 food 4.9-48.2 (x10); growth 42-63 mm; e(length incr)=0.155+-0.026; e(mass gain)=0.295+-0.051
+      phi=0.40: e(intake) ~ 0.118 -> X ~ 7.5  (+-1 SE of e: X 6.2-9.3)
+      phi=0.55: e(intake) ~ 0.162 -> X ~ 5.2  (+-1 SE of e: X 4.3-6.5)
+      phi=0.70: e(intake) ~ 0.206 -> X ~ 3.8  (+-1 SE of e: X 3.1-4.9)
+   sublittoral n=5 food 7.9-58.4 (x7); growth 30-44 mm; e(length incr)=0.123+-0.110; e(mass gain)=0.217+-0.189
+      phi=0.40: e(intake) ~ 0.087 -> X ~ 10.5  (+-1 SE of e: X 5.2-89.5)
+      phi=0.55: e(intake) ~ 0.119 -> X ~ 7.4  (+-1 SE of e: X 3.5-64.8)
+      phi=0.70: e(intake) ~ 0.152 -> X ~ 5.6  (+-1 SE of e: X 2.5-50.7)
+
+   start length L0 = 40 mm (1 June; paper: ~4 cm -> 8-10 cm by October)
+   intertidal  n=7 food 4.9-48.2 (x10); growth 42-63 mm; e(length incr)=0.155+-0.026; e(mass gain)=0.284+-0.049
+      phi=0.40: e(intake) ~ 0.114 -> X ~ 7.8  (+-1 SE of e: X 6.5-9.6)
+      phi=0.55: e(intake) ~ 0.156 -> X ~ 5.4  (+-1 SE of e: X 4.5-6.7)
+      phi=0.70: e(intake) ~ 0.199 -> X ~ 4.0  (+-1 SE of e: X 3.3-5.1)
+   sublittoral n=5 food 7.9-58.4 (x7); growth 30-44 mm; e(length incr)=0.123+-0.110; e(mass gain)=0.209+-0.182
+      phi=0.40: e(intake) ~ 0.083 -> X ~ 11.0  (+-1 SE of e: X 5.4-93.1)
+      phi=0.55: e(intake) ~ 0.115 -> X ~ 7.7  (+-1 SE of e: X 3.7-67.5)
+      phi=0.70: e(intake) ~ 0.146 -> X ~ 5.8  (+-1 SE of e: X 2.7-52.8)
+
+   start length L0 = 45 mm (1 June; paper: ~4 cm -> 8-10 cm by October)
+   intertidal  n=7 food 4.9-48.2 (x10); growth 42-63 mm; e(length incr)=0.155+-0.026; e(mass gain)=0.275+-0.048
+      phi=0.40: e(intake) ~ 0.110 -> X ~ 8.1  (+-1 SE of e: X 6.8-10.0)
+      phi=0.55: e(intake) ~ 0.151 -> X ~ 5.6  (+-1 SE of e: X 4.6-7.0)
+      phi=0.70: e(intake) ~ 0.192 -> X ~ 4.2  (+-1 SE of e: X 3.4-5.3)
+   sublittoral n=5 food 7.9-58.4 (x7); growth 30-44 mm; e(length incr)=0.123+-0.110; e(mass gain)=0.202+-0.176
+      phi=0.40: e(intake) ~ 0.081 -> X ~ 11.4  (+-1 SE of e: X 5.6-96.5)
+      phi=0.55: e(intake) ~ 0.111 -> X ~ 8.0  (+-1 SE of e: X 3.8-69.9)
+      phi=0.70: e(intake) ~ 0.141 -> X ~ 6.1  (+-1 SE of e: X 2.8-54.7)
+
+   Paper's GLM (Table 4): dGrowth/dFood = 0.385 +- 0.117 mm per g AFDW m-2 (density and area held);
+   at the means (food 22.1, growth 43.7 mm): e(length incr) = 0.195 (range with +-SE: 0.136-0.254)
+   mass-gain elasticity = length-incr elasticity x 1.76 (L0 40 mm) = 0.343
+      phi=0.40: e(intake) ~ 0.137 -> X ~ 6.3
+      phi=0.55: e(intake) ~ 0.189 -> X ~ 4.3
+      phi=0.70: e(intake) ~ 0.240 -> X ~ 3.2
+   plaice density coefficient -0.005 +- 0.007 mm per ind/1000 m2 (p 0.51): no consumer effect.
+
+==============================================================================
+2. Ciotti et al. 2013 MEPS 475:213-232, YOY plaice, 22 west-Scotland beaches x 3 yr, mid-August
+   Model o: dGYb/d(1 SD of log10 plaice density) = -0.00266 +- 0.000874 d-1; mean GYb ~0.006 d-1
+   among-beach SD of log10 density 0.245 (their Table 4; beach-year SD not printed, assume 0.25-0.40)
+   SD 0.245: dG/dlog10C = -0.0109 d-1 (a x10 plaice density lowers growth by 0.0109 d-1 against a mean ~0.006 d-1)
+   SD 0.300: dG/dlog10C = -0.0089 d-1 (a x10 plaice density lowers growth by 0.0089 d-1 against a mean ~0.006 d-1)
+   SD 0.400: dG/dlog10C = -0.0066 d-1 (a x10 plaice density lowers growth by 0.0066 d-1 against a mean ~0.006 d-1)
+   No prey density measured and the productivity proxies were not significant: no X is derived here.
+   Authors found no productivity effect and suggest interference or a non-food resource.
+
+==============================================================================
+3. Freitas et al. 2016 J Sea Res 111:65-75, same stations 2009: potential food 4-10 g AFDM m-2
+   (x2.5), growth 28.6-63.6 mm (1 May-15 Jul), no relation (p > 0.05).
+   e(mass gain) 0.10 predicts a x1.10 mass-gain difference over x2.5 food (station growth spread is x2.2): undetectable at n=6 per habitat
+   e(mass gain) 0.20 predicts a x1.20 mass-gain difference over x2.5 food (station growth spread is x2.2): undetectable at n=6 per habitat
+   e(mass gain) 0.33 predicts a x1.35 mass-gain difference over x2.5 food (station growth spread is x2.2): undetectable at n=6 per habitat
+
+==============================================================================
+4. Model reference: X ~ 130 -> e = 1/131 = 0.0076; a x10 prey drop changes intake by -6.4%
+   X=   1: e=0.500; intake at 10 % of prey = 0.18 of today; at 50 % = 0.67
+   X=   3: e=0.250; intake at 10 % of prey = 0.31 of today; at 50 % = 0.80
+   X=   6: e=0.143; intake at 10 % of prey = 0.44 of today; at 50 % = 0.88
+   X=  10: e=0.091; intake at 10 % of prey = 0.55 of today; at 50 % = 0.92
+   X=  30: e=0.032; intake at 10 % of prey = 0.78 of today; at 50 % = 0.97
+   X= 130: e=0.008; intake at 10 % of prey = 0.94 of today; at 50 % = 0.99

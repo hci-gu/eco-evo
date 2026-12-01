@@ -1,0 +1,468 @@
+ICES Stomach Content Database: bed prey of the benthivore members, North Sea + Skagerrak/Kattegat
+grouped-weight collapse: 458 rows; groups with differing weights: 0
+
+1. Coverage: predator records with >= 1 prey row (individual / pooled; fish in pools)
+                           rec  indiv  pooled_rec    fish  L_med      years  cruises
+sp             area                                                                 
+cod            CSNS        546    372         174  1378.0  31.50  1981-2023       13
+               Kattegat   1059   1059           0  1059.0  25.00  2021-2025        9
+               NNS         266    156         110   736.0  46.50  1981-2023       10
+               Skagerrak    80     71           9   110.0  31.00  1981-2025        8
+haddock        CSNS         14      6           8    79.0  30.00  1982-2025        2
+               NNS         306    131         175   485.0  33.00  2025-2025        1
+long_rough_dab CSNS         61      4          57   572.0  20.00  1991-1991        1
+               NNS          48     11          37   297.0  20.00  1991-1991        1
+plaice         CSNS        816    815           1   817.0  24.25  2024-2024        7
+               Kattegat    154    154           0   154.0  23.00  2024-2024        1
+               NNS         120    118           2   122.0  27.00  2024-2024        2
+               Skagerrak   187    187           0   187.0  26.00  2024-2024        3
+
+2. Bed-prey wet mass by class and bin (g; share of the class mass). uncounted = weighed, no count.
+   ctrl = the same predator x cruise set's whole-swallowed crustaceans (small crustaceans, mysids, decapods).
+            sp                     cls  rows        g  share_of_bed  uncounted  small  stage2_in_uncounted  note_part_rows
+           cod               ophiuroid    58   79.080         0.009      0.023  0.000                0.828               0
+           cod                 bivalve    68  177.963         0.021      0.007  0.000                0.270               0
+           cod              polychaete   355 1603.908         0.188      0.032  0.000                0.179               0
+           cod         echinoderm_unid    12    4.910         0.001      0.399  0.000                0.000               0
+           cod        other_echinoderm     8   24.040         0.003      0.000  0.000                0.000               0
+           cod gastropod_other_mollusc    72  215.439         0.025      0.015  0.000                0.185               0
+           cod              other_worm     2    3.030         0.000      0.000  0.000                0.000               0
+           cod        small_crustacean   198   60.111         0.007      0.073  0.000                0.471               0
+           cod                   mysid    39    2.545         0.000      0.126  0.000                0.062               0
+           cod                 decapod  1759 6353.544         0.745      0.037  0.000                0.056               0
+       haddock               ophiuroid    83  217.670         0.333      0.836  0.000                0.000               0
+       haddock                 bivalve    10    4.150         0.006      0.222  0.000                0.174               0
+       haddock              polychaete   189  248.170         0.379      0.939  0.000                0.000               0
+       haddock        other_echinoderm     4   52.190         0.080      1.000  0.000                0.000               0
+       haddock gastropod_other_mollusc     5    3.630         0.006      1.000  0.000                0.085               0
+       haddock              other_worm     1    3.100         0.005      0.000  0.000                0.000               0
+       haddock        small_crustacean    21   22.001         0.034      0.989  0.000                0.000               0
+       haddock                 decapod    58  103.530         0.158      0.893  0.000                0.000               0
+long_rough_dab               ophiuroid    31   36.410         0.219      0.000  0.000                0.000               0
+long_rough_dab                 bivalve    11   46.740         0.282      0.000  0.000                0.000               0
+long_rough_dab              polychaete    16    5.890         0.036      0.000  0.000                0.000               0
+long_rough_dab        other_echinoderm     2    1.150         0.007      0.000  0.000                0.000               0
+long_rough_dab gastropod_other_mollusc     3   15.710         0.095      0.000  0.000                0.000               0
+long_rough_dab        small_crustacean     1    0.600         0.004      0.000  0.000                0.000               0
+long_rough_dab                   mysid     1    0.040         0.000      0.000  0.000                0.000               0
+long_rough_dab                 decapod    58   59.360         0.358      0.000  0.000                0.000               0
+        plaice               ophiuroid   467  502.459         0.502      0.946  0.000                0.732               0
+        plaice                 bivalve   291  189.207         0.189      0.858  0.000                0.803               0
+        plaice              polychaete   592  165.091         0.165      0.744  0.001                0.704               0
+        plaice         echinoderm_unid    61   22.256         0.022      0.839  0.000                0.000               0
+        plaice        other_echinoderm    50   53.395         0.053      0.877  0.000                0.966               0
+        plaice gastropod_other_mollusc    33    6.564         0.007      0.891  0.000                0.056               0
+        plaice              other_worm     6   36.860         0.037      0.000  0.000                0.000               0
+        plaice        small_crustacean   136    5.370         0.005      0.444  0.000                0.015               0
+        plaice                   mysid    10    0.514         0.001      0.000  0.000                0.000               0
+        plaice                 decapod    92   19.270         0.019      0.101  0.000                0.221               0
+
+3. Uncounted mass share by cruise: soft (croppable) classes vs the crustacean control.
+   excess = soft - ctrl: the part of "uncounted" not explained by digestion / the cruise's convention.
+            sp               cruise      area  soft_g  soft_rows  soft_uncounted   ctrl_g  ctrl_rows  ctrl_uncounted  excess
+           cod       DE134006DA1981      CSNS 153.740         41           0.000  776.625        114           0.000   0.000
+           cod     DE157006NI2023Q1       NNS  14.563          6           0.000  446.223         46           0.000   0.000
+           cod     DE157006NI2023Q3      CSNS  10.563          3           0.000   58.425         15           0.000   0.000
+           cod       DK134026D41981      CSNS 724.120         75           0.000 1140.350        273           0.000   0.000
+           cod       DK219526D42023      CSNS 203.530         31           0.173  401.190        111           0.236  -0.062
+           cod       DK219526HI2024  Kattegat   2.500         16           0.636  196.220        147           0.389   0.247
+           cod       DK219526HI2025  Kattegat   7.350         30           0.754  142.850        128           0.297   0.457
+           cod       NL134064SS1989      CSNS  17.050          4           0.000  756.308         22           0.000   0.000
+           cod       NL134064T11989      CSNS  33.880          4           0.000  149.769         28           0.000   0.000
+           cod       NL134064T22023      CSNS  59.385         15           0.000  135.572         62           0.008  -0.008
+           cod       NO134058G21981       NNS  60.750          8           0.000  268.380         41           0.000   0.000
+           cod       NO134058M21981      CSNS 448.410         88           0.000  722.378        260           0.000   0.000
+           cod SE448477SE2023IBTSQ3 Skagerrak   6.500          4           0.022   12.590          8           0.177  -0.156
+           cod  SE448477U32021SSSQ4  Kattegat   1.980          8           0.121  124.030         95           0.009   0.112
+           cod  SE448477U32022SSSQ1  Kattegat  35.240         72           0.295  142.560        148           0.012   0.283
+           cod  SE448477U32022SSSQ4  Kattegat  20.990         17           0.038  451.790        190           0.001   0.037
+           cod  SE448477U32023SSSQ1  Kattegat  35.860         30           0.024  154.580        126           0.012   0.011
+           cod  SE448477U32023SSSQ4  Kattegat  19.910          7           0.044  132.360         66           0.014   0.030
+           cod  SE448477U32024SSSQ1  Kattegat   4.900         27           0.124   50.930         51           0.128  -0.003
+           cod  SE448477U32024SSSQ4  Kattegat   4.640          7           0.022  127.580         59           0.057  -0.035
+       haddock     NL134064T11982_a      CSNS  53.960         28           0.000    9.141         12           0.000   0.000
+       haddock     NO135158G22025Q1       NNS 416.030        254           1.000  116.390         67           0.981   0.019
+long_rough_dab   GB-SCT1340747S1991      CSNS  89.040         58           0.000   60.000         60           0.000   0.000
+        plaice     DE157026D42024Q1      CSNS  18.072        114           0.257    0.516         26           0.070   0.187
+        plaice     DE157026D42024Q3      CSNS   6.825         51           0.123    0.687          8           0.000   0.123
+        plaice       DK219526D42024      CSNS  41.796        126           0.537    3.057         18           0.000   0.537
+        plaice       NL134064T22024      CSNS  21.050        159           0.000    0.084          8           0.000   0.000
+        plaice     NO135158G22024Q3       NNS  28.400         42           1.000    3.870          4           1.000   0.000
+        plaice SE448477SE2024IBTSQ1 Skagerrak  19.630         50           0.967    0.280         11           0.000   0.967
+        plaice SE448477SE2024IBTSQ3 Skagerrak 743.240        869           0.947   16.660        163           0.026   0.921
+
+4. Parts share of bed-prey MASS per predator, brackets (uncounted mass netted by the PER-CRUISE control):
+   lo      = counted-small ophiuroid / bivalve rows (the narrowest reading)
+   oph     = lo + uncounted ophiuroid and unidentified-echinoderm mass x (1 - cruise ctrl)  [arms; control holds]
+   oph_s1  = same, uncounted mass at digestion stage 0/1/na only (stage 2 = skeletal remains left out)
+   oph_biv = oph + uncounted bivalve mass x (1 - cruise ctrl)  [siphons/feet OR crushed shells: ambiguous]
+   hi      = all small + all uncounted soft-class mass (polychaetes included; no control)
+                  bed_g    lo   oph  oph_s1  oph_biv    hi
+sp                                                        
+cod            8524.570 0.000 0.000   0.000    0.000 0.007
+haddock         654.441 0.000 0.005   0.005    0.005 0.636
+long_rough_dab  165.900 0.000 0.000   0.000    0.000 0.000
+plaice         1000.986 0.000 0.482   0.143    0.632 0.779
+
+4b. Same by area and length class (classes with >= 1 g of bed prey)
+            sp      area     L  stomachs    bed_g    lo   oph  oph_s1  oph_biv    hi
+           cod      CSNS 25-40       142 1025.121 0.000 0.000   0.000    0.000 0.000
+           cod      CSNS   <25        90   71.431 0.000 0.000   0.000    0.000 0.000
+           cod      CSNS  >=40       126 3388.267 0.000 0.000   0.000    0.000 0.000
+           cod  Kattegat 25-40       270  421.670 0.000 0.004   0.001    0.005 0.024
+           cod  Kattegat   <25       348  191.850 0.000 0.005   0.005    0.006 0.049
+           cod  Kattegat  >=40        84 1054.320 0.000 0.000   0.000    0.001 0.001
+           cod       NNS 25-40        38  180.412 0.000 0.000   0.000    0.000 0.000
+           cod       NNS   <25        17   14.737 0.000 0.000   0.000    0.000 0.000
+           cod       NNS  >=40        91 1879.189 0.000 0.000   0.000    0.000 0.019
+           cod Skagerrak 25-40        26  141.538 0.000 0.000   0.000    0.000 0.000
+           cod Skagerrak   <25        18   14.325 0.000 0.002   0.002    0.002 0.003
+           cod Skagerrak  >=40        16  141.710 0.000 0.000   0.000    0.000 0.004
+       haddock      CSNS 25-40        11   59.391 0.000 0.000   0.000    0.000 0.004
+       haddock      CSNS  >=40         2    7.710 0.000 0.000   0.000    0.000 0.000
+       haddock       NNS 25-40       157  279.100 0.000 0.006   0.006    0.006 0.801
+       haddock       NNS   <25        55   19.420 0.000 0.003   0.003    0.003 0.854
+       haddock       NNS  >=40        57  288.770 0.000 0.006   0.006    0.006 0.608
+long_rough_dab      CSNS 25-40        11   42.060 0.000 0.000   0.000    0.000 0.000
+long_rough_dab      CSNS   <25        38   86.130 0.000 0.000   0.000    0.000 0.000
+long_rough_dab       NNS 25-40         3    4.100 0.000 0.000   0.000    0.000 0.000
+long_rough_dab       NNS   <25        22   33.610 0.000 0.000   0.000    0.000 0.000
+        plaice      CSNS 25-40       191   96.224 0.001 0.168   0.159    0.271 0.504
+        plaice      CSNS   <25       180   25.728 0.005 0.113   0.095    0.356 0.526
+        plaice      CSNS  >=40         1    1.550 0.000 0.000   0.000    0.000 1.000
+        plaice  Kattegat 25-40        61  249.990 0.000 0.684   0.165    0.716 0.803
+        plaice  Kattegat   <25        86   93.250 0.000 0.811   0.217    0.838 0.926
+        plaice  Kattegat  >=40         3    8.040 0.000 0.183   0.171    0.183 0.400
+        plaice       NNS 25-40        36   19.543 0.000 0.000   0.000    0.086 0.533
+        plaice       NNS  >=40        11   19.120 0.000 0.000   0.000    0.000 0.546
+        plaice Skagerrak 25-40        94  293.927 0.000 0.398   0.120    0.630 0.795
+        plaice Skagerrak   <25        80   89.515 0.000 0.437   0.154    0.659 0.802
+        plaice Skagerrak  >=40         8  103.169 0.000 0.569   0.129    0.901 0.960
+
+4c. Floor sensitivity: share of counted soft-class ITEMS below the floor at x0.5 / x1 / x2 (1-mg cruises only)
+  cod             items   360: 0.003 / 0.003 / 0.006
+  haddock         items   287: 0.000 / 0.000 / 0.000
+  plaice          items   505: 0.196 / 0.285 / 0.404
+
+4d. Same per class: counted items in the 1-mg cruises (DE, NL, NO), share below floor x0.5 / x1 / x2, median mg
+  cod             bivalve     items    34  below floor 0.00 / 0.00 / 0.00   median 1870.0 mg
+  cod             ophiuroid   items    39  below floor 0.00 / 0.00 / 0.00   median 1529.4 mg
+  cod             polychaete  items   287  below floor 0.00 / 0.00 / 0.01   median  362.5 mg
+  haddock         bivalve     items    11  below floor 0.00 / 0.00 / 0.00   median  120.0 mg
+  haddock         ophiuroid   items   240  below floor 0.00 / 0.00 / 0.00   median  150.0 mg
+  haddock         polychaete  items    36  below floor 0.00 / 0.00 / 0.00   median  150.0 mg
+  plaice          bivalve     items   134  below floor 0.09 / 0.16 / 0.23   median   32.0 mg
+  plaice          ophiuroid   items   164  below floor 0.27 / 0.41 / 0.57   median   14.0 mg
+  plaice          polychaete  items   207  below floor 0.20 / 0.27 / 0.39   median   16.0 mg
+
+4e. Counted plaice ophiuroid / bivalve rows in the 1-mg cruises (DE, NL): mass per item (mg) quantiles,
+    share of rows at the 1-mg recording floor, and Count == 1 rows (are they single pieces or lumps?)
+  bivalve   rows  75 items  134  per item p10/p25/p50/p75/p90 2.0/8.2/24.0/142.5/356.2  at 1 mg 0.08  <= 5 mg 0.20  | Count==1 rows 51: p25/p50/p75 9.0/24.0/163.0  | item-weighted median of items < 10 mg 3.3, < 30 mg 10.5
+  ophiuroid rows  81 items  164  per item p10/p25/p50/p75/p90 1.0/1.0/7.0/27.0/69.0  at 1 mg 0.31  <= 5 mg 0.46  | Count==1 rows 53: p25/p50/p75 1.0/4.0/20.0  | item-weighted median of items < 10 mg 2.0, < 30 mg 5.5
+
+5. Mass per counted item (mg wet) by class: median / p90 [n rows; n items]; all cruises and 1-mg cruises
+            sp                     cls  rows  items  med_row  p90_row  med_item  p90_item  med_1mg  n_1mg
+           cod                 bivalve    50     88    220.0   4610.0    1083.3    4830.0   1300.0     20
+           cod                 decapod  1630   3139    484.2   5682.5     521.4    5413.7    850.0    525
+           cod         echinoderm_unid     4      4     85.0   1931.0      85.0    1931.0      NaN      0
+           cod                    fish  1570   2994   2832.5  26758.1    3370.0   20000.0   4775.0    616
+           cod gastropod_other_mollusc    66    389    745.0   4850.0     179.3    1010.0    750.0     25
+           cod                   mysid    33    133     20.0     40.0      12.5      30.0     20.0     13
+           cod               ophiuroid    50    195    130.0    285.0     211.1    1529.4    260.0      5
+           cod        other_echinoderm     8     12    837.5   5716.0    1025.0    2348.0    837.5      4
+           cod              other_worm     2      2   1515.0   2343.0    1515.0    2343.0    480.0      1
+           cod                 pelagic    78    959     45.2    231.0      67.5     271.4     46.7     65
+           cod              polychaete   285    572    720.0   7625.2     545.0    7590.0    545.0    144
+           cod        small_crustacean   172    787     20.0    196.3      12.9      98.2     30.0     49
+       haddock                 bivalve     8     11    120.0    823.0     120.0     490.0    120.0      8
+       haddock                 decapod    11     22    483.3    800.0     483.3     782.0    483.3     11
+       haddock                    fish     6      6    705.0   1650.0     705.0    1650.0    705.0      6
+       haddock               ophiuroid     8    240    151.2    159.4     150.0     152.0    151.2      8
+       haddock              other_worm     1      1   3100.0   3100.0    3100.0    3100.0   3100.0      1
+       haddock              polychaete    12     36    280.0    889.0     150.0     845.0    280.0     12
+       haddock        small_crustacean     2     17      8.0     13.6      15.0      15.0      8.0      2
+long_rough_dab                 bivalve    11     26    730.0   1990.0    1917.5    2937.3      NaN      0
+long_rough_dab                 decapod    58    278    303.2    665.5     120.0     405.0      NaN      0
+long_rough_dab                    fish   100    192   1020.0   2726.0    1057.5    2602.5      NaN      0
+long_rough_dab gastropod_other_mollusc     3     12    346.7   1517.3    1810.0    1810.0      NaN      0
+long_rough_dab                   mysid     1      1     40.0     40.0      40.0      40.0      NaN      0
+long_rough_dab               ophiuroid    31    270    120.0   1052.5      89.3     136.7      NaN      0
+long_rough_dab        other_echinoderm     2      3    300.0    500.0     550.0     550.0      NaN      0
+long_rough_dab                 pelagic     3   2300     15.2     16.5      15.2      16.9      NaN      0
+long_rough_dab              polychaete    16     54    143.3    265.6      35.0     266.2      NaN      0
+long_rough_dab        small_crustacean     1      4    150.0    150.0     150.0     150.0      NaN      0
+        plaice                 bivalve   111    176     45.0    529.0      52.5     462.5     24.0     75
+        plaice                 decapod    87    141     30.0    418.8      30.0     290.0     34.0      5
+        plaice         echinoderm_unid    31     38     60.0    183.0      52.0     163.4      9.0      1
+        plaice                    fish     9     12    341.0   2139.6     218.5    1785.6   1079.0      3
+        plaice gastropod_other_mollusc    22     60     10.0     32.6       8.0      11.0     34.0      3
+        plaice                   mysid    10     21     20.0     35.8      26.0      43.0      NaN      0
+        plaice               ophiuroid   108    272     16.2    193.0      59.0     237.5      7.0     81
+        plaice        other_echinoderm    22     48     35.0    503.3     124.4     141.5     61.5     10
+        plaice              other_worm     6     11   3101.2   4540.0    3062.5    5560.0      NaN      0
+        plaice                 pelagic     1      1     10.0     10.0      10.0      10.0      NaN      0
+        plaice              polychaete   269    466     30.0    248.4      31.7     210.1     15.0    124
+        plaice        small_crustacean   133    229     10.0     26.0      10.0      25.0      4.0     36
+
+5b. Pooled over the four predators, bed classes, item-weighted: median / p90 mg
+  bivalve                   items    301  median    120.0  p90   2428.6
+  decapod                   items   3580  median    418.8  p90   4800.0
+  echinoderm_unid           items     42  median     58.0  p90    180.2
+  gastropod_other_mollusc   items    461  median    179.3  p90   1050.0
+  mysid                     items    155  median     17.6  p90     38.0
+  ophiuroid                 items    977  median    141.7  p90    274.5
+  other_echinoderm          items     63  median    124.4  p90   1025.0
+  other_worm                items     14  median   3062.5  p90   5560.0
+  polychaete                items   1128  median    135.0  p90   4625.3
+  small_crustacean          items   1037  median     12.0  p90     98.2
+
+6. Items per stomach with any prey (individual stomachs; pooled records divided by Number)
+   bed_g = bed-prey wet mass per stomach; bed_g_s1 = without uncounted stage-2 soft-class mass; W = predator g
+   readings: A = counted + arm pieces (uncounted ophiuroid/echinoderm mass net of the cruise control / 2 mg;
+   few/many at 5 / 0.5 mg); S1 = A on stage-0/1 mass only; B = A + bivalve siphons (net / 3 mg); C = B + polychaete
+   fragments (net / 10 mg); C_many = everything at the lightest part masses; raw = arms + polychaete fragments without
+   the control (the conditional reading for haddock, whose only modern cruise counts nothing).
+                  0      1        2        3               4               5       6       7
+sp              cod    cod  haddock  haddock  long_rough_dab  long_rough_dab  plaice  plaice
+pooled        False   True    False     True           False            True   False    True
+stomachs       1658   1625      137      427              15             854    1274       6
+records        1658    293      137      183              15              94    1274       3
+W_med        204.00 270.00   355.00   345.00           80.00           80.00  140.00  210.00
+bed_g          2.37   3.17     1.92     0.94            0.73            0.20    0.78    0.23
+bed_pct_bw     0.60   0.49     0.46     0.22            0.68            0.21    0.36    0.03
+counted        1.68   2.20     0.32     0.16            6.87            0.90    1.15    0.00
+items_S1       2.15   2.20     3.21     3.82            6.87            0.90   57.13    0.00
+items_A        2.59   2.20     3.21     3.82            6.87            0.90  190.28    0.00
+items_A_few    1.86   2.20     0.90     0.89            6.87            0.90   38.98    0.00
+items_A_many   5.34   2.20    11.87    14.81            6.87            0.90  757.67    0.00
+items_B        2.78   2.20     3.25     3.82            6.87            0.90  229.66    0.00
+items_C        3.58   2.20     4.95     4.40            6.87            0.90  237.50    0.00
+items_C_many   8.56   2.20    17.65    16.74            6.87            0.90  901.94    0.00
+items_raw      3.67   2.20   240.56   222.58            6.87            0.90  204.61    2.67
+items_B_p90    5.00   5.20    11.64     8.01           24.00            1.18  594.21    0.00
+
+6b. Individual stomachs by area x length class (means; n >= 15)
+     sp      area     L   n       W  counted  items_S1  items_A  items_B  items_C  items_raw   B_p90  bed_g ration_pct_bw_d ration_s1
+    cod      CSNS 25-40 152  270.00     1.29      1.29     1.29     1.29     1.29       1.29    3.00   2.49       0.69-1.38 0.69-1.38
+    cod      CSNS   <25  77   76.00     1.13      1.13     1.13     1.13     1.13       1.13    3.40   0.36       0.63-1.25 0.63-1.25
+    cod      CSNS  >=40 143 1424.00     2.03      2.03     2.03     2.03     2.03       2.03    5.80   5.90       0.41-0.81 0.41-0.81
+    cod  Kattegat 25-40 410  251.00     1.34      1.76     3.22     3.72     5.50       5.15    5.00   1.03       0.41-0.82 0.40-0.81
+    cod  Kattegat   <25 503   49.00     1.88      2.85     2.85     2.95     4.06       4.64    5.00   0.38       0.80-1.59 0.76-1.52
+    cod  Kattegat  >=40 146  916.00     2.44      3.16     4.07     4.42     4.59       4.55    7.50   7.22       0.56-1.13 0.56-1.13
+    cod       NNS 25-40  44  292.50     1.23      1.23     1.23     1.23     1.23       1.23    3.70   1.40       0.41-0.81 0.41-0.81
+    cod       NNS  >=40  99 1760.00     1.89      1.89     1.89     1.89     1.89       1.89    5.40   6.95       0.37-0.74 0.37-0.74
+    cod Skagerrak 25-40  25  318.00     1.16      1.16     1.16     1.16     1.16       1.16    3.00   4.47       1.44-2.87 1.44-2.87
+    cod Skagerrak   <25  26   61.50     1.96      2.64     2.64     2.64     2.64       2.92   11.00   0.55       0.67-1.34 0.67-1.34
+    cod Skagerrak  >=40  20 1138.00     1.00      1.00     1.00     1.00     1.58       1.70    2.20   6.50       0.55-1.10 0.55-1.10
+haddock       NNS 25-40  77  355.00     0.01      2.54     2.54     2.62     4.34     222.65   11.29   1.51       0.44-0.89 0.44-0.89
+haddock       NNS   <25  27   64.00     0.00      0.26     0.26     0.26     0.73      38.22    0.34   0.35       0.56-1.12 0.56-1.12
+haddock       NNS  >=40  27  800.00     0.00      7.19     7.19     7.19    10.39     544.74   18.12   4.77       0.45-0.91 0.45-0.91
+ plaice      CSNS 25-40 390  215.50     1.12     20.58    21.68    30.16    34.45      26.98   21.38   0.25       0.10-0.20 0.08-0.16
+ plaice      CSNS   <25 418   74.50     1.08      3.83     4.40     9.38     9.69       5.42    6.30   0.06       0.08-0.15 0.06-0.12
+ plaice  Kattegat 25-40  61  252.00     1.03    339.92  1403.39  1447.09  1474.15    1468.31 3414.53   4.10       1.36-2.72 0.42-0.85
+ plaice  Kattegat   <25  89   80.00     1.20    114.88   425.91   435.57   442.25     444.01 1182.49   1.05       1.13-2.27 0.33-0.66
+ plaice       NNS 25-40  68  261.50     0.56      0.56     0.57     8.84     9.43      12.05    5.30   0.29       0.09-0.18 0.08-0.16
+ plaice       NNS   <25  40   83.50     0.33      0.33     0.33     0.33     0.36       1.14    1.00   0.02       0.02-0.04 0.02-0.04
+ plaice Skagerrak 25-40  97  252.00     2.16    183.54   605.79   839.40   883.32     665.98 2714.05   3.03       1.02-2.04 0.39-0.79
+ plaice Skagerrak   <25  82   92.00     1.43     85.42   239.85   320.62   334.25     258.95  998.54   1.09       1.04-2.09 0.47-0.93
+   ration_pct_bw_d = bed g in the stomach / residence 1 d - 0.5 d (J), % of body mass per day; ration_s1 = same
+   without uncounted stage-2 soft-class mass (skeletal remains).
+   bites/d = items / residence: x1 (1 d) to x2 (0.5 d) [J]. Benthivore Cmax ~108 kJ/kg/d = ~2.9-4.2 % BW/d of
+   bed prey at 2.6-3.75 kJ/g (library infauna / epifauna E).
+
+6c. Group-reading table: individual stomachs, all areas pooled (means per stomach with prey)
+                   0        1               2       3
+sp               cod  haddock  long_rough_dab  plaice
+n               1658      137              15    1274
+W            204.000  355.000          80.000 140.000
+bed_pct_bw     0.598    0.463           0.684   0.362
+counted        1.678    0.321           6.867   1.149
+items_S1       2.153    3.209           6.867  57.131
+items_A        2.595    3.209           6.867 190.279
+items_A_few    1.861    0.899           6.867  38.975
+items_A_many   5.345   11.874           6.867 757.669
+items_B        2.776    3.252           6.867 229.659
+items_C        3.577    4.946           6.867 237.498
+items_C_many   8.560   17.649           6.867 901.938
+items_raw      3.669  240.562           6.867 204.610
+part_share_A   0.354    0.900           0.000   0.995
+part_share_B   0.396    0.901           0.000   0.995
+part_share_C   0.531    0.935           0.000   0.996
+
+6d. Counting control by digestion stage: share of rows counted, by class x DigestionStage (cruises with >= 100 bed rows)
+  cod DE134006DA1981
+                        size mean
+DigestionStage            na   na
+k                                
+bivalve                    6 1.00
+crustacean(ctrl)         114 1.00
+gastropod_other_mollusc    8 1.00
+polychaete                35 1.00
+  cod DK134026D41981
+                        size mean
+DigestionStage            na   na
+k                                
+bivalve                    6 1.00
+crustacean(ctrl)         273 1.00
+gastropod_other_mollusc   21 1.00
+ophiuroid                  1 1.00
+other_echinoderm           2 1.00
+polychaete                68 1.00
+  cod DK219526D42023
+                        size        mean     
+DigestionStage             0     na    0   na
+k                                            
+bivalve                  NaN   1.00  NaN 1.00
+crustacean(ctrl)        1.00 110.00 1.00 0.81
+echinoderm_unid          NaN   1.00  NaN 1.00
+gastropod_other_mollusc  NaN   3.00  NaN 1.00
+polychaete               NaN  29.00  NaN 0.86
+  cod DK219526HI2024
+                        size mean
+DigestionStage            na   na
+k                                
+bivalve                   10 0.30
+crustacean(ctrl)         147 0.71
+echinoderm_unid            6 0.33
+gastropod_other_mollusc    5 0.60
+  cod DK219526HI2025
+                        size mean
+DigestionStage            na   na
+k                                
+bivalve                    8 0.25
+crustacean(ctrl)         128 0.63
+echinoderm_unid            5 0.20
+gastropod_other_mollusc    2 0.00
+other_echinoderm           2 1.00
+polychaete                17 0.12
+  cod NO134058M21981
+                        size mean
+DigestionStage            na   na
+k                                
+bivalve                   10 1.00
+crustacean(ctrl)         260 1.00
+gastropod_other_mollusc   13 1.00
+ophiuroid                  3 1.00
+other_echinoderm           3 1.00
+other_worm                 1 1.00
+polychaete                75 1.00
+  cod SE448477U32021SSSQ4
+                        size             mean          
+DigestionStage             0     1     2    0    1    2
+k                                                      
+bivalve                  NaN  2.00  2.00  NaN 1.00 1.00
+crustacean(ctrl)        1.00 82.00 12.00 1.00 0.99 0.58
+gastropod_other_mollusc  NaN  1.00   NaN  NaN 1.00  NaN
+ophiuroid                NaN  2.00   NaN  NaN 1.00  NaN
+polychaete               NaN   NaN  2.00  NaN  NaN 0.00
+  cod SE448477U32022SSSQ1
+                          size       mean     
+DigestionStage               1     2    1    2
+k                                             
+bivalve                   5.00  5.00 1.00 0.40
+crustacean(ctrl)        139.00  9.00 0.98 0.44
+gastropod_other_mollusc   2.00   NaN 1.00  NaN
+ophiuroid                20.00  4.00 1.00 0.00
+polychaete               11.00 27.00 0.73 0.11
+  cod SE448477U32022SSSQ4
+                          size           mean          
+DigestionStage               1    2   na    1    2   na
+k                                                      
+bivalve                   2.00  NaN  NaN 1.00  NaN  NaN
+crustacean(ctrl)        180.00 9.00 1.00 0.98 0.56 1.00
+gastropod_other_mollusc   4.00  NaN  NaN 1.00  NaN  NaN
+ophiuroid                 4.00  NaN  NaN 1.00  NaN  NaN
+polychaete                4.00 7.00  NaN 1.00 0.29  NaN
+  cod SE448477U32023SSSQ1
+                          size       mean     
+DigestionStage               1     2    1    2
+k                                             
+bivalve                    NaN  1.00  NaN 1.00
+crustacean(ctrl)        107.00 19.00 0.93 0.74
+gastropod_other_mollusc   2.00  1.00 1.00 0.00
+ophiuroid                 5.00  3.00 0.80 0.67
+polychaete               15.00  6.00 0.93 0.00
+  haddock NO135158G22025Q1
+                        size             mean          
+DigestionStage             0      1    2    0    1    2
+k                                                      
+bivalve                  NaN   1.00 1.00  NaN 0.00 0.00
+crustacean(ctrl)         NaN  67.00  NaN  NaN 0.01  NaN
+gastropod_other_mollusc  NaN   4.00 1.00  NaN 0.00 0.00
+ophiuroid                NaN  75.00  NaN  NaN 0.00  NaN
+other_echinoderm         NaN   4.00  NaN  NaN 0.00  NaN
+polychaete              2.00 175.00  NaN 0.00 0.00  NaN
+  long_rough_dab GB-SCT1340747S1991
+                        size mean
+DigestionStage            na   na
+k                                
+bivalve                   11 1.00
+crustacean(ctrl)          60 1.00
+gastropod_other_mollusc    3 1.00
+ophiuroid                 31 1.00
+other_echinoderm           2 1.00
+polychaete                16 1.00
+  plaice DE157026D42024Q1
+                        size                  mean               
+DigestionStage             0     1     2   na    0    1    2   na
+k                                                                
+bivalve                  NaN 13.00 13.00  NaN  NaN 1.00 0.38  NaN
+crustacean(ctrl)        2.00 21.00  3.00  NaN 1.00 1.00 0.67  NaN
+gastropod_other_mollusc 1.00   NaN   NaN  NaN 1.00  NaN  NaN  NaN
+ophiuroid               2.00  8.00 14.00  NaN 1.00 1.00 0.29  NaN
+other_echinoderm         NaN  2.00  6.00  NaN  NaN 1.00 1.00  NaN
+polychaete               NaN 28.00 35.00 1.00  NaN 1.00 0.54 0.00
+  plaice DK219526D42024
+                 size mean
+DigestionStage     na   na
+k                         
+bivalve            27 0.85
+crustacean(ctrl)   18 1.00
+echinoderm_unid    60 0.50
+polychaete         39 0.85
+  plaice NL134064T22024
+                        size             mean          
+DigestionStage             0     1     2    0    1    2
+k                                                      
+bivalve                  NaN 38.00 12.00  NaN 1.00 1.00
+crustacean(ctrl)         NaN  4.00  4.00  NaN 1.00 1.00
+gastropod_other_mollusc  NaN  1.00  1.00  NaN 1.00 1.00
+ophiuroid               1.00 37.00  7.00 1.00 1.00 1.00
+other_echinoderm        1.00  1.00   NaN 1.00 1.00  NaN
+polychaete              1.00 42.00 21.00 1.00 1.00 0.95
+  plaice SE448477SE2024IBTSQ3
+                          size        mean     
+DigestionStage               1      2    1    2
+k                                              
+bivalve                  17.00 146.00 0.53 0.02
+crustacean(ctrl)         80.00  83.00 1.00 0.96
+gastropod_other_mollusc  18.00   5.00 0.89 0.40
+ophiuroid               156.00 186.00 0.17 0.00
+other_echinoderm         12.00  27.00 0.83 0.07
+other_worm                6.00    NaN 1.00  NaN
+polychaete              109.00 255.00 0.72 0.11
+
+6e. Stomachs inside the model box (57.7-58.4 N, 9.9-11.3 E): means per stomach with prey
+  cod      n  27  depth med    43 m  W med   156 g  bed g  0.80 (0.32 % BW; without stage-2 uncounted 0.32 % BW)  cruises ['DK219526HI2024', 'DK219526HI2025', 'SE448477SE2023IBTSQ3']
+    items: counted 1  items_S1 2  items_A 2  items_A_few 1  items_A_many 4  items_B 2  items_C 2  items_C_many 5  items_raw 3
+  plaice   n  61  depth med   104 m  W med   180 g  bed g  4.51 (1.41 % BW; without stage-2 uncounted 0.41 % BW)  cruises ['SE448477SE2024IBTSQ1', 'SE448477SE2024IBTSQ3']
+    items: counted 2  items_S1 337  items_A 1197  items_A_few 241  items_A_many 4779  items_B 1718  items_C 1743  items_C_many 6427  items_raw 1254
+    mass brackets: bed_g 21.500  lo 0.000  oph 0.002  oph_s1 0.002  oph_biv 0.002  hi 0.030
+    mass brackets: bed_g 275.300  lo 0.000  oph 0.529  oph_s1 0.148  oph_biv 0.876  hi 0.956
+    cod bed mass 21.5 g: ophiuroid 0.00 (uncounted 0.00), polychaete 0.32 (uncounted 0.09), echinoderm_unid 0.00 (uncounted 1.00), gastropod_other_mollusc 0.01 (uncounted 1.00), small_crustacean 0.09 (uncounted 0.58), decapod 0.57 (uncounted 0.20)
+    plaice bed mass 275.3 g: ophiuroid 0.57 (uncounted 0.95), bivalve 0.36 (uncounted 1.00), polychaete 0.07 (uncounted 0.82), other_echinoderm 0.00 (uncounted 1.00), gastropod_other_mollusc 0.00 (uncounted 0.00), small_crustacean 0.00 (uncounted 0.00), decapod 0.00 (uncounted 0.00)
+
+7. Notes naming parts (bed classes)
+sp      cls          Notes                                   
+plaice  other_items  broken Echonoidea  Polychaeta tubes          1
+                     broken Ophiuroidea                           1
+                     broken Ophiuroidea  Polychaeta tubes         1
+                     broken shells  broken Ophiuroidea            1
+                     sand  broken Bivalvia  broken Echinoidea     1
+                     sand  broken Echinoidea                      7
+                     sand  broken Ophiuroidea                    18
+                     sand  broken Ophiuroidea  broken shells      1
+                     sand  broken shells                          8
+                     sand  broken shells  broken Ophiuroidea      2
+                     sand broken shells                           3
+                     sand broken shells broken Ophiuroidea        1

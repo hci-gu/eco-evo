@@ -118,11 +118,21 @@ def test_fish_pairs_carry_the_encounter_theory_rates():
     # gadoid-eye Ke 0.002 lx re-derives 13 visual pairs (the chain values
     # above), and whiting's factor (the water column's follows) is x0.154.
     measured = {'planktivorous_fish': 0.36, 'whiting': 0.154, 'predatory_fish': 0.154}
+    # Section 340 (B1): each fish group's level set to its field ration per
+    # active fish-day (research_notes/"Motestakt ur magar" calibrate_b1.py);
+    # the benthivores by prey class, the others one factor; water column none.
+    bed = ('benthic_infauna', 'mobile_epifauna', 'norway_lobster')
+    fish = ('planktivorous_fish', 'whiting', 'benthivorous_fish', 'mackerel')
+
+    def b1(pred, prey):
+        if pred == 'benthivorous_fish':
+            return 0.028336 if prey in bed else 0.26 if prey in fish else 0.081872
+        return {'whiting': 0.45, 'planktivorous_fish': 0.12814, 'mackerel': 0.12663}.get(pred, 1.0)
     for (pred, prey), a in expected.items():
         i = env.dm_ids.index(pred)
         j = env.global_fg_order.index(prey)
         assert float(env.max_intake_mat[i, j]) == pytest.approx(
-            a * measured.get(pred, 1.0), rel=1e-5)
+            a * measured.get(pred, 1.0) * b1(pred, prey), rel=1e-5)
 
 
 def test_fish_pair_light_settings_keep_a_zero_threshold():

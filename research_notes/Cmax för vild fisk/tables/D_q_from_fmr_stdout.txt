@@ -1,0 +1,26 @@
+population                    FMR/SMR       MMR/SMR      q_obs (low-high)
+Barents cod 7.5 C            2.50-3.20   3.4-3.8     0.54-0.92
+wild juvenile cod (Chung)    1.90-3.50   2.3-3.5     0.36-1.00
+haddock 275 g                1.80-2.07   3.4-3.4     0.33-0.45
+plaice 150-400 g             1.40-1.73   3.0-3.0     0.20-0.37
+benthivore group             2.02-2.54   3.4-3.8     0.36-0.64
+
+Intake ceiling x_max (share of the library ceiling) if the long-term mean were capped at q:
+x_max = (q (F - 1) - A) / S_C, A 0.77-0.92, S_C 0.6-1.0 (benthivore group numbers)
+  q 0.5: x_max  0.28 -  1.05
+  q 0.6: x_max  0.52 -  1.52
+  q 0.7: x_max  0.76 -  1.98
+  q 0.8: x_max  1.00 -  2.45
+  q 0.9: x_max  1.24 -  2.92
+
+Headroom check for wild cod with their OWN activity (advisor review): the Barents cod
+FMR already contains their activity and field SDA. Going from the field ration x_f to
+the ceiling adds SDA (1 - x_f) S_C. q at Cmax = (FMR + (1 - x_f) S_C - 1) / (MMR - 1).
+cod MMR/SMR 3.8 (Tirsgaard 2015, cod) and 3.4 (haddock value, low bracket); x_f 0.36-0.52;
+S_C 0.6-1.0 SMR (time-averaged SDA at the ceiling).
+  MMR 3.8 FMR 2.50: q at field 0.54; headroom 1.30 SMR; extra SDA 0.29-0.64; q at Cmax 0.64-0.76
+  MMR 3.8 FMR 2.85: q at field 0.66; headroom 0.95 SMR; extra SDA 0.29-0.64; q at Cmax 0.76-0.89
+  MMR 3.8 FMR 3.20: q at field 0.79; headroom 0.60 SMR; extra SDA 0.29-0.64; q at Cmax 0.89-1.01
+  MMR 3.4 FMR 2.50: q at field 0.62; headroom 0.90 SMR; extra SDA 0.29-0.64; q at Cmax 0.74-0.89
+  MMR 3.4 FMR 2.85: q at field 0.77; headroom 0.55 SMR; extra SDA 0.29-0.64; q at Cmax 0.89-1.04
+  MMR 3.4 FMR 3.20: q at field 0.92; headroom 0.20 SMR; extra SDA 0.29-0.64; q at Cmax 1.04-1.18

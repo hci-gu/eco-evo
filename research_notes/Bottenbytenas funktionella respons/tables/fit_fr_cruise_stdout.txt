@@ -1,0 +1,173 @@
+# era fixed effect: cruise
+== NSBS ln B (wet, all groups) spatial structure (semivariance 0.5 E[dlnB^2])
+   var(ln B) across stations 1.666; B wet g/m2 median 47.8, p10 8.9, p90 195.8
+     0- 20 km pairs     0  gamma nan
+    20- 35 km pairs     0  gamma nan
+    35- 60 km pairs   935  gamma 1.225
+    60-100 km pairs  1635  gamma 1.301
+   100-200 km pairs  5352  gamma 1.363
+   200-400 km pairs 13386  gamma 1.623
+   cod             var(ln B) over matched hauls 0.876
+   haddock         var(ln B) over matched hauls 2.304
+   long_rough_dab  var(ln B) over matched hauls 1.175
+   plaice          var(ln B) over matched hauls 1.207
+   whiting         var(ln B) over matched hauls 0.765
+
+==== plaice: records 1186, fish 1188, hauls 208, rects 103, years [2024]
+   B_total (wet g/m2) over hauls: min 1.3 p10 15.8 median 72.7 p90 200.0 max 378.0; p90/p10 12.6
+   mean bed content 0.062 % BW; empty-of-bed-prey share (single-fish records) 0.67
+   bed diet shares: {'poly': 0.318, 'moll': 0.363, 'echi': 0.214, 'crus_s': 0.017, 'shrimp': 0.013, 'crab': 0.019, 'nephrops': 0.0, 'other_inv': 0.055}
+   eaten grab groups (>=10 % of infauna-type content): ['poly', 'moll', 'echi']; infauna-type shares {'poly': 0.35, 'moll': 0.4, 'echi': 0.23, 'crus_s': 0.02}
+   total bed content ~ ln B_all             b  0.036 [-0.128,  0.199]  X(b) 27.05  X at CI top 4.03
+     same, no depth covariate               b  0.073 [-0.080,  0.226]  X(b) 12.71  X at CI top 3.43
+   infauna-type content ~ ln B_eaten        b -0.015 [-0.164,  0.134]  X(b) inf  X at CI top 6.44
+   total bed content ~ ln B_eaten           b  0.014 [-0.130,  0.158]  X(b) 71.86  X at CI top 5.34
+   RATION index sqrt(S)/W ~ ln B_all        b  0.011 [-0.122,  0.143]  X(b) 91.70  X at CI top 5.97
+   RATION index ~ ln B_eaten                b -0.012 [-0.130,  0.105]  X(b) inf  X at CI top 8.50
+   bed + unidentified remains ~ ln B_all    b -0.040 [-0.191,  0.110]  X(b) inf  X at CI top 8.06
+   total food (all prey) ~ ln B_all         b -0.016 [-0.165,  0.133]  X(b) inf  X at CI top 6.52
+   RATION ~ ln B_all, depth < 50 m  (rects  48) b -0.139 [-0.414,  0.136]
+   RATION ~ ln B_all, depth >= 50 m (rects  47) b  0.100 [-0.103,  0.304]
+   RATION ~ ln B_all, stations within 60 km (mean 7.4 st/haul) b  0.152 [-0.116,  0.421]
+   RATION ~ ln B_all, stations within 100 km (mean 19.0 st/haul) b  0.233 [-0.177,  0.644]
+   COMPOSITION control (haul FE, 138 hauls with bed prey): b  0.110 [-0.084,  0.304]  (1 expected at true B)
+   control: poly    content ~ ln B_poly  b -0.152 [-0.448,  0.144]  (diet share 0.35)
+   control: moll    content ~ ln B_moll  b  0.067 [-0.103,  0.238]  (diet share 0.40)
+   control: echi    content ~ ln B_echi  b -0.003 [-0.195,  0.189]  (diet share 0.23)
+   control: crus_s  content ~ ln B_crus  b  0.266 [ 0.006,  0.526]  (diet share 0.02)
+   ratio form (cpue_own, recs 1183, rects 103, P p90/p10 29.5):
+      B only: b 0.010 [-0.123, 0.143]  QAIC-like deviance 112.48
+      B + P : bB 0.014 (se 0.069), bP -0.140 (se 0.077); test bP=0 z -1.82; test bP=-bB z -1.16; deviance 111.71
+      B/P only: b 0.088 [-0.014, 0.189]  deviance 111.98
+   ratio form (cpue_benth4, recs 1186, rects 103, P p90/p10 74.3):
+      B only: b 0.011 [-0.122, 0.143]  QAIC-like deviance 112.66
+      B + P : bB -0.011 (se 0.068), bP -0.173 (se 0.061); test bP=0 z -2.83; test bP=-bB z -1.78; deviance 111.08
+      B/P only: b 0.107 [0.028, 0.186]  deviance 111.65
+   top B quartile: fish 284, mean bed content 0.048 % BW, all food 0.055 % BW, mean L 24.2 cm, sqrt-mean bed content 0.112 g^0.5
+   bottom B quartile: fish 295, mean bed content 0.077 % BW, all food 0.130 % BW, mean L 25.5 cm, sqrt-mean bed content 0.197 g^0.5
+
+==== haddock: records 238, fish 385, hauls 34, rects 25, years [1982, 2025]
+   B_total (wet g/m2) over hauls: min 0.8 p10 2.2 median 39.8 p90 114.2 max 186.4; p90/p10 52.9
+   mean bed content 0.288 % BW; empty-of-bed-prey share (single-fish records) 0.37
+   bed diet shares: {'poly': 0.381, 'moll': 0.012, 'echi': 0.473, 'crus_s': 0.012, 'shrimp': 0.036, 'crab': 0.079, 'nephrops': 0.0, 'other_inv': 0.007}
+   eaten grab groups (>=10 % of infauna-type content): ['poly', 'echi']; infauna-type shares {'poly': 0.43, 'moll': 0.01, 'echi': 0.54, 'crus_s': 0.01}
+   total bed content ~ ln B_all             b -0.079 [-0.171,  0.014]  X(b) inf  X at CI top 71.79
+     same, no depth covariate               b -0.041 [-0.158,  0.077]  X(b) inf  X at CI top 12.03
+   infauna-type content ~ ln B_eaten        b -0.045 [-0.154,  0.065]  X(b) inf  X at CI top 14.47
+   total bed content ~ ln B_eaten           b -0.069 [-0.171,  0.033]  X(b) inf  X at CI top 29.23
+   RATION index sqrt(S)/W ~ ln B_all        b -0.052 [-0.107,  0.003]  X(b) inf  X at CI top 293.09
+   RATION index ~ ln B_eaten                b -0.055 [-0.118,  0.007]  X(b) inf  X at CI top 134.35
+   bed + unidentified remains ~ ln B_all    b -0.080 [-0.169,  0.009]  X(b) inf  X at CI top 107.58
+   total food (all prey) ~ ln B_all         b -0.067 [-0.180,  0.046]  X(b) inf  X at CI top 20.75
+   RATION ~ ln B_all, depth >= 50 m (rects  18) b -0.053 [-0.109,  0.003]
+   RATION ~ ln B_all, stations within 60 km (mean 5.5 st/haul) b -0.092 [-0.165, -0.019]
+   RATION ~ ln B_all, stations within 100 km (mean 14.4 st/haul) b -0.170 [-0.417,  0.078]
+   COMPOSITION control (haul FE, 33 hauls with bed prey): b  0.190 [-0.191,  0.570]  (1 expected at true B)
+   control: poly    content ~ ln B_poly  b -0.174 [-0.365,  0.016]  (diet share 0.43)
+   control: moll    content ~ ln B_moll  b  0.867 [ 0.302,  1.432]  (diet share 0.01)
+   control: echi    content ~ ln B_echi  b  0.002 [-0.202,  0.207]  (diet share 0.54)
+   control: crus_s  content ~ ln B_crus  b  1.524 [ 0.008,  3.039]  (diet share 0.01)
+   ratio form (cpue_own, recs 227, rects 18, P p90/p10 11.0):
+      B only: b -0.053 [-0.109, 0.003]  QAIC-like deviance 17.50
+      B + P : bB -0.064 (se 0.026), bP -0.075 (se 0.035); test bP=0 z -2.16; test bP=-bB z -3.19; deviance 17.43
+      B/P only: b -0.025 [-0.076, 0.026]  deviance 17.57
+   ratio form (cpue_benth4, recs 227, rects 18, P p90/p10 9.0):
+      B only: b -0.053 [-0.109, 0.003]  QAIC-like deviance 17.50
+      B + P : bB -0.072 (se 0.024), bP -0.126 (se 0.058); test bP=0 z -2.17; test bP=-bB z -3.07; deviance 17.41
+      B/P only: b -0.031 [-0.084, 0.022]  deviance 17.56
+   top B quartile: fish 120, mean bed content 0.307 % BW, all food 0.308 % BW, mean L 31.4 cm, sqrt-mean bed content 0.898 g^0.5
+   bottom B quartile: fish 123, mean bed content 0.316 % BW, all food 0.360 % BW, mean L 31.9 cm, sqrt-mean bed content 0.886 g^0.5
+
+==== long_rough_dab: records 90, fish 323, hauls 73, rects 50, years [1991]
+   B_total (wet g/m2) over hauls: min 0.8 p10 7.4 median 29.5 p90 101.2 max 310.5; p90/p10 13.7
+   mean bed content 0.204 % BW; empty-of-bed-prey share (single-fish records) 0.36
+   bed diet shares: {'poly': 0.052, 'moll': 0.146, 'echi': 0.345, 'crus_s': 0.0, 'shrimp': 0.161, 'crab': 0.288, 'nephrops': 0.009, 'other_inv': 0.0}
+   eaten grab groups (>=10 % of infauna-type content): ['moll', 'echi']; infauna-type shares {'poly': 0.1, 'moll': 0.27, 'echi': 0.63, 'crus_s': 0.0}
+   total bed content ~ ln B_all             b -0.039 [-0.289,  0.210]  X(b) inf  X at CI top 3.76
+     same, no depth covariate               b -0.039 [-0.287,  0.209]  X(b) inf  X at CI top 3.80
+   infauna-type content ~ ln B_eaten        b  0.134 [-0.149,  0.416]  X(b) 6.47  X at CI top 1.40
+   total bed content ~ ln B_eaten           b  0.031 [-0.191,  0.253]  X(b) 30.96  X at CI top 2.95
+   RATION index sqrt(S)/W ~ ln B_all        b -0.121 [-0.334,  0.091]  X(b) inf  X at CI top 9.93
+   RATION index ~ ln B_eaten                b -0.086 [-0.271,  0.098]  X(b) inf  X at CI top 9.19
+   bed + unidentified remains ~ ln B_all    b -0.039 [-0.289,  0.210]  X(b) inf  X at CI top 3.76
+   total food (all prey) ~ ln B_all         b  0.026 [-0.177,  0.229]  X(b) 37.92  X at CI top 3.37
+   RATION ~ ln B_all, stations within 60 km (mean 7.2 st/haul) b  0.285 [-0.120,  0.690]
+   RATION ~ ln B_all, stations within 100 km (mean 17.1 st/haul) b  0.858 [ 0.287,  1.428]
+   COMPOSITION control (haul FE, 52 hauls with bed prey): b -0.380 [-0.960,  0.199]  (1 expected at true B)
+   control: poly    content ~ ln B_poly  b  0.572 [-0.136,  1.280]  (diet share 0.10)
+   control: moll    content ~ ln B_moll  b -0.464 [-0.940,  0.012]  (diet share 0.27)
+   control: echi    content ~ ln B_echi  b  0.073 [-0.173,  0.319]  (diet share 0.63)
+   control: crus_s  content ~ ln B_crus  b -2.756 [-3.950, -1.561]  (diet share 0.00)
+   ratio form (cpue_benth4, recs 53, rects 30, P p90/p10 13.1):
+      B only: b -0.117 [-0.407, 0.172]  QAIC-like deviance 9.35
+      B + P : bB -0.142 (se 0.153), bP -0.116 (se 0.104); test bP=0 z -1.12; test bP=-bB z -1.14; deviance 9.12
+      B/P only: b 0.044 [-0.084, 0.173]  deviance 9.38
+   top B quartile: fish 90, mean bed content 0.194 % BW, all food 0.615 % BW, mean L 22.9 cm, sqrt-mean bed content 0.352 g^0.5
+   bottom B quartile: fish 81, mean bed content 0.141 % BW, all food 0.434 % BW, mean L 24.0 cm, sqrt-mean bed content 0.394 g^0.5
+
+==== cod: records 588, fish 1340, hauls 390, rects 89, years [1981, 1989, 2023]
+   B_total (wet g/m2) over hauls: min 0.8 p10 15.3 median 45.1 p90 166.7 max 474.0; p90/p10 10.9
+   mean bed content 0.442 % BW; empty-of-bed-prey share (single-fish records) 0.44
+   bed diet shares: {'poly': 0.178, 'moll': 0.059, 'echi': 0.01, 'crus_s': 0.005, 'shrimp': 0.105, 'crab': 0.48, 'nephrops': 0.162, 'other_inv': 0.001}
+   eaten grab groups (>=10 % of infauna-type content): ['poly', 'moll']; infauna-type shares {'poly': 0.71, 'moll': 0.23, 'echi': 0.04, 'crus_s': 0.02}
+   total bed content ~ ln B_all             b -0.035 [-0.175,  0.106]  X(b) inf  X at CI top 8.45
+     same, no depth covariate               b -0.042 [-0.181,  0.098]  X(b) inf  X at CI top 9.25
+   infauna-type content ~ ln B_eaten        b  0.073 [-0.254,  0.399]  X(b) 12.72  X at CI top 1.50
+   total bed content ~ ln B_eaten           b  0.114 [-0.091,  0.319]  X(b) 7.78  X at CI top 2.14
+   RATION index sqrt(S)/W ~ ln B_all        b -0.005 [-0.112,  0.103]  X(b) inf  X at CI top 8.73
+   RATION index ~ ln B_eaten                b  0.067 [-0.088,  0.222]  X(b) 13.96  X at CI top 3.50
+   bed + unidentified remains ~ ln B_all    b -0.043 [-0.182,  0.095]  X(b) inf  X at CI top 9.49
+   total food (all prey) ~ ln B_all         b  0.012 [-0.077,  0.101]  X(b) 79.70  X at CI top 8.86
+   RATION ~ ln B_all, depth < 50 m  (rects  21) b -0.167 [-0.678,  0.345]
+   RATION ~ ln B_all, depth >= 50 m (rects  31) b  0.083 [-0.317,  0.483]
+   RATION ~ ln B_all, stations within 60 km (mean 7.8 st/haul) b -0.050 [-0.223,  0.124]
+   RATION ~ ln B_all, stations within 100 km (mean 20.7 st/haul) b -0.056 [-0.274,  0.163]
+   COMPOSITION control (haul FE, 306 hauls with bed prey): b  0.193 [-0.042,  0.429]  (1 expected at true B)
+   control: poly    content ~ ln B_poly  b  0.014 [-0.358,  0.386]  (diet share 0.71)
+   control: moll    content ~ ln B_moll  b  0.061 [-0.267,  0.389]  (diet share 0.23)
+   control: echi    content ~ ln B_echi  b  1.232 [ 0.304,  2.159]  (diet share 0.04)
+   control: crus_s  content ~ ln B_crus  b -0.322 [-0.589, -0.055]  (diet share 0.02)
+   ratio form (cpue_own, recs 276, rects 65, P p90/p10 22.1):
+      B only: b -0.166 [-0.340, 0.007]  QAIC-like deviance 33.02
+      B + P : bB -0.166 (se 0.091), bP 0.000 (se 0.075); test bP=0 z 0.00; test bP=-bB z -1.27; deviance 33.02
+      B/P only: b -0.064 [-0.168, 0.041]  deviance 33.14
+   ratio form (cpue_benth4, recs 281, rects 65, P p90/p10 37.9):
+      B only: b -0.134 [-0.297, 0.029]  QAIC-like deviance 33.40
+      B + P : bB -0.125 (se 0.083), bP 0.049 (se 0.055); test bP=0 z 0.89; test bP=-bB z -0.75; deviance 33.35
+      B/P only: b -0.074 [-0.162, 0.015]  deviance 33.38
+   top B quartile: fish 255, mean bed content 0.436 % BW, all food 1.187 % BW, mean L 42.8 cm, sqrt-mean bed content 1.302 g^0.5
+   bottom B quartile: fish 399, mean bed content 0.377 % BW, all food 1.018 % BW, mean L 45.3 cm, sqrt-mean bed content 1.181 g^0.5
+
+==== whiting: records 801, fish 805, hauls 151, rects 71, years [1991, 2022, 2023]
+   B_total (wet g/m2) over hauls: min 6.4 p10 23.7 median 89.1 p90 253.9 max 378.0; p90/p10 10.7
+   mean bed content 0.353 % BW; empty-of-bed-prey share (single-fish records) 0.65
+   bed diet shares: {'poly': 0.106, 'moll': 0.05, 'echi': 0.0, 'crus_s': 0.13, 'shrimp': 0.348, 'crab': 0.302, 'nephrops': 0.063, 'other_inv': 0.0}
+   eaten grab groups (>=10 % of infauna-type content): ['poly', 'moll', 'crus']; infauna-type shares {'poly': 0.37, 'moll': 0.18, 'echi': 0.0, 'crus_s': 0.45}
+   total bed content ~ ln B_all             b  0.092 [-0.199,  0.382]  X(b) 9.91  X at CI top 1.61
+     same, no depth covariate               b  0.074 [   nan,    nan]  X(b) 12.52  X at CI top <0
+   infauna-type content ~ ln B_eaten        b -0.418 [-0.870,  0.034]  X(b) inf  X at CI top 28.12
+   total bed content ~ ln B_eaten           b -0.008 [-0.315,  0.300]  X(b) inf  X at CI top 2.34
+   RATION index sqrt(S)/W ~ ln B_all        b  0.113 [-0.091,  0.317]  X(b) 7.86  X at CI top 2.16
+   RATION index ~ ln B_eaten                b  0.044 [-0.181,  0.270]  X(b) 21.53  X at CI top 2.70
+   bed + unidentified remains ~ ln B_all    b  0.168 [-0.096,  0.433]  X(b) 4.94  X at CI top 1.31
+   total food (all prey) ~ ln B_all         b  0.162 [-0.028,  0.351]  X(b) 5.18  X at CI top 1.85
+   RATION ~ ln B_all, depth < 50 m  (rects  44) b  0.041 [-0.181,  0.263]
+   RATION ~ ln B_all, depth >= 50 m (rects  17) b  0.195 [-0.566,  0.956]
+   RATION ~ ln B_all, stations within 60 km (mean 7.8 st/haul) b  0.445 [   nan,    nan]
+   RATION ~ ln B_all, stations within 100 km (mean 20.0 st/haul) b  0.635 [ 0.097,  1.174]
+   COMPOSITION control (haul FE, 111 hauls with bed prey): b -0.069 [-0.501,  0.362]  (1 expected at true B)
+   control: poly    content ~ ln B_poly  b -0.010 [-0.396,  0.375]  (diet share 0.37)
+   control: moll    content ~ ln B_moll  b  0.015 [-0.622,  0.652]  (diet share 0.18)
+   control: echi    content ~ ln B_echi  b -2.737 [-2.981, -2.493]  (diet share 0.00)
+   control: crus_s  content ~ ln B_crus  b -0.156 [-0.370,  0.058]  (diet share 0.45)
+   ratio form (cpue_own, recs 801, rects 71, P p90/p10 392.8):
+      B only: b 0.113 [-0.091, 0.317]  QAIC-like deviance 136.28
+      B + P : bB 0.113 (se 0.102), bP 0.002 (se 0.049); test bP=0 z 0.04; test bP=-bB z 0.93; deviance 136.27
+      B/P only: b 0.018 [-0.061, 0.096]  deviance 136.55
+   ratio form (cpue_benth4, recs 801, rects 71, P p90/p10 170.3):
+      B only: b 0.113 [-0.091, 0.317]  QAIC-like deviance 136.28
+      B + P : bB 0.109 (se 0.105), bP -0.058 (se 0.064); test bP=0 z -0.90; test bP=-bB z 0.37; deviance 136.05
+      B/P only: b 0.072 [-0.018, 0.162]  deviance 136.09
+   top B quartile: fish 189, mean bed content 0.484 % BW, all food 1.306 % BW, mean L 21.4 cm, sqrt-mean bed content 0.235 g^0.5
+   bottom B quartile: fish 217, mean bed content 0.413 % BW, all food 1.181 % BW, mean L 24.1 cm, sqrt-mean bed content 0.276 g^0.5
+

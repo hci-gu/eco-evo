@@ -131,6 +131,19 @@ settles at the season's production P 12/n (h = 1 with ``appetite:
 reserve_room``).
 ``income_growth_kappa`` and ``material_growth_share`` exclude each other.
 
+Field fill (section 340)
+------------------------
+s* is the reserve a DM settles at under ideal conditions, food at the
+Holling ceilings every tick (section 160); with ``appetite: reserve_room``
+that is 1. A DM whose food binds (B1, section 340: the attack rates set so
+the potential meets the field ration per active fish-day) never settles
+there, and g paid at s* = 1 would give it only (s - u)/(1 - u) of P at its
+field fill. ``growth_reference_fill`` f (0 or empty = off) takes s* from
+the field instead: the gate becomes f - u, or with a reserve set point
+(271) the window gate x (f - u)/(target - u), so g pays P at the field mean
+fill (option A of resume 325.4). Use it only where the food binds: on a
+satiated group (fill ~1) it is growth above P (resume 328.3).
+
 Regional carrying capacity (section 185)
 ---------------------------------------
 No library group carries one since section 243.4; the mechanism stays.
@@ -443,6 +456,24 @@ def has_budget(species):
 
 
 SOMATIC_KEY = "somatic_production"
+FIELD_FILL_KEY = "growth_reference_fill"
+
+
+def field_fill(spec):
+    """Section 340: s* taken from the field mean fill, or None (0 / empty
+    = off, the FG editor's convention)."""
+    raw = (spec or {}).get(FIELD_FILL_KEY)
+    if raw in (None, ""):
+        return None
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        value = float("nan")
+    if value == 0.0:
+        return None
+    if not (math.isfinite(value) and 0.0 < value <= 1.0):
+        raise ValueError(f"{FIELD_FILL_KEY} must be in (0, 1], got {raw!r}")
+    return value
 
 
 def somatic_production(spec):
@@ -515,6 +546,7 @@ class GrowthBudget:
     window_share: Optional[float] = None      # reserve set point's growth window (271)
     material_need: Optional[float] = None     # share of I the material needs (244)
     somatic: Optional[float] = None           # P /yr of an open population (250)
+    field_fill: Optional[float] = None        # s* from the field mean fill (340)
 
     @property
     def predation_total(self):
@@ -619,6 +651,9 @@ def growth_budget(prey_id, species_defs, interactions,
             return budget
         _ideal_gate(budget, prey_id, spec, species_defs, interactions,
                     active_predators, latitude_deg)
+        if budget.error:
+            return budget
+        _field_fill_gate(budget, spec)
         if budget.error:
             return budget
         try:
@@ -733,6 +768,32 @@ def _ideal_gate(budget, prey_id, spec, species_defs, interactions,
         return
     budget.reference_fill = s_star
     budget.gate = s_star - u
+
+
+def _field_fill_gate(budget, spec):
+    """Section 340: g pays P at the field mean fill f instead of s*.
+
+    The gate (s* - u, or the set point's window gate at its target, or
+    1 - u without an ideal-conditions s*) is scaled by (f - u)/(ref - u),
+    ref the fill it was taken at, and s* becomes f."""
+    try:
+        fill = field_fill(spec)
+    except ValueError as error:      # the FG editor, mid-keystroke
+        budget.error = str(error)
+        return
+    if fill is None:
+        return
+    u = budget.maintenance
+    ref = budget.reference_fill if budget.reference_fill is not None else 1.0
+    if not fill > u:
+        budget.error = (f"{FIELD_FILL_KEY} {fill:.4g} must lie above "
+                        f"maintenance_level {u:.4g} (section 340)")
+        return
+    if not ref > u:
+        return
+    budget.gate = budget.gate * (fill - u) / (ref - u)
+    budget.reference_fill = fill
+    budget.field_fill = fill
 
 
 def _material_closure(budget, spec, share):

@@ -1,0 +1,22 @@
+Within/between split, stomach of cod 47 cm (S0 1.47, phi 2.02); field targets
+  cod vs Jobling: mean 0.36 empty 0.165 cv 0.87 p95 0.94 P(x>1) 0.045, between-haul share 0.12-0.17
+  whiting (S0 1.58, phi 1.60) vs ARV: mean 0.20 empty 0.46 cv 1.47 p95 0.82 P(x>1) 0.026
+# cod47
+  no regions, meals m 1 every 2.8 d          mean 0.35 empty 0.41 cv 1.03 p95 0.98 P(x>1) 0.044 between-state share 0.00
+  no regions, meals m 2 every 5.5 d          mean 0.36 empty 0.53 cv 1.28 p95 1.21 P(x>1) 0.138 between-state share 0.00
+  no regions, meals m 0.5 every 1.4 d        mean 0.35 empty 0.28 cv 0.79 p95 0.79 P(x>1) 0.005 between-state share 0.00
+  regions 7/7 d, inside m 1 every 1.4 d      mean 0.35 empty 0.52 cv 1.23 p95 1.16 P(x>1) 0.102 between-state share 0.34
+  regions 14/28 d, inside m 1 every 0.9 d    mean 0.36 empty 0.63 cv 1.48 p95 1.42 P(x>1) 0.179 between-state share 0.65
+  regions 30/30 d, inside m 1 every 1.4 d    mean 0.35 empty 0.55 cv 1.28 p95 1.20 P(x>1) 0.117 between-state share 0.51
+  regions 14/28 d, inside m 4 every 3.5 d    mean 0.31 empty 0.72 cv 1.83 p95 1.63 P(x>1) 0.170 between-state share 0.40
+# whiting30
+  no regions, meals m 1 every 2.8 d          mean 0.35 empty 0.40 cv 1.00 p95 0.96 P(x>1) 0.038 between-state share 0.00
+  no regions, meals m 2 every 5.5 d          mean 0.36 empty 0.52 cv 1.24 p95 1.16 P(x>1) 0.122 between-state share 0.00
+  no regions, meals m 0.5 every 1.4 d        mean 0.35 empty 0.26 cv 0.77 p95 0.78 P(x>1) 0.004 between-state share 0.00
+  regions 7/7 d, inside m 1 every 1.4 d      mean 0.35 empty 0.51 cv 1.20 p95 1.13 P(x>1) 0.094 between-state share 0.34
+  regions 14/28 d, inside m 1 every 0.9 d    mean 0.35 empty 0.63 cv 1.45 p95 1.34 P(x>1) 0.169 between-state share 0.67
+  regions 30/30 d, inside m 1 every 1.4 d    mean 0.35 empty 0.54 cv 1.26 p95 1.17 P(x>1) 0.109 between-state share 0.53
+  regions 14/28 d, inside m 4 every 3.5 d    mean 0.26 empty 0.74 cv 1.87 p95 1.42 P(x>1) 0.140 between-state share 0.39
+  whiting: no regions, m 1 every 5 d         mean 0.20 empty 0.62 cv 1.46 p95 0.77 P(x>1) 0.008 between-state share 0.00
+  whiting: no regions, m 0.5 every 2.5 d     mean 0.20 empty 0.51 cv 1.18 p95 0.61 P(x>1) 0.000 between-state share 0.00
+  whiting: no regions, m 0.25 every 1.25 d   mean 0.20 empty 0.39 cv 0.93 p95 0.49 P(x>1) 0.000 between-state share 0.00

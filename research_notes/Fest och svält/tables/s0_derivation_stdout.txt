@@ -1,0 +1,12 @@
+cod      L  30 cm W    237 g T  7.0: Cmax 3.58 %BW/d; S0 5.46 %BW = 1.52 Cmax-d; phi 1.66; G 15.05 %BW = 4.20 Cmax-d; empty G in 121.5 h; empty 2 %BW  44.3 h, 5 %BW  70.0 h
+cod      L  47 cm W    971 g T  7.0: Cmax 2.71 %BW/d; S0 3.98 %BW = 1.47 Cmax-d; phi 2.02; G 16.20 %BW = 5.98 Cmax-d; empty G in 142.2 h; empty 2 %BW  50.0 h, 5 %BW  79.0 h
+cod      L  65 cm W   2687 g T  7.0: Cmax 2.22 %BW/d; S0 3.17 %BW = 1.43 Cmax-d; phi 2.40; G 18.17 %BW = 8.20 Cmax-d; empty G in 164.3 h; empty 2 %BW  54.5 h, 5 %BW  86.2 h
+whiting  L  25 cm W    122 g T  7.0: Cmax 3.78 %BW/d; S0 6.44 %BW = 1.70 Cmax-d; phi 1.44; G 13.36 %BW = 3.53 Cmax-d; empty G in 117.8 h; empty 2 %BW  45.6 h, 5 %BW  72.1 h
+whiting  L  30 cm W    217 g T  7.0: Cmax 3.24 %BW/d; S0 5.11 %BW = 1.58 Cmax-d; phi 1.60; G 13.07 %BW = 4.04 Cmax-d; empty G in 121.2 h; empty 2 %BW  47.4 h, 5 %BW  75.0 h
+whiting  L  38 cm W    455 g T  7.0: Cmax 2.64 %BW/d; S0 3.78 %BW = 1.43 Cmax-d; phi 1.86; G 13.02 %BW = 4.92 Cmax-d; empty G in 127.3 h; empty 2 %BW  49.9 h, 5 %BW  78.9 h
+cod      L  30 cm W    237 g T 10.0: Cmax 4.55 %BW/d; S0 5.35 %BW = 1.18 Cmax-d; phi 1.66; G 14.74 %BW = 3.24 Cmax-d; empty G in  93.7 h; empty 2 %BW  34.5 h, 5 %BW  54.6 h
+cod      L  47 cm W    971 g T 10.0: Cmax 3.44 %BW/d; S0 3.90 %BW = 1.13 Cmax-d; phi 2.02; G 15.86 %BW = 4.61 Cmax-d; empty G in 109.7 h; empty 2 %BW  39.0 h, 5 %BW  61.6 h
+cod      L  65 cm W   2687 g T 10.0: Cmax 2.81 %BW/d; S0 3.10 %BW = 1.10 Cmax-d; phi 2.40; G 17.79 %BW = 6.33 Cmax-d; empty G in 126.8 h; empty 2 %BW  42.5 h, 5 %BW  67.2 h
+whiting  L  25 cm W    122 g T 10.0: Cmax 4.75 %BW/d; S0 6.25 %BW = 1.32 Cmax-d; phi 1.44; G 12.96 %BW = 2.73 Cmax-d; empty G in  91.0 h; empty 2 %BW  35.7 h, 5 %BW  56.5 h
+whiting  L  30 cm W    217 g T 10.0: Cmax 4.06 %BW/d; S0 4.96 %BW = 1.22 Cmax-d; phi 1.60; G 12.69 %BW = 3.12 Cmax-d; empty G in  93.7 h; empty 2 %BW  37.2 h, 5 %BW  58.8 h
+whiting  L  38 cm W    455 g T 10.0: Cmax 3.32 %BW/d; S0 3.67 %BW = 1.10 Cmax-d; phi 1.86; G 12.63 %BW = 3.80 Cmax-d; empty G in  98.4 h; empty 2 %BW  39.1 h, 5 %BW  61.9 h
