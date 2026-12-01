@@ -364,10 +364,16 @@ fabricates mass.
   potential (equal cells) is 5.1 % BM/d (Harkonen & Heide-Jorgensen 1991) /
   0.8 (a tonne is the animals at sea) / 0.59 of at-sea time foraging
   (Russell 2015) = 39.4 t/t/yr (was 45.0), with growth_reference_fill 0.7
-  (the start_fill assumption, not a measured fill [J]). Porpoises NOT
-  changed: their B1 (x0.020, 17 MJ/d / 0.62) crashed frozen fix116's
-  porpoises (0.11-0.18 at yr 5) by starvation at a mean fill 0.92, open
-  (research_notes/"Motestakt ur magar" calibrate_b1_mammals.py).
+  (the start_fill assumption, not a measured fill [J]). Section 343
+  (user, without A): every porpoise pair x0.0203 so the potential is 17
+  MJ/d per 40 kg (Rojano-Donate 2024) / 0.62 foraging = 250 202 MJ/t/yr at
+  the prey static qualities (was 325 832; porpoises -> planktivores 1.12 ->
+  0.0227). Frozen fix116 starved a tail of single animals on prey-poor
+  cells (~1 % of the biomass at any time, 0.5x the box-mean planktivores;
+  -40 %/yr) while the average porpoise kept fill 0.92 (342): leaving a poor
+  cell never paid in a satiated world; a retrained policy is the test. The
+  encounter-rule kappas (observation) still carry the chain a, here and on
+  the fish pairs of 340 (research_notes/"Motestakt ur magar" porpoise/).
 - Daylight (opt-in, section 137): a pair with `dark_ratio` < 1 has
   `a(t) = a * m(t)`, m from the sun's elevation vs `light_threshold_deg`,
   normalised so the library `a` is the annual mean; every DM then also

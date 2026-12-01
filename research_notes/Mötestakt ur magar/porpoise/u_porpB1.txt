@@ -1,0 +1,59 @@
+books: results/fix116_frozen 60x60 seed 123 scales {'bottom_trawling': 0.0, 'pelagic_trawling': 0.0} warm-up 60 d library results/porp341/lib_porp.yaml groups ['porpoises', 'seals', 'planktivorous_fish']
+  porpoises: growth_rate 0.000150379 /tick, resting_metabolism 60.0
+  seals: growth_rate 0.000240142 /tick, resting_metabolism 50.0
+  planktivorous_fish: growth_rate 0.00195688 /tick, resting_metabolism 8.0
+  PORP yr 1: biomass share fill<0.15 0.011, <0.30 0.020; planktivores at porpoises / box mean 1.45 (at the fill<0.15 animals 0.53); X/(1+X) at porpoises 0.68; occupied cells 1029, animals per occupied cell 1.4, animals at fill<0.15 14.4
+  year 1 done
+  PORP yr 2: biomass share fill<0.15 0.009, <0.30 0.017; planktivores at porpoises / box mean 2.05 (at the fill<0.15 animals 0.49); X/(1+X) at porpoises 0.67; occupied cells 693, animals per occupied cell 1.3, animals at fill<0.15 7.5
+  year 2 done
+  PORP yr 3: biomass share fill<0.15 0.008, <0.30 0.015; planktivores at porpoises / box mean 2.22 (at the fill<0.15 animals 0.50); X/(1+X) at porpoises 0.68; occupied cells 508, animals per occupied cell 1.2, animals at fill<0.15 4.6
+  year 3 done
+
+== porpoises: start B 84 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    0.61   0.607  0.92 (0.86-0.97) |  0.184 | 0.544 0.000  0.000 0.100 | -0.460
+  2    0.40   0.661  0.93 (0.86-0.96) |  0.185 | 0.478 0.000  0.000 0.100 | -0.393
+  3    0.27   0.670  0.93 (0.88-0.96) |  0.186 | 0.463 0.000  0.000 0.100 | -0.377
+
+== seals: start B 15 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    1.05   1.052  0.96 (0.86-0.98) |  0.300 | 0.148 0.000  0.000 0.100 | +0.052
+  2    1.10   1.042  0.96 (0.95-0.97) |  0.301 | 0.160 0.000  0.000 0.100 | +0.041
+  3    1.13   1.032  0.96 (0.92-0.97) |  0.301 | 0.170 0.000  0.000 0.100 | +0.030
+
+== planktivorous_fish: start B 14673 t; rates per mean B per year
+ yr  end/b0  yrRatio  fill (min-max 5d) | growth | starv  pred  impact  M1 | net
+  1    0.69   0.687  0.36 (0.27-0.48) |  0.228 | 0.245 1.065  0.000 0.212 | -0.469
+  2    0.66   0.966  0.40 (0.32-0.50) |  0.208 | 0.245 0.967  0.000 0.211 | -0.042
+  3    0.66   0.994  0.40 (0.32-0.51) |  0.200 | 0.260 0.913  0.000 0.211 | -0.007
+
+monthly mean fill, calendar Jan..Dec (5-day samples; start day 173)
+   porpoises yr  1: 0.88 0.89 0.89 0.91 0.94 0.96 0.97 0.96 0.95 0.94 0.91 0.87
+   porpoises yr  2: 0.88 0.90 0.91 0.94 0.94 0.95 0.96 0.95 0.96 0.96 0.93 0.88
+   porpoises yr  3: 0.89 0.89 0.91 0.92 0.94 0.95 0.96 0.95 0.95 0.96 0.93 0.91
+       seals yr  1: 0.98 0.98 0.97 0.97 0.95 0.93 0.91 0.96 0.96 0.94 0.96 0.97
+       seals yr  2: 0.97 0.97 0.95 0.95 0.96 0.96 0.96 0.96 0.96 0.96 0.96 0.97
+       seals yr  3: 0.97 0.94 0.93 0.95 0.96 0.96 0.96 0.96 0.96 0.97 0.96 0.96
+planktivorou yr  1: 0.30 0.27 0.29 0.36 0.41 0.46 0.48 0.45 0.38 0.31 0.29 0.30
+planktivorou yr  2: 0.35 0.33 0.34 0.40 0.43 0.47 0.50 0.48 0.41 0.35 0.33 0.36
+planktivorou yr  3: 0.36 0.33 0.35 0.40 0.43 0.48 0.50 0.49 0.41 0.35 0.35 0.37
+
+as predators: ration (t prey / t / yr) and M2 they cause on each prey (/yr on the prey mean B)
+== porpoises: yr  ration | benthivoro planktivor predatory_    whiting
+  1   24.34 |     0.0009     0.1766     0.0000     0.0088
+  2   23.02 |     0.0002     0.1225     0.0000     0.0066
+  3   22.66 |     0.0002     0.0809     0.0000     0.0064
+== seals: yr  ration | benthivoro planktivor predatory_    whiting
+  1   31.25 |     0.0713     0.0019     0.0000     0.0049
+  2   32.32 |     0.0794     0.0005     0.0000     0.0047
+  3   32.58 |     0.0926     0.0004     0.0000     0.0044
+== planktivorous_fish: yr  ration |      krill zooplankto
+  1    5.05 |     1.1823     0.7785
+  2    4.85 |     0.9645     0.6357
+  3    4.81 |     0.9459     0.6230
+
+all groups end-of-year / start
+ yr benthiv whiting plankti predato mackere porpois   seals zooplan   krill mobile_ norway_ benthic
+  1    1.15    0.99    0.69    0.93    1.00    0.61    1.05    0.63    0.98    1.03    1.00    1.05
+  2    1.08    1.26    0.66    0.93    1.00    0.40    1.10    0.63    0.98    1.08    1.00    1.07
+  3    0.99    1.55    0.66    0.93    1.00    0.27    1.13    0.63    0.98    1.09    1.02    1.08

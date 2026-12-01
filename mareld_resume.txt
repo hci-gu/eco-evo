@@ -29110,3 +29110,26 @@ remain open exactly as described in 71.9 / 71.11.
       updated; AGENTS.md. Frozen fix116 on the applied library (tables/b1_test/f_341, u_341): seals 0.33 / 0.93 at
       yr 5 (unfished flat from yr 3, fill 0.95; fished down with the benthivores, 0.29), porpoises 1.49 / 1.59.
       pytest 2226 passed, 12 skipped; 1-generation train_gpu.py smoke (16x16) clean.
+
+342 WHERE THE PORPOISES STARVE UNDER THEIR B1 (2026-12-01; user: "Ta tumlarnas svalt forst"). Test only; research_notes/
+    "Motestakt ur magar" (o-umlaut) porpoise/ (summary.md, kporp.py = kbooks + 5-day porpoise snapshots, outputs).
+    Frozen fix116 u143 (results/fix116_frozen), 60x60, seed 123, currents on, unfished, 3 yr, today's library with
+    porpoise pairs x0.02028 (341.2).
+342.1 Porpoises 0.61 / 0.40 / 0.27 (base 1.10 / 1.20 / 1.32), starvation 0.46-0.54 /yr, mean fill 0.92-0.93, ration
+      22.7-24.3 t/t/yr (base 24.5-25.4). The average porpoise sits on 1.45-2.22x the box-mean planktivores at
+      X/(1+X) 0.67-0.68 (base 0.98). Only 0.8-1.1 % of the biomass is at fill < 0.15 at any moment (5-14 animals),
+      on cells with 0.49-0.53 of the box-mean planktivores; 1.2-1.4 animals per occupied cell.
+342.2 Reading: not a level problem but a tail - single animals on prey-poor cells, below cost at a x0.02, dead in
+      about a week (usable reserve ~6 days at cost), turning over to 0.46-0.54 /yr. Satiated training never paid
+      for leaving a poor cell (X ~75 there at the old a); the porpoises observe planktivores in own and neighbour
+      cells (encounter rule), so it is learnable; the warm-up re-anchors porpoises (274), so the loss falls inside
+      the scored episode. Nothing applied.
+
+343 PORPOISE B1 IN THE LIBRARY, WITHOUT A (2026-12-01; user: "Lagg in tumlarnas B1 utan A"). Not committed.
+343.1 Every porpoise pair's max_intake_rate x0.020283 (341.2 level: 17 MJ/d per 40 kg / 0.62 foraging = 250 202
+      MJ/t/yr, was 325 832): planktivores 1.12 -> 0.0227, benthivores 0.12 -> 0.00243, water column and whiting 0.2
+      -> 0.00406. No growth_reference_fill (s* stays 1); g unchanged (the ideal intake is at the ceiling, which a does
+      not move). Expected from 342: a starving tail on prey-poor cells until the policies learn to leave them.
+343.2 Open (also for 340-341): the encounter-rule observation kappas (encounter_own / encounter_neighbour) still
+      carry the chain a; B1 lowers the realised encounter per fish-day, not what a met prey shows. Not changed.
+343.3 pytest 2226 passed, 12 skipped; 1-generation train_gpu.py smoke (16x16) clean.
