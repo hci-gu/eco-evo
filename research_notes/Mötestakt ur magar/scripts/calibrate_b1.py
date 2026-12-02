@@ -1,4 +1,6 @@
-"""Section 340: B1 level per fish group, activity-adjusted (user). Scale s per group so that the engine potential
+"""SUPERSEDED by section 346 (calibrate_rule346.py: one rule, field ration per day in MJ, a = min(chain a, B1 a));
+kept as the record of sections 340-345.
+Section 340: B1 level per fish group, activity-adjusted (user). Scale s per group so that the engine potential
 (budget_gate 298: T = 1, field spread, start densities, annual mean; potential_lib.py) equals
 field ration / active share:
   benthivores 4.46 / 0.65, whiting 4.2 / 0.65 (cod accelerometer, van der Knaap 2021; members transferred [J]),

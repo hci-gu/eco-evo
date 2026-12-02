@@ -1,0 +1,9 @@
+base {'benthivorous_fish': 6.86, 'whiting': 6.46, 'planktivorous_fish': 7.29, 'predatory_fish': 4.0, 'seals': 39.41, 'porpoises': 249662.0}
+iter 0: benthivorous_fish x0.26 5.21/4.46, whiting x0.4 4.84/4.2, planktivorous_fish x0.8 6.19/6.2, predatory_fish x0.5 2.85/2.83, seals x0.45 28.62/23.27, porpoises x0.55 2.089e+05/1.551e+05
+iter 1: benthivorous_fish x0.1215 3.83/4.46, whiting x0.255 3.95/4.2, planktivorous_fish x0.8018 6.2/6.2, predatory_fish x0.4929 2.83/2.83, seals x0.2684 21.58/23.27, porpoises x0.2028 1.288e+05/1.551e+05
+iter 2: benthivorous_fish x0.177 4.53/4.46, whiting x0.2922 4.22/4.2, planktivorous_fish x0.8018 6.2/6.2, predatory_fish x0.4929 2.83/2.83, seals x0.3081 23.4/23.27, porpoises x0.2975 1.597e+05/1.551e+05
+iter 3: benthivorous_fish x0.1709 4.47/4.46, whiting x0.2893 4.2/4.2, planktivorous_fish x0.8018 6.2/6.2, predatory_fish x0.4929 2.83/2.83, seals x0.3052 23.27/23.27, porpoises x0.2824 1.555e+05/1.551e+05
+final scales {'benthivorous_fish': 0.1709446231419227, 'whiting': 0.2893149907445634, 'planktivorous_fish': 0.8017636476458713, 'predatory_fish': 0.49285145675125214, 'seals': 0.305174675322698, 'porpoises': 0.28242144409336106}
+other potentials {'mackerel': {'t': 4.05}}
+
+[exited with code 0]

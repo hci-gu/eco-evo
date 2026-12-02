@@ -118,16 +118,18 @@ def test_fish_pairs_carry_the_encounter_theory_rates():
     # gadoid-eye Ke 0.002 lx re-derives 13 visual pairs (the chain values
     # above), and whiting's factor (the water column's follows) is x0.154.
     measured = {'planktivorous_fish': 0.36, 'whiting': 0.154, 'predatory_fish': 0.154}
-    # Section 340 (B1): each fish group's level set to its field ration per
-    # active fish-day (research_notes/"Motestakt ur magar" calibrate_b1.py);
-    # the benthivores by prey class, the others one factor; water column none.
+    # Section 346 (B1, the consistent rule; supersedes 340): each fish group's
+    # level set to its field ration per DAY in gross MJ (research_notes/
+    # "Motestakt ur magar" calibrate_rule346.py, factors.json); the benthivores
+    # by prey class, the others one factor, the water column too.
     bed = ('benthic_infauna', 'mobile_epifauna', 'norway_lobster')
     fish = ('planktivorous_fish', 'whiting', 'benthivorous_fish', 'mackerel')
 
     def b1(pred, prey):
         if pred == 'benthivorous_fish':
-            return 0.028336 if prey in bed else 0.26 if prey in fish else 0.081872
-        return {'whiting': 0.45, 'planktivorous_fish': 0.12814, 'mackerel': 0.12663}.get(pred, 1.0)
+            return 0.0025769879413893265 if prey in bed else 0.02364560557031558 if prey in fish else 0.007445850264695118
+        return {'whiting': 0.12109450198693741, 'planktivorous_fish': 0.10348220286513872,
+                'mackerel': 0.12102696114152785, 'predatory_fish': 0.5122134417525737}.get(pred, 1.0)
     for (pred, prey), a in expected.items():
         i = env.dm_ids.index(pred)
         j = env.global_fg_order.index(prey)

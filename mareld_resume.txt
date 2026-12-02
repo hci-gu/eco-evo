@@ -29133,3 +29133,253 @@ remain open exactly as described in 71.9 / 71.11.
 343.2 Open (also for 340-341): the encounter-rule observation kappas (encounter_own / encounter_neighbour) still
       carry the chain a; B1 lowers the realised encounter per fish-day, not what a met prey shows. Not changed.
 343.3 pytest 2226 passed, 12 skipped; 1-generation train_gpu.py smoke (16x16) clean.
+
+344 FIX117 ASSESSMENT: FIRST RUN ON THE B1 + A LIBRARY (2026-12-02; user: "Analysera fix117"). Analysis only.
+344.1 Run: train_gpu 30x30 from scratch on the 340-343 library (committed 39bb171 four minutes before the start),
+      frame-average 8, lr 0.025, sigma 0.05, 32 deltas, warm-up 60 d, currents on, ~300 s/update; stopped by the
+      user at u159. Long-run probe (unfished, 3 yr) flat from ~u70 to u150 (a plateau, not convergence; the
+      benthivore reward still rose slowly). Books: research_notes/"Motestakt ur magar" scripts/kgrowth.py on a
+      frozen u150 copy (= the last probe's policies) and, as the control, frozen fix116 (ck116), both on TODAY's
+      library, 60x60, seed 123, currents on, 5 yr, fished and unfished: tables/fix117/{f,u}{117,116}.txt.
+      The books reproduce the probe's directions (benthivores 2.55 vs probe 2.70 at yr 3 unfished, whiting and
+      epifauna down, seals up, planktivores 0.63-0.68) except porpoises (probe 30x30 1.07-1.09, books 0.62:
+      unexplained; grid and start 21 vs 84 t differ).
+344.2 End-of-year / start at yr 5, fix117 vs frozen fix116 (same library):
+        fished:   benthivores 1.81 vs 0.28, whiting 0.09 vs 2.10, porpoises 0.62 vs 0.12, seals 2.56 vs 0.34,
+                  epifauna 0.47 vs 1.10, Nephrops 0.66 vs 0.94, planktivores 0.63 vs 0.67
+        unfished: benthivores 3.45 vs 0.85, whiting 0.05 vs 1.95, porpoises 0.62 vs 0.14, seals 2.82 vs 1.13,
+                  epifauna 0.16 vs 1.10, Nephrops 0.60 vs 1.06
+      Water column and mackerel stay pinned by their window exchange (0.93, 1.00); zooplankton 0.71 (0.63).
+344.3 Per group, fished yr 1 (fix117 / frozen fix116): ration / field Q/B, fill / A reference, gross growth / P.
+        planktivores  0.91 / 0.81   0.49/0.69 = 0.71 / 0.52   0.60 / 0.35
+        benthivores   1.44 / 1.21   0.89/0.62 = 1.44 / 1.13   1.50 / 1.06
+        whiting       0.96 / 1.00   0.84/0.56 = 1.50 / 1.43   1.33 / 1.26
+        water column  1.24 / 1.30   0.96/0.71 = 1.35 / 1.34   1.20 / 1.01
+        mackerel      0.77 / 0.76 of the need 4.99; fill 0.62/0.71; growth 0.65 / 0.64 of P
+        seals         fill 0.98 / 0.95 against 0.7; growth 0.31 / 0.30 against 0.21 at the reference
+      Ration / budget_gate 298 potential in the probe's yr 1: benthivores 0.96, water column 0.88, planktivores
+      0.77, whiting 0.64. No single mechanism: whiting eats the field ration and still sits far above its
+      reference fill (in the control too, where it doubles); planktivores and mackerel sit below theirs.
+344.4 Benthivores, the new item. Frozen fix116 realised ~0.65 of the B1 potential (338.4), and B1 divided field Q/B
+      by the active share (cod 0.65), so on this library the control eats field-near (5.4 in yr 1, 4.6-5.0 later)
+      at fill ~0.62. Neither run rests (rest 0.01 in both); the difference is movement and spread: fix116 moved
+      0.71 of the time and clumped (Lloyd 7.6-11 in its probe), fix117 moves 0.18, eats 0.81, stands spread (Lloyd
+      1.4-1.6, field 3.1) and off the trawl grounds (realised F 0.12-0.17 /yr, mean-map F 0.17; fix116 0.25) -
+      the 339 question (do retrained policies leave eaten beds?) answered yes. So the active-share divisor has no
+      model counterpart: the realisation it assumed was the frozen policy's placement loss.
+      Balance (rates on mean B, yr 1): gross growth 1.09-1.11 against P 0.74, ceiling-bound (0.95 of paid), at
+      fill 0.88; the decline to 0.76 by yr 5 at constant fill is the stage ceiling (J/B 0.15 -> 0.09) and the net
+      cap (0.05 -> 0.19 of paid) as the beds empty. Losses M1 0.35, M2 0.20-0.22, F 0.17 (fished), and the net
+      exchange (import minus emigration, the books' residual) -0.17 /yr. At growth = P the yr-1 balance would be
+      ~+0.02 unfished and ~-0.17 fished: fished, the fill surplus (+0.37) covers a deficit, it is not all excess.
+344.5 Whiting collapses by predation, in both worlds (growth is 1.33x P). Yr 1 M2 1.06-1.08 (frozen fix116 0.55;
+      booked 0.49): water column 0.58 (fix116 0.37, booked 0.157; whiting Lloyd 5.2-7.2 vs 2.8 in the probes, the
+      pursuit of 304) and benthivores 0.41 (0.16; booked 0.18 - the 340 diet gate's OFF flag, benthivores ->
+      whiting x3.6 the booking, realised now that the benthivores forage at their potential). Then their growth
+      compounds it: M2 on whiting 2.4 (fished) / 4.8 (unfished) at yr 5. The same surplus takes the planktivores
+      (M2 0.47-1.24 vs booked 0.10), epifauna (0.6-1.25 vs 0.54) and Nephrops (0.09-0.38 vs 0.0225).
+344.6 Mammals. Porpoises: the 342 tail is reduced, not gone: starvation 0.08-0.11 /yr from yr 3 (frozen fix116
+      0.43-0.47), but -16 / -20 %/yr in yrs 1-2 on 60x60, then flat at 0.62. Seals +19-21 %/yr at fill 0.98 every
+      month, ration 27.6-29.4 = 0.71-0.75 of their B1 potential: satiated, B1 does not bind (moving forages at tau
+      0.033; move 0.78), and A pays growth 0.31 against 0.21 at fill 0.7.
+344.7 Planktivores: total pinned near 0.63-0.68 by the adult window; fill falls 0.49 -> 0.35 and starvation rises
+      0.18 -> 0.39 /yr (control 0.24-0.30), M2 1.2-1.9 vs booked 0.42.
+344.8 Candidate levers, none applied (user's choice; each prompted by a model outcome, so each sits against the
+      no-fit rule and needs its own field argument): (a) benthivore B1 without the active-share divisor (x0.65):
+      expected to return about the control - ration ~4.5-5, fill ~0.6, and fished decline toward the open-
+      population level import / (losses - P), since at P the fished balance is ~-0.17 /yr; it would also scale
+      benthivores -> whiting to ~0.27 (still above the booked 0.18). (b) A's growth above P on satiated groups
+      (whiting, water column, seals, and benthivores now): whiting at field ration sits at 1.5x its reference
+      fill, so its reference fill and its field ration are inconsistent inside the model's energy budget. (c) the
+      whiting predation (water column pursuit; benthivore fish pairs from the cod-heavy stomach split).
+344.9 fix117 at u200 (2026-12-02; user: "Gor en ny analys nu efter 200 uppdateringar"). Resumed 12:20 with --resume,
+      same library and options. Probe u150 -> u200 flat for every group but the porpoises (yr 3 1.09 -> 1.20) and
+      whiting (0.16 -> 0.12); ration and fill unchanged (benthivores 6.61 -> 6.62). Books on frozen u200, same
+      settings (tables/fix117/{f,u}117_u200.txt), yr 5 against u150: fished benthivores 1.85 (1.81), whiting 0.08
+      (0.09), seals 2.66 (2.56), porpoises 0.80 (0.62); unfished benthivores 3.53 (3.45), porpoises 0.94 (0.62).
+      The one moved item is the porpoises: starvation 0.023 /yr in yr 5 (0.076 at u150), +5 %/yr fished from yr 3,
+      while their probe crowding rose from Lloyd 15 to 45 in yr 3 (u150 -> u200) - they gather on the planktivore
+      patches; porpoise M2 on planktivores 0.19 (booked 0.066). Water column -> whiting yr 1 0.64 (0.59). 344.3-344.8
+      stand; more updates move none of them.
+344.10 Test of lever (a) on frozen fix117 u200 (2026-12-02; user: "Kor testet av (a) pa frusna u200"). Test only, no
+      library change. Library copies with every benthivore pair's max_intake_rate x f (tables/fix117/test_a/
+      make_lib.py); books as 344.9 (60x60, currents on, 5 yr, fished / unfished).
+      Correction to 344.8: x0.65 does NOT bring the ration to the field. The benthivores' potential sits near the
+      Holling ceiling (budget_gate ceiling share 0.89), so a is a weak lever: potential (potential_lib.py) 6.86 at
+      x1, 6.47 at x0.65, 4.76 at x0.2, 2.26 at x0.05; the field Q/B 4.46 needs x0.172 (potential 4.48). B1's
+      factors are a knife edge on a saturated response.
+        f       ration (yr 1/5)  fill   gross growth  yr 5 fished / unfished  whiting yr 5 f / u  seals yr 5 f / u
+        1       6.42 / 6.03      0.89   1.12 -> 0.88  1.85 / 3.53             0.08 / 0.04         2.66 / 2.81
+        0.65    5.90 / 5.69      0.84   1.02 -> 0.83  1.40 / 2.65             0.12 / 0.07         2.23 / 2.80
+        0.172   3.72 / 4.01      0.63   0.52 -> 0.61  0.38 / 0.63             0.90 / 0.72         0.95 / 1.50
+      At x0.172 the benthivores realise 0.83-0.91 of the potential, fill sits on the A reference (0.62-0.64), and
+      they decline (fished -29 -> -11 %/yr, unfished -12 -> -8 %/yr) as frozen fix116 did: gross growth 0.52-0.61
+      stays below P 0.74 (the net I - C cap binds 0.39-0.43 of the paid growth - 338's finding: at field ration
+      and field fill the engine cannot pay P), and M2 rises 0.25 -> 0.38 (water column 0.15-0.24 vs booked
+      0.058, seals). Whiting recovers from yr 3 (benthivores -> whiting 0.36 -> 0.28, still 2x booked; water
+      column -> whiting 0.61 -> 0.43); its yr-1 loss (-35 %) stays, the water column's pursuit. Seals follow
+      their prey (fished 0.95, unfished +3 %/yr by yr 5). Epifauna 1.42-1.50, Nephrops 1.03-1.28.
+      Reading: there is no B1 level at which the retrained benthivores both eat the field ration and hold their
+      level; the field ration does not pay P inside the engine (net cap), and the water column's M2 on them is 3-4x
+      the booking. Any level between x0.172 and x1 would be chosen by outcome (the no-fit rule).
+344.11 The gap (2026-12-02; user: "Gapet."). Taken as: what stands between the retrained benthivores at the field
+      ration and a held level, against the consistent paper budget of 319.2 (P 0.74 + I 0.176 - M1 0.354 - M2
+      0.13 - E 0.31 - F 0.148 = -0.03 fished, +0.12 unfished; M2 0.13 = the booking without whiting -> benthivores,
+      which is flagged OFF and never realised). Diagnostic level a x0.26 on frozen u200 (books as 344.10,
+      tables/fix117/test_a/{f,u}_a26.txt; a measuring point, not a library value): ration 4.45-4.64 (field 4.46).
+      CORRECTS 344.10's reading "the field ration does not pay P inside the engine": the x0.172 run ate 0.83-0.90 of
+      the field ration. At the field ration summed I - C pays 0.91 /yr (the x1 / x0.172 extrapolation gave 0.87),
+      above P 0.74; fill 0.70-0.73 (reference 0.62), summed ceiling 0.76, paid growth 0.70 (0.95 P; the paid sum
+      is the cell-tick minimum of ceiling and net, 0.89 of the ceiling sum).
+      Year-1 reconciliation engine - paper (rates /yr on mean B):
+                               growth   exchange  M1      M2      F       net (paper -> engine)
+        x0.26  fished          -0.041   +0.036    +0.010  -0.111  +0.003  -0.026 -> -0.129
+        x0.26  unfished        -0.035   +0.028    +0.013  -0.093  0       +0.122 -> +0.035
+        x0.172 fished          -0.222   +0.066    +0.014  -0.121  +0.004  -0.026 -> -0.285
+        x0.172 unfished        -0.212   +0.055    +0.017  -0.103  0       +0.122 -> -0.121
+      At the field ration the gap is the M2: realised 0.22-0.24 against 0.13 (= the full booking 0.25, but on other
+      predators): water column 0.15-0.16 (its pair booked 0.058, 2.5-2.7x; stage_access f_J 0.37 puts it on the
+      juveniles), seals 0.06 (0.037), whiting 0.02 (0.107 booked, OFF), porpoises 0.002 (0.048). Water column
+      excess ~+0.10, seals +0.025, porpoises -0.046. It then widens as the group thins under pinned predators
+      (yr 5 fished: water column 0.19, seals 0.11).
+      x0.26 outcome: benthivores unfished 1.04 -> 1.09 (yr 5, net -0.01: holds), fished 0.88 -> 0.64 (-13 ->
+      -6 %/yr); whiting 0.52 / 0.35 (yr 5 f / u; water column 0.52-0.64, benthivores 0.39-0.66 vs 0.18); seals
+      1.22 / 2.12; epifauna 1.26-1.28.
+      Reading: at the field ration the energy closes (0.95 P); the remaining fished deficit (-0.10 to -0.13 in yr
+      1) is the water column's M2 on benthivore juveniles above its booking, ~= the 314-315 fished gap. The 315
+      basis question stays open (field closure undecidable at +-0.15). Nothing applied.
+344.12 User (2026-12-02): dropping the field active-share divisor for the benthivores alone is inconsistent. Agreed;
+      344.8(a), 344.10 and 344.11 treat it as one group's lever and stand only as diagnostics. The divisor sits in
+      B1 for benthivores 0.65, whiting 0.65, planktivores 0.851, water column 0.684 (no a raised then: potential
+      4.00 vs 4.14) and, as a foraging share, seals 0.59 and porpoises 0.62; mackerel 1.0. No model group rests
+      (rest 0.01-0.04 in fix117), so the model's active share is ~1 for all of them. The consistent choices are
+      the divisor for every group (today) or for none (potential = field ration per fish-day for all, the water
+      column cut to 2.83 and both mammals without the foraging share); realisation (fix117 u150 yr 1:
+      benthivores 0.96, water column 0.88, planktivores 0.77, whiting 0.64) is then learned behaviour, not
+      calibrated. Not applied; the all-groups variant is testable on frozen u200 with calibrate_b1.py.
+344.13 B1 without any activity / foraging divisor, all groups (2026-12-02; user: "Ja, kor testet utan divisor for alla
+      grupper"). Test only. tables/fix117/test_nodiv (calib_nodiv.py: one extra factor per predator on today's
+      library, class split kept, potential = field ration per day): benthivores x0.171 (6.86 -> 4.46), whiting
+      x0.289 (6.46 -> 4.20), planktivores x0.802 (7.29 -> 6.20), water column x0.493 (4.00 -> 2.83), seals x0.305
+      (39.4 -> 23.3 t/t/yr, the /0.8 at-sea correction kept), porpoises x0.282 (250 000 -> 155 000 MJ/t/yr);
+      mackerel unchanged (divisor 1.0). Books on frozen u200 as 344.10, yr 5 fished / unfished (today's library):
+        seals 0.00 / 0.00 in year 1 (2.66 / 2.81): gains / cost 0.77 at a ration of 29 t/t/yr - the model cost
+          (rest 50 x feeding 1.5 = 110 000 MJ/t/yr per at-sea tonne) exceeds the assimilated field ration;
+          B1's 0.59 foraging share had made the potential (39.4) match the model cost.
+        porpoises 0.06 / 0.07 (0.80 / 0.94): starvation 1.5 /yr in yr 1, gains / cost 0.97 - field intake =
+          model cost, so any realisation < 1 starves.
+        whiting 0.20 / 0.18 (0.08 / 0.04): ration 2.97 (0.71 field), starvation 0.58 /yr in yr 1 and predation
+          1.07 unchanged; level 0.20 holds from yr 3.
+        benthivores 0.50 / 0.84 (1.85 / 3.53): ration 3.7-3.9, fill 0.58, as the x0.172 test (-8 / -2 %/yr yr 5).
+        water column: ration 3.38-3.55 UNCHANGED (1.2x its new potential 2.83), fill 0.80-0.93; M2 on whiting
+          0.69-0.75, on benthivores 0.15-0.21 unchanged. Its predation sits on prey patches at the ceiling
+          (placement beats the field-spread potential): a lower a does not reach it.
+        planktivores pinned 0.64-0.66 (ration 5.0 -> 4.5, fill 0.37, starvation 0.35-0.44).
+      Reading: removing the divisor everywhere is consistent but exposes three things the divisor had covered:
+      the seals' model cost is ~1.3x the field ration's energy; porpoises and whiting need a realisation ~1 to
+      meet cost at the field ration (frozen policies do not have it; a retrain is the test); and the water
+      column's M2 (344.11's gap) is placement-bound, not a-bound. Frozen policies trained under the divisor:
+      the mammals' collapse is a lower bound of what a retrained policy would do. Not applied.
+344.14 The seals' cost against the field ration (2026-12-02; user: "Utred salarnas kostnad mot faltransonen"). Desk
+      analysis; research_notes/"Motestakt ur magar" (o-umlaut) seal_ration.md. CORRECTS 344.13's seal reading.
+      - The B1 seal target 5.1 % BM/d (341) is an own calculation (research_notes/"Parametervarden for salar i
+        Skagerrak" diet_and_foraging.md: 4.1 kg/d over an 80 kg seal). The 4.1 kg (19.6 MJ/d GE) is Harkonen &
+        Heide-Jorgensen's PER-CAPITA mean of a 41.8 kg population, reconciled to ~55 kg today (324.2, the kernel's
+        mass). Per kg it is x0.69 too low; the model's richer prey (5.22 vs 4.8 MJ/kg GE) offsets x1.09: net 0.76.
+      - Field ration in model prey per at-sea tonne: 30.2 t/t/yr at the central 0.30 MJ/kg/d ME (range 0.25-0.41:
+        25-41; H&HJ at 55 kg: 31.2) = 6.6 % BM/d per population kg; 136 900 MJ ME / 159 700 GE per at-sea t/yr.
+      - Model cost per at-sea tonne: eat 87.5 MJ/t/tick (75 + ashore 12.5) = 127 750 /yr = 0.35 MJ/kg/d = the
+        field requirement net of production (0.356), by construction (324.2). Rest 91 250; realised mix 107 800
+        (0.84 of all-eat). 344.13's "110 000" left out the time ashore.
+      - 344.13's seals were offered 23.3 t/t/yr (0.76 field) and realised ~18.5 (82 542 MJ / 4 469 MJ per t);
+        its "ration 29" was an artefact (the 5-day snapshot mean of B, which lags a group dying within days).
+        Not a cost error, not unsolvable by policy.
+      - Today's library: the seals eat ~29 t/t/yr = the corrected field ration and still grow +20 %/yr: gains /
+        cost 1.21, fill 0.98 against growth_reference_fill 0.7 (growth 0.308 vs 0.210 at 0.7; net of M1 +0.21
+        against r_max 0.11). Food never binds; the excess is A plus r_max without K, not overeating.
+      - Consequences (not applied, user's decision): without divisor the seal target is 30.2 t/t/yr (x1.30 on
+        344.13's factor; margin ~0 at realisation 1, as porpoises and whiting); with the 341 divisor it is 51 >
+        the pre-341 45.0, so under 340's "no a is raised" the seal factor is 1 and 341's x0.614 is a product of
+        the mass error. A target in MJ (as for the porpoises) removes the prey-energy conversion.
+
+345 SEAL B1 AND A REVERTED (2026-12-02; user: "Gor vad som behovs", after 344.14). Not committed.
+345.1 Why: 341's seal target (5.1 % BM/d) was 0.76 of the field ration (344.14: 4.1 kg/d per seal over an 80 kg
+      adult). In 341's own convention (potential per foraging time) the corrected target is the requirement
+      0.30 MJ/kg/d ME (324.2) / 0.87 ME/GE / 0.8 at sea / 0.59 foraging = 266 700 MJ GE/t/yr, above the potential at
+      the pre-341 a (potential_mammals.py: 44.98 t/t/yr, 235 300 MJ/t/yr). No a is raised (340's rule, as the water
+      column): factor 1. 341's A (growth_reference_fill 0.7) rested on its B1 making the food bind ("the food binds
+      since the seals' B1"); without it the seals are satiated (fill 0.98), where A is growth above P (328.3).
+345.2 Applied, fg_library.yaml: seal pairs' max_intake_rate back to benthivores 0.1, water column 0.05, whiting 0.05,
+      planktivores 0.002 (Type III); growth_reference_fill removed; growth_rate 0.00024014158929 -> 0.00016000535260
+      (s* = 1; the loader derives the same). calibrate_b1_mammals.py: seal target in MJ (porpoise convention), the
+      formula above. Parametervarden for salar i Skagerrak/diet_and_foraging.md: correction note on the 80 kg line.
+      AGENTS.md (B1 paragraph, the A list). tests/test_field_fill.py, test_appetite_sda.py: seals at s* = 1.
+345.3 Effect, frozen fix117 u200 (ck117_u200), 60x60, seed 123, currents on, 5 yr, fished / unfished
+      (tables/fix117/seal_345; before = {f,u}117_u200): seals 1.68 / 1.68 (2.66 / 2.81): growth 0.206 - M1 0.100 =
+      +0.106 /yr = r_max (was +0.20); ration 29.0 t/t/yr (field 30.2), fill 0.98, gains / cost 1.20, starvation
+      <= 0.012. Seal M2 on benthivores yr 5 0.062 / 0.035 (0.100 / 0.060). Benthivores 1.98 / 3.69 (1.85 / 3.53),
+      porpoises 0.80 / 0.90 (0.80 / 0.94), whiting 0.08 / 0.04 (same), the rest within 0.01.
+345.4 Reading: the seals now eat the field ration and grow at r_max, food never binding: the mammals' known growth
+      without K (user: no K). What would bind them is the box's prey, not their cost.
+345.5 Checks: pytest 2226 passed, 12 skipped; 1-generation train_gpu.py smoke (16x16, 4 worlds) clean. Observation shapes unchanged,
+      payoffs changed for the seals: continue fix117 with --resume or --init-from.
+
+346 ONE CONSISTENT RULE FOR B1 AND A (2026-12-02; user: "Det ar inkonsekvent", "Implementera din konsekventa regel").
+    Not committed. SUPERSEDES 340-345's factors and 345's "factor 1, s* = 1" for the seals.
+346.1 Why: 340-345 mixed conventions (A only "where the food binds", an outcome of the model and policies, so the
+      fish had A and the mammals not; B1 per active time, but the model has no required rest, so the divisor
+      hands every group 1 / active share of the field ration; targets in tonnes for fish and seals, MJ for
+      porpoises; "no a raised" as a case-by-case exception). A time budget would equal no divisor in level
+      (fixed share), or need new mechanics (rest debt) with no fish evidence that the inactivity is required;
+      payoff routes (139's exposure M1, dearer active time) are weaker than the growth gain (resume chat).
+346.2 The rule, every reserve-room DM (five fish groups, porpoises, seals; zooplankton stays on the gate):
+      A: growth_reference_fill = the field mean fill (start_fill mean; planktivores over the set point window,
+         mackerel presence-weighted). Mammals 0.7 = their start_fill judgement (323) [J]; g ~ 1/(f - u).
+      B1: a = min(chain a, B1 a) per pair; chain a = the library before 340 (git 81cb675^); the B1 a sets the
+         budget_gate 298 potential (T = 1, annual mean, start densities; fish at the field spread, mammals at
+         equal cells) to the field ration PER DAY in gross MJ at the prey static qualities. Fish: field Q/B x
+         the booked diet's energy (M2 x B shares); mackerel 4.99 per tonne present, presence-weighted; seals
+         0.30 MJ/kg/d ME / 0.87 / 0.8 = 157 330 (344.14); porpoises 17 MJ/d per 40 kg = 155 125.
+346.3 Calibration (research_notes/"Motestakt ur magar" scripts/calibrate_rule346.py; tables/rule346 calib.txt,
+      factors.json): target MJ/t/yr, factor on chain a, potential t/t/yr:
+        benthivores 14 931 (4.46 x 3348), class split kept s 1.7498 (bed x0.0025770, fish x0.023646, rest
+          x0.0074459), 3.29 t (the encounter diet is fish-richer, 4540 MJ/t: 0.74 of Q/B in tonnes);
+        whiting 20 813 (4.2 x 4955) x0.12109, 4.06 t; planktivores 29 133 (6.2 x 4699) x0.10348, 6.23 t;
+        water column 16 329 (2.83 x 5770) x0.51221, 2.89 t; mackerel 23 988 (4.99 x 4807) x0.12103, 4.83 t
+        present-weighted; seals 157 330 x0.31163, 30.3 t; porpoises 155 125 x0.0057053, 24.2 t. No pair
+        capped at chain a.
+346.4 Applied, fg_library.yaml: every pair of the seven groups (30) a = chain x factor with a 346 comment (older
+      B1 comments kept as history); seals growth_reference_fill 0.7 again, g 0.00016000535260 ->
+      0.00024014158929; porpoises growth_reference_fill 0.7, g 0.00015037925018 -> 0.00022421521590 (the loader
+      derives the stored g for all). AGENTS.md (B1 and A paragraphs rewritten), calibrate_b1.py and
+      calibrate_b1_mammals.py marked superseded, seal_ration.md section 6. tests/test_field_fill.py,
+      test_appetite_sda.py (mammals at 0.7), test_half_saturation.py (346 factors).
+346.5 budget_gate (tables/rule346/budget_gate_346.txt): the 298 block reads benthivores 0.74 SHORT and whiting
+      0.97 SHORT in tonnes - by construction (the target is energy). Diet gate OFF pairs unchanged in kind
+      (benthivores -> planktivores, -> whiting; porpoise pairs; whiting -> benthivores). No loader refusal.
+346.6 Frozen fix117 u200, 60x60, seed 123, currents on, 5 yr, fished / unfished (tables/rule346 f_346, u_346).
+      Prediction written first: mammals and whiting starve as in 344.13. Result, yr 5 end/start:
+        benthivores 0.21 / 0.33 (ration 2.9-3.0 t, ~0.88 of the energy target; fill 0.42; gains / cost 1.3-1.5;
+          growth 0.23-0.34 /yr against P 0.74, at fill 0.42 < 0.62);
+        whiting 0.27 / 0.26 (ration 2.9, ~0.72 of energy; predation 0.96-1.0 /yr);
+        planktivores 0.69 / 0.68; water column 0.93; mackerel 1.00;
+        porpoises 0.07 / 0.03 (ration 23.1-23.5 t, gains / cost 0.97-1.02: the mean meets cost, a starving tail
+          at I < C 0.34 of the biomass);
+        seals extinct in yr 2 (yr 1 ration 28.7-28.8 t, gains / cost 1.09-1.10, but 0.44-0.45 of the biomass at
+          I < C: the mean pays, the tail on prey-poor cells starves while the satiated discard at the room cap).
+      Reading: frozen policies trained in a satiated world, so no test of the rule. Every group now needs a
+      realisation ~1 of the field ration and the mammals a spread that keeps no animal on a poor cell - what a
+      retrain has to find. Open: the move share tau makes realisation 1 structurally out of reach (a moving
+      share forages 1 - tau); the encounter-rule kappas still carry the chain a.
+346.7 Checks: full pytest 2225 passed, 1 failed (test_half_saturation's pinned 340 factors; updated, file 5 passed),
+      12 skipped; 1-generation train_gpu.py smoke (16x16, 4 worlds) clean. Payoffs changed, shapes unchanged:
+      retrain with --init-from (not --resume), e.g. python3 train_gpu.py --project mareld2.yaml --run-name
+      <new> --init-from results/pzbpgp248nsrpfix117 <fix117's other flags> < /dev/null.
+346.8 Target provenance (after the run): the benthivores' 4.46 is energy-derived (223.9; 267 uses 4.46 x 3440
+      MJ/t = 15 342 gross); the 346 target 14 931 (booked 3348 MJ/t) is 0.97 of it - kept. The planktivores'
+      6.2 (268, "source-consistent") and mackerel's 4.99 (energetic need) are energy-derived too and NOT traced
+      to their MJ: open, a check before the retrain is judged. Whiting and the water column are stomach-based.
+      Mammal fill 0.7 is the start_fill judgement, not the literature: at 0.6 g would rise x1.2 (seals
+      (0.7 - 0.101)/(0.6 - 0.101)). The seal cause in 346.6 (a starving tail) is a reading of the I < C share,
+      not measured per cell; the benthivore "0.88" is ration x potential-diet MJ/t, an estimate. budget_gate
+      298 and probe_diets compare tonnes; 346 targets energy. Seal pairs' uncommitted 345 comments trimmed.

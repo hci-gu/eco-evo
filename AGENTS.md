@@ -360,20 +360,33 @@ fabricates mass.
   research_notes/"Motestakt ur magar" (o-umlaut) calibrate_b1.py,
   apply_b1_library.py, b1_test.md, growth_analysis.md. Checkpoints before
   340 are invalid (payoffs changed): retrain.
-  Section 341 (user): the seals too - every seal pair x0.614 so the
-  potential (equal cells) is 5.1 % BM/d (Harkonen & Heide-Jorgensen 1991) /
-  0.8 (a tonne is the animals at sea) / 0.59 of at-sea time foraging
-  (Russell 2015) = 39.4 t/t/yr (was 45.0), with growth_reference_fill 0.7
-  (the start_fill assumption, not a measured fill [J]). Section 343
-  (user, without A): every porpoise pair x0.0203 so the potential is 17
-  MJ/d per 40 kg (Rojano-Donate 2024) / 0.62 foraging = 250 202 MJ/t/yr at
-  the prey static qualities (was 325 832; porpoises -> planktivores 1.12 ->
-  0.0227). Frozen fix116 starved a tail of single animals on prey-poor
-  cells (~1 % of the biomass at any time, 0.5x the box-mean planktivores;
-  -40 %/yr) while the average porpoise kept fill 0.92 (342): leaving a poor
-  cell never paid in a satiated world; a retrained policy is the test. The
-  encounter-rule kappas (observation) still carry the chain a, here and on
-  the fish pairs of 340 (research_notes/"Motestakt ur magar" porpoise/).
+  Sections 341-345 (history): seal B1 x0.614 and A 0.7 (341), porpoise B1
+  x0.0203 without A (343), the seal target found to be 0.76 of the field
+  ration (5.1 % BM/d = 4.1 kg/d over an 80 kg adult; the model cost was
+  right, 344.14) and both reverted (345). The encounter-rule kappas
+  (observation) still carry the chain a on every B1 pair.
+  Section 346 (user: one consistent rule, supersedes 340-345's factors):
+  every reserve-room DM (five fish groups, porpoises, seals) has
+  a = min(chain a, B1 a) on every pair, chain a = the library before 340
+  (git 81cb675^), the B1 a setting the T = 1 potential (budget_gate 298,
+  annual mean, start densities; fish at the field spread, mammals at equal
+  cells) to the field ration PER DAY (no activity / foraging divisor: the
+  model has no required rest, so a divisor hands every group 1/active share
+  of the field ration) in gross MJ at the prey static qualities. Fish: field
+  Q/B x the booked diet's energy (M2 x B shares): benthivores 4.46 x 3348 =
+  14 931 MJ/t/yr (potential 3.29 t: the encounter diet is fish-richer, 4540
+  MJ/t; class split kept, s 1.7498: bed x0.002577, fish x0.023646, rest
+  x0.0074459), whiting 4.2 x 4955 = 20 813 (x0.12109), planktivores 6.2 x
+  4699 = 29 133 (x0.10348), water column 2.83 x 5770 = 16 329 (x0.51221),
+  mackerel 4.99 per tonne present x 4807 = 23 988, presence-weighted
+  (x0.12103); seals 0.30 MJ/kg/d ME / 0.87 / 0.8 at sea = 157 330
+  (x0.31163, 30.3 t); porpoises 17 MJ/d per 40 kg = 155 125 (x0.0057053).
+  No pair capped. budget_gate's 298 block reads SHORT in tonnes for the
+  benthivores (0.74) and whiting by construction (the target is energy). The
+  margin above the field ration can only come from realisation (placement,
+  move time tau, clumps): frozen policies trained in a satiated world are
+  no test; retrain. research_notes/"Motestakt ur magar" calibrate_rule346.py,
+  seal_ration.md.
 - Daylight (opt-in, section 137): a pair with `dark_ratio` < 1 has
   `a(t) = a * m(t)`, m from the sun's elevation vs `light_threshold_deg`,
   normalised so the library `a` is the annual mean; every DM then also
@@ -776,9 +789,10 @@ fabricates mass.
   fill s*", 0 = off): g pays P at the field mean fill - planktivores 0.69
   (start_fill over the set point's growth window; the window gate x (f -
   u)/(target - u)), benthivores 0.62, whiting 0.56, water column 0.71,
-  mackerel 0.71 (outside_fill, presence-weighted). Only where the food binds
-  (B1): on a satiated group it is growth above P (328.3). Seals 0.7 since
-  section 341 (their B1). Set on every fish group since 244.10 (benthivores since 240:
+  mackerel 0.71 (outside_fill, presence-weighted); since section 346 the
+  mammals too, at their start_fill mean 0.7 [J] (one rule: the field mean
+  fill for every reserve-room DM; growth above P on a satiated group is then
+  a ration signal, not a reason to drop A). Set on every fish group since 244.10 (benthivores since 240:
   cod eat at Cmax at livers above the wild maximum, research_notes/
   "Tillvaxt mot ranson", a-umlaut; herring fatten fast; no fish data
   support the gate). Each frozen fix89 probe reached fill ~1; the web
