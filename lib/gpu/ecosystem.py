@@ -93,6 +93,14 @@ class TensorEcosystem:
             self.fixed_attack_mask = (
                 tensor(env.dm_fixed_attack, torch.bool)[:, None]
                 & (tensor(env.eat_static_mask) > 0.0))[None, :, :, None]
+            # Section 347: one eat action per fixed DM (``dm_eat_slot``),
+            # open wherever any menu prey is present
+            # (``decisions.eat_action_mask``).
+            slots = torch.as_tensor(env.dm_eat_slot, device=self.device)
+            self.eat_slot_dm = (slots >= 0)[None, :, None, None]
+            self.eat_slot_onehot = (
+                torch.arange(self.G, device=self.device)[None, :]
+                == slots[:, None])[None, :, :, None]
         self.reserve_room = bool(getattr(env, "_has_reserve_room", False))
         if self.reserve_room:
             self.reserve_room_mask = tensor(
@@ -299,6 +307,12 @@ class TensorEcosystem:
         # Section 159 mirror of ``decisions.merge_subunit_fractions``.
         # Section 242: shared handling (``predation.apply_predation``).
         self.shared_handling = bool(getattr(env, "shared_handling", True))
+        if self.fixed_attack and not (self.holling and self.shared_handling):
+            # Section 347 (``predation.apply_predation``): a fixed-attack DM
+            # has one eat action; only the shared response spreads it.
+            raise ValueError(
+                "attack_choice: fixed needs shared handling and a saturating "
+                "response (section 265, 347)")
         self.unit_splits = (bool(getattr(env, "unit_splits", True))
                             and bool((env.dm_min_split > 0).any()))
         self.fraction_indices = torch.arange(5, device=self.device)[None, None, :, None]
@@ -1083,6 +1097,9 @@ class TensorEcosystem:
         move = move.expand(batch, self.D, 4, self.C)
         rest = torch.ones((batch, self.D, 1, self.C), device=self.device, dtype=torch.bool)
         eat = (self.eat_mask[None, :, :, None] > 0) & (biomass[:, None] > 0)
+        if self.fixed_attack:
+            single = eat.any(2, keepdim=True) & self.eat_slot_onehot
+            eat = torch.where(self.eat_slot_dm, single, eat)
         return torch.cat((move, rest, eat), dim=2)
 
     def masked_probabilities(self, logits, biomass, temperature):

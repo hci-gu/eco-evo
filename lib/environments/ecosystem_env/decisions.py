@@ -63,14 +63,8 @@ def build_action_mask(env, num_actions):
     dm_mask = getattr(env, "dm_move_mask", None)
     full_mask[:, MOVE_SLICE] = env.move_mask if dm_mask is None else dm_mask
 
-    biomass_all = np.stack(
-        [env.fgs[fid].biomass for fid in env.global_fg_order],
-        axis=0,
-    )
-    prey_present = (biomass_all > 0).astype(env.dtype)
-    full_mask[:, EAT_START:EAT_START + env.N_all] = (
-        env.eat_static_mask[:, :, None, None] * prey_present[None, :, :, :]
-    )
+    full_mask[:, EAT_START:EAT_START + env.N_all] = eat_action_mask(
+        env, prey_available(env))
 
     cannot_move = env.dm_v <= 0
     if np.any(cannot_move):
@@ -84,6 +78,56 @@ def build_action_mask(env, num_actions):
             np.float32(1.0),
         )
     return full_mask
+
+
+def prey_available(env):
+    """(N_dm, N_all, H, W): 1 where a prey of the DM's menu has biomass in
+    the cell. The per-prey availability; the eat actions are
+    ``eat_action_mask``."""
+    biomass_all = np.stack(
+        [env.fgs[fid].biomass for fid in env.global_fg_order],
+        axis=0,
+    )
+    prey_present = (biomass_all > 0).astype(env.dtype)
+    return (env.eat_static_mask[:, :, None, None]
+            * prey_present[None, :, :, :]).astype(env.dtype, copy=False)
+
+
+def eat_action_mask(env, available):
+    """The eat block of the action mask from ``prey_available``.
+
+    Section 347: a DM with ``attack_choice: fixed`` attacks every prey it
+    meets, so its eat shares only add up to the foraging time T. It has
+    one eat action, the slot ``env.dm_eat_slot`` (its first menu prey),
+    open wherever ANY menu prey is present; its other eat slots are
+    closed. A learned DM keeps one eat action per present prey.
+    """
+    slots = getattr(env, "dm_eat_slot", None)
+    if slots is None or not np.any(slots >= 0):
+        return available
+    out = available.copy()
+    for i in np.flatnonzero(slots >= 0):
+        any_prey = available[i].max(axis=0)
+        out[i] = 0.0
+        out[i, int(slots[i])] = any_prey
+    return out
+
+
+def fold_eat(env, eat):
+    """Section 347: per-prey eat shares written as legal actions. A DM
+    with one eat action (``env.dm_eat_slot``) gets its total eat share in
+    that slot; others are returned as they are. Under ``attack_choice:
+    fixed`` (shared handling) the predation is unchanged, since it reads
+    only the total T. For hand-coded behaviour (the viability rig)."""
+    slots = getattr(env, "dm_eat_slot", None)
+    if slots is None or not np.any(slots >= 0):
+        return eat
+    out = eat.copy()
+    for i in np.flatnonzero(slots >= 0):
+        total = eat[i].sum(axis=0)
+        out[i] = 0.0
+        out[i, int(slots[i])] = total
+    return out
 
 
 def subthreshold_mask(env):

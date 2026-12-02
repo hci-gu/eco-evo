@@ -657,7 +657,9 @@ def test_mixed_arm_overrides_one_group_and_keeps_the_others(monkeypatch):
     mixed = provider(env)
     rule = viability._eat_actions(env)
     i = env.dm_ids.index(fid)
-    assert np.array_equal(mixed.eat[i], rule.eat[i])
+    # Section 347: the arm's eat is written as legal actions.
+    from lib.environments.ecosystem_env import decisions
+    assert np.array_equal(mixed.eat[i], decisions.fold_eat(env, rule.eat)[i])
     assert np.array_equal(mixed.move[i], rule.move[i])
     others = [k for k in range(env.N_dm) if k != i]
     assert np.allclose(mixed.eat[others], policy.eat[others])
@@ -765,7 +767,8 @@ def test_overlap_reports_both_numbers_a_verdict_must_be_read_with():
 def _legal_eat_mask(env):
     from lib.environments.ecosystem_env import decisions
     mask = decisions.build_action_mask(env, EAT_START + env.N_all)
-    return mask, mask[:, EAT_START:EAT_START + env.N_all] > 0
+    # Section 347: the arms allocate over the per-prey availability.
+    return mask, decisions.prey_available(env) > 0
 
 
 def test_waterfill_takes_the_best_prey_first_and_spills_into_the_next():

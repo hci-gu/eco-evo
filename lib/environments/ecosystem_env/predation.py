@@ -66,6 +66,12 @@ def apply_predation(env, actions):
     eat = decisions.forage_shares(env, actions)
     shared = (bool(getattr(env, "shared_handling", True))
               and (env._has_holling2 or env._has_holling3))
+    if getattr(env, "_has_fixed_attack", False) and not shared:
+        # Section 347: a fixed-attack DM has one eat action (T); only the
+        # shared response spreads it over its menu.
+        raise ValueError(
+            "attack_choice: fixed needs shared handling and a saturating "
+            "response (section 265, 347)")
     if shared:
         forage, attack = interactions.attack_choice(eat)
         # Section 265: ``attack_choice: fixed`` attacks every prey it meets.

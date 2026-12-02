@@ -438,7 +438,14 @@ fabricates mass.
   `learned`; FG editor field) has p = 1 on every pair of its menu
   (`interactions.fixed_attack`, GPU `fixed_attack_mask`): it attacks every
   prey it meets and its eat shares set only T; same action layout, new
-  meaning, so retrain. Set on the five fish groups (265.1); zooplankton
+  meaning, so retrain. Since section 347 a fixed DM has ONE eat action
+  (T): its eat block keeps the layout's width, but only `dm_eat_slot`
+  (the first menu prey's slot) is open, wherever any menu prey is present
+  (`decisions.eat_action_mask`, GPU `action_mask`); the per-prey split had
+  no effect, and the masked softmax gave eat more weight the more menu
+  prey a cell held. Needs shared handling (refused otherwise); the
+  viability rig reads `decisions.prey_available`. Checkpoints before 347
+  are invalid for the fish. Set on the five fish groups (265.1); zooplankton
   and the mammals keep `learned`; checkpoints before 265.1 are invalid. A one-prey policy is the old per-pair response
   (`a B / (1 + a h B + w B_pred)`); `shared_handling=False` on the env
   reverts. With equal E/h (every predator but the benthivores) attacking

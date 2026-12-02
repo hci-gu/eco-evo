@@ -375,8 +375,12 @@ FIELD_HELP = {
         "set only the foraging time. Field gadoid diets track what the fish "
         "meet (research_notes/\"Vitlingens uteblivna predation\"); with a "
         "full reserve the learned p gets no energy signal and drifts "
-        "(resume 264). The action layout is unchanged, but its meaning is "
-        "not: retrain after changing it. Library: the five fish groups "
+        "(resume 264). Since section 347 a 'fixed' group has ONE eat "
+        "action, its foraging time (the slot of its first menu prey, open "
+        "wherever any menu prey is present; the other eat slots are "
+        "masked); it needs the shared, saturating response. The layout's "
+        "width is unchanged, but the meaning is not: retrain after "
+        "changing it. Library: the five fish groups "
         "(section 265.1); zooplankton and the mammals stay learned."
     ),
     "sda_fraction": (

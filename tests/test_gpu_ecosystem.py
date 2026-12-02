@@ -986,6 +986,18 @@ def test_fixed_attack_matches_reference(device, handling):
     assert env._has_fixed_attack
     model = _assert_parity(env, device, ticks=6)
     assert model.fixed_attack
+    # Section 347: one eat action, the same mask on both engines, also
+    # where the first menu prey is absent.
+    from lib.environments.ecosystem_env import decisions
+    b, _r, _h = model.import_state([env])
+    j = env.global_fg_order.index("b")
+    b[0, j, :b.shape[-1] // 2] = 0.0
+    env.fgs["b"].biomass.reshape(-1)[:b.shape[-1] // 2] = 0.0
+    ours = numpy(model.action_mask(b)[0]).astype(np.float32)
+    ref = decisions.build_action_mask(env, model.A).reshape(env.N_dm, model.A, -1)
+    np.testing.assert_array_equal(ours, ref)
+    i = env.dm_ids.index("a")
+    assert ref[i, 5:].sum(0).max() <= 1.0 and ref[i, 5:].any()
 
 
 SET_POINT = {"member_share": 1.0, "depth": 0.5, "onset_day_length_h": 13.64,

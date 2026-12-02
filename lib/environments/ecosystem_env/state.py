@@ -302,6 +302,16 @@ def build_static_caches(env):
         [getattr(env.fgs[fid], "attack_choice", "learned") == "fixed"
          for fid in env.dm_ids], dtype=bool)
     env._has_fixed_attack = bool(env.dm_fixed_attack.any())
+    # Section 347: such a DM has ONE eat action, its foraging time T. Its
+    # eat block keeps the layout's width, but only the slot of its first
+    # menu prey is open (wherever any menu prey is present), so the
+    # softmax no longer gives eat more weight the more menu prey a cell
+    # holds. -1 = no single slot (a learned DM, or an empty menu).
+    env.dm_eat_slot = np.full(env.N_dm, -1, dtype=np.int64)
+    for i in np.flatnonzero(env.dm_fixed_attack):
+        menu = np.flatnonzero(env.eat_static_mask[i] > 0)
+        if menu.size:
+            env.dm_eat_slot[i] = int(menu[0])
     # Section 241: growth cost c per DM (a new tonne costs ec + c (ec + s ME)).
     env.dm_growth_cost = np.array(
         [float(getattr(env.fgs[fid], "growth_cost", 0.0)) for fid in env.dm_ids],

@@ -459,9 +459,11 @@ def _eat_shares(env, mask):
     Returns ``(shares, feeding)`` where ``feeding`` is
     ``(N_dm, 1, H, W)`` and marks the cells with anything legal to eat.
     """
-    from lib.environments.ecosystem_env.constants import EAT_START
-
-    legal = mask[:, EAT_START:EAT_START + env.N_all] > 0
+    # Section 347: the per-prey availability, not the mask's eat block (a
+    # fixed-attack DM has one eat action there); its eat mass still adds
+    # up to the same foraging time T.
+    from lib.environments.ecosystem_env import decisions
+    legal = decisions.prey_available(env) > 0
     per_prey = _per_prey_intake(env)
     yield_per_share = env.energy_gain_mat[:, :, None, None] * per_prey
 
@@ -770,7 +772,19 @@ def _greedy_actions(env, hide=False, flee=False, stay=False):
 def _greedy_provider(hide, flee=False, stay=False):
     def provider(env):
         return _greedy_actions(env, hide=hide, flee=flee, stay=stay)
-    return provider
+    return _legal_eat(provider)
+
+
+def _legal_eat(provider):
+    """Section 347: the arms allocate per prey; a fixed-attack DM's mass
+    goes into its one eat action (the predation reads only its total)."""
+    from lib.environments.ecosystem_env import decisions
+
+    def folded(env):
+        actions = provider(env)
+        return type(actions)(move=actions.move, rest=actions.rest,
+                             eat=decisions.fold_eat(env, actions.eat))
+    return folded
 
 
 def install_behaviour(env, behaviour, seed=0, checkpoint_dir=None):
@@ -806,8 +820,8 @@ def install_behaviour(env, behaviour, seed=0, checkpoint_dir=None):
     if behaviour == GREEDY_FLEE_STAY:
         return _greedy_provider(hide=False, flee=True, stay=True)
     if behaviour == EAT_PAYS:
-        return _eat_pays_actions
-    return _eat_actions
+        return _legal_eat(_eat_pays_actions)
+    return _legal_eat(_eat_actions)
 
 
 def install_mixed(env, behaviour, fg_id, checkpoint_dir, seed=0):

@@ -99,3 +99,68 @@ def test_learned_corner_still_skips_the_other_prey():
 def test_no_foraging_no_intake():
     taken = _eat(_env("fixed"), 0.0, 0.0)
     assert taken["q"] == 0.0 and taken["r"] == 0.0
+
+
+def _mask_env(attack_choice):
+    """Two cells: q (the first menu prey) only in the first, r in both."""
+    env = _env(attack_choice)
+    for fid in ("p", "q", "r"):
+        g = env.fgs[fid]
+        b = np.array([[1.0, 1.0]]) if fid != "q" else np.array([[2.0, 0.0]])
+        g.initialize_state((1, 2), initial_biomass=b)
+    env.fgs["p"].energy_reserve[:] = 0.0
+    return EcosystemEnvironment(dict(height=1, width=2), env.fgs,
+                                apply_natural_mortality=False)
+
+
+def test_fixed_dm_has_one_eat_action():
+    """Section 347: one eat action (the first menu prey's slot), open
+    wherever ANY menu prey is present - also where that prey is absent."""
+    from lib.environments.ecosystem_env import decisions
+    from lib.environments.ecosystem_env.constants import EAT_START
+    env = _mask_env("fixed")
+    order = env.global_fg_order
+    jq, jr = order.index("q"), order.index("r")
+    assert int(env.dm_eat_slot[0]) == jq
+    mask = decisions.build_action_mask(env, EAT_START + env.N_all)
+    eat = mask[0, EAT_START:]
+    np.testing.assert_array_equal(eat[jq, 0], [1.0, 1.0])
+    assert not np.delete(eat, jq, axis=0).any()
+    # The per-prey availability is unchanged (the viability rig reads it).
+    avail = decisions.prey_available(env)[0]
+    np.testing.assert_array_equal(avail[jq, 0], [1.0, 0.0])
+    np.testing.assert_array_equal(avail[jr, 0], [1.0, 1.0])
+
+
+def test_learned_dm_keeps_one_eat_action_per_prey():
+    from lib.environments.ecosystem_env import decisions
+    from lib.environments.ecosystem_env.constants import EAT_START
+    env = _mask_env(None)
+    assert (env.dm_eat_slot == -1).all()
+    mask = decisions.build_action_mask(env, EAT_START + env.N_all)
+    np.testing.assert_array_equal(mask[0, EAT_START:],
+                                  decisions.prey_available(env)[0])
+
+
+def test_single_slot_eats_the_other_prey_where_the_first_is_absent():
+    """T in the canonical slot takes the encounter diet of what is there."""
+    env = _mask_env("fixed")
+    order = env.global_fg_order
+    eat = np.zeros((1, len(order), 1, 2), np.float32)
+    eat[0, order.index("q")] = 0.5
+    actions = ActionProbabilities(
+        move=np.zeros((1, 4, 1, 2), np.float32),
+        rest=np.zeros((1, 1, 2), np.float32), eat=eat)
+    r_before = env.fgs["r"].biomass.copy()
+    predation.apply_predation(env, actions)
+    taken_r = r_before - env.fgs["r"].biomass
+    lam_r = A_R * 1.0
+    assert taken_r[0, 1] == pytest.approx(0.5 * lam_r / (1.0 + H_R * lam_r), rel=1e-5)
+    assert taken_r[0, 0] > 0.0
+
+
+def test_fixed_needs_shared_handling():
+    env = _env("fixed")
+    env.shared_handling = False
+    with pytest.raises(ValueError):
+        _eat(env, 0.5, 0.0)

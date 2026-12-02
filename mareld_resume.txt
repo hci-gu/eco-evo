@@ -29383,3 +29383,36 @@ remain open exactly as described in 71.9 / 71.11.
       (0.7 - 0.101)/(0.6 - 0.101)). The seal cause in 346.6 (a starving tail) is a reading of the I < C share,
       not measured per cell; the benthivore "0.88" is ration x potential-diet MJ/t, an estimate. budget_gate
       298 and probe_diets compare tonnes; 346 targets energy. Seal pairs' uncommitted 345 comments trimmed.
+
+347 One eat action for fixed-attack DMs (2026-12-02; user: the per-prey eat split in the softmax is
+    redundant, merge it into one share of the tick). Under `attack_choice: fixed` (265) p = 1 on the
+    menu and the predation reads only T = sum of the eat shares, so the split over prey had no effect;
+    and the masked softmax opened one eat slot per PRESENT menu prey, so at fixed logits a fish's T
+    rose with the number of menu prey in the cell (5-6 slots for benthivores, water column, whiting).
+    Now a fixed DM has ONE eat action: its eat block keeps the layout's width (5 + N_all, the GPU bank
+    and checkpoints unchanged), but only `env.dm_eat_slot` (the slot of its first menu prey in global
+    order: benthivores infauna, water column and whiting benthivores, planktivores and mackerel krill)
+    is open, wherever ANY menu prey is present. T is learned as before (eat vs rest vs move); the
+    learned DMs (zooplankton, porpoises, seals) keep one action per prey.
+    - state.py: env.dm_eat_slot (-1 = learned or empty menu).
+    - decisions.py: prey_available (menu x present, the old eat block), eat_action_mask (the folding
+      used by build_action_mask), fold_eat (per-prey shares written into the one slot).
+    - GPU ecosystem.action_mask: the same mask (eat_slot_onehot, eat_slot_dm).
+    - predation.apply_predation and the GPU model refuse a fixed DM without shared handling and a
+      saturating response (only the shared response spreads T over the menu; 265 was already
+      meaningless there).
+    - Viability rig: the arms water-fill over prey_available as before and the providers fold the
+      result into the one slot (_legal_eat); the predation is identical (eat arm, --ticks 300 --seeds 1:
+      every number equal to HEAD). The zero-logit and random arms, and --rnd_baseline curves, change:
+      a random fish's eat share drops from ~n/(5+n) to ~1/6.
+    - Probes that read a fish's per-prey eat slot read ZERO unless it is the one slot (e.g.
+      tools/probes/zoo_tradeoff.py reads the planktivores' zooplankton slot; their slot is krill; that
+      probe's per-pair removal estimate was already off under 265); probes that WRITE per-prey eat
+      into actions still work (the predation reads T). Not changed.
+    - Tests: test_fixed_attack.py (one slot, open where the first prey is absent; learned unchanged;
+      T in the slot eats the other prey; refused without shared handling), test_gpu_ecosystem.py
+      fixed-attack parity now also compares the masks; test_viability.py legal-prey helper and mixed
+      arm. Full pytest on the final tree: 2230 passed, 12 skipped;
+      train_gpu 16x16 1 generation and train.py 1 generation: ran.
+    Checkpoints before 347 load but are invalid for the fish (only the first menu slot's logit now
+    counts): retrain (--init-from).
