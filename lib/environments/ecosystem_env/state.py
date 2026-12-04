@@ -632,6 +632,12 @@ def _build_edge_closure(env):
     if env.dm_edge_closed.any():
         masks[env.dm_edge_closed] = grid_masks.build_movement_mask(
             env.grid, False, env.dtype)
+    # Section 349: a DM with ``descend_only_bed_depths`` cannot move into a
+    # shallower bed-depth class (lib/world/habitat.descend_move_mask).
+    for i, fid in enumerate(env.dm_ids):
+        extra = getattr(env.fgs[fid], "descend_move_mask", None)
+        if extra is not None:
+            masks[i] = masks[i] * np.asarray(extra, dtype=masks.dtype)
     env.dm_move_mask = masks.astype(env.dtype, copy=False)
 
 

@@ -460,7 +460,11 @@ def test_greedy_eats_at_a_local_optimum_and_walks_towards_a_better_cell():
     # Exactly the cells whose best neighbour beats staying, after the
     # travel discount, are the ones that move.
     neighbours = viability._neighbour_potential(env, potential)
-    neighbours = np.where(env.move_mask > 0, neighbours, -np.inf)
+    # Per-DM move mask where the env has one (edge closure 266.16, the
+    # descend-only bed classes of section 349), else the shared one.
+    allowed = getattr(env, "dm_move_mask", None)
+    allowed = env.move_mask if allowed is None else allowed
+    neighbours = np.where(allowed > 0, neighbours, -np.inf)
     expected = (np.float32(viability.TRAVEL_DISCOUNT)
                 * neighbours.max(axis=1) > payoff)
     # A DM with movement_speed 0 (zooplankton since 232.4) has its move

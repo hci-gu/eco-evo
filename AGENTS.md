@@ -387,6 +387,41 @@ fabricates mass.
   move time tau, clumps): frozen policies trained in a satiated world are
   no test; retrain. research_notes/"Motestakt ur magar" calibrate_rule346.py,
   seal_ration.md.
+  Section 348 (user): the same rule with every group at its DESIGNED month
+  density in the box (`field_diet.design_density`: planktivores 2.111 x
+  season / (1 - J/B), annual mean 3.62 t/km2, not the July 4.72; water column
+  and mackerel outside_density x season; others the start density), prey and
+  own interference density, in budget_gate's 298 block. Factors: benthivores
+  s 2.0161, whiting 0.12577, planktivores 0.099691, water column 0.59273,
+  mackerel 0.12589, seals 0.38350, porpoises 0.0075230 (the 346 values in
+  the line above). Why: at the designed densities the 346 a gave the mammals
+  0.87 / 0.90 (porpoises / seals) of target, at fix119's realised year-1 prey
+  0.77 / 0.79; with 348 at that prey 0.91 / 0.89 in year 1, 0.70-0.80 in
+  years 2-3 (planktivores below their design, fish drift: open; static
+  projection). calibrate_rule348.py, rule348/.
+  Sections 349-350 (provisional, user, 2026-12-04; in fg_library.yaml, no
+  library flag needed): (349) the water column's window arrivals by bed depth
+  (`outside_entry_depth_table` rows {depth_m, weight}: saithe GOV bed shares /
+  the 60x60 class cell share, equal-cell mean 1 at load; replaces the W / N
+  `outside_entry`, refused together; open_pool), its start on that shape
+  (`spawn: {mode: equilibrium}`, habitat._dm_bed_maps) and a one-way depth
+  mask (`descend_only_bed_depths` [100, 150, 250]: a move into a shallower bed
+  class is masked, habitat.descend_move_mask, both engines); FG editor fields
+  for both. Copy P: the 348 rule with the factor PER PAIR (each booked pair's
+  potential = the group's ration x its booked diet share; calibrate_perpair.py;
+  WC -> mackerel and seals -> WC capped at the chain a). (350) the potential
+  is the mean of the engine's PER-TICK responses
+  (`field_diet.POTENTIAL_PER_TICK`: budget_gate's 298 block lays the month's
+  ticks along the cell axis); the month-mean a credited the day/night swing
+  (water column x1.10, planktivores x1.05, others <= x1.02). 348 scales at 350:
+  benthivores 2.1040, whiting 0.12663, planktivores 0.10616, water column
+  0.71624, mackerel 0.12824, mammals unchanged (rule350/design); the library
+  holds the copy-P a's at 350 (rule350/perpair). Open: with design prey the
+  water column over 150-250 m beds can assimilate 8 953 MJ/t/yr at T = 1
+  against a foraging cost of 10 279 (the class gradient is the PREY's depth
+  and light: saithe Hs 40 m moves it +3 %), and the level has no margin over
+  T = 1 (the engine realises 0.72-0.81 of it). Retrain (--init-from works).
+  research_notes/"Motestakt ur magar" rule349/ (results_fix123.md), rule350/.
 - Daylight (opt-in, section 137): a pair with `dark_ratio` < 1 has
   `a(t) = a * m(t)`, m from the sun's elevation vs `light_threshold_deg`,
   normalised so the library `a` is the annual mean; every DM then also

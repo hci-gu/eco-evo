@@ -1,0 +1,59 @@
+margin x1.3333 on every target
+target benthivorous_fish        19909 MJ GE/t/yr  (Q/B 4.46 x booked 3348 MJ/t)
+target whiting                  27750 MJ GE/t/yr  (Q/B 4.2 x booked 4955 MJ/t)
+target planktivorous_fish       38844 MJ GE/t/yr  (Q/B 6.2 x booked 4699 MJ/t)
+target predatory_fish           21773 MJ GE/t/yr  (Q/B 2.83 x booked 5770 MJ/t)
+target mackerel                 31984 MJ GE/t/yr  (Q/B 4.99 x booked 4807 MJ/t)
+target seals                   209770 MJ GE/t/yr
+target porpoises               206833 MJ GE/t/yr
+iter 0: benthi s 2.016 0.750, whitin s 0.1258 0.750, plankt s 0.09969 0.750, predat s 0.5927 0.750, macker s 0.1259 0.750, seals s 0.3835 0.749, porpoi s 0.007523 0.749
+iter 1: benthi s 3.257 0.946, whitin s 0.2032 0.924, plankt s 0.161 1.051, predat s 0.9576 0.955, macker s 0.2033 1.074, seals s 0.6204 0.910, porpoi s 0.01216 0.936
+iter 2: benthi s 3.649 0.992, whitin s 0.2439 0.988, plankt s 0.15 1.003, predat s 1.048 0.974, macker s 0.1848 1.003, seals s 0.782 0.984, porpoi s 0.01405 0.989
+iter 3: benthi s 3.719 1.000, whitin s 0.252 0.999, plankt s 0.1494 1.000, predat s 1.18 0.974, macker s 0.1839 1.000, seals s 0.8217 0.999, porpoi s 0.01444 0.999
+iter 4: benthi s 3.721 1.000, whitin s 0.2525 1.000, plankt s 0.1494 1.000, predat s 4.295 0.974, macker s 0.184 1.000, seals s 0.8252 1.000, porpoi s 0.01446 1.000
+iter 5: benthi s 3.721 1.000, whitin s 0.2525 1.000, plankt s 0.1494 1.000, predat s 15.64 0.974, macker s 0.184 1.000, seals s 0.8253 1.000, porpoi s 0.01446 1.000
+iter 6: benthi s 3.721 1.000, whitin s 0.2525 1.000, plankt s 0.1494 1.000, predat s 56.97 0.974, macker s 0.184 1.000, seals s 0.8253 1.000, porpoi s 0.01446 1.000
+iter 7: benthi s 3.721 1.000, whitin s 0.2525 1.000, plankt s 0.1494 1.000, predat s 207.5 0.974, macker s 0.184 1.000, seals s 0.8253 1.000, porpoi s 0.01446 1.000
+iter 8: benthi s 3.721 1.000, whitin s 0.2525 1.000, plankt s 0.1494 1.000, predat s 755.5 0.974, macker s 0.184 1.000, seals s 0.8253 1.000, porpoi s 0.01446 1.000
+iter 9: benthi s 3.721 1.000, whitin s 0.2525 1.000, plankt s 0.1494 1.000, predat s 2751 0.974, macker s 0.184 1.000, seals s 0.8253 1.000, porpoi s 0.01446 1.000
+iter 10: benthi s 3.721 1.000, whitin s 0.2525 1.000, plankt s 0.1494 1.000, predat s 1.002e+04 0.974, macker s 0.184 1.000, seals s 0.8253 1.000, porpoi s 0.01446 1.000
+iter 11: benthi s 3.721 1.000, whitin s 0.2525 1.000, plankt s 0.1494 1.000, predat s 3.649e+04 0.974, macker s 0.184 1.000, seals s 0.8253 1.000, porpoi s 0.01446 1.000
+final scales {'benthivorous_fish': 3.7214528076987548, 'whiting': 0.25251519679622836, 'planktivorous_fish': 0.1493676750258384, 'predatory_fish': 132872.2065569569, 'mackerel': 0.18395105341412082, 'seals': 0.8252513960866955, 'porpoises': 0.014462521023038428}
+  benthivorous_fish    potential 4.584 t/t/yr, 19909 MJ (target 19909); MJ per t 4343
+  whiting              potential 5.441 t/t/yr, 27750 MJ (target 27750); MJ per t 5100
+  planktivorous_fish   potential 8.315 t/t/yr, 38844 MJ (target 38844); MJ per t 4672
+  predatory_fish       potential 3.807 t/t/yr, 21217 MJ (target 21773); MJ per t 5573
+  mackerel             potential 6.446 t/t/yr, 31984 MJ (target 31984); MJ per t 4962
+  seals                potential 41.741 t/t/yr, 209770 MJ (target 209770); MJ per t 5025
+  porpoises            potential 32.317 t/t/yr, 206833 MJ (target 206833); MJ per t 6400
+  benthivorous_fish_preys_on_benthic_infauna: chain 0.0256 x 0.0054808 = 0.000140308
+  benthivorous_fish_preys_on_krill: chain 0.0072 x 0.015836 = 0.000114019
+  benthivorous_fish_preys_on_mobile_epifauna: chain 0.11 x 0.0054808 = 0.000602886
+  benthivorous_fish_preys_on_norway_lobster: chain 0.308 x 0.0054808 = 0.00168808
+  benthivorous_fish_preys_on_planktivorous_fish: chain 0.02939 x 0.05029 = 0.00147802
+  benthivorous_fish_preys_on_whiting: chain 0.0464 x 0.05029 = 0.00233345
+  mackerel_preys_on_krill: chain 0.00398 x 0.18395 = 0.000732125
+  mackerel_preys_on_planktivorous_fish: chain 0.04579 x 0.18395 = 0.00842312
+  mackerel_preys_on_zooplankton: chain 0.00084 x 0.18395 = 0.000154519
+  planktivorous_fish_preys_on_krill: chain 0.0081 x 0.14937 = 0.00120988
+  planktivorous_fish_preys_on_zooplankton: chain 0.004392 x 0.14937 = 0.000656023
+  porpoises_preys_on_benthivorous_fish: chain 0.12 x 0.014463 = 0.0017355
+  porpoises_preys_on_planktivorous_fish: chain 1.12 x 0.014463 = 0.016198
+  porpoises_preys_on_predatory_fish: chain 0.2 x 0.014463 = 0.0028925
+  porpoises_preys_on_whiting: chain 0.2 x 0.014463 = 0.0028925
+  predatory_fish_preys_on_benthivorous_fish: chain 0.0181566 x 1 = 0.0181566
+  predatory_fish_preys_on_krill: chain 0.0018942 x 1 = 0.0018942
+  predatory_fish_preys_on_mackerel: chain 5.24678e-06 x 1 = 5.24678e-06
+  predatory_fish_preys_on_planktivorous_fish: chain 0.00441056 x 1 = 0.00441056
+  predatory_fish_preys_on_whiting: chain 0.016401 x 1 = 0.016401
+  predatory_fish_preys_on_zooplankton: chain 4.8202e-06 x 1 = 4.8202e-06
+  seals_preys_on_benthivorous_fish: chain 0.1 x 0.82525 = 0.0825251
+  seals_preys_on_planktivorous_fish: chain 0.002 x 0.82525 = 0.0016505
+  seals_preys_on_predatory_fish: chain 0.05 x 0.82525 = 0.0412626
+  seals_preys_on_whiting: chain 0.05 x 0.82525 = 0.0412626
+  whiting_preys_on_benthivorous_fish: chain 0.0413798 x 0.25252 = 0.010449
+  whiting_preys_on_krill: chain 0.007007 x 0.25252 = 0.00176937
+  whiting_preys_on_mobile_epifauna: chain 0.0017864 x 0.25252 = 0.000451093
+  whiting_preys_on_planktivorous_fish: chain 0.0098945 x 0.25252 = 0.00249851
+  whiting_preys_on_zooplankton: chain 2.1252e-05 x 0.25252 = 5.36645e-06
+capped at chain a: ['predatory_fish_preys_on_benthivorous_fish', 'predatory_fish_preys_on_krill', 'predatory_fish_preys_on_mackerel', 'predatory_fish_preys_on_planktivorous_fish', 'predatory_fish_preys_on_whiting', 'predatory_fish_preys_on_zooplankton']

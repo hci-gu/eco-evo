@@ -254,9 +254,13 @@ def _depth_factor(i, j, prey_id):
     return float((mult * shape).mean())
 
 
-def _visible_share(i, j, prey_id):
+def _visible_share(i, j, prey_id, ticks=None):
+    """The pair's visible share of the prey; a staged prey at its J share,
+    the year's mean, or with ``ticks`` that month's (section 348)."""
     if getattr(env, '_has_stages', False) and j in set(env.stage_rows.tolist()):
-        js = float(env.stage_start[:, j].mean())
+        rows = env.stage_start[:, j]
+        js = float((rows[ticks % len(rows)] if ticks is not None and len(rows) > 1
+                    else rows).mean())
         f = js * float(env.stage_f_j[i, j]) + (1.0 - js) * float(env.stage_f_a[i, j])
     else:
         f = float(env.access_mat[i, j])
@@ -361,19 +365,22 @@ if _depth is not None:
           + " / ".join(f"{(_cls == k).mean():.3f}" for k in range(4)))
 
 
-def _field_prey_cells(i, j, prey_id):
+def _field_prey_cells(i, j, prey_id, ticks=None):
     """The prey's visible share per cell at the field spread: a staged prey
     with field stage shares by stage (section 270: J on its recruit shape,
     adults on their GOV bed shares, each at the pair's stage access), every
-    other prey its field shape x the pair's visible share."""
+    other prey its field shape x the pair's visible share. ``ticks`` (a
+    month's year ticks) takes the J share of that month (section 348)."""
     stage = field_stage_shapes(prey_id, env.fgs[prey_id], _depth)
     if (stage is not None and getattr(env, '_has_stages', False)
             and j in set(env.stage_rows.tolist())):
-        js = float(env.stage_start[:, j].mean())
+        rows = env.stage_start[:, j]
+        js = float((rows[ticks % len(rows)] if ticks is not None and len(rows) > 1
+                    else rows).mean())
         juv, adult = stage
         return (js * float(env.stage_f_j[i, j]) * juv
                 + (1.0 - js) * float(env.stage_f_a[i, j]) * adult)
-    return field_prey_shape(prey_id, env.fgs[prey_id], _depth) * _visible_share(i, j, prey_id)
+    return field_prey_shape(prey_id, env.fgs[prey_id], _depth) * _visible_share(i, j, prey_id, ticks)
 
 
 field_failures = []
@@ -526,7 +533,10 @@ for i, pid in enumerate(env.dm_ids):
 # ration where the field fish stand. Here each fish group stands at its field
 # bed-depth spread (GOV shares; the benthivores' adults; else equal cells),
 # its prey at the field-spread densities above (the krill pool at its month's
-# layout and season), and it forages the whole tick with every prey attacked
+# layout and season; since section 348 each group - prey and the predator's
+# own interference density - at its DESIGNED month density in the box,
+# field_diet.design_density: the planktivores 2.111 x season / (1 - J/B), not
+# the July 4.72; the water column and mackerel outside_density x season), and it forages the whole tick with every prey attacked
 # (lib/diagnostics/field_diet.potential_ration: shared handling, the month's
 # daylight multiplier per pair, the ingestion q10 factor, the prey's energy
 # season on h, interference at the predator's field density; no reserve cap,
@@ -539,8 +549,9 @@ for i, pid in enumerate(env.dm_ids):
 # from it, and a SHORT row does not say which term (a level, a depth table,
 # the field Q/B) is wrong.
 # ---------------------------------------------------------------------------
+from lib.diagnostics import field_diet as _field_diet  # noqa: E402
 from lib.diagnostics.field_diet import (  # noqa: E402
-    FIELD_STAGE_BED_SHARES, potential_ration)
+    FIELD_STAGE_BED_SHARES, design_density, potential_ration)
 print()
 print("=== potential ration at the field spread vs field Q/B (section 298) ===")
 print("t prey / t predator / yr if the month lasted a year; T = 1, every prey attacked,")
@@ -558,11 +569,35 @@ def _month_ticks(day):
     return np.arange(t0, t0 + int(round(30 * TICKS_PER_DAY))) % _period
 
 
-def _potential(i, pid, weights, ticks):
-    """(total, ceiling share, krill share) for predator i at ``weights``."""
-    q = 1.0
+def _density(pid, month):
+    """Section 348: the group's designed density in the month (a migrating
+    group's target x its season; the manifest start density otherwise)."""
+    if not _field_diet.USE_DESIGN_DENSITY:
+        return density.get(pid, 0.0)
+    return design_density(env.fgs[pid].params, density.get(pid, 0.0), month)
+
+
+def _potential(i, pid, weights, ticks, month=None):
+    """(total, ceiling share, krill share) for predator i at ``weights``.
+
+    Section 350 (``field_diet.POTENTIAL_PER_TICK``): the month's ticks are laid
+    along the cell axis, each with its own daylight multiplier, ingestion q10
+    (on a and 1/h, i.e. on the whole response as the engine scales it), prey
+    energy season on h and krill layout, so the one ``potential_ration`` call
+    returns the mean of the per-tick responses; off, a, h and the layout are
+    month means first (the 298 - 349 reading)."""
+    per_tick = (ticks is not None and getattr(_field_diet, 'POTENTIAL_PER_TICK', False))
+    tk = (np.asarray(ticks) if per_tick else None)
+    nt = len(tk) if per_tick else 1
+
+    def tmean(x):
+        """x over the month's ticks: per tick (nt,) or its mean (1,)."""
+        x = np.asarray(x, dtype=np.float64)
+        return x if per_tick else np.array([x.mean()])
+
+    q = np.ones(nt)
     if ticks is not None and getattr(env, '_has_ingestion_temperature', False):
-        q = float(env.ingestion_temp_table[ticks, i].mean())
+        q = tmean(env.ingestion_temp_table[ticks, i])
     rows = []
     for j in range(env.N_all):
         if not env.eat_static_mask[i, j]:
@@ -573,26 +608,31 @@ def _potential(i, pid, weights, ticks):
             continue
         a = float(env.max_intake_mat[i, j]) * q
         if ticks is not None:
-            a *= float(env.light_mult_table[ticks, i, j].mean())
+            a = a * tmean(env.light_mult_table[ticks, i, j])
         mult = (np.asarray(env.pair_depth_mult[i, j], dtype=np.float64).ravel()
                 if getattr(env, '_has_pair_depth', False) else np.ones(_C))
         h = float(env.handling_time_mat[i, j]) / q
         if ticks is not None and getattr(env, '_has_prey_energy', False):
-            h *= float(env.prey_energy_table[ticks, j].mean())
+            h = h * tmean(env.prey_energy_table[ticks, j])
         if months is not None and ticks is not None:
-            mw = env.open_month_weights[ticks].mean(axis=0)
-            dens = (mw[:, None, None] * np.asarray(months, dtype=np.float64)).sum(axis=0)
+            mths = np.asarray(months, dtype=np.float64).reshape(12, -1)
+            mw = (env.open_month_weights[tk] if per_tick
+                  else env.open_month_weights[ticks].mean(axis=0)[None])
+            dens = np.asarray(mw, dtype=np.float64) @ mths                   # (nt, C)
             season = (getattr(env, 'open_season', {}) or {}).get(prey_id)
             if season is not None:
-                dens = dens * float(np.asarray(season)[ticks].mean())
-            bv = dens.ravel() * _visible_share(i, j, prey_id)
+                dens = dens * tmean(np.asarray(season)[ticks])[:, None]
+            bv = dens * _visible_share(i, j, prey_id)
         else:
-            bv = (density[prey_id] * _field_prey_cells(i, j, prey_id)).ravel()
+            js_ticks = ticks if _field_diet.USE_DESIGN_DENSITY else None
+            bv = np.broadcast_to((_density(prey_id, month)
+                                  * _field_prey_cells(i, j, prey_id, js_ticks)).ravel(), (nt, _C))
         type3 = float(env._type3_pred_mask[i, j, 0, 0]) > 0.0
-        rows.append((prey_id, a * mult, h, bv, type3))
+        rows.append((prey_id, (a[:, None] * mult[None]).ravel(),
+                     np.repeat(h, _C), np.asarray(bv).ravel(), type3))
     names = [r[0] for r in rows]
-    wvec = weights.ravel()
-    own = density.get(pid, 0.0) * wvec * _C
+    wvec = np.tile(weights.ravel() / nt, nt)
+    own = np.tile(_density(pid, month) * weights.ravel() * _C, nt)
     w_int = (float(np.asarray(env.dm_interference)[i].ravel()[0])
              if getattr(env, '_has_interference', False) else 0.0)
     total, per_prey, ceil = potential_ration(
@@ -616,7 +656,8 @@ for i, pid in enumerate(env.dm_ids):
     weights = (field_cell_weights(_depth, shares) if shares is not None
                else np.full(_depth.shape, 1.0 / _depth.size))
     qb = FIELD_QB[pid][0]
-    by_month = [_potential(i, pid, weights, _month_ticks(d)) for d in _months]
+    by_month = [_potential(i, pid, weights, _month_ticks(d), k if d is not None else None)
+                for k, d in enumerate(_months)]
     pot = np.array([m[0] for m in by_month])
     mean = float(pot.mean())
     n_short = int((pot < qb).sum())

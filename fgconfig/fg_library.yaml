@@ -1396,9 +1396,22 @@
           1.7991, 1.7811, 1.5292, 0.9715, 0.5217]
     outside_fill: [0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 
           0.71, 0.71]
-    outside_entry:
-      - {edge: west}
-      - {edge: north}
+    # Section 349 (provisional, user): the window's arrivals by BED DEPTH instead of the W / N edges: the saithe GOV
+    # bed shares in the box (field_diet.FIELD_BED_SHARES 0.043 / 0.127 / 0.782 / 0.048) / the 60x60 cell share of each
+    # class (open_pool: outside_entry_depth_table, rows {depth_m, weight}, equal-cell mean 1 at load). Was
+    # outside_entry [{edge: west}, {edge: north}]. research_notes/"Motestakt ur magar" (o-umlaut) rule349/.
+    outside_entry_depth_table:
+      - {depth_m: 0.0, weight: 0.1856}
+      - {depth_m: 99.99, weight: 0.1856}
+      - {depth_m: 100.0, weight: 0.4245}
+      - {depth_m: 149.99, weight: 0.4245}
+      - {depth_m: 150.0, weight: 2.4165}
+      - {depth_m: 249.99, weight: 2.4165}
+      - {depth_m: 250.0, weight: 0.3298}
+      - {depth_m: 999.99, weight: 0.3298}
+    # Section 349 (provisional, user): one-way bed-depth mask - a move into a SHALLOWER bed class (edges 100 / 150 /
+    # 250 m) is masked (habitat.descend_move_mask, both engines); level and deeper stay free.
+    descend_only_bed_depths: [100.0, 150.0, 250.0]
     # No regional K since section 223.37: a loss cannot stand for the
     # exchange of a window group that needs a net import (field closure
     # P 0.36 vs L 0.62 /yr), and it counted the box's density dependence
@@ -1418,14 +1431,10 @@
     # Within-group predation is a transfer inside the pool and left out.
     natural_mortality: 0.000189238
     max_intake_rate: 0.04
+    # Section 349 (provisional): start on the import's bed-depth shape (habitat._dm_bed_maps: the
+    # outside_entry_depth_table weights). Was perlin (scale 12, octaves 4).
     spawn:
-      mode: perlin
-      scale: 12.0
-      octaves: 4
-      persistence: 0.5
-      lacunarity: 2.0
-      threshold: 0.0
-      min_frac_of_max: 0.1
+      mode: equilibrium
     starve_rate: 0.0681
     # Section 270: acts only on what its prey observe; a resting member stays within their cue range
     # and a floor below 1 leaked its activity state. research_notes/"Bottenfiskens och
@@ -2227,7 +2236,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 6.2 x booked diet 4699 MJ/t = 29 133 MJ; one factor. Chain a (pre-340) 0.004392 x 0.10348.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.000454494
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.10348 -> 0.099691. Was 0.000454494.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (3.733 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.004392 x 0.099129. Was 0.000437843. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.000435376
     dark_ratio: 0.03
     light_threshold_deg: 0.0
     visibility_floor: 0.5
@@ -2301,7 +2318,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 4.46 x booked diet 3348 MJ/t = 14 931 MJ (potential 3.29 t: its encounter diet is fish-richer, 4540 MJ/t); 337 Q1 class split kept (bed 1/679, fish 1/74, rest 1/235) x s 1.7498. Chain a (pre-340) 0.02939 x 0.023646.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.000694944
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 1.7498 -> 2.0161 (s; class split kept). Was 0.000694944.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.327 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.02939 x 0.0093929. Was 0.000800722. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.000276058
     dark_ratio: 0.248
     light_threshold_deg: 0.0
     # Stage access [juvenile, adult] (stages.py): cod's window (prey <= 0.30
@@ -2368,7 +2393,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 2.83 x booked diet 5770 MJ/t = 16 329 MJ; one factor. Chain a (pre-340) 0.00441056 x 0.51221.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.00225915
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.51221 -> 0.59273. Was 0.00225915.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (1.445 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.00441056 x 0.81077. Was 0.00261428. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.00357593
     dark_ratio: 0.125
     light_threshold_deg: -5.0
     # Section 232.2: window weighted by each predator length's share of a
@@ -2415,7 +2448,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): need 4.99 per tonne present x booked diet 4807 MJ/t = 23 988 MJ, presence-weighted; one factor. Chain a (pre-340) 0.04579 x 0.12103.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.00554182
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.12103 -> 0.12589. Was 0.00554182.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.276 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.04579 x 0.10006. Was 0.00576471. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.00458163
     dark_ratio: 0.16
     light_threshold_deg: -5.0
     # Section 232.2: window weighted by each predator length's share of a
@@ -2471,7 +2512,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 4.2 x booked diet 4955 MJ/t = 20 813 MJ; one factor. Chain a (pre-340) 0.0098945 x 0.12109.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.00119817
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.12109 -> 0.12577. Was 0.00119817.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.643 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.0098945 x 0.18588. Was 0.00124441. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.00183923
     dark_ratio: 0.34
     light_threshold_deg: -5.0
     # Stage access: whiting's window (0.39 x length; box whiting 22-28 cm
@@ -2523,7 +2572,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): 17 MJ/d per 40 kg (Rojano-Donate 2024) = 155 125 MJ; one factor, equal cells. Chain a (pre-340) 1.12 x 0.0057053.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.00638997
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.0057053 -> 0.007523. Was 0.00638997.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (17.929 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 1.12 x 0.00628. Was 0.00842571. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.00703365
     assimilation_factor: 0.9
     handling_time: 28.6
     # Section 270: floor 0.95 -> 1.0: biosonar sees through a school and depth (> 90 % capture on
@@ -2549,7 +2606,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): 0.30 MJ/kg/d ME (324.2) / 0.87 / 0.8 at sea = 157 330 MJ (344.14); one factor, equal cells. Chain a (pre-340) 0.1 x 0.31163.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.0311628
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.31163 -> 0.3835. Was 0.0311628.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (19.915 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.1 x 0.36832. Was 0.0383501. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.0368321
     assimilation_factor: 0.85
     handling_time: 21.2
     # Section 270: floor 0.85 -> 0.9: buried flatfish are no refuge from seals (79.9 % capture,
@@ -2593,7 +2658,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): 0.30 MJ/kg/d ME (324.2) / 0.87 / 0.8 at sea = 157 330 MJ (344.14); one factor, equal cells. Chain a (pre-340) 0.05 x 0.31163.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.0155814
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.31163 -> 0.3835. Was 0.0155814.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.711 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.05 x 1 (CAPPED at the chain a). Was 0.019175. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.05
     # Section 244.9: stage_access on a prey without a juvenile compartment
     # is one share of the whole group (f_J = f_A; the same as an
     # accessible_fraction, value unchanged). With a compartment it would be
@@ -2620,7 +2693,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): 0.30 MJ/kg/d ME (324.2) / 0.87 / 0.8 at sea = 157 330 MJ (344.14); one factor, equal cells. Chain a (pre-340) 0.05 x 0.31163.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.0155814
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.31163 -> 0.3835. Was 0.0155814.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (2.166 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.05 x 0.21616. Was 0.019175. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.0108079
     # Section 230: harbour seal prey window 7-35 cm on whiting's stage
     # lengths: every juvenile, 0.84 of the adults. {NOTE}.
     stage_access: [1.0, 0.84]
@@ -2722,7 +2803,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 4.46 x booked diet 3348 MJ/t = 14 931 MJ (potential 3.29 t: its encounter diet is fish-richer, 4540 MJ/t); 337 Q1 class split kept (bed 1/679, fish 1/74, rest 1/235) x s 1.7498. Chain a (pre-340) 0.0256 x 0.002577.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 6.59709e-05
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 1.7498 -> 2.0161 (s; class split kept). Was 6.59709e-05.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (2.509 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.0256 x 0.0074423. Was 7.60123e-05. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.000190523
   # Section 221: shrimps, mysids and crabs moved to mobile_epifauna; the
   # predators' infauna is 3.9 % of their diet (M2 0.0016): unchecked.
   predatory_fish_preys_on_benthic_infauna:
@@ -2770,7 +2859,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 4.46 x booked diet 3348 MJ/t = 14 931 MJ (potential 3.29 t: its encounter diet is fish-richer, 4540 MJ/t); 337 Q1 class split kept (bed 1/679, fish 1/74, rest 1/235) x s 1.7498. Chain a (pre-340) 0.11 x 0.002577.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.000283469
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 1.7498 -> 2.0161 (s; class split kept). Was 0.000283469.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (1.381 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.11 x 0.0076189. Was 0.000326615. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.000838077
   # Section 223.26: the water-column group's epifauna (horse mackerel,
   # mackerel, saithe traces; 1.2 % of its diet, M2 0.007) is UNCHECKED -
   # the point of the split: 63 % of the predator biomass lost a bed food it
@@ -2816,7 +2913,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 4.2 x booked diet 4955 MJ/t = 20 813 MJ; one factor. Chain a (pre-340) 0.0017864 x 0.12109.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.000216323
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.12109 -> 0.12577. Was 0.000216323.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.718 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.0017864 x 0.53454. Was 0.000224671. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.000954904
   # E1 (223.15): cod on emerged Nephrops (few haddock and long rough dab):
   # 1.5 % of the group's consumption (0.5-4.3 %) = 0.069 of the measured
   # epifauna diet, 0.103 t/km2/yr; cod 4.6 % of its intake (Dorman et al.
@@ -2850,7 +2955,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 4.46 x booked diet 3348 MJ/t = 14 931 MJ (potential 3.29 t: its encounter diet is fish-richer, 4540 MJ/t); 337 Q1 class split kept (bed 1/679, fish 1/74, rest 1/235) x s 1.7498. Chain a (pre-340) 0.308 x 0.002577.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.000793712
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 1.7498 -> 2.0161 (s; class split kept). Was 0.000793712.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.070 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.308 x 0.0035147. Was 0.000914523. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.00108252
   # E1: no Nephrops in whiting, saithe or hake stomachs in the box or the
   # Skagerrak (whiting elsewhere 0.04 of its benthos): unchecked.
   predatory_fish_preys_on_norway_lobster:
@@ -2943,7 +3056,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 4.46 x booked diet 3348 MJ/t = 14 931 MJ (potential 3.29 t: its encounter diet is fish-richer, 4540 MJ/t); 337 Q1 class split kept (bed 1/679, fish 1/74, rest 1/235) x s 1.7498. Chain a (pre-340) 0.0464 x 0.023646.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.00109716
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 1.7498 -> 2.0161 (s; class split kept). Was 0.00109716.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.054 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.0464 x 0.0051894. Was 0.00126415. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.000240789
     dark_ratio: 0.182
     # Section 230: stage access from cod's window (prey <= 0.30 x its length,
     # box cod > 20 cm) on whiting's stage lengths, as benthivores ->
@@ -3036,7 +3157,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 2.83 x booked diet 5770 MJ/t = 16 329 MJ; one factor. Chain a (pre-340) 0.0181566 x 0.51221.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.00930005
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.51221 -> 0.59273. Was 0.00930005.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.156 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.0181566 x 0.41029. Was 0.010762. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.00744948
     dark_ratio: 0.164
     light_threshold_deg: -5.0
     # Section 243: the 232.2 windows (a-weighted over predator lengths,
@@ -3094,7 +3223,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 4.2 x booked diet 4955 MJ/t = 20 813 MJ; one factor. Chain a (pre-340) 0.0413798 x 0.12109.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.00501087
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.12109 -> 0.12577. Was 0.00501087.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.407 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.0413798 x 0.32879. Was 0.00520423. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.0136051
     dark_ratio: 0.56
     light_threshold_deg: -5.0
     depth_access_table:
@@ -3151,7 +3288,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 2.83 x booked diet 5770 MJ/t = 16 329 MJ; one factor. Chain a (pre-340) 0.016401 x 0.51221.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.00840081
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.51221 -> 0.59273. Was 0.00840081.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.123 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.016401 x 0.9824. Was 0.00972139. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.0161124
     dark_ratio: 0.138
     light_threshold_deg: -5.0
     depth_access_table:
@@ -3202,7 +3347,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 2.83 x booked diet 5770 MJ/t = 16 329 MJ; one factor. Chain a (pre-340) 5.24678e-06 x 0.51221.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 2.68747e-06
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.51221 -> 0.59273. Was 2.68747e-06.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.031 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 5.24678e-06 x 1 (CAPPED at the chain a). Was 3.10993e-06. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 5.24678e-06
     dark_ratio: 0.902
     light_threshold_deg: -5.0
     depth_access_table:
@@ -3341,7 +3494,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 2.83 x booked diet 5770 MJ/t = 16 329 MJ; one factor. Chain a (pre-340) 4.8202e-06 x 0.51221.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 2.46897e-06
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.51221 -> 0.59273. Was 2.46897e-06.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.029 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 4.8202e-06 x 0.80849. Was 2.85709e-06. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 3.8971e-06
     dark_ratio: 0.51
     light_threshold_deg: -5.0
   # Section 228.2: night/day from the stomachs, not the encounter model (visual
@@ -3377,7 +3538,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): need 4.99 per tonne present x booked diet 4807 MJ/t = 23 988 MJ, presence-weighted; one factor. Chain a (pre-340) 0.00084 x 0.12103.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.000101663
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.12103 -> 0.12589. Was 0.000101663.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (2.750 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.00084 x 0.24754. Was 0.000105751. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.000207931
     dark_ratio: 0.24
     light_threshold_deg: -5.0
   # Whiting on krill and mysid-sized zooplankton: encounter 0.0018 x the
@@ -3403,7 +3572,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 4.2 x booked diet 4955 MJ/t = 20 813 MJ; one factor. Chain a (pre-340) 2.1252e-05 x 0.12109.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 2.5735e-06
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.12109 -> 0.12577. Was 2.5735e-06.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.095 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 2.1252e-05 x 0.66643. Was 2.67281e-06. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 1.41631e-05
     dark_ratio: 0.78
     light_threshold_deg: -5.0
   planktivorous_fish_preys_on_krill:
@@ -3458,7 +3635,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 6.2 x booked diet 4699 MJ/t = 29 133 MJ; one factor. Chain a (pre-340) 0.0081 x 0.10348.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.000838206
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.10348 -> 0.099691. Was 0.000838206.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (2.467 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.0081 x 0.11755. Was 0.000807498. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.000952139
     functional_response: 2
     dark_ratio: 0.57
     light_threshold_deg: 0.0
@@ -3514,7 +3699,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 4.46 x booked diet 3348 MJ/t = 14 931 MJ (potential 3.29 t: its encounter diet is fish-richer, 4540 MJ/t); 337 Q1 class split kept (bed 1/679, fish 1/74, rest 1/235) x s 1.7498. Chain a (pre-340) 0.0072 x 0.0074459.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 5.36101e-05
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 1.7498 -> 2.0161 (s; class split kept). Was 5.36101e-05.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.118 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.0072 x 0.0064265. Was 6.17701e-05. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 4.62711e-05
     functional_response: 2
     dark_ratio: 0.0519
     light_threshold_deg: 0.0
@@ -3578,7 +3771,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 2.83 x booked diet 5770 MJ/t = 16 329 MJ; one factor. Chain a (pre-340) 0.0018942 x 0.51221.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.000970235
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.51221 -> 0.59273. Was 0.000970235.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (1.046 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.0018942 x 0.56608. Was 0.00112275. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.00107226
     functional_response: 2
     dark_ratio: 0.0367
     light_threshold_deg: 0.0
@@ -3637,7 +3838,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): need 4.99 per tonne present x booked diet 4807 MJ/t = 23 988 MJ, presence-weighted; one factor. Chain a (pre-340) 0.00398 x 0.12103.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.000481687
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.12103 -> 0.12589. Was 0.000481687.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (1.964 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.00398 x 0.082791. Was 0.00050106. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.000329508
     functional_response: 2
     dark_ratio: 0.42
     light_threshold_deg: -5.0
@@ -3704,7 +3913,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): Q/B 4.2 x booked diet 4955 MJ/t = 20 813 MJ; one factor. Chain a (pre-340) 0.007007 x 0.12109.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.000848509
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.12109 -> 0.12577. Was 0.000848509.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (2.338 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.007007 x 0.082368. Was 0.000881253. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.000577153
     functional_response: 2
     depth_access_table:
       - {depth_m: 99.9, factor: 0.157}
@@ -3826,7 +4043,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): 17 MJ/d per 40 kg (Rojano-Donate 2024) = 155 125 MJ; one factor, equal cells. Chain a (pre-340) 0.12 x 0.0057053.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.00068464
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.0057053 -> 0.007523. Was 0.00068464.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (4.171 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.12 x 0.050452. Was 0.000902755. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.00605422
     assimilation_factor: 0.84
     handling_time: 28.6
     visibility_floor: 0.75
@@ -3866,7 +4091,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): 17 MJ/d per 40 kg (Rojano-Donate 2024) = 155 125 MJ; one factor, equal cells. Chain a (pre-340) 0.2 x 0.0057053.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.00114107
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.0057053 -> 0.007523. Was 0.00114107.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (0.520 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.2 x 0.1076. Was 0.00150459. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.0215198
     # Section 244.9: stage_access on a prey without a juvenile compartment
     # is one share of the whole group (f_J = f_A; the same as an
     # accessible_fraction, value unchanged). With a compartment it would be
@@ -3900,7 +4133,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): 17 MJ/d per 40 kg (Rojano-Donate 2024) = 155 125 MJ; one factor, equal cells. Chain a (pre-340) 0.2 x 0.0057053.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.00114107
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.0057053 -> 0.007523. Was 0.00114107.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (3.598 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.2 x 0.073177. Was 0.00150459. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.0146354
     # Section 230: porpoise prey window 0-40 cm on whiting's stage lengths:
     # every juvenile, 0.95 of the adults. {NOTE}.
     stage_access: [1.0, 0.95]
@@ -3988,7 +4229,15 @@ interaction_definitions:
     # RATION PER DAY in gross MJ at the prey static qualities (no activity / foraging divisor; supersedes any B1
     # factor above): 0.30 MJ/kg/d ME (324.2) / 0.87 / 0.8 at sea = 157 330 MJ (344.14); one factor, equal cells. Chain a (pre-340) 0.002 x 0.31163.
     # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule346.py.
-    max_intake_rate: 0.000623256
+    # Section 348 (user): the rule of 346 with each prey (and the group itself) at its DESIGNED density in the box
+    # per month (field_diet.design_density: planktivores 2.111 x season / (1 - J/B), annual mean 3.62 t/km2,
+    # not the July 4.72; water column and mackerel outside_density x season): factor 0.31163 -> 0.3835. Was 0.000623256.
+    # research_notes/"Motestakt ur magar" (o-umlaut) calibrate_rule348.py.
+    # Section 350 (provisional, user: "Lagg in allt nytt i fg_library.yaml"): copy P, the 348 rule with the factor
+    # PER PAIR - its potential = the group ration x the pair's booked diet share (8.268 t/t/yr) -
+    # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
+    # the day/night swing): chain a 0.002 x 0.43456. Was 0.000767001. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
+    max_intake_rate: 0.00086911
     assimilation_factor: 0.88
     handling_time: 30.54
     functional_response: 3

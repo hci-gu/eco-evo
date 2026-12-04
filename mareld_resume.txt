@@ -29416,3 +29416,133 @@ remain open exactly as described in 71.9 / 71.11.
       train_gpu 16x16 1 generation and train.py 1 generation: ran.
     Checkpoints before 347 load but are invalid for the fish (only the first menu slot's logit now
     counts): retrain (--init-from).
+
+348 B1 at the designed prey densities (2026-12-03; user: "Gor det" after the fix119 u210 assessment).
+348.1 Why. fix119 (346 + 347, from scratch, 30x30, --frame-average 8) at u210: the seals learned (probe
+      year-end 1.10 / 0.98, then 0 in year 3); the porpoises peaked at u70 (963 ticks in the band) and fell
+      back to ~300 ticks, reward -1..-11 with std 0.5-2 (a gradient, no progress). A curriculum (easy start,
+      harder later) was considered and rejected: the gap is feasibility, not exploration. The planktivores
+      hold 0.63 / 0.51 / 0.50 of start (yearly means) in every probe from u0 on, as in fix117 (0.61 / 0.48 /
+      0.46): not the policies. The library states that the 4.72 t/km2 start is the JULY (summer HERAS)
+      level; the adults' target is 2.111 x the WP2 presence, so the designed annual mean total is
+      2.111 x season / (1 - J/B) = 3.62 t/km2 (0.767 of 4.72; monthly 0.60 Jan - 1.05 Aug). 346 calibrated
+      every B1 a with the prey at the START density all year. Mammal potential (budget_gate 298 machinery,
+      equal cells) at the probe's realised prey, 346 library: porpoises 0.77 / 0.67 / 0.65, seals 0.79 /
+      0.67 / 0.62 of the 346 target (years 1-3). Realised / potential: porpoises 1.06, seals 1.2-1.4 (they
+      clump on the benthivores but eat a leaner diet).
+348.2 The change. lib/diagnostics/field_diet.design_density(params, start, month): a group with
+      outside_density and outside_season is at outside_density x season[m], divided by (1 - start_share[m])
+      on a staged group (the target is the adults'); every other group keeps its manifest start density
+      (no season in the library). budget_gate's 298 block reads it for every prey on the density path and
+      for the predator's own interference density, the J share of the month (stage_start at the month's
+      ticks) in the staged prey's field cells and visible share (_field_prey_cells, _visible_share; the
+      planktivores take the latter); field_diet.USE_DESIGN_DENSITY = False restores the 346
+      reading. Only planktivores, water column and mackerel move (krill was already monthly). The diet
+      gates (equal cells, field spread, prey side) keep the start densities: they compare shares and the
+      booked flows M2 x start B (243.3 rescaled the planktivore M2 so that M2 x the start pool is the booked
+      flow); the targets (booked-diet MJ per tonne) are unchanged for the same reason.
+348.3 Calibration (research_notes/"Motestakt ur magar" scripts/calibrate_rule348.py = 346's script with the
+      switch, started from the 346 scales; rule348/): DESIGN=0 reproduces 346 at iteration 0 (every group
+      1.000; library a equal to 1e-5, the 6-figure rounding). DESIGN=1, three iterations, none capped at
+      the chain a (rule348/design; design_v1 is a first pass with the annual J share in _visible_share,
+      factors within 0.3 %). Factors 346 -> 348: benthivores s 1.7498 -> 2.0161 (class split kept: bed
+      0.0029692, fish 0.027245, rest 0.0085792), whiting 0.12109 -> 0.12577, planktivores 0.10348 ->
+      0.099691 (their prey has no design season; lower own density = less interference), water column
+      0.51221 -> 0.59273, mackerel 0.12103 -> 0.12589, seals 0.31163 -> 0.38350, porpoises 0.0057053 ->
+      0.0075230: a x1.32 porpoises, x1.23 seals, x1.16 water column, x1.15 benthivores, x1.04 mackerel and
+      whiting, x0.96 planktivores. One factor per group (class factor for the benthivores): every pair of
+      the group moves, not only the planktivore pairs, among them the benthivore and water-column pairs the
+      prey-side gate already flags (benthivores -> planktivores implied M2 0.48 vs booked 0.10, -> whiting
+      0.65 vs 0.18): prey may sit lower than in fix119, so 348.5 is a static projection.
+348.4 Applied: fg_library.yaml, the 30 pairs of 346, a = chain x factor with a 348 comment (was-value kept).
+      Encounter-rule kappas unchanged (chain a). Diet gates unchanged (shares are invariant to one factor
+      per group). budget_gate 298 (tonnes): benthivores 3.42 = 0.77 SHORT, whiting 4.09 = 0.97 SHORT,
+      planktivores 1.01, water column 1.04, mackerel 1.44 (unweighted month mean vs 2.75; the energy targets,
+      presence-weighted for mackerel, are met).
+348.5 Mammal potential at the probe's realised prey (scripts/potential_mammals_realised.py; factors realised /
+      start density, the probe's post-warm-up start converted to t/km2: water column ~1.0, not 0.63):
+      design annual means 1.01 / 1.00 (porpoises / seals); year 1 0.91 / 0.89; year 2 0.80 / 0.76; year 3
+      0.79 / 0.70. The remaining gap is the planktivores below their own design (0.63 -> 0.50 vs 0.767) and
+      the benthivore / whiting drift (0.87 -> 0.59, 0.64 -> 0.34): open, next.
+348.6 Open: zooplankton has no designed season in the library (its start is calibrated to A17's Dec-Mar
+      resident stock); its pairs stay at the start density. The fish's 4.72-based targets: Q/B is per
+      tonne, unchanged.
+348.7 Checks: test_half_saturation's pinned factors updated to 348; new test_potential_ration::
+      test_design_density_reads_the_library_targets. Full pytest on the first-pass library: 2230 passed, 12
+      skipped; after the final pass test_half_saturation + test_potential_ration 11 passed. train_gpu 10x10
+      1 generation: ran. fix119 policies frozen at u223 in results/fix119_u223_frozen; the library was
+      edited after evaluation 23 (14:26 < 14:36): the running fix119 probe reloads the library, so its
+      probes from evaluation 24 on read 348's a while its training worlds keep 346's. Retrain (fix120; the
+      layout is unchanged, so --init-from works).
+
+349 One-way depth mask for the water column, copy P (2026-12-04; provisional; in the library since 350.4).
+349.1 Why. Frozen fix120 (348) and earlier runs: the water column (WC) stands over beds < 150 m (field: saithe
+      0.78 over 150-250 m beds) and eats the benthivores, whiting and planktivores there at 2-5x their booked
+      M2. User: build a one-way mask without copy P and test it frozen first.
+349.2 The change. A migrating DM may carry outside_entry_depth_table (rows {depth_m, weight}; equal-cell mean
+      1 at load; refused with outside_entry or on an NDM; open_pool.ENTRY_DEPTH_KEY) - the arrivals placed by
+      bed depth; spawn {mode: equilibrium} on a DM starts on the same shape (habitat._dm_bed_maps); and
+      descend_only_bed_depths (class edges, increasing > 0 m; habitat.parse_descend_edges) masks every move
+      into a shallower bed class (habitat.descend_move_mask, multiplied into env.dm_move_mask; the GPU engine
+      reads it). WC values: entry weights 0.1856 / 0.4245 / 2.4165 / 0.3298 for < 100 / 100-150 / 150-250 /
+      >= 250 m (saithe GOV bed shares / the 60x60 cell share per class), edges [100, 150, 250].
+      tests/test_descend_mask.py.
+349.3 Frozen fix120 with the mask (lib_349): WC 150-250 m 0.62-0.65 (no ratchet to >= 250 m), realised WC M2 on
+      benthivores 0.13 (was 0.38), whiting 0.20 (0.42), planktivores 0.14 (0.40); benthivores fished 0.44 (0.32);
+      WC fill 0.52, starvation 1.5 /yr, ration 0.78 of field.
+349.4 Copy P (user: train with mask + copy P): the 348 rule with one factor per PAIR, each booked pair's potential
+      (budget_gate 298) = the group ration in tonnes x its booked diet share (calibrate_perpair.py,
+      rule348/perpair). fix123 = lib_349P (mask + copy P), --init-from fix120_frozen, 30x30, frame-average 8,
+      currents on; frozen at u~210 (results/fix123_frozen).
+349.5 fix123 frozen, 60x60, 5 yr fished / unfished: benthivores 0.45 / 0.69 (still -0.06 to -0.07 /yr), whiting
+      0.69 / 0.71 (best yet), planktivores 0.68 / 0.67, WC 0.94 / 0.93 (held by the import), seals boom then
+      bust, porpoises die. WC realised M2: benthivores 0.06-0.09 (booked 0.058), whiting 0.20-0.25 (0.157),
+      planktivores 0.15 (0.174). WC ration 1.9 = 0.68 of field Q/B; 150-250 m share falls to 0.51 by year 2.
+349.6 WC budget by bed class (scripts/wc_class_budget.py): all starvation over beds >= 150 m (fill 0.26 /
+      0.14); the shallow classes are full (0.99); >= 250 m is an absorbing sink of the one-way mask.
+      Planktivore flight (scripts/plankt_flight.py, planktivores blind to the WC): their 150-250 m share 0.13
+      -> 0.18, WC deep fill and ration unchanged: the flight is real but does not explain the deep starvation.
+      (The planktivores have no field bed shares; field_prey_shape's equal-cell fallback is not field data.)
+349.7 Policy-free WC ration by class (scripts/wc_deep_ration.py: each day's prey through the engine's per-tick
+      multi-prey algebra, T = 1, every prey attacked; arms run prey / run totals on the field layout / design
+      prey on the field layout). With design prey the WC over 150-250 m beds assimilates 8 007 MJ/t/yr,
+      below its foraging cost 10 279 (field ration 11 101); < 150 m 17-21 000. Run prey cut it to 5 049
+      (planktivores 0.24 vs 1.35 t/km2 at depth). At the field WC spread 9 565: the level has no margin.
+349.8 Saithe height (user: "Rovfisken maste ju inte STA djupare ..."): the band chain (Ke 0.002, K_deep 0.09) in a
+      mirrored repo with Hs 40 m instead of 15 (in-area HERAS fits 9-31 m; "Sejens hojd over botten"),
+      WC pairs re-levelled to their copy-P targets (scripts/hs_variant_lib.py, rule349/lib_349P_Hs40.yaml):
+      150-250 m 8 007 -> 8 269 MJ (+3 %). Krill at depth x2 but its level re-scaled down; the planktivore
+      pair's class contrast (6.6x) does not depend on saithe's height (rule A reads the light at the prey's
+      depth). The gradient is carried by the prey's depth and light, not the predator's height.
+
+350 The potential ration per tick (2026-12-04; user: "Gor steg 1"; provisional).
+350.1 Why. budget_gate's 298 block (and the 346 / 348 / copy-P calibrations built on it) averaged a, h, q10 and the
+      krill layout over each month before one Holling term; the engine eats per tick. With a strong day / night
+      swing the month-mean a over-credits the potential (measured, not a theorem with heterogeneous h): WC
+      0.904, planktivores 0.955, mackerel 0.982, benthivores 0.985, whiting 0.995 of the old reading; mammals 1.
+350.2 The change. field_diet.POTENTIAL_PER_TICK (True; False = the old reading, byte-identical budget_gate
+      output); budget_gate._potential lays the month's ticks along the cell axis (weights / n), each tick with
+      its light multiplier, q10 (whole response), prey energy season and krill month weights x season; still
+      one potential_ration call per month. calibrate_rule348.py / calibrate_perpair.py children read PER_TICK
+      (default 1). tests/test_potential_ration.py: the flattening equals the per-tick mean.
+350.3 Recalibrated (same targets): 348 scales benthivores 2.0161 -> 2.1040, whiting 0.12577 -> 0.12663,
+      planktivores 0.099691 -> 0.10616, WC 0.59273 -> 0.71624, mackerel 0.12589 -> 0.12824, seals and
+      porpoises unchanged (rule350/design); copy P (rule350/perpair): WC pairs x1.16-1.26, planktivores -> zoo
+      x1.08, the rest <= x1.04 against lib_349P. WC at the field spread 9 565 -> 10 493 MJ/t/yr (cost 10 279),
+      150-250 m 8 953.
+350.4 Applied (user: "Lagg in allt nytt i fg_library.yaml ..."): fg_library.yaml = rule349/lib_349P_tick.yaml
+      (parsed equality checked): the 30 copy-P a's at 350 with a section 350 comment each (was-value kept),
+      and section 349 on predatory_fish (outside_entry_depth_table, descend_only_bed_depths, spawn
+      equilibrium; outside_entry removed). Backup research_notes/"Motestakt ur magar"/rule350/
+      fg_library_before_350.yaml. FG editor: "Entry by bed depth" and "Descend-only bed classes" fields
+      (validated with the runtime parsers; emptied = removed; field_help texts; tests/test_fgconfig_open_pool.py).
+      Without a depth map the descend mask is now inert (was refused), as the import shape and the pairs' depth
+      tables are: the library-only test worlds carry the key. Tests: test_half_saturation pins the copy-P
+      factor per pair (rule350/perpair/factors.json); test_frame_average's equivariance check leaves out a DM
+      whose move mask is fixed to the world inside the grid; test_viability's greedy check reads the per-DM
+      move mask. budget_gate 298 (per tick): every fish group 0.99-1.00 of its field Q/B (mackerel 1.47
+      unweighted), as calibrated. train_gpu 10x10 1 generation (frame-average 8): ran. The running fix123
+      keeps its --library (lib_349P). Encounter-rule kappas unchanged (chain a). mareld2_349P.yaml removed.
+350.5 Open: (step 2) the level has no margin over T = 1 while the engine realises 0.72-0.81 of the potential;
+      (step 3) the WC class gradient vs the saithe stomachs (no drop in krill feeding from 100-150 to 150-250 m
+      beds, odds ratio 0.98). Retrain on the library (fix124, --init-from results/fix123_frozen).

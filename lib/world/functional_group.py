@@ -139,6 +139,10 @@ class FunctionalGroup:
         if self.open_pool is not None and self.exposed_share is not None:
             raise ValueError(f"{group_id}: an open pool cannot also be a refuge")
         self.outside_weight_map = None
+        # Section 349: a migrating DM's import shape by bed depth (equal-cell
+        # mean 1) and its descend-only move mask (4, H, W); set by the loader.
+        self.outside_entry_weight_map = None
+        self.descend_move_mask = None
         # Section 295: the monthly layouts of ``outside_depth_season``
         # (12, H, W), set by the loader; None = the annual shape all year.
         self.outside_weight_months = None

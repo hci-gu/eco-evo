@@ -1,0 +1,29 @@
+year 1 done
+year 2 done
+year 3 done
+
+wc_placement: results/fix123_frozen 60x60 seed 123 scales none library research_notes/Mötestakt ur magar/rule349/lib_349P.yaml
+cell share by bed class (<100 / 100-150 / 150-250 / >=250 m): 0.232 0.299 0.324 0.146
+
+1. biomass share by bed class: model years 1..n | field
+  wc        0.07 0.21 0.61 0.11 | 0.10 0.28 0.51 0.11 | 0.10 0.27 0.51 0.11  || field 0.04 0.13 0.78 0.05
+  benth_J   0.49 0.40 0.08 0.03 | 0.59 0.35 0.05 0.01 | 0.58 0.36 0.06 0.01  || field 0.63 0.30 0.07 0.01
+  benth_A   0.27 0.52 0.16 0.05 | 0.35 0.54 0.09 0.01 | 0.38 0.55 0.07 0.00  || field 0.31 0.44 0.19 0.06
+  whiting   0.50 0.45 0.04 0.02 | 0.65 0.31 0.03 0.01 | 0.69 0.27 0.03 0.01  || field 0.77 0.20 0.03 0.00
+  plankt_J  0.29 0.52 0.14 0.05 | 0.31 0.57 0.09 0.03 | 0.27 0.60 0.11 0.03  || field 0.23 0.30 0.32 0.15
+  plankt_A  0.32 0.45 0.14 0.09 | 0.36 0.43 0.13 0.09 | 0.36 0.42 0.13 0.09  || field 0.23 0.30 0.32 0.15
+
+2. overlap X (mean prey density under a WC tonne / box mean): model cell, model class-level, field; last year; ratios cell/class (aggregation) and class/field (depth placement), cell/field (total)
+  benth_J   cell  0.66  class  0.67  field  0.41  | aggregation x0.99  depth x1.64  total x1.61   (by year cell: 0.62 0.66 0.66)
+  benth_A   cell  0.76  class  0.77  field  0.73  | aggregation x0.99  depth x1.06  total x1.05   (by year cell: 0.78 0.79 0.76)
+  whiting   cell  0.57  class  0.61  field  0.29  | aggregation x0.94  depth x2.08  total x1.95   (by year cell: 0.57 0.57 0.57)
+  plankt_J  cell  0.87  class  0.89  field  1.00  | aggregation x0.98  depth x0.89  total x0.87   (by year cell: 0.82 0.86 0.87)
+  plankt_A  cell  0.83  class  0.87  field  1.00  | aggregation x0.96  depth x0.87  total x0.83   (by year cell: 0.80 0.83 0.83)
+
+3. what the WC ate, share by bed class (all years; tonnes total)
+  benthivorous_fish    0.32 0.54 0.13 0.01         807 t
+  whiting              0.40 0.49 0.10 0.01         869 t
+  planktivorous_fish   0.21 0.53 0.24 0.02        4681 t
+  krill                0.06 0.40 0.53 0.00        5246 t
+  mackerel             0.07 0.18 0.54 0.20           2 t
+  zooplankton          0.06 0.21 0.66 0.06          45 t

@@ -107,6 +107,44 @@ def field_stage_shapes(prey_id, fg, depth):
     return juv, adult
 
 
+# Section 348: the potential ration (section 298, and the B1 calibration of
+# section 346 built on it) reads each group's DESIGNED density in the box per
+# month where the library defines one, not its manifest start density. False
+# restores the 346 reading (start densities all year).
+USE_DESIGN_DENSITY = True
+
+# Section 350: the potential ration is the mean over the month's TICKS of the
+# engine's per-tick response (each tick's daylight multiplier, ingestion q10,
+# prey energy season and krill layout), as the engine eats; the 298 - 349
+# reading averaged a, h and the layout over the month first and then took one
+# Holling term, which credits a predator with a strong day/night swing
+# (Jensen) - the water column ~1.09x. False restores that reading.
+POTENTIAL_PER_TICK = True
+
+
+def design_density(params, start_density, month=None):
+    """Section 348: the density (t/km2) a group is designed to hold in the box
+    in ``month`` (0 = January; None = the annual mean of the twelve).
+
+    A group with ``outside_density`` and ``outside_season`` migrates on that
+    target (open_pool.migrate): ``outside_density x season[m]``; on a staged
+    group the target is the ADULTS', so the total is divided by ``1 -
+    start_share[m]`` (the field J/B of the month). Every other group keeps
+    ``start_density``: its manifest level has no season in the library.
+    The planktivores' 4.72 t/km2 start is the July (summer HERAS) level; their
+    design annual mean is 3.62. Library and manifest values only: never a
+    model outcome."""
+    od = params.get('outside_density')
+    season = params.get('outside_season')
+    if od is None or not season:
+        return float(start_density)
+    total = float(od) * np.asarray(season, dtype=np.float64)
+    share = (params.get('juvenile_stage') or {}).get('start_share')
+    if share is not None:
+        total = total / (1.0 - np.asarray(share, dtype=np.float64))
+    return float(total.mean() if month is None else total[int(month) % len(total)])
+
+
 def potential_ration(attack, handling, prey, weights, interference=0.0,
                      predator=None, type3=None, ticks_per_year=1460):
     """Section 298: a predator's POTENTIAL ration where it stands, t prey per

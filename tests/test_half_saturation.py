@@ -119,17 +119,39 @@ def test_fish_pairs_carry_the_encounter_theory_rates():
     # above), and whiting's factor (the water column's follows) is x0.154.
     measured = {'planktivorous_fish': 0.36, 'whiting': 0.154, 'predatory_fish': 0.154}
     # Section 346 (B1, the consistent rule; supersedes 340): each fish group's
-    # level set to its field ration per DAY in gross MJ (research_notes/
-    # "Motestakt ur magar" calibrate_rule346.py, factors.json); the benthivores
-    # by prey class, the others one factor, the water column too.
-    bed = ('benthic_infauna', 'mobile_epifauna', 'norway_lobster')
-    fish = ('planktivorous_fish', 'whiting', 'benthivorous_fish', 'mackerel')
+    # level set to its field ration per DAY in gross MJ; 348 at the designed
+    # month densities. Since section 350 (in the library): copy P, one factor
+    # PER PAIR on the chain a (each booked pair's potential = the group ration
+    # x its booked diet share), at the per-tick potential (research_notes/
+    # "Motestakt ur magar" calibrate_perpair.py, rule350/perpair/factors.json;
+    # water column -> mackerel capped at the chain a).
+    per_pair = {
+        ('benthivorous_fish', 'benthic_infauna'): 0.007442298564098012,
+        ('benthivorous_fish', 'krill'): 0.006426541814346618,
+        ('benthivorous_fish', 'mobile_epifauna'): 0.0076188816584743324,
+        ('benthivorous_fish', 'norway_lobster'): 0.003514683672551697,
+        ('benthivorous_fish', 'planktivorous_fish'): 0.009392908011595738,
+        ('benthivorous_fish', 'whiting'): 0.005189423062040682,
+        ('mackerel', 'krill'): 0.0827909507664111,
+        ('mackerel', 'planktivorous_fish'): 0.10005751725552216,
+        ('mackerel', 'zooplankton'): 0.24753644898407826,
+        ('planktivorous_fish', 'krill'): 0.11754807515269722,
+        ('planktivorous_fish', 'zooplankton'): 0.09912923559185212,
+        ('predatory_fish', 'benthivorous_fish'): 0.4102903783358379,
+        ('predatory_fish', 'krill'): 0.5660770487904154,
+        ('predatory_fish', 'mackerel'): 1.0,
+        ('predatory_fish', 'planktivorous_fish'): 0.8107656551984236,
+        ('predatory_fish', 'whiting'): 0.9824047553744768,
+        ('predatory_fish', 'zooplankton'): 0.8084932171218936,
+        ('whiting', 'benthivorous_fish'): 0.32878554283717026,
+        ('whiting', 'krill'): 0.08236804109196409,
+        ('whiting', 'mobile_epifauna'): 0.5345408614025896,
+        ('whiting', 'planktivorous_fish'): 0.18588418796568998,
+        ('whiting', 'zooplankton'): 0.6664348121822379,
+    }
 
     def b1(pred, prey):
-        if pred == 'benthivorous_fish':
-            return 0.0025769879413893265 if prey in bed else 0.02364560557031558 if prey in fish else 0.007445850264695118
-        return {'whiting': 0.12109450198693741, 'planktivorous_fish': 0.10348220286513872,
-                'mackerel': 0.12102696114152785, 'predatory_fish': 0.5122134417525737}.get(pred, 1.0)
+        return per_pair[(pred, prey)]
     for (pred, prey), a in expected.items():
         i = env.dm_ids.index(pred)
         j = env.global_fg_order.index(prey)

@@ -181,19 +181,24 @@ def test_averaged_policy_is_equivariant(n):
     inner = torch.zeros((m.H, m.W), dtype=torch.bool)
     inner[1:-1, 1:-1] = True
     inner = inner.reshape(-1)
+    # A DM whose move mask is fixed to the world inside the grid too (section
+    # 349's descend-only bed classes follow the depth map, not the frame) is
+    # left out: the symmetry is the policy's, the mask is the world's.
+    free = (m.dm_move_mask[:, :, inner] > 0).all(dim=(1, 2))
+    assert free.any()
     for h in orient.FRAME_SETS[n]:
         turned = torch.gather(obs, 3, tables[h][None, :, None, :].expand_as(obs))
-        got = _averaged(runner, turned, b)
+        got = _averaged(runner, turned, b)[:, free]
         gmap = orient.direction_map(h)
-        want_moves = base[:, :, gmap][..., inner]
+        want_moves = base[:, free][:, :, gmap][..., inner]
         torch.testing.assert_close(got[:, :, :4][..., inner], want_moves, rtol=1e-5, atol=1e-6)
-        torch.testing.assert_close(got[:, :, 4:][..., inner], base[:, :, 4:][..., inner],
+        torch.testing.assert_close(got[:, :, 4:][..., inner], base[:, free][:, :, 4:][..., inner],
                                    rtol=1e-5, atol=1e-6)
     if n == 4:
         mirror = torch.gather(obs, 3, tables[4][None, :, None, :].expand_as(obs))
-        got = _averaged(runner, mirror, b)
+        got = _averaged(runner, mirror, b)[:, free]
         assert not torch.allclose(got[:, :, :4][..., inner],
-                                  base[:, :, orient.direction_map(4)][..., inner], atol=1e-4)
+                                  base[:, free][:, :, orient.direction_map(4)][..., inner], atol=1e-4)
 
 
 def test_averaged_moves_stay_masked():

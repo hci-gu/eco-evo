@@ -447,6 +447,8 @@ def setup_full_mareld_mvp(library_path='fgconfig/fg_library.yaml', grid_size=(60
         fg.outside_weight_map = habitat_maps.get(sid, {}).get('outside_weight')
         fg.outside_weight_months = habitat_maps.get(sid, {}).get('outside_weight_months')
         fg.recruit_weight_map = habitat_maps.get(sid, {}).get('recruit_weight')
+        fg.outside_entry_weight_map = habitat_maps.get(sid, {}).get('outside_entry_weight')
+        fg.descend_move_mask = habitat_maps.get(sid, {}).get('descend_mask')
         fg.initialize_state(grid_size, initial_biomass=initial_b)
         fgs[sid] = fg
         
@@ -1099,6 +1101,8 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
         fg.outside_weight_map = habitat_maps.get(sid, {}).get('outside_weight')
         fg.outside_weight_months = habitat_maps.get(sid, {}).get('outside_weight_months')
         fg.recruit_weight_map = habitat_maps.get(sid, {}).get('recruit_weight')
+        fg.outside_entry_weight_map = habitat_maps.get(sid, {}).get('outside_entry_weight')
+        fg.descend_move_mask = habitat_maps.get(sid, {}).get('descend_mask')
         if (depth_obs_field is not None and fg.is_decision_maker
                 and depth_observation.observes(depth_obs_settings, sid)):
             fg.depth_obs_map = depth_obs_field

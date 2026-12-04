@@ -1,0 +1,49 @@
+target benthivorous_fish        14931 MJ GE/t/yr  (Q/B 4.46 x booked 3348 MJ/t)
+target whiting                  20813 MJ GE/t/yr  (Q/B 4.2 x booked 4955 MJ/t)
+target planktivorous_fish       29133 MJ GE/t/yr  (Q/B 6.2 x booked 4699 MJ/t)
+target predatory_fish           16329 MJ GE/t/yr  (Q/B 2.83 x booked 5770 MJ/t)
+target mackerel                 23988 MJ GE/t/yr  (Q/B 4.99 x booked 4807 MJ/t)
+target seals                   157328 MJ GE/t/yr
+target porpoises               155125 MJ GE/t/yr
+iter 0: benthi s 1.75 0.924, whitin s 0.1211 0.983, plankt s 0.1035 1.028, predat s 0.5122 0.922, macker s 0.121 0.969, seals s 0.3116 0.905, porpoi s 0.005705 0.857
+iter 1: benthi s 1.996 0.995, whitin s 0.1246 0.997, plankt s 0.09878 0.993, predat s 0.5869 0.994, macker s 0.1275 1.010, seals s 0.3681 0.980, porpoi s 0.007374 0.989
+iter 2: benthi s 2.015 1.000, whitin s 0.1254 1.000, plankt s 0.09969 1.000, predat s 0.5929 1.000, macker s 0.1259 1.000, seals s 0.3835 0.999, porpoi s 0.007523 0.999
+final scales {'benthivorous_fish': 2.014786578785802, 'whiting': 0.125443590429306, 'planktivorous_fish': 0.09969110717504112, 'predatory_fish': 0.5928809843222679, 'mackerel': 0.1259200406577832, 'seals': 0.38349830823548064, 'porpoises': 0.007522954992081216}
+  benthivorous_fish    potential 3.419 t/t/yr, 14929 MJ (target 14931); MJ per t 4366
+  whiting              potential 4.087 t/t/yr, 20812 MJ (target 20813); MJ per t 5093
+  planktivorous_fish   potential 6.233 t/t/yr, 29134 MJ (target 29133); MJ per t 4674
+  predatory_fish       potential 2.935 t/t/yr, 16328 MJ (target 16329); MJ per t 5563
+  mackerel             potential 4.835 t/t/yr, 23989 MJ (target 23988); MJ per t 4962
+  seals                potential 31.404 t/t/yr, 157185 MJ (target 157328); MJ per t 5005
+  porpoises            potential 24.221 t/t/yr, 155021 MJ (target 155125); MJ per t 6400
+  benthivorous_fish_preys_on_benthic_infauna: chain 0.0256 x 0.0029673 = 7.59625e-05
+  benthivorous_fish_preys_on_krill: chain 0.0072 x 0.0085736 = 6.17296e-05
+  benthivorous_fish_preys_on_mobile_epifauna: chain 0.11 x 0.0029673 = 0.000326401
+  benthivorous_fish_preys_on_norway_lobster: chain 0.308 x 0.0029673 = 0.000913924
+  benthivorous_fish_preys_on_planktivorous_fish: chain 0.02939 x 0.027227 = 0.000800197
+  benthivorous_fish_preys_on_whiting: chain 0.0464 x 0.027227 = 0.00126333
+  mackerel_preys_on_krill: chain 0.00398 x 0.12592 = 0.000501162
+  mackerel_preys_on_planktivorous_fish: chain 0.04579 x 0.12592 = 0.00576588
+  mackerel_preys_on_zooplankton: chain 0.00084 x 0.12592 = 0.000105773
+  planktivorous_fish_preys_on_krill: chain 0.0081 x 0.099691 = 0.000807498
+  planktivorous_fish_preys_on_zooplankton: chain 0.004392 x 0.099691 = 0.000437843
+  porpoises_preys_on_benthivorous_fish: chain 0.12 x 0.007523 = 0.000902755
+  porpoises_preys_on_planktivorous_fish: chain 1.12 x 0.007523 = 0.00842571
+  porpoises_preys_on_predatory_fish: chain 0.2 x 0.007523 = 0.00150459
+  porpoises_preys_on_whiting: chain 0.2 x 0.007523 = 0.00150459
+  predatory_fish_preys_on_benthivorous_fish: chain 0.0181566 x 0.59288 = 0.0107647
+  predatory_fish_preys_on_krill: chain 0.0018942 x 0.59288 = 0.00112304
+  predatory_fish_preys_on_mackerel: chain 5.24678e-06 x 0.59288 = 3.11072e-06
+  predatory_fish_preys_on_planktivorous_fish: chain 0.00441056 x 0.59288 = 0.00261494
+  predatory_fish_preys_on_whiting: chain 0.016401 x 0.59288 = 0.00972384
+  predatory_fish_preys_on_zooplankton: chain 4.8202e-06 x 0.59288 = 2.8578e-06
+  seals_preys_on_benthivorous_fish: chain 0.1 x 0.3835 = 0.0383498
+  seals_preys_on_planktivorous_fish: chain 0.002 x 0.3835 = 0.000766997
+  seals_preys_on_predatory_fish: chain 0.05 x 0.3835 = 0.0191749
+  seals_preys_on_whiting: chain 0.05 x 0.3835 = 0.0191749
+  whiting_preys_on_benthivorous_fish: chain 0.0413798 x 0.12544 = 0.00519083
+  whiting_preys_on_krill: chain 0.007007 x 0.12544 = 0.000878983
+  whiting_preys_on_mobile_epifauna: chain 0.0017864 x 0.12544 = 0.000224092
+  whiting_preys_on_planktivorous_fish: chain 0.0098945 x 0.12544 = 0.0012412
+  whiting_preys_on_zooplankton: chain 2.1252e-05 x 0.12544 = 2.66593e-06
+capped at chain a: none

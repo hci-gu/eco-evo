@@ -948,6 +948,27 @@ FIELD_HELP = {
         "the western half of the north edge (the Norwegian Trench slope; "
         "section 246)."
     ),
+    "outside_entry_depth_table": (
+        "Entry by bed depth of a migrating decision maker (section 349): "
+        "rows 'depth m: weight', e.g. '0: 0.19, 99.99: 0.19, 100: 0.42, ...'; "
+        "the weight at each cell's bed depth (linear between rows, held at "
+        "the ends), renormalised to an equal-cell mean of 1 at load.\n\n"
+        "The arriving fish are placed by that shape instead of on edge "
+        "cells, and a start spawn in Equilibrium mode uses the same shape. "
+        "Replaces Entry Edges: the two together are refused. Water column: "
+        "saithe GOV bed shares in the box / each bed class's cell share "
+        "(0.19 / 0.42 / 2.42 / 0.33 for < 100 / 100-150 / 150-250 / >= 250 m). "
+        "Empty = Entry Edges."
+    ),
+    "descend_only_bed_depths": (
+        "Descend-only bed classes (section 349): bed-depth class edges in m, "
+        "increasing, e.g. '100, 150, 250'. A move into a cell of a SHALLOWER "
+        "class than the own cell is masked (both engines); moves within a "
+        "class and into deeper classes are free. Needs the project's depth "
+        "map (inert without one).\n\n"
+        "Water column (provisional): keeps the window fish over the deeper "
+        "beds where saithe stand in the field. Empty = off."
+    ),
     "outside_season": (
         "Outside Season (12 factors, Jan..Dec; empty = flat; open pool "
         "only).\n\n"

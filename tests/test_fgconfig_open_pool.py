@@ -235,3 +235,39 @@ def test_krill_seasons_round_trip_validate_and_empty(app):
     v["r_max"].set("0")
     app.apply_fg_changes()
     assert "outside_depth_season" not in entry
+
+
+def test_water_column_depth_entry_and_descend_mask_round_trip(app):
+    """Section 349: the DM panel shows, keeps, refuses and removes the bed-depth entry and the descend mask."""
+    entry = app.global_library["species_definitions"]["predatory_fish"]
+    before = copy.deepcopy(entry)
+    _select_dm(app, "predatory_fish")
+    v = app.prop_vars
+    assert v["outside_entry"].get() == ""
+    assert v["descend_only_bed_depths"].get() == "100, 150, 250"
+    assert v["outside_entry_depth_table"].get().startswith("0: 0.1856, 99.99: 0.1856")
+    app.apply_fg_changes()
+    assert not [t for t, _ in app.shown if t.startswith("Invalid")], app.shown
+    for key in ("outside_entry_depth_table", "descend_only_bed_depths", "spawn"):
+        assert entry[key] == before[key], key
+    assert "outside_entry" not in entry
+    _select_dm(app, "predatory_fish")
+    v["descend_only_bed_depths"].set("150, 100")
+    app.apply_fg_changes()
+    assert app.shown[-1][0] == "Invalid value" and entry["descend_only_bed_depths"] == before["descend_only_bed_depths"]
+    _select_dm(app, "predatory_fish")
+    v["outside_entry"].set("west")                      # edges and a depth table together: the loader refuses it
+    app.apply_fg_changes()
+    assert app.shown[-1][0] == "Invalid open pool"
+    _select_dm(app, "predatory_fish")
+    v["outside_entry_depth_table"].set("0: 1, 150 3")
+    app.apply_fg_changes()
+    assert app.shown[-1][0] == "Invalid value"
+    _select_dm(app, "predatory_fish")
+    v["descend_only_bed_depths"].set("")
+    v["outside_entry_depth_table"].set("")
+    v["outside_entry"].set("west, north")
+    app.apply_fg_changes()
+    assert not [t for t, _ in app.shown[-1:] if t.startswith("Invalid")], app.shown[-1:]
+    assert "descend_only_bed_depths" not in entry and "outside_entry_depth_table" not in entry
+    assert entry["outside_entry"] == [{"edge": "west"}, {"edge": "north"}]

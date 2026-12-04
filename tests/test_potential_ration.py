@@ -59,3 +59,37 @@ def test_budget_gate_prints_the_potential_rows():
     tail = text.split("(section 298)")[1]
     assert "predatory_fish (saithe, GOV in the box)" in tail
     assert "Potential ration" in tail
+
+
+def test_design_density_reads_the_library_targets():
+    # Section 348: the planktivores' July total is the manifest 4.72 (the
+    # summer HERAS level the target was built from), their annual mean 3.62;
+    # the water column and mackerel average to their outside_density; a
+    # group without a season keeps its start density.
+    import yaml
+    from lib.diagnostics.field_diet import design_density
+    lib = yaml.safe_load(open(os.path.join(ROOT, 'fgconfig', 'fg_library.yaml')))['species_definitions']
+    assert design_density(lib['planktivorous_fish'], 4.7222, month=6) == pytest.approx(4.72, abs=0.01)
+    assert design_density(lib['planktivorous_fish'], 4.7222) == pytest.approx(3.62, abs=0.01)
+    assert design_density(lib['predatory_fish'], 0.6167) == pytest.approx(0.617, rel=1e-3)
+    assert design_density(lib['mackerel'], 0.85) == pytest.approx(0.85, rel=1e-3)
+    assert design_density(lib['benthivorous_fish'], 1.5278, month=3) == 1.5278
+
+
+def test_ticks_along_the_cell_axis_give_the_per_tick_mean():
+    # Section 350: budget_gate lays a month's ticks along the cell axis (weights / n_ticks) so one call returns the
+    # mean of the per-tick responses (not, in general, the response at the month-mean a and h).
+    rng = np.random.default_rng(3)
+    P, C, T = 3, 5, 7
+    a = rng.uniform(0.001, 0.05, (T, P, C)) * np.array([1.0, 0.1, 3.0])[None, :, None]
+    h = rng.uniform(50.0, 300.0, (T, P))
+    b = rng.uniform(0.5, 9.0, (P, C))
+    w = rng.dirichlet(np.ones(C))
+    own = rng.uniform(0.1, 1.0, C)
+    each = [potential_ration(a[t], h[t], b, w, interference=0.1, predator=own, ticks_per_year=1460)[0]
+            for t in range(T)]
+    flat_a = np.concatenate([a[t] for t in range(T)], axis=1)
+    flat_h = np.concatenate([np.repeat(h[t][:, None], C, axis=1) for t in range(T)], axis=1)
+    flat = potential_ration(flat_a, flat_h, np.tile(b, T), np.tile(w / T, T), interference=0.1,
+                            predator=np.tile(own, T), ticks_per_year=1460)[0]
+    assert flat == pytest.approx(np.mean(each), rel=1e-12)

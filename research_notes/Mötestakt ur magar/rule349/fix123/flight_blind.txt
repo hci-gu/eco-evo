@@ -1,0 +1,24 @@
+year 1 done
+year 2 done
+year 3 done
+
+plankt_flight: BLIND (planktivorous_fish blind to predatory_fish: True) results/fix123_frozen 60x60 seed 123 scales none library research_notes/Mötestakt ur magar/rule349/lib_349P.yaml
+classes < 100 / 100-150 / 150-250 / >= 250 m; cell share 0.232 0.299 0.324 0.146
+year 1:
+  plankt adults 0.285 0.400 0.212 0.104   field 0.23 0.30 0.32 0.15
+  plankt J      0.254 0.466 0.223 0.057
+  water column  0.064 0.197 0.636 0.103   field 0.04 0.13 0.78 0.05
+  WC fill       0.99 0.99 0.38 0.21
+  WC ate plankt 2067 t (0.13 0.35 0.49 0.03); ration 2.07 t/t/yr; overlap X plankt 0.99; plankt end/start 0.722
+year 2:
+  plankt adults 0.332 0.398 0.171 0.099   field 0.23 0.30 0.32 0.15
+  plankt J      0.268 0.572 0.134 0.026
+  water column  0.093 0.269 0.525 0.114   field 0.04 0.13 0.78 0.05
+  WC fill       0.99 0.99 0.25 0.14
+  WC ate plankt 1488 t (0.20 0.55 0.24 0.01); ration 1.95 t/t/yr; overlap X plankt 0.93; plankt end/start 0.949
+year 3:
+  plankt adults 0.339 0.394 0.177 0.091   field 0.23 0.30 0.32 0.15
+  plankt J      0.230 0.592 0.151 0.026
+  water column  0.099 0.269 0.520 0.112   field 0.04 0.13 0.78 0.05
+  WC fill       0.99 0.99 0.26 0.15
+  WC ate plankt 1452 t (0.22 0.53 0.24 0.01); ration 1.94 t/t/yr; overlap X plankt 0.94; plankt end/start 0.986

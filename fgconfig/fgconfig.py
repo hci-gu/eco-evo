@@ -920,6 +920,10 @@ class FGConfigApp:
             ("  Outside Season (12 monthly factors Jan..Dec, mean ~1; empty = flat)", "outside_season", "entry", 0.0, 10.0),
             ("  Arrival Fill (12 monthly reserve fills of the arriving fish, 0-1)", "outside_fill", "entry", 0.0, 1.0),
             ("  Entry Edges (e.g. west, north:0-0.5)", "outside_entry", "entry", 0.0, 0.0),
+            # Section 349: arrivals by bed depth instead of edges (open_pool.ENTRY_DEPTH_KEY).
+            ("  Entry by bed depth (depth m: weight, ...; replaces Entry Edges; empty = edges)", "outside_entry_depth_table", "entry", 0.0, 0.0),
+            # Section 349: moves into a shallower bed class are masked (habitat.descend_move_mask).
+            ("Descend-only bed classes (class edges in m, e.g. 100, 150, 250; empty = off)", "descend_only_bed_depths", "entry", 0.0, 0.0),
             ("Max Net Growth r_max (1/yr, literature, net of the field predation; 0 with no Gross production = set Max Growth by hand)", "r_max", "entry", 0.0, 100.0),
             # Sections 250, 306: g pays the measured gross production
             # (an open population's somatic production, or any group's).
@@ -5433,6 +5437,15 @@ class FGConfigApp:
                     # Section 246: edge segments as "west, north:0-0.5".
                     var.set(self._entry_text(config.get(key)))
                     continue
+                if key == "outside_entry_depth_table":
+                    # Section 349: rows as "depth: weight, ...".
+                    var.set(", ".join(f"{float(r['depth_m']):g}: {float(r['weight']):g}"
+                                      for r in (config.get(key) or []) if isinstance(r, dict)))
+                    continue
+                if key == "descend_only_bed_depths":
+                    # Section 349: the class edges as "100, 150, 250".
+                    var.set(", ".join(f"{float(v):g}" for v in (config.get(key) or [])))
+                    continue
                 if key == "member_species":
                     var.set(self._members_text(config.get(key)))
                     continue
@@ -6036,6 +6049,41 @@ class FGConfigApp:
                     messagebox.showerror("Invalid value",
                                          f"Energy Season: {exc}. No changes were saved.")
                     return
+            elif key == "outside_entry_depth_table":
+                # Section 349: "depth: weight, ..."; empty removes the key.
+                text = str(val or "").strip()
+                if not text:
+                    config.pop(key, None)
+                    continue
+                try:
+                    rows = []
+                    for part in text.split(","):
+                        if not part.strip():
+                            continue
+                        depth, _, weight = part.partition(":")
+                        if not depth.strip() or not weight.strip():
+                            raise ValueError(f"'{part.strip()}': write depth: weight")
+                        rows.append({"depth_m": float(depth), "weight": float(weight)})
+                except ValueError as exc:
+                    messagebox.showerror("Invalid value",
+                                         f"Entry by bed depth: {exc}. No changes were saved.")
+                    return
+                config[key] = rows
+            elif key == "descend_only_bed_depths":
+                # Section 349: increasing class edges > 0 m (habitat.parse_descend_edges); empty = off.
+                text = str(val or "").strip()
+                if not text:
+                    config.pop(key, None)
+                    continue
+                from lib.world import habitat as _habitat
+                try:
+                    edges = _habitat.parse_descend_edges(
+                        {key: [v.strip() for v in text.split(",") if v.strip()]}, fg_id)
+                except ValueError as exc:
+                    messagebox.showerror("Invalid value",
+                                         f"Descend-only bed classes: {exc}. No changes were saved.")
+                    return
+                config[key] = [float(v) for v in edges]
             elif key == "outside_entry":
                 rows, error = self._parse_entry_text(val)
                 if error:
@@ -6172,7 +6220,7 @@ class FGConfigApp:
         # rate; 0 / empty closes it and its keys leave the library below.
         open_pool_on = False
         outside_keys = (("outside_density", "outside_exchange_rate", "outside_season",
-                         "outside_fill", "outside_entry") if is_dm else
+                         "outside_fill", "outside_entry", "outside_entry_depth_table") if is_dm else
                         ("outside_density", "outside_exchange_rate", "outside_season",
                          "outside_depth_season"))
         try:
@@ -6544,7 +6592,7 @@ class FGConfigApp:
         # Sections 245, 246: an emptied season, depth shape, fill or entry,
         # or a closed pool, leaves the library entry too.
         for key in (("outside_density", "outside_exchange_rate", "outside_season",
-                     "outside_fill", "outside_entry") if is_dm else
+                     "outside_fill", "outside_entry", "outside_entry_depth_table") if is_dm else
                     ("outside_density", "outside_exchange_rate", "outside_season",
                      "outside_depth_table", "outside_depth_season", "energy_season")):
             if key not in config:
@@ -6552,7 +6600,7 @@ class FGConfigApp:
         if is_dm and "start_fill" not in config:
             target.pop("start_fill", None)              # section 247: emptied
         for key in ("member_species", "prey_includes_reserve", "reserve_reference_fill",
-                    "relocation_speed"):
+                    "relocation_speed", "descend_only_bed_depths"):
             if key not in config:
                 target.pop(key, None)                   # emptied fields
         if refuge_off:

@@ -1,0 +1,54 @@
+year 1 done
+year 2 done
+year 3 done
+
+wc_class_budget: predatory_fish results/fix120_frozen 60x60 seed 123 scales none library research_notes/Mötestakt ur magar/rule349/lib_349.yaml
+classes: < 100 / 100-150 / 150-250 / >= 250 m; cell share 0.232 0.299 0.324 0.146
+
+year 1: mean B 1991 t, share 0.041 0.195 0.646 0.119  | start share 0.030 0.123 0.730 0.117  end share 0.045 0.202 0.679 0.074
+  fill by class 0.99 0.99 0.37 0.13
+  stage                   <100          100-150          150-250            >=250       total   (tonnes/yr | rate on the class mean B /yr)
+  imp              165  +2.03       488  +1.26      3007  +2.34       185  +0.78       3845  +1.93
+  export           -52  -0.64      -268  -0.69      -510  -0.40       -98  -0.41       -928  -0.47
+  relocation       -87  -1.07       -66  -0.17      -590  -0.46       743  +3.14          0  +0.00
+  growth            40  +0.49       171  +0.44        49  +0.04         0  +0.00        261  +0.13
+  starvation         0  +0.00         0  +0.00     -1397  -1.09      -761  -3.22      -2159  -1.08
+  m1_rest          -22  -0.28      -107  -0.28      -356  -0.28       -66  -0.28       -552  -0.28
+  impact           -12  -0.14       -41  -0.11      -436  -0.34      -127  -0.54       -615  -0.31
+  predation         -0  -0.00        -0  -0.00        -0  -0.00        -0  -0.00         -0  -0.00
+  advection          0  +0.00         0  +0.00         0  +0.00         0  +0.00          0  +0.00
+  sum               32              177             -233             -124              -148
+  actual dB         32              174             -245             -126              -166
+  turnover: (gains import + inflow) / mean B per class 2.03 1.26 2.34 3.92 ; net loss rate (incl. outflow, minus growth) 1.64 0.80 2.52 4.45
+
+year 2: mean B 1932 t, share 0.056 0.247 0.621 0.076  | start share 0.045 0.202 0.679 0.074  end share 0.043 0.194 0.690 0.073
+  fill by class 0.99 0.99 0.24 0.09
+  stage                   <100          100-150          150-250            >=250       total   (tonnes/yr | rate on the class mean B /yr)
+  imp              182  +1.69       539  +1.13      3319  +2.76       204  +1.40       4244  +2.20
+  export           -67  -0.62      -286  -0.60      -245  -0.20       -38  -0.26       -636  -0.33
+  relocation      -122  -1.13      -294  -0.62      -130  -0.11       545  +3.74          0  +0.00
+  growth            48  +0.44       205  +0.43         3  +0.00         0  +0.00        256  +0.13
+  starvation         0  +0.00         0  +0.00     -2196  -1.83      -595  -4.08      -2791  -1.44
+  m1_rest          -30  -0.28      -132  -0.28      -332  -0.28       -40  -0.28       -534  -0.28
+  impact           -16  -0.15       -52  -0.11      -393  -0.33       -78  -0.53       -539  -0.28
+  predation         -0  -0.00        -0  -0.00        -0  -0.00        -0  -0.00         -0  -0.00
+  advection          0  +0.00         0  +0.00         0  +0.00         0  +0.00          0  +0.00
+  sum               -4              -20               26               -2                -1
+  actual dB         -4              -20               26               -2                -1
+  turnover: (gains import + inflow) / mean B per class 1.69 1.13 2.76 5.13 ; net loss rate (incl. outflow, minus growth) 1.73 1.17 2.74 5.15
+
+year 3: mean B 1929 t, share 0.051 0.239 0.633 0.077  | start share 0.043 0.194 0.690 0.073  end share 0.039 0.189 0.699 0.073
+  fill by class 0.98 0.99 0.24 0.09
+  stage                   <100          100-150          150-250            >=250       total   (tonnes/yr | rate on the class mean B /yr)
+  imp              183  +1.84       540  +1.17      3325  +2.72       204  +1.38       4252  +2.20
+  export           -59  -0.59      -267  -0.58      -238  -0.20       -36  -0.24       -600  -0.31
+  relocation      -135  -1.37      -302  -0.65      -103  -0.08       541  +3.66          0  +0.00
+  growth            43  +0.43       197  +0.43         3  +0.00         0  +0.00        242  +0.13
+  starvation         0  +0.00         0  +0.00     -2226  -1.82      -589  -3.99      -2815  -1.46
+  m1_rest          -27  -0.28      -127  -0.28      -337  -0.28       -41  -0.28       -533  -0.28
+  impact           -15  -0.15       -52  -0.11      -402  -0.33       -79  -0.54       -548  -0.28
+  predation         -0  -0.00        -0  -0.00        -0  -0.00        -0  -0.00         -0  -0.00
+  advection          0  +0.00         0  +0.00         0  +0.00         0  +0.00          0  +0.00
+  sum              -12              -11               21               -0                -2
+  actual dB        -12              -11               21               -0                -2
+  turnover: (gains import + inflow) / mean B per class 1.84 1.17 2.72 5.04 ; net loss rate (incl. outflow, minus growth) 1.96 1.19 2.71 5.04

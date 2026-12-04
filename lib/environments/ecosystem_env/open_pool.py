@@ -74,6 +74,15 @@ the trainers' reward ledger takes out of the group's energy: the policy is
 rewarded for its local production and losses, not for the migration.
 ``outside_depth_table`` is for NDMs.
 
+``outside_entry_depth_table`` (section 349, DM only, replaces
+``outside_entry``)
+    Rows ``{depth_m, weight}``: the immigrants enter on every cell by its
+    bed depth (the table at the cell's depth, linear between rows, held at
+    the end rows; ``depth_weight_map``), uniform without a depth map. With
+    ``spawn: {mode: equilibrium}`` the same map is the start pattern. For a
+    group whose bed-depth spread is measured but not explained (the water
+    column's saithe, GOV in the box; research_notes/"Sejens djuplage").
+
 A DM with a ``juvenile_stage`` (section 250: the planktivores, a window on
 mobile stocks) migrates on its ADULTS: ``outside_density`` is the adults'
 box mean, the net is (T - A_tot)(1 - exp(-k)) with A = B - J, the export
@@ -92,6 +101,7 @@ DEPTH_KEY = "outside_depth_table"
 DEPTH_SEASON_KEY = "outside_depth_season"
 FILL_KEY = "outside_fill"
 ENTRY_KEY = "outside_entry"
+ENTRY_DEPTH_KEY = "outside_entry_depth_table"
 EDGES = ("north", "south", "west", "east")
 SEASON_MEAN_TOL = 0.05
 
@@ -104,7 +114,7 @@ def is_open(spec):
 def parse(params, group_id=""):
     """Validated settings ``{"density", "rate", "season"}`` or None."""
     if not is_open(params):
-        for key in (RATE_KEY, SEASON_KEY, DEPTH_KEY, DEPTH_SEASON_KEY, FILL_KEY, ENTRY_KEY):
+        for key in (RATE_KEY, SEASON_KEY, DEPTH_KEY, DEPTH_SEASON_KEY, FILL_KEY, ENTRY_KEY, ENTRY_DEPTH_KEY):
             if (params or {}).get(key) not in (None, "", []):
                 raise ValueError(f"{group_id}: {key} needs {DENSITY_KEY} (section 245)")
         return None
@@ -136,7 +146,7 @@ def parse(params, group_id=""):
         raise ValueError(f"{group_id}: {DEPTH_SEASON_KEY} is for non decision makers (section 295)")
     parse_depth_season(params, group_id)
     if not is_dm:
-        for key in (FILL_KEY, ENTRY_KEY):
+        for key in (FILL_KEY, ENTRY_KEY, ENTRY_DEPTH_KEY):
             if params.get(key) not in (None, "", []):
                 raise ValueError(f"{group_id}: {key} is for decision makers (section 246)")
         return out
@@ -150,7 +160,17 @@ def parse(params, group_id=""):
     if len(fill) != 12 or not all(math.isfinite(v) and 0.0 <= v <= 1.0 for v in fill):
         raise ValueError(f"{group_id}: {FILL_KEY} must be 12 fills in [0, 1] (section 246)")
     out["fill"] = fill
+    depth_rows = params.get(ENTRY_DEPTH_KEY)
+    if depth_rows not in (None, "", []):
+        if params.get(ENTRY_KEY) not in (None, "", []):
+            raise ValueError(f"{group_id}: give {ENTRY_KEY} or {ENTRY_DEPTH_KEY}, not both (section 349)")
+        if not isinstance(depth_rows, (list, tuple)):
+            raise ValueError(f"{group_id}: {ENTRY_DEPTH_KEY} rows are {{depth_m, weight}}")
+        out["entry"] = None
+        out["entry_depth"] = _parse_rows(depth_rows, "weight", f"{group_id}: {ENTRY_DEPTH_KEY}")
+        return out
     out["entry"] = parse_entry(params.get(ENTRY_KEY), group_id)
+    out["entry_depth"] = None
     return out
 
 
@@ -346,7 +366,15 @@ def build_tables(env):
             shape = fg.biomass.shape
             env.open_dm_ids.append(fid)
             env.open_dm_total[fid] = settings["density"] * float(np.prod(shape))
-            env.open_dm_entry[fid] = entry_weights(settings["entry"], shape).astype(env.dtype)
+            if settings.get("entry_depth") is not None:
+                # Section 349: arrivals by bed depth (the loader's map,
+                # equal-cell mean 1; uniform without a depth map), sum 1.
+                weight = getattr(fg, "outside_entry_weight_map", None)
+                weight = (np.ones(shape, dtype=np.float64) if weight is None
+                          else np.asarray(weight, dtype=np.float64))
+                env.open_dm_entry[fid] = (weight / weight.sum()).astype(env.dtype)
+            else:
+                env.open_dm_entry[fid] = entry_weights(settings["entry"], shape).astype(env.dtype)
             if daylight_on:
                 hours = int(env.daylight["tick_hours"])
                 env.open_dm_season[fid] = (season_table(settings["season"], env.light_period, hours)
@@ -486,7 +514,7 @@ def note_import_cells(env, fid, biomass, reserve):
     cells[fid] = (biomass, reserve) if old is None else (old[0] + biomass, old[1] + reserve)
 
 
-__all__ = ["DENSITY_KEY", "DEPTH_KEY", "DEPTH_SEASON_KEY", "ENTRY_KEY", "FILL_KEY", "RATE_KEY", "SEASON_KEY",
+__all__ = ["DENSITY_KEY", "DEPTH_KEY", "DEPTH_SEASON_KEY", "ENTRY_DEPTH_KEY", "ENTRY_KEY", "FILL_KEY", "RATE_KEY", "SEASON_KEY",
            "build_tables", "depth_weight_map", "entry_weights", "grow",
            "is_open", "migrate", "month_weights", "monthly_weight_maps", "note_import_cells", "parse",
            "parse_depth_season", "parse_depth_table", "parse_entry", "season_table",

@@ -184,6 +184,8 @@ def build(project, project_path, library, grid_size, active_ids,
                         "outside_weight_months": open_pool.monthly_weight_maps(
                             weight, open_pool.parse_depth_season(spec, fid), depth)}
             continue
+        if spec.get("is_decision_maker"):
+            _dm_bed_maps(fid, spec, depth, (H, W), overrides.get(fid), out)
         recruit_rows = ((spec.get("juvenile_stage") or {}).get(RECRUIT_DEPTH_KEY)
                         if spec.get("is_decision_maker") else None)
         if recruit_rows not in (None, "", []):
@@ -199,8 +201,11 @@ def build(project, project_path, library, grid_size, active_ids,
         if table is None and not equilibrium:
             continue
         if spec.get("is_decision_maker"):
+            if table is None and (out.get(fid) or {}).get("equilibrium") is not None:
+                continue      # section 349: the import shape is the start pattern
             raise ValueError(f"{fid}: {CAPACITY_TABLE_KEY} and the equilibrium "
-                             "spawn are for non decision makers")
+                             "spawn are for non decision makers (a migrating one may "
+                             f"spawn on its {open_pool.ENTRY_DEPTH_KEY})")
         wanted[fid] = (spec, table, equilibrium)
     if not wanted:
         return depth, out
@@ -224,6 +229,60 @@ def build(project, project_path, library, grid_size, active_ids,
     return depth, out
 
 
+DESCEND_KEY = "descend_only_bed_depths"
+
+
+def parse_descend_edges(spec, group_id=""):
+    """Section 349: the bed-depth class edges (m, increasing, > 0) of
+    ``descend_only_bed_depths``, or None."""
+    rows = (spec or {}).get(DESCEND_KEY)
+    if rows in (None, "", []):
+        return None
+    try:
+        edges = np.array([float(v) for v in rows], dtype=np.float64)
+    except (TypeError, ValueError):
+        raise ValueError(f"{group_id}: {DESCEND_KEY} must be a list of depths in m")
+    if not np.all(np.isfinite(edges)) or (edges <= 0).any() or (np.diff(edges) <= 0).any():
+        raise ValueError(f"{group_id}: {DESCEND_KEY} must be increasing depths > 0 m")
+    return edges
+
+
+def descend_move_mask(edges, depth):
+    """(4, H, W) move mask (NORTH, EAST, SOUTH, WEST): 0 where the
+    neighbour's bed-depth class (np.digitize on ``edges``) is SHALLOWER
+    than the cell's own, else 1 (moves within a class and down are free;
+    off-grid targets are left to the edge masks)."""
+    from lib.environments.ecosystem_env.constants import EAST, NORTH, SOUTH, WEST
+    cls = np.digitize(np.asarray(depth, dtype=np.float64), edges)
+    H, W = cls.shape
+    mask = np.ones((4, H, W), dtype=np.float64)
+    mask[NORTH, 1:, :] = cls[:-1, :] >= cls[1:, :]
+    mask[SOUTH, :-1, :] = cls[1:, :] >= cls[:-1, :]
+    mask[WEST, :, 1:] = cls[:, :-1] >= cls[:, 1:]
+    mask[EAST, :, :-1] = cls[:, 1:] >= cls[:, :-1]
+    return mask
+
+
+def _dm_bed_maps(fid, spec, depth, shape, override, out):
+    """Section 349: a decision maker's bed-depth import shape (and its
+    equilibrium start pattern) and its descend-only move mask."""
+    rows = spec.get(open_pool.ENTRY_DEPTH_KEY)
+    if rows not in (None, "", []):
+        table = open_pool._parse_rows(rows, "weight", f"{fid}: {open_pool.ENTRY_DEPTH_KEY}")
+        weight = open_pool.depth_weight_map(table, depth, shape)
+        entry = out.setdefault(fid, {"capacity": None, "equilibrium": None})
+        entry["outside_entry_weight"] = weight
+        if _spawn_mode(spec, override) == SPAWN_MODE:
+            entry["equilibrium"] = float(spec.get(open_pool.DENSITY_KEY, 1.0) or 1.0) * weight
+    edges = parse_descend_edges(spec, fid)
+    # Without a depth map the mask is inert, as the import shape (uniform) and
+    # the pairs' depth tables are (worlds without bed depth: tests, the
+    # library-only smoke worlds).
+    if edges is not None and depth is not None:
+        out.setdefault(fid, {"capacity": None, "equilibrium": None})["descend_mask"] = (
+            descend_move_mask(edges, depth))
+
+
 def pair_depth_map(inter_def, depth, inter_id=""):
     """Section 245: a pair's ``depth_access_table`` (rows ``{depth_m,
     factor}``) at each cell's depth, renormalised to an equal-cell mean of
@@ -243,7 +302,8 @@ def summary(entry):
             "equilibrium_total": None if eq is None else float(np.sum(eq))}
 
 
-__all__ = ["CAPACITY_TABLE_KEY", "SPAWN_MODE", "annual_impact_loss", "build",
+__all__ = ["CAPACITY_TABLE_KEY", "DESCEND_KEY", "SPAWN_MODE", "annual_impact_loss", "build",
+           "descend_move_mask", "parse_descend_edges",
            "capacity_map", "depth_map_path", "equilibrium_map", "load_depth_map",
            "pair_depth_map", "parse_capacity_table", "predation_m2", "summary"]
 

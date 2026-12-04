@@ -1,0 +1,257 @@
+{
+ "scales": {
+  "benthivorous_fish": 1.7498,
+  "whiting": 0.12109,
+  "planktivorous_fish": 0.10348,
+  "predatory_fish": 0.51221,
+  "mackerel": 0.12103,
+  "seals": 0.31163,
+  "porpoises": 0.0057053
+ },
+ "targets": {
+  "benthivorous_fish": 14931.482768477703,
+  "whiting": 20812.57560421451,
+  "planktivorous_fish": 29133.343294413968,
+  "predatory_fish": 16329.499946459768,
+  "mackerel": 23987.755468667998,
+  "seals": 157327.58620689652,
+  "porpoises": 155125.0
+ },
+ "info": {
+  "benthivorous_fish": {
+   "qb": 4.46,
+   "e_booked": 3347.866091586929,
+   "shares": {
+    "planktivorous_fish": 0.0733226665317506,
+    "benthic_infauna": 0.5626505947901317,
+    "mobile_epifauna": 0.3096323747968353,
+    "norway_lobster": 0.015652371887707666,
+    "whiting": 0.012180391214434332,
+    "krill": 0.026561600779140288
+   }
+  },
+  "whiting": {
+   "qb": 4.2,
+   "e_booked": 4955.375143860598,
+   "shares": {
+    "planktivorous_fish": 0.15298346655746742,
+    "mobile_epifauna": 0.17089235677098383,
+    "benthivorous_fish": 0.09690053680437102,
+    "zooplankton": 0.02253884855379849,
+    "krill": 0.5566847913133791
+   }
+  },
+  "planktivorous_fish": {
+   "qb": 6.2,
+   "e_booked": 4698.926337808704,
+   "shares": {
+    "zooplankton": 0.6021473243825909,
+    "krill": 0.39785267561740917
+   }
+  },
+  "predatory_fish": {
+   "qb": 2.83,
+   "e_booked": 5770.141323837373,
+   "shares": {
+    "planktivorous_fish": 0.5104624966240965,
+    "benthivorous_fish": 0.05504987708691237,
+    "whiting": 0.04348508864497058,
+    "mackerel": 0.011089357685282098,
+    "zooplankton": 0.010267923782668607,
+    "krill": 0.36964525617606986
+   }
+  },
+  "mackerel": {
+   "qb": 4.99,
+   "e_booked": 4807.165424582765,
+   "shares": {
+    "planktivorous_fish": 0.055316468982890735,
+    "zooplankton": 0.5510653930933137,
+    "krill": 0.3936181379237956
+   }
+  }
+ },
+ "potential": {
+  "benthivorous_fish": {
+   "t": 3.2900116139139524,
+   "MJ": 14936.504981649852
+  },
+  "whiting": {
+   "t": 4.059630076552867,
+   "MJ": 20812.206844414733
+  },
+  "planktivorous_fish": {
+   "t": 6.233521380176228,
+   "MJ": 29132.877752840086
+  },
+  "predatory_fish": {
+   "t": 2.8857027393501014,
+   "MJ": 16329.439234518713
+  },
+  "mackerel": {
+   "t": 4.825170402514409,
+   "MJ": 23988.232451736138
+  },
+  "seals": {
+   "t": 30.296580830608363,
+   "MJ": 157347.68055387633
+  },
+  "porpoises": {
+   "t": 24.154014679895564,
+   "MJ": 155124.58411587848
+  }
+ },
+ "capped": [],
+ "pairs": {
+  "benthivorous_fish_preys_on_benthic_infauna": {
+   "chain": 0.0256,
+   "factor": 0.002577025036818851,
+   "a": 6.59718409425626e-05
+  },
+  "benthivorous_fish_preys_on_krill": {
+   "chain": 0.0072,
+   "factor": 0.007445957446808511,
+   "a": 5.361089361702128e-05
+  },
+  "benthivorous_fish_preys_on_mobile_epifauna": {
+   "chain": 0.11,
+   "factor": 0.002577025036818851,
+   "a": 0.00028347275405007363
+  },
+  "benthivorous_fish_preys_on_norway_lobster": {
+   "chain": 0.308,
+   "factor": 0.002577025036818851,
+   "a": 0.0007937237113402061
+  },
+  "benthivorous_fish_preys_on_planktivorous_fish": {
+   "chain": 0.02939,
+   "factor": 0.023645945945945948,
+   "a": 0.0006949543513513515
+  },
+  "benthivorous_fish_preys_on_whiting": {
+   "chain": 0.0464,
+   "factor": 0.023645945945945948,
+   "a": 0.001097171891891892
+  },
+  "mackerel_preys_on_krill": {
+   "chain": 0.00398,
+   "factor": 0.12103,
+   "a": 0.0004816994
+  },
+  "mackerel_preys_on_planktivorous_fish": {
+   "chain": 0.04579,
+   "factor": 0.12103,
+   "a": 0.005541963699999999
+  },
+  "mackerel_preys_on_zooplankton": {
+   "chain": 0.00084,
+   "factor": 0.12103,
+   "a": 0.0001016652
+  },
+  "planktivorous_fish_preys_on_krill": {
+   "chain": 0.0081,
+   "factor": 0.10348,
+   "a": 0.000838188
+  },
+  "planktivorous_fish_preys_on_zooplankton": {
+   "chain": 0.004392,
+   "factor": 0.10348,
+   "a": 0.00045448416
+  },
+  "porpoises_preys_on_benthivorous_fish": {
+   "chain": 0.12,
+   "factor": 0.0057053,
+   "a": 0.000684636
+  },
+  "porpoises_preys_on_planktivorous_fish": {
+   "chain": 1.12,
+   "factor": 0.0057053,
+   "a": 0.006389936000000001
+  },
+  "porpoises_preys_on_predatory_fish": {
+   "chain": 0.2,
+   "factor": 0.0057053,
+   "a": 0.00114106
+  },
+  "porpoises_preys_on_whiting": {
+   "chain": 0.2,
+   "factor": 0.0057053,
+   "a": 0.00114106
+  },
+  "predatory_fish_preys_on_benthivorous_fish": {
+   "chain": 0.0181566,
+   "factor": 0.51221,
+   "a": 0.009299992086
+  },
+  "predatory_fish_preys_on_krill": {
+   "chain": 0.0018942,
+   "factor": 0.51221,
+   "a": 0.0009702281820000001
+  },
+  "predatory_fish_preys_on_mackerel": {
+   "chain": 5.24678e-06,
+   "factor": 0.51221,
+   "a": 2.6874531838e-06
+  },
+  "predatory_fish_preys_on_planktivorous_fish": {
+   "chain": 0.00441056,
+   "factor": 0.51221,
+   "a": 0.0022591329376000003
+  },
+  "predatory_fish_preys_on_whiting": {
+   "chain": 0.016401,
+   "factor": 0.51221,
+   "a": 0.00840075621
+  },
+  "predatory_fish_preys_on_zooplankton": {
+   "chain": 4.8202e-06,
+   "factor": 0.51221,
+   "a": 2.4689546420000004e-06
+  },
+  "seals_preys_on_benthivorous_fish": {
+   "chain": 0.1,
+   "factor": 0.31163,
+   "a": 0.031163000000000003
+  },
+  "seals_preys_on_planktivorous_fish": {
+   "chain": 0.002,
+   "factor": 0.31163,
+   "a": 0.00062326
+  },
+  "seals_preys_on_predatory_fish": {
+   "chain": 0.05,
+   "factor": 0.31163,
+   "a": 0.015581500000000002
+  },
+  "seals_preys_on_whiting": {
+   "chain": 0.05,
+   "factor": 0.31163,
+   "a": 0.015581500000000002
+  },
+  "whiting_preys_on_benthivorous_fish": {
+   "chain": 0.0413798,
+   "factor": 0.12109,
+   "a": 0.005010679982
+  },
+  "whiting_preys_on_krill": {
+   "chain": 0.007007,
+   "factor": 0.12109,
+   "a": 0.00084847763
+  },
+  "whiting_preys_on_mobile_epifauna": {
+   "chain": 0.0017864,
+   "factor": 0.12109,
+   "a": 0.00021631517600000002
+  },
+  "whiting_preys_on_planktivorous_fish": {
+   "chain": 0.0098945,
+   "factor": 0.12109,
+   "a": 0.0011981250050000002
+  },
+  "whiting_preys_on_zooplankton": {
+   "chain": 2.1252e-05,
+   "factor": 0.12109,
+   "a": 2.57340468e-06
+  }
+ }
+}

@@ -1,0 +1,61 @@
+year 1 done
+year 2 done
+year 3 done
+
+wc_deep_ration: predatory_fish results/fix123_frozen 60x60 seed 123 scales none library research_notes/Mötestakt ur magar/rule349/lib_349P.yaml; potential tables from research_notes/Mötestakt ur magar/rule349/lib_349P_Hs40.yaml
+classes < 100 / 100-150 / 150-250 / >= 250 m; cell share 0.232 0.299 0.324 0.146; field Q/B 2.83 t/t/yr; prey: benthivorous_fish, krill, mackerel, planktivorous_fish, whiting, zooplankton
+potential = T 1, every prey attacked, no room / harvest cap (t prey / t WC / yr); equal cells in the class unless noted
+
+year 1: WC share by class 0.069 0.210 0.614 0.107; realised ration (all) 1.98
+  potential A run prey        4.72   4.39   1.71   0.50   MJ   18957   17292    6172    1952
+  potential B field layout    4.86   4.01   1.97   0.73   MJ   18867   15439    7522    2998
+  potential C field           5.17   4.26   2.13   0.86   MJ   20185   16599    8269    3567
+  potential A at the WC     4.87   4.58   1.98   0.61   (w = 0: 4.90 4.67 2.25 0.70)
+  realised ration           3.67   3.80   1.46   0.30   MJ   14581   14092    5013    1085
+  realised / pot A at WC    0.75   0.83   0.74   0.49
+  A / B  (placement)        0.97   1.09   0.87   0.69
+  B / C  (level)            0.94   0.94   0.92   0.85
+  C at the field WC spread (shares 0.043 0.127 0.782 0.048), per prey benthivorous_fish 0.135, krill 0.915, mackerel 0.000, planktivorous_fish 1.307, whiting 0.080, zooplankton 0.029; total 2.47  | day-mean a (budget_gate convention) total 2.68: benthivorous_fish 0.145, krill 1.030, mackerel 0.000, planktivorous_fish 1.383, whiting 0.087, zooplankton 0.029
+  per prey at 150-250 m (t/t/yr)  A / B / C; visible density run / field (t/km2)
+    benthivorous_fish    0.063 / 0.055 / 0.062   dens 0.034 / 0.039
+    krill                1.161 / 0.963 / 0.920   dens 6.594 / 6.100
+    mackerel             0.000 / 0.000 / 0.000   dens 0.097 / 0.119
+    planktivorous_fish   0.431 / 0.901 / 1.099   dens 0.462 / 1.342
+    whiting              0.019 / 0.012 / 0.014   dens 0.005 / 0.005
+    zooplankton          0.036 / 0.035 / 0.031   dens 9.848 / 9.722
+
+year 2: WC share by class 0.097 0.276 0.514 0.113; realised ration (all) 1.96
+  potential A run prey        4.56   4.01   1.57   0.36   MJ   17941   15519    5473    1371
+  potential B field layout    4.55   3.74   1.77   0.57   MJ   17329   14016    6570    2271
+  potential C field           5.17   4.26   2.13   0.86   MJ   20185   16599    8269    3567
+  potential A at the WC     4.70   4.13   1.76   0.38   (w = 0: 4.75 4.25 1.97 0.45)
+  realised ration           3.53   3.63   1.17   0.10   MJ   14297   13719    3876     378
+  realised / pot A at WC    0.75   0.88   0.67   0.27
+  A / B  (placement)        1.00   1.07   0.89   0.64
+  B / C  (level)            0.88   0.88   0.83   0.66
+  C at the field WC spread (shares 0.043 0.127 0.782 0.048), per prey benthivorous_fish 0.135, krill 0.915, mackerel 0.000, planktivorous_fish 1.307, whiting 0.080, zooplankton 0.029; total 2.47  | day-mean a (budget_gate convention) total 2.68: benthivorous_fish 0.145, krill 1.030, mackerel 0.000, planktivorous_fish 1.383, whiting 0.087, zooplankton 0.029
+  per prey at 150-250 m (t/t/yr)  A / B / C; visible density run / field (t/km2)
+    benthivorous_fish    0.031 / 0.047 / 0.062   dens 0.016 / 0.039
+    krill                1.237 / 1.032 / 0.920   dens 6.627 / 6.100
+    mackerel             0.000 / 0.000 / 0.000   dens 0.103 / 0.119
+    planktivorous_fish   0.241 / 0.640 / 1.099   dens 0.236 / 1.342
+    whiting              0.017 / 0.013 / 0.014   dens 0.004 / 0.005
+    zooplankton          0.039 / 0.035 / 0.031   dens 10.158 / 9.722
+
+year 3: WC share by class 0.103 0.272 0.512 0.113; realised ration (all) 1.94
+  potential A run prey        4.43   3.92   1.56   0.35   MJ   17332   15116    5474    1330
+  potential B field layout    4.43   3.67   1.73   0.54   MJ   16884   13690    6393    2143
+  potential C field           5.17   4.26   2.13   0.86   MJ   20185   16599    8269    3567
+  potential A at the WC     4.56   4.02   1.76   0.37   (w = 0: 4.62 4.14 1.97 0.44)
+  realised ration           3.52   3.55   1.16   0.10   MJ   14121   13612    3856     366
+  realised / pot A at WC    0.77   0.88   0.66   0.28
+  A / B  (placement)        1.00   1.07   0.90   0.65
+  B / C  (level)            0.86   0.86   0.81   0.62
+  C at the field WC spread (shares 0.043 0.127 0.782 0.048), per prey benthivorous_fish 0.135, krill 0.915, mackerel 0.000, planktivorous_fish 1.307, whiting 0.080, zooplankton 0.029; total 2.47  | day-mean a (budget_gate convention) total 2.68: benthivorous_fish 0.145, krill 1.030, mackerel 0.000, planktivorous_fish 1.383, whiting 0.087, zooplankton 0.029
+  per prey at 150-250 m (t/t/yr)  A / B / C; visible density run / field (t/km2)
+    benthivorous_fish    0.026 / 0.041 / 0.062   dens 0.013 / 0.039
+    krill                1.236 / 1.046 / 0.920   dens 6.622 / 6.100
+    mackerel             0.000 / 0.000 / 0.000   dens 0.106 / 0.119
+    planktivorous_fish   0.245 / 0.594 / 1.099   dens 0.239 / 1.342
+    whiting              0.017 / 0.012 / 0.014   dens 0.004 / 0.005
+    zooplankton          0.040 / 0.035 / 0.031   dens 10.363 / 9.722
