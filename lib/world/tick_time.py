@@ -185,7 +185,13 @@ RESCALE_RULES = {
     "growth_rate": "growth",
     # loss
     "natural_mortality": "loss",
-    "starve_rate": "loss",
+    # Section 352: starve_rate is a coefficient, not the fraction removed:
+    # the per-tick loss is starve_rate x (u - s) <= starve_rate x u (porpoises
+    # 1.455 x 0.032 = 0.047, the fish <= 0.007). The loss law belongs on that
+    # product, which is linear in k to O(loss^2), so the coefficient scales
+    # as a flux; the "loss" law on the coefficient itself clamped every rate
+    # >= 1 to 1 (a coefficient above 1 is valid).
+    "starve_rate": "flux",
 }
 
 # Upper bound per parameter: what the ENGINE can represent. A rescale
@@ -205,7 +211,7 @@ RESCALE_CLAMP = {
     "seed_rate": (0.0, 1.0),
     "growth_rate": (0.0, 1.0),
     "natural_mortality": (0.0, 1.0),
-    "starve_rate": (0.0, 1.0),
+    "starve_rate": (0.0, 100.0),
     "movement_speed": (0.0, 1.0),
     "capacity_loss_rate": (0.0, 1.0),
     "refuge_exchange_rate": (0.0, 10.0),

@@ -124,30 +124,35 @@ def test_fish_pairs_carry_the_encounter_theory_rates():
     # PER PAIR on the chain a (each booked pair's potential = the group ration
     # x its booked diet share), at the per-tick potential (research_notes/
     # "Motestakt ur magar" calibrate_perpair.py, rule350/perpair/factors.json;
-    # water column -> mackerel capped at the chain a).
+    # water column -> mackerel capped at the chain a). Section 351: the six
+    # benthivore factors re-run at Q/B 4.9612 (research_notes/"Bottenfiskens
+    # budget 351"/reclose/perpair/factors.json); the water column's on the bottom
+    # layer (research_notes/"Vattenpelarens budget"/layer351/perpair/factors.json).
+    # Section 353: whiting's five factors re-run with whiting -> benthivores re-booked
+    # 0.0175 (research_notes/"Ombokning av bottenfiskens predation"/runs/W_mid).
     per_pair = {
-        ('benthivorous_fish', 'benthic_infauna'): 0.007442298564098012,
-        ('benthivorous_fish', 'krill'): 0.006426541814346618,
-        ('benthivorous_fish', 'mobile_epifauna'): 0.0076188816584743324,
-        ('benthivorous_fish', 'norway_lobster'): 0.003514683672551697,
-        ('benthivorous_fish', 'planktivorous_fish'): 0.009392908011595738,
-        ('benthivorous_fish', 'whiting'): 0.005189423062040682,
+        ('benthivorous_fish', 'benthic_infauna'): 0.009412075484742967,
+        ('benthivorous_fish', 'krill'): 0.008184031665508412,
+        ('benthivorous_fish', 'mobile_epifauna'): 0.009635349731289765,
+        ('benthivorous_fish', 'norway_lobster'): 0.004444828295294646,
+        ('benthivorous_fish', 'planktivorous_fish'): 0.01193827623708284,
+        ('benthivorous_fish', 'whiting'): 0.006615745599181524,
         ('mackerel', 'krill'): 0.0827909507664111,
         ('mackerel', 'planktivorous_fish'): 0.10005751725552216,
         ('mackerel', 'zooplankton'): 0.24753644898407826,
         ('planktivorous_fish', 'krill'): 0.11754807515269722,
         ('planktivorous_fish', 'zooplankton'): 0.09912923559185212,
-        ('predatory_fish', 'benthivorous_fish'): 0.4102903783358379,
-        ('predatory_fish', 'krill'): 0.5660770487904154,
+        ('predatory_fish', 'benthivorous_fish'): 0.40611743741616557,
+        ('predatory_fish', 'krill'): 0.5650870602153253,
         ('predatory_fish', 'mackerel'): 1.0,
-        ('predatory_fish', 'planktivorous_fish'): 0.8107656551984236,
-        ('predatory_fish', 'whiting'): 0.9824047553744768,
-        ('predatory_fish', 'zooplankton'): 0.8084932171218936,
-        ('whiting', 'benthivorous_fish'): 0.32878554283717026,
-        ('whiting', 'krill'): 0.08236804109196409,
-        ('whiting', 'mobile_epifauna'): 0.5345408614025896,
-        ('whiting', 'planktivorous_fish'): 0.18588418796568998,
-        ('whiting', 'zooplankton'): 0.6664348121822379,
+        ('predatory_fish', 'planktivorous_fish'): 0.8040517221553667,
+        ('predatory_fish', 'whiting'): 0.9710853361676286,
+        ('predatory_fish', 'zooplankton'): 0.8019510604870899,
+        ('whiting', 'benthivorous_fish'): 0.05901478499171093,
+        ('whiting', 'krill'): 0.09106679035250465,
+        ('whiting', 'mobile_epifauna'): 0.5838278101209136,
+        ('whiting', 'planktivorous_fish'): 0.20155338824599522,
+        ('whiting', 'zooplankton'): 0.7271268586485977,
     }
 
     def b1(pred, prey):

@@ -1,0 +1,13 @@
+case                                                                                                   Q/B   act     P  Tfac need/inc
+library (348)                                                                                         2.83  2.14  0.42 1.000    1.139
+Q/B today's member shares 2.87 [Q1]                                                                   2.87  2.14  0.42 1.000    1.123
+Q/B per tonne present, group 2.92 [Q2]; cost per tonne present at_50m x1.050 [C5]; P present 0.40 [P3]  2.92  2.14  0.40 1.050    1.139
+as above, cost at the A17 150-200 m bed water x0.922 [C5]                                             2.92  2.14  0.40 0.922    1.024
+as above + members' own growth, P 0.36 [P4]                                                           2.92  2.14  0.36 0.922    1.005
+library + activity 1.81 (otolith, mass exp -0.10) [C3]                                                2.83  1.81  0.42 1.000    0.996
+library + activity 1.59 (otolith, no mass term, deep T) [C3]                                          2.83  1.59  0.42 0.922    0.848
+library + activity 2.0-2.5 at Uopt, top 2.5 [C2]                                                      2.83  2.50  0.42 1.000    1.295
+library + Q/B 3.6 (Ecopath NS 1991 adult saithe) [Q4]                                                 3.60  2.14  0.42 1.000    0.896
+library + Q/B 2.0 (empirical formula / Barents) [Q5,Q6]                                               2.00  2.14  0.42 1.000    1.612
+library + P 0.55 (VBGF top) [P2]                                                                      2.83  2.14  0.55 1.000    1.205
+library + P 0.30 (SMS ages >= 45 cm only) [P1]                                                        2.83  2.14  0.30 1.000    1.079

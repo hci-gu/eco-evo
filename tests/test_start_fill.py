@@ -155,7 +155,8 @@ def test_mareld2_fish_values():
     assert sd["zooplankton"]["maintenance_level"] == 0.5 and "start_fill" not in sd["zooplankton"]
     # Section 323: the mammals' field u (lipid used up, the protein phase of ME
     # left), starve_rate from the field time to death, a flat start fill 0.7.
-    for fid, (u, rate, me) in {"porpoises": (0.089, 0.81, 2800.0),
+    # Section 352: the porpoises' ME from the winter blubber, u 250/7706, T95 30 d.
+    for fid, (u, rate, me) in {"porpoises": (0.032442, 1.455, 7706.0),
                                "seals": (0.101, 0.31, 5200.0)}.items():
         assert sd[fid]["maintenance_level"] == pytest.approx(u), fid
         assert sd[fid]["starve_rate"] == pytest.approx(rate), fid

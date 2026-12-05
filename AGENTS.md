@@ -422,6 +422,40 @@ fabricates mass.
   and light: saithe Hs 40 m moves it +3 %), and the level has no margin over
   T = 1 (the engine realises 0.72-0.81 of it). Retrain (--init-from works).
   research_notes/"Motestakt ur magar" rule349/ (results_fix123.md), rule350/.
+  Section 351 (user, 2026-12-04): the benthivores' Q/B 4.46 (the 223.9 closure,
+  kept in 267.3) re-closed on today's inputs: (FMR 8 891 + P 0.74 x E_t 4 716 +
+  gametes 181) / 2 532 MJ assimilated per t of booked food = 4.9612
+  (field_diet.FIELD_QB); all six benthivore pair M2 x 4.9612/4.46 (as 268 did:
+  infauna 0.04405, epifauna 0.60068, Nephrops 0.025028, planktivores 0.1138,
+  whiting 0.20023, krill 0.038933; the two SMS pairs too, user), so the booked
+  diet and its energy are unchanged; copy P re-run: the six benthivore a's x1.27
+  (near the ceiling), every other a kept. feeding_cost 1.02 and c 0.69 kept
+  (user): re-derived at the new ration's SDA it would be 0.992 < the rest cost;
+  cost_vs_ration reads 1.01. Derived r: infauna 1.044, epifauna 1.817, Nephrops
+  0.365 /yr; the three benthos K tables x1.004 / 1.035 / 1.007 keep the
+  equilibrium starts (223.26 convention). research_notes/"Bottenfiskens
+  budget 351" (reclose/). The water column moved to the `bottom` layer (user;
+  RM 3.036, copy P re-run: its a's -1 %); cost_vs_ration 1.14 -> 1.07.
+  research_notes/"Vattenpelarens budget" (layer351/, smr/, rest_cost_by_group.md).
+  Section 352 (user): the porpoises' spring deficit (Jan-May at design prey
+  6 197 MJ/t, the planktivores' presence and lean spring herring) is the size of
+  the field's yearly blubber swing (4 000-7 000 MJ/t) but was 2.4x the reserve:
+  max_energy_reserve 2800 -> 7706 (mobilisable winter blubber lipid + protein
+  250), u 0.032, starve_rate 1.455; porpoises present all year (Waggitt 2020
+  maps near the box, acoustics). research_notes/"Tumlarnas vinter".
+  Section 353 (user): whiting -> benthivores booked 0.1067 -> 0.0175 (SMS partial
+  M2 scaled to the box, the middle of 0.011-0.024; the stomach booking was 3-10x
+  SMS, the encounter and the pre-349 realised value). Since copy P (349) a booking
+  sets its pair's a, so it was eaten; copy P re-run for whiting (benthivores a
+  x0.18, its other four x1.08-1.11). Frozen fix123 probe, unfished: benthivores
+  1.00 / 0.98 / 0.99 on 351+352 -> 1.08 / 1.09 / 1.13, peak 1.15 in year 4, 0.64 in
+  year 10 as the seals (+20 %/yr, no K) reach 6.9x: the seals decide the longer trend.
+  With r_max at the ideal fill (353, both mammals) the seals grow +11 %/yr and
+  the benthivores peak at 1.26 in years 6-7 (1.18 in year 10). research_notes/"Ombokning
+  av bottenfiskens predation".
+  Benthivore RM = SMR 2.773 (was routine 1.2 x SMR; user: rest costs SMR for
+  a group that can stop), feeding_cost 1.2249 and movement_cost 1.9214 keep
+  the eat and move cost per tick.
 - Daylight (opt-in, section 137): a pair with `dark_ratio` < 1 has
   `a(t) = a * m(t)`, m from the sun's elevation vs `light_threshold_deg`,
   normalised so the library `a` is the annual mean; every DM then also
@@ -564,9 +598,10 @@ fabricates mass.
   with `metabolism_q10` is `resting_metabolism * q10**((T - t_ref)/10)`,
   T from its layer's monthly table on the daylight calendar; herring
   t_ref is 14 C (the library value is a summer cost), the demersal
-  groups (water-column predators at_50m, mackerel `mean_0_50m` (228),
+  groups (mackerel `mean_0_50m` (228),
   benthivores the `bottom` layer
-  since 223.15 and whiting since 223.26,
+  since 223.15, whiting since 223.26 and the water column since 351
+  (was at_50m; RM 3.29 -> 3.036 re-read at 7.40 C),
   SHARK A16/A17 at each cell's depth, annual 7.4 C) and zooplankton
   `annual_mean`, porpoises none
   (endotherm). On in
@@ -735,7 +770,7 @@ fabricates mass.
   `whiting` (lean 3900 + 2000 at fill 0.45 = 4800; 223.26) and,
   since section 223.9, `benthivorous_fish` (lean 3600 + 1800 at fill
   0.5 = 4500; was whole-body 4500 with each new tonne charged its
-  reserve on top). Benthivore pair M2 since 223.9: budget Q/B 4.46,
+  reserve on top). Benthivore pair M2 since 223.9: budget Q/B 4.46 (x 4.9612/4.46 since 351),
   the no-pool 17.7 % of the diet redistributed (infauna 0.0396,
   epifauna 0.276 (0.54 today), planktivores 0.245 (0.145 since 223.37: SMS partial
   M2 scaled to the box, as are water column -> planktivores 0.257 (since
@@ -748,7 +783,8 @@ fabricates mass.
   whiting since 223.26, cod's fish prey in the pool being whiting; M2
   0.18 since 223.28 = SMS cod -> whiting scaled to the model's
   cod:whiting ratio, was 0.345). Benthivore resting metabolism re-read at the
-  bottom layer: 3.33 (223.26).
+  bottom layer: 3.33 (223.26); since 351 SMR, 2.773 (a rest tick costs SMR for
+  members that can stop; mackerel's is its obligate swimming floor).
 - `functional_response: 2|3` on a predation pair forces the Holling type
   for that pair (section 141); without it a specialist gets III and a
   generalist II, as before. Since section 209 every fish -> fish pair
@@ -831,10 +867,13 @@ fabricates mass.
   fill s*", 0 = off): g pays P at the field mean fill - planktivores 0.69
   (start_fill over the set point's growth window; the window gate x (f -
   u)/(target - u)), benthivores 0.62, whiting 0.56, water column 0.71,
-  mackerel 0.71 (outside_fill, presence-weighted); since section 346 the
-  mammals too, at their start_fill mean 0.7 [J] (one rule: the field mean
-  fill for every reserve-room DM; growth above P on a satiated group is then
-  a ration signal, not a reason to drop A). Set on every fish group since 244.10 (benthivores since 240:
+  mackerel 0.71 (outside_fill, presence-weighted); section 346 put the
+  mammals at their start_fill mean 0.7 too, and section 353 (user) took them
+  back to the ideal fill s* = 1: a rate is paid at the fill it was measured
+  at - a field P at the field fill, r_max (growth far below K) at the ideal
+  fill; at 0.7 the satiated seals grew 1.45x r_max (+20 %/yr against the
+  field's 0 to -3 %/yr; now +11 %/yr, left as is, user). Porpoise break-even
+  fill 0.37 -> 0.52. Set on every fish group since 244.10 (benthivores since 240:
   cod eat at Cmax at livers above the wild maximum, research_notes/
   "Tillvaxt mot ranson", a-umlaut; herring fatten fast; no fish data
   support the gate). Each frozen fix89 probe reached fill ~1; the web
@@ -856,7 +895,8 @@ fabricates mass.
   is the specific dynamic action as a share of the INGESTED energy, netted
   from every pair's assimilation in `energy_gain_mat` (and in s*'s C);
   benthivores 0.10 (biomass-weighted), whose `feeding_cost` is now the
-  foraging activity only (2.0 -> 1.18 -> 1.02 since section 267 = (group
+  foraging activity only (2.0 -> 1.18 -> 1.02 since section 267, x 3.33/2.773
+  = 1.2249 since 351 with RM = SMR, same eat cost; = (group
   field metabolism 8 891 MJ/t/yr, 2.27 x SMR, otolith carbon for 0.90 of
   the biomass - SDA at the booked ration - the growth_cost synthesis of the
   field growth)/RM: a wild fish pays its growth's synthesis inside its
@@ -883,8 +923,9 @@ fabricates mass.
   knee), so it is the field value: 2 % whole-body fat (planktivores 0.079,
   mackerel 0.057) or the gadoid liver danger level ~140 MJ/t (benthivores
   0.078, whiting and water column 0.070); the mammals (section 323) the
-  mobilisable lipid used up, only ME's protein phase left (porpoises 250/2800
-  = 0.089, seals 525/5200 = 0.101; below the healthy seasonal lows ~0.25 /
+  mobilisable lipid used up, only ME's protein phase left (porpoises 250/7706
+  = 0.032 since 352, ME 7706 from the winter blubber's mobilisable lipid, was
+  250/2800 = 0.089; seals 525/5200 = 0.101; below the healthy seasonal lows ~0.25 /
   ~0.19); zooplankton keeps 0.5 (on the gate u is also the knee and the set
   point s*). `starve_rate`
   is a calibrated time to death (section 46: catabolism plus deaths, so
@@ -892,7 +933,9 @@ fabricates mass.
   resting fast (planktivores 0.0675, benthivores 0.0791, whiting 0.0866,
   water column 0.0681, mackerel 0.0942); the mammals' from the field time
   to death instead (Chossat's ~50 % loss at the measured fasting rate, T95 at
-  the active cost from fill 0.7: porpoises 3.3 %/d -> 15 d, 0.81; seals
+  the active cost from fill 0.7: porpoises 30 d from the blubber burn rate
+  (Rojano-Donate 2018, 20-40 d), 1.455 since 352 (was 3.3 %/d -> 15 d, 0.81;
+  starve_rate rescales as a flux since 352: a coefficient on u - s); seals
   ~1.5 %/d -> 33 d, 0.31 with the time ashore of 324). A DM's `start_fill` (12 monthly
   field fills; a migrating DM falls back to `outside_fill`) is the centre
   of the start reserve: inference and the probe start at its value on the

@@ -1,0 +1,132 @@
+== model_108.xml: Grand Banks of Newfoundland 1990 (Heymans, S.J.J.)
+    Dogfish: B 0.017 | P/B 0.193 | Q/B 1.93 | P/Q 0.100 | EE 0.971 | unassim 0.2
+    Piscivorous Birds: B 0.01345 | P/B 0.25 | Q/B 54.8 | P/Q 0.005 | EE 0.241 | unassim 0.2
+== model_227.xml: Iceland 1950 (Buchary, E.A.)
+    Saithe: B 0.8769 | P/B 0.465 | Q/B 2.33 | P/Q 0.200 | EE 0.95 | unassim 0.2
+model_332.xml: no group data
+model_333.xml: no group data
+== model_335.xml: Bay of Biscay 1994 (Lassalle, G.)
+    Piscivorous demersal fish: B 48.45 | P/B 0.63 | Q/B 2.03 | P/Q 0.311 | EE 0.991 | unassim 0.2
+    Piscivorous and benthivorous demersal fish: B 130 | P/B 0.657 | Q/B 3.42 | P/Q 0.192 | EE 0.981 | unassim 0.2
+== model_403.xml: Western Channel 1993 (Araújo, J.N.)
+    Dogfish: B 0.4007 | P/B 0.38 | Q/B 4.77 | P/Q 0.080 | EE 0.257 | unassim 0.2
+    Hake: B 0.02558 | P/B 0.528 | Q/B 3.87 | P/Q 0.136 | EE 0.9 | unassim 0.2
+    Monkfishes: B 0.1515 | P/B 0.411 | Q/B 2.83 | P/Q 0.145 | EE 0.685 | unassim 0.2
+    Pollack: B 0.3009 | P/B 0.828 | Q/B 4.05 | P/Q 0.204 | EE 0.658 | unassim 0.2
+== model_40.xml: Eastern Scotian Shelf 1980 (Bundy, A.)
+    Juv Silver Hake: B 2.132 | P/B 1.02 | Q/B 7.77 | P/Q 0.131 | EE 0.95 | unassim 0.2
+    Large Demersals: B 0.1038 | P/B 0.344 | Q/B 2.29 | P/Q 0.150 | EE 0.95 | unassim 0.2
+    Dem. Piscivores: B 0.199 | P/B 0.301 | Q/B 3 | P/Q 0.100 | EE 0.554 | unassim 0.2
+    Dogfish: B 0.241 | P/B 0.23 | Q/B 2 | P/Q 0.115 | EE 0.135 | unassim 0.2
+    Pollock: B 0.976 | P/B 0.35 | Q/B 3 | P/Q 0.117 | EE 0.937 | unassim 0.2
+    Silver hake: B 0.7985 | P/B 1.15 | Q/B 7.42 | P/Q 0.155 | EE 0.558 | unassim 0.2
+model_416.xml: no group data
+== model_41.xml: Eastern Scotian Shelf 1995 (Bundy, A.)
+    Juv Silver Hake: B 2.23 | P/B 1.07 | Q/B 5.8 | P/Q 0.184 | EE 0.322 | unassim 0.2
+    Large Demersals: B 0.047 | P/B 0.274 | Q/B 1.83 | P/Q 0.150 | EE 0.847 | unassim 0.2
+    Dem. Piscivores: B 0.048 | P/B 0.363 | Q/B 3 | P/Q 0.121 | EE 0.738 | unassim 0.2
+    Dogfish: B 0.1046 | P/B 0.21 | Q/B 2 | P/Q 0.105 | EE 0.139 | unassim 0.2
+    Pollock: B 0.442 | P/B 0.306 | Q/B 3 | P/Q 0.102 | EE 0.928 | unassim 0.2
+    Silver hake: B 0.3292 | P/B 0.934 | Q/B 5.51 | P/Q 0.170 | EE 0.316 | unassim 0.2
+== model_429.xml: Sørfjord 1993 (Falk-Petersen, J.)
+    predatory benthos: B 1.658 | P/B 0.5 | Q/B 3.33 | P/Q 0.150 | EE 0.911 | unassim 0.2
+== model_443.xml: West scotland DeepSea 1974 (Heymans, S.J.J.)
+    Monkfish: B 0.2 | P/B 0.3 | Q/B 1.3 | P/Q 0.231 | EE 5.92e-05 | unassim 0.2
+    Ling: B 0.6458 | P/B 0.25 | Q/B 1.8 | P/Q 0.139 | EE 0.95 | unassim 0.2
+    Large demersals: B 0.15 | P/B 0.19 | Q/B 2.01 | P/Q 0.095 | EE 0.705 | unassim 0.2
+    Blue ling: B 1.16 | P/B 0.2 | Q/B 1.6 | P/Q 0.125 | EE 0.95 | unassim 0.2
+== model_444.xml: Gulf of Maine 1977 (Heymans, S.J.J.)
+    Large Demersal feeders: B 2.148 | P/B 0.55 | Q/B 4 | P/Q 0.138 | EE 0.99 | unassim 0.2
+    Pollock: B 1.009 | P/B 0.42 | Q/B 4 | P/Q 0.105 | EE 0.306 | unassim 0.2
+== model_448.xml: Irish Sea 1973 (Lees, K.)
+    Monkfish: B 0.125 | P/B 1.25 | Q/B 4 | P/Q 0.311 | EE 0.939 | unassim 0.2
+    Other Large Demersals: B 0.152 | P/B 1.31 | Q/B 5.09 | P/Q 0.258 | EE 0.554 | unassim 0.2
+model_507.xml: no group data
+model_508.xml: no group data
+== model_526.xml: Western Channel 1973 (Araújo, J.N.)
+    Dogfish: B 0.2767 | P/B 0.38 | Q/B 4.77 | P/Q 0.080 | EE 0.151 | unassim 0.2
+    Hake: B 0.04506 | P/B 0.44 | Q/B 3.87 | P/Q 0.114 | EE 0.6 | unassim 0.2
+    Monkfishes: B 0.1283 | P/B 0.411 | Q/B 2.83 | P/Q 0.145 | EE 0.478 | unassim 0.2
+    Pollack: B 0.2227 | P/B 0.828 | Q/B 4.05 | P/Q 0.204 | EE 0.819 | unassim 0.2
+== model_633.xml: Bay of Biscay 1970 (Ainsworth, C.H.)
+    Extra Large Demersal Low Troph: B 0.167 | P/B 0.412 | Q/B 3.15 | P/Q 0.131 | EE 0.913 | unassim 0.2
+    Large Demersal: B 0.279 | P/B 0.443 | Q/B 4.76 | P/Q 0.093 | EE 0.859 | unassim 0.2
+    Extra Large Demersal High Troph: B 0.492 | P/B 0.45 | Q/B 3.78 | P/Q 0.119 | EE 0.968 | unassim 0.2
+== model_634.xml: Bay of Biscay 1998 (Ainsworth, C.H.)
+    Extra Large Demersal Low Troph: B 0.3059 | P/B 0.412 | Q/B 3.15 | P/Q 0.131 | EE 0.95 | unassim 0.2
+    Large Demersal: B 0.3 | P/B 0.443 | Q/B 4.92 | P/Q 0.090 | EE 0.971 | unassim 0.2
+    Extra Large Demersal High Troph: B 0.409 | P/B 0.45 | Q/B 3.78 | P/Q 0.119 | EE 0.934 | unassim 0.2
+model_66.xml: no group data
+== model_68.xml: Icelandic shelf 1997 (Samb, B.)
+    Saithe: B 0.213 | P/B 0.686 | Q/B 3.3 | P/Q 0.208 | EE 0.88 | unassim 0.2
+== model_704.xml: Gulf of Maine 1996 (Link, S.)
+    Medium Pelagics- (piscivores &amp;amp; other): B 0.02293 | P/B 0.649 | Q/B 1.43 | P/Q 0.454 | EE 0.903 | unassim 0.15
+    Demersals- piscivores: B 4.006 | P/B 0.55 | Q/B 1.01 | P/Q 0.542 | EE 0.811 | unassim 0.15
+== model_705.xml: Georges Bank 1996 (Link, S.)
+    Medium Pelagics- (piscivores &amp;amp; other): B 0.2915 | P/B 0.459 | Q/B 2.38 | P/Q 0.193 | EE 0.9 | unassim 0.15
+    Demersals- piscivores: B 2.245 | P/B 0.486 | Q/B 2.21 | P/Q 0.220 | EE 0.895 | unassim 0.15
+== model_734.xml: Celtic Sea 1980 (Fabien Moullec, Didier Gascuel)
+    Anglerfish: B 0.4402 | P/B 0.4 | Q/B 2.4 | P/Q 0.167 | EE 0.8 | unassim 0.2
+    Hake adulte: B 0.1456 | P/B 0.771 | Q/B 2.52 | P/Q 0.306 | EE 0.917 | unassim 0.2
+    Hake juvenile: B 0.03494 | P/B 1.2 | Q/B 6.2 | P/Q 0.193 | EE 0.726 | unassim 0.2
+== model_735.xml: Celtic Sea 2013 (Fabien Moullec, Didier Gascuel)
+    Anglerfish: B 0.4265 | P/B 0.4 | Q/B 2.4 | P/Q 0.167 | EE 0.8 | unassim 0.2
+    Hake adulte: B 0.3099 | P/B 0.771 | Q/B 2.52 | P/Q 0.306 | EE 0.84 | unassim 0.2
+    Hake juvenile: B 0.07438 | P/B 1.2 | Q/B 6.2 | P/Q 0.193 | EE 0.946 | unassim 0.2
+== model_736.xml: Bay of Biscay 1980 (Fabien Moullec, Didier Gascuel)
+    Anglerfish: B 0.3668 | P/B 0.4 | Q/B 2.4 | P/Q 0.167 | EE 0.8 | unassim 0.2
+    Hake adulte: B 0.5535 | P/B 0.864 | Q/B 2.6 | P/Q 0.332 | EE 0.704 | unassim 0.2
+    Hake juvenile: B 0.143 | P/B 1.2 | Q/B 6.26 | P/Q 0.192 | EE 0.845 | unassim 0.2
+== model_737.xml: Bay of Biscay 2013 (Fabien Moullec, Didier Gascuel)
+    Anglerfish: B 0.3481 | P/B 0.4 | Q/B 2.4 | P/Q 0.167 | EE 0.8 | unassim 0.2
+    Hake adulte: B 0.6909 | P/B 0.848 | Q/B 2.6 | P/Q 0.326 | EE 0.641 | unassim 0.2
+    Hake juv: B 0.1971 | P/B 1.2 | Q/B 6.2 | P/Q 0.193 | EE 0.838 | unassim 0.2
+== model_754.xml: Celtic Sea 1985 (Pierre-Yves Hernvann)
+    Anglerfish large: B 0.258 | P/B 0.739 | Q/B 2.38 | P/Q 0.310 | EE 0.619 | unassim 0.2
+    Anglerfish small: B 0.03964 | P/B 1.29 | Q/B 6.97 | P/Q 0.185 | EE 0.41 | unassim 0.2
+    Hake large: B 0.09635 | P/B 1.18 | Q/B 2.52 | P/Q 0.468 | EE 0.949 | unassim 0.2
+    Hake small: B 0.05246 | P/B 1.32 | Q/B 5.56 | P/Q 0.238 | EE 0.255 | unassim 0.2
+    Piscivorous demer. fish: B 0.3121 | P/B 0.643 | Q/B 3.21 | P/Q 0.200 | EE 0.85 | unassim 0.2
+== model_413.xml: North Sea 1974 (Christensen, V.)
+    Juv. saithe: B 0.04 | P/B 0.208 | Q/B 0.693 | P/Q 0.300 | EE 0.238 | unassim 0.2
+    Saithe: B 1.32 | P/B 0.649 | Q/B 3 | P/Q 0.216 | EE 0.567 | unassim 0.2
+== model_457.xml: North Sea 1991 (Mackinson, S.)
+    Hake: B 0.014 | P/B 0.82 | Q/B 2.2 | P/Q 0.373 | EE 0.687 | unassim 0.2
+    Juvenile Saithe (0-3, 0-40cm): B 0.1395 | P/B 1 | Q/B 8.29 | P/Q 0.121 | EE 0.466 | unassim 0.2
+    Large demersal fish: B 0.01698 | P/B 0.55 | Q/B 2.54 | P/Q 0.217 | EE 0.9 | unassim 0.2
+    Large piscivorous sharks: B 0.002 | P/B 0.48 | Q/B 1.6 | P/Q 0.300 | EE 0.283 | unassim 0.2
+    Monkfish: B 0.042 | P/B 0.7 | Q/B 1.9 | P/Q 0.368 | EE 0.854 | unassim 0.2
+    Saithe (adult): B 0.22 | P/B 0.95 | Q/B 3.6 | P/Q 0.264 | EE 0.633 | unassim 0.2
+    Spurdog: B 0.01678 | P/B 0.6 | Q/B 2 | P/Q 0.300 | EE 0.95 | unassim 0.2
+== model_461.xml: West Scotland 2000 (Morissette, L.)
+    Saithe: B 0.2738 | P/B 0.87 | Q/B 4.02 | P/Q 0.216 | EE 0.915 | unassim 0.2
+== model_46.xml: Denmark, Faroe Islands 1997 (Zeller, D.)
+    Saithe: B 0.611 | P/B 0.443 | Q/B 3.3 | P/Q 0.134 | EE 0.805 | unassim 0.2
+== model_63.xml: Barents Sea 1990 (Blanchard, J.L.)
+    Adult saithe: B 0.138 | P/B 0.7 | Q/B 2 | P/Q 0.350 | EE 0.288 | unassim 0.112
+    Benthic piscivores: B 0.5781 | P/B 0.62 | Q/B 2.65 | P/Q 0.234 | EE 0.99 | unassim 0.112
+    Juvenile saithe: B 0.1456 | P/B 1.27 | Q/B 2.94 | P/Q 0.434 | EE 0.99 | unassim 0.112
+== model_64.xml: Low Barents sea 1995 (Blanchard, J.L.)
+    Adult saithe: B 0.3 | P/B 0.7 | Q/B 2 | P/Q 0.350 | EE 0.996 | unassim 0.112
+    Benthic piscivores: B 0.546 | P/B 0.541 | Q/B 2.65 | P/Q 0.204 | EE 0.99 | unassim 0.112
+    Juvenile saithe: B 0.174 | P/B 1.31 | Q/B 2.94 | P/Q 0.445 | EE 0.99 | unassim 0.112
+== model_680.xml: North Sea 1981 (Christensen, V.)
+    Saithe: B 0.653 | P/B 0.58 | Q/B 3.29 | P/Q 0.177 | EE 0.541 | unassim 0.2
+== model_751.xml: Malangen Fjord 2017 (Daniel Vilas)
+    Predatory invertebrates: B 0.71 | P/B 1 | Q/B 6.67 | P/Q 0.150 | EE 0.906 | unassim 0.3
+== model_761.xml: Porsangerfjord Area 3 0 (Torstein Pedersen)
+    Large saithe: B 0.0117 | P/B 0.53 | Q/B 3 | P/Q 0.177 | EE 0.564 | unassim 0.2
+    Other predatory bent inv: B 0.0355 | P/B 0.798 | Q/B 3.99 | P/Q 0.200 | EE 0.966 | unassim 0.2
+    Piscivore benthic bird: B 0.0003934 | P/B 0.21 | Q/B 103 | P/Q 0.002 | EE 0.0242 | unassim 0.2
+    Predatory asteroids: B 0.00092 | P/B 0.19 | Q/B 1.27 | P/Q 0.150 | EE 0.963 | unassim 0.2
+    Predatory gastropods: B 0.01159 | P/B 0.518 | Q/B 3.45 | P/Q 0.150 | EE 0.952 | unassim 0.2
+    Predatory polychaetes: B 0.43 | P/B 0.902 | Q/B 6.01 | P/Q 0.150 | EE 0.837 | unassim 0.2
+    Small saithe: B 0.008568 | P/B 1.2 | Q/B 6.27 | P/Q 0.191 | EE 0.997 | unassim 0.2
+== model_789.xml: Eastern English Channel and south of the North Sea 2006 (Emma Araignous)
+    Fish - demersal piscivorous NI: B 1e-05 | P/B 0.7 | Q/B 2.41 | P/Q 0.290 | EE 0.49 | unassim 0.2
+    Fish - demersal piscivorous: B 0.1339 | P/B 0.7 | Q/B 2.41 | P/Q 0.290 | EE 0.95 | unassim 0.2
+model_114.xml: no group data
+model_293.xml: no group data
+model_426.xml: no group data
+model_43.xml: no group data
+model_44.xml: no group data

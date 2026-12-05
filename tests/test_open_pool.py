@@ -189,7 +189,7 @@ def test_mareld2_krill():
     # booking of section 262, 2.54 since the planktivore and mackerel re-booking of 268.
     # The local production stays at the field P/B (1.2-3.5) as P/B 2.1113; the
     # exchange pays the rest.
-    assert sum(m2.values()) == pytest.approx(2.5373, rel=1e-3)
+    assert sum(m2.values()) == pytest.approx(2.5412, rel=1e-3)  # 351: benthivores x 4.9612/4.46
     assert float(spec["somatic_production"]) == pytest.approx(2.1113)
     assert 1.2 <= float(spec["somatic_production"]) <= 3.5
     from lib.world.growth_budget import derived_growth_rate
@@ -199,7 +199,8 @@ def test_mareld2_krill():
         assert inter[f"{p}_observes_krill"]["observes"] is True
     names = [m["name"] for m in lib["species_definitions"]["zooplankton"]["member_species"]]
     assert "krill" not in names
-    # Whiting's booked ration at the manifest start: 2.63 -> 3.77 t/t/yr.
+    # Whiting's booked ration at the manifest start: 2.63 -> 3.77 t/t/yr; 3.47 since section
+    # 353 (whiting -> benthivores re-booked 0.1067 -> 0.0175; the copy-P ration stays Q/B 4.2).
     with open(root / "mareld2.yaml", encoding="utf-8-sig") as fh:
         manifest = yaml.safe_load(fh)
     start = {e["group_id"]: float(e["inference_initial_biomass"])
@@ -207,7 +208,7 @@ def test_mareld2_krill():
     ration = sum(float(v.get("predation_mortality") or 0.0) * start[k[len("whiting_preys_on_"):]]
                  for k, v in inter.items()
                  if k.startswith("whiting_preys_on_") and v.get("preys_on"))
-    assert ration / start["whiting"] == pytest.approx(3.77, abs=0.02)
+    assert ration / start["whiting"] == pytest.approx(3.47, abs=0.02)
     fgs = load_project_config("mareld2.yaml", mode="inference")[0]
     krill = fgs["krill"]
     assert krill.open_pool is not None

@@ -13,7 +13,9 @@ FIELD_QB = {
     # Section 268: the source-consistent Q/B at the field fill (5.8-6.6; the
     # members' 5.0 pays only the lowest metabolism, "Planktivorernas energibudget").
     'planktivorous_fish': (6.2, "source-consistent Q/B (5.8-6.6), section 268"),
-    'benthivorous_fish': (4.46, '223.9 budget'),
+    # Section 351: the 223.9 closure re-done on today's inputs: (FMR 8 891 + P 0.74 x E_t 4 716
+    # + gametes 181) / 2 532 MJ assimilated per t of booked food = 4.9612 (was 4.46, kept in 267.3).
+    'benthivorous_fish': (4.9612, 'closure FMR + P + gametes, section 351'),
     'whiting': (4.2, 'SMS 2023, Lauerburg 2018 (3.3-5.6)'),
     'predatory_fish': (2.83, 'params_split_223 (2.6-3.6)'),
     # Section 268: the annual stock 2.2 per tonne PRESENT in the box (SMS

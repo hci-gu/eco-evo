@@ -1,0 +1,25 @@
+porpoises: cost 131400 + growth 0 = need 131400 MJ ME/t/yr (10950 per month)
+
+per prey: design density t/km2 by month (start density if none)
+  benthivorous_fish     1.53  1.53  1.53  1.53  1.53  1.53  1.53  1.53  1.53  1.53  1.53  1.53
+  planktivorous_fish    2.89  2.85  2.86  3.10  3.71  4.35  4.72  4.94  4.35  3.63  3.08  2.98
+  predatory_fish        0.13  0.10  0.14  0.32  0.60  0.92  1.11  1.11  1.10  0.94  0.60  0.32
+  whiting               0.45  0.45  0.45  0.45  0.45  0.45  0.45  0.45  0.45  0.45  0.45  0.45
+
+per prey: energy per tonne factor (energy season x field fill) by month
+  benthivorous_fish     1.10  1.10  1.05  0.99  0.93  0.93  0.93  1.03  1.12  1.12  1.12  1.12   static 4500 MJ/t
+  planktivorous_fish    1.00  0.89  0.82  0.77  0.86  1.24  1.34  1.35  1.29  1.29  1.20  1.14   static 6495 MJ/t
+  predatory_fish        1.10  1.10  1.10  1.10  1.10  1.10  1.10  1.10  1.10  1.10  1.10  1.10   static 5080 MJ/t
+  whiting               1.10  1.10  1.05  0.99  0.94  0.94  0.94  1.03  1.12  1.12  1.12  1.11   static 4800 MJ/t
+
+per prey: ME income by month as share of the monthly need
+  benthivorous_fish     0.14  0.14  0.13  0.12  0.11  0.10  0.10  0.11  0.13  0.13  0.14  0.14
+  planktivorous_fish    0.70  0.62  0.57  0.56  0.70  1.11  1.25  1.30  1.15  1.03  0.87  0.81
+  predatory_fish        0.00  0.00  0.01  0.01  0.02  0.03  0.03  0.03  0.03  0.03  0.02  0.01
+  whiting               0.13  0.13  0.12  0.11  0.10  0.10  0.09  0.10  0.12  0.12  0.13  0.13
+  TOTAL income/need     0.97  0.89  0.83  0.81  0.93  1.33  1.48  1.54  1.42  1.32  1.15  1.09
+                       Jan   Feb   Mar   Apr   May   Jun   Jul   Aug   Sep   Oct   Nov   Dec
+
+monthly balance MJ/t:   -302  -1185  -1890  -2087   -733   3664   5223   5911   4643   3471   1687    979
+sum of monthly deficits 6197 MJ/t; largest draw-down (peak to trough) 6197 MJ/t; usable reserve (1 - u) ME = 2551 MJ/t (ratio 2.43)
+annual income/need 1.147

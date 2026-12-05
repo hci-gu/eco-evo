@@ -1,0 +1,11 @@
+saithe        share 0.797: box biomass-median L  51.5 cm; FishBase rows  11; P median 0.511 (p10 0.396, p90 0.559)
+spurdog       share 0.097: box biomass-median L  73.6 cm; FishBase rows  25; P median 0.116 (p10 0.062, p90 0.327)
+hake          share 0.048: box biomass-median L  49.2 cm; FishBase rows 121; P median 0.278 (p10 0.140, p90 0.511)
+anglerfish    share 0.027: box biomass-median L  72.9 cm; FishBase rows  12; P median 0.284 (p10 0.242, p90 0.382)
+ling          share 0.014: box biomass-median L  74.8 cm; FishBase rows   8; P median 0.351 (p10 0.261, p90 0.405)
+velvet belly  share 0.009: box biomass-median L  37.9 cm; FishBase rows   2; P median 0.053 (p10 0.036, p90 0.069)
+pollack       share 0.008: box biomass-median L  59.7 cm; FishBase rows   1; P median 0.237 (p10 0.237, p90 0.237)
+group (median per member, shares renormalised over 1.000): 0.447
+group (p10 per member, shares renormalised over 1.000): 0.341
+group (p90 per member, shares renormalised over 1.000): 0.520
+non-saithe members together (share 0.203): median-weighted P 0.195

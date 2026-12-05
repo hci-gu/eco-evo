@@ -935,7 +935,7 @@ class FGConfigApp:
             # Section 202: share of the M1 loss returned to the nutrient pools.
             ("  Mortality regeneration (share of M1 back to the nutrient pools; 0 = off)", "mortality_regeneration", "entry", 0.0, 1.0),
             ("Max Growth (MG_X, fraction/{tick}; derived from r_max or Gross production)", "growth_rate", "entry", 0.0, 1.0),
-            ("Starve Rate (catabolism, fraction/{tick})", "starve_rate", "entry", 0.0, 1.0),
+            ("Starve Rate (catabolism coefficient on u - s, per {tick}; may exceed 1)", "starve_rate", "entry", 0.0, 100.0),
             # Section 324: the box tonnes are animals at sea; they pay the
             # rest cost of their time ashore (lib/world/haul_out.py).
             ("Time Ashore (share of the day hauled out; tonnes = animals at sea; 0 = off)", "ashore_share", "entry", 0.0, 0.99),

@@ -340,7 +340,9 @@
     # The stored growth_rate is what the loader derives (habitat.build
     # reads it before the derivation, so keep it in sync).
     r_max: 1.0
-    growth_rate: 0.00071205479452
+    # Section 351: the benthivores' M2 x 4.9612/4.46 (was 0.00071205479452); K table x1.0043 keeps the
+    # equilibrium start at the pre-351 sum (the 223.26 convention).
+    growth_rate: 0.00071510273973
     # Section 223.12: refuge with exchange (lib/environments/ecosystem_env/
     # refuge.py). exposed_share: the part within the fish's reach at
     # equilibrium, 0.20 (0.08-0.45; Dauwe et al. 1998, Skagerrak 280 m:
@@ -366,9 +368,9 @@
     # B*(c): 132.35 / 66.17.
     capacity_depth_table:
       - depth_m: 100.0
-        capacity: 132.35
+        capacity: 132.917
       - depth_m: 300.0
-        capacity: 66.17
+        capacity: 66.453
     # Fallback without a depth map: the box mean of the table.
     max_carrying_capacity: 111.1
     # Section 221: energy as eaten 2.6 kJ/g WW (1.7-3.6): AFDW/WW
@@ -417,7 +419,9 @@
     # booked prey (open flag).
     r_max: 1.14
     # Section 245 (whiting M2 x 1.103): 0.0011979452055 -> 0.0012028.
-    growth_rate: 0.0012028082192
+    # Section 351: the benthivores' M2 x 4.9612/4.46 (was 0.0012028082192); K table x1.0346 keeps the
+    # equilibrium start at the pre-351 sum (the 223.26 convention).
+    growth_rate: 0.001244369863
     # K = today's stock / equilibrium share 0.543 (trawl 0.186, M2 0.616),
     # rows fitted by non-negative least squares so the start map B*(c)
     # matches the members' depth structure (crabs 2:1 from 100 to 300 m,
@@ -427,17 +431,17 @@
     # (the water-column predators' M2 0.007 is unchecked since the split).
     capacity_depth_table:
       - depth_m: 81.0
-        capacity: 6.76
+        capacity: 6.9936
       - depth_m: 123.0
-        capacity: 6.30
+        capacity: 6.5177
       - depth_m: 173.0
-        capacity: 6.39
+        capacity: 6.6108
       - depth_m: 221.0
-        capacity: 10.67
+        capacity: 11.0386
       - depth_m: 272.0
-        capacity: 8.55
+        capacity: 8.8454
       - depth_m: 387.0
-        capacity: 4.69
+        capacity: 4.8520
     max_carrying_capacity: 7.1
     # 3.75 kJ/g WW as eaten (3.1-4.7; crustaceans with their shell; Lawson
     # et al. 1998 for northern shrimp); 3.74 recomputed on the E1 intake
@@ -468,7 +472,9 @@
     # lifespan > 10 yr (Hiddink et al. 2019 longevity class r 0.34), M
     # 0.2-0.3, Ecopath P/B 0.35-0.4 (Mackinson & Daskalov 2007).
     r_max: 0.34
-    growth_rate: 0.00024828767123
+    # Section 351: the benthivores' M2 x 4.9612/4.46 (was 0.00024828767123); K table x1.0070 keeps the
+    # equilibrium start at the pre-351 sum (the 223.26 convention).
+    growth_rate: 0.00025001917808
     # K = today's stock / equilibrium share 0.697 (trawl 0.0874, M2 0.0225),
     # non-negative least squares per depth row, total kept; the table ends
     # at 300 m (held below it), where the UWTV grounds end. Depth cannot
@@ -476,17 +482,17 @@
     # rms 82 % of the mean, band means within ~0.3 t/km2 above 300 m.
     capacity_depth_table:
       - depth_m: 81.0
-        capacity: 9.34
+        capacity: 9.4052
       - depth_m: 123.0
-        capacity: 4.82
+        capacity: 4.8536
       - depth_m: 173.0
-        capacity: 7.18
+        capacity: 7.2301
       - depth_m: 221.0
-        capacity: 11.56
+        capacity: 11.6406
       - depth_m: 272.0
-        capacity: 3.05
+        capacity: 3.0713
       - depth_m: 300.0
-        capacity: 0.20
+        capacity: 0.2014
     max_carrying_capacity: 6.7
     # 3.6 kJ/g WW as eaten (2.8-4.8) J: decapod AFDW/WW 16.5 % x 20.74 kJ/g
     # AFDW = 3.4 (Ricciardi & Bourget 1998; Steimle & Terranova 1985);
@@ -1071,7 +1077,11 @@
     # Section 223.26: re-read at the bottom layer's annual mean (7.40 C
     # vs at_50m 8.37 C; the group moved there in 223.15) with Q10 2.25:
     # 3.6 x 2.25^((7.40 - 8.37)/10) = 3.33.
-    resting_metabolism: 3.33
+    # Section 351 (user): a rest tick costs SMR for a group whose members can
+    # stop (cod and haddock rest on the bed, flatfish lie buried); the x 1.2
+    # routine is dropped: 3.0 x 2.25^((7.40 - 8.37)/10) = 2.773. feeding_cost
+    # and movement_cost x 3.33/2.773 keep the eat and move ticks' cost.
+    resting_metabolism: 2.773
     # Q10 haddock 2.5, cod 2.2 (Schurmann & Steffensen 1997), plaice 2.0
     # (Fonds 1985). Read as the annual mean of the bottom layer (223.26).
     metabolism_q10: 2.25
@@ -1098,8 +1108,11 @@
     # only); before that 2.0, plaice fed/unfed respiration at satiation.
     # Cruising haddock 1.48 x SMR, cod
     # 1.32, plaice active/rest 2.4-2.8: 1.6 x RM (judgement for the pool).
-    feeding_cost: 1.02
-    movement_cost: 1.6
+    # Section 351: RM is SMR now (3.33 -> 2.773); the same eat and move cost
+    # per tick: 1.02 x 3.33/2.773 = 1.2249, 1.6 x 3.33/2.773 = 1.9214
+    # (the 267.3 derivation's RM 4 862 MJ/t/yr is 3.33 x 1460).
+    feeding_cost: 1.2249
+    movement_cost: 1.9214
     # Section 276: sustained directed speed (m/s; [share, U] members), the time a
     # 1 km move takes (design.md 2.2, research_notes/Observabilitetsparen): cod 0.35, haddock 0.2, flatfish 0.2 -> tau 0.20.
     relocation_speed: [[0.31, 0.35], [0.39, 0.2], [0.30, 0.2]]
@@ -1275,10 +1288,12 @@
     # (1500-2500).
     max_energy_reserve: 2000.0
     # Measured SMR at the at_50m annual mean 8.37 C: saithe 3.5, spurdog 2.1,
-    # hake 3.5, anglerfish 1.2 -> 3.29 (2.7-4.7).
-    resting_metabolism: 3.29
+    # hake 3.5, anglerfish 1.2 -> 3.29 (2.7-4.7). Section 351 (user): re-read
+    # at the bottom layer's annual mean 7.40 C (the 223.26 convention):
+    # 3.29 x 2.3^((7.40 - 8.37)/10) = 3.036.
+    resting_metabolism: 3.036
     # Cod SMR 2.2-2.6, ICES gastric evacuation exponent 2.25, spurdog 2.5 ->
-    # 2.3; annual mean of the at_50m layer.
+    # 2.3; annual mean of the bottom layer (at_50m before section 351).
     metabolism_q10: 2.3
     metabolism_t_ref: annual_mean
     # Section 244: SDA 0.12 of the ingested energy (saithe 0.12 as cod,
@@ -1831,8 +1846,9 @@
     # 250): u = 250/2800. Starved porpoises keep 9-11 mm blubber with muscle
     # atrophy (Koopman et al. 2002, Jauniaux et al. 2002); below the healthy
     # summer low ~0.25 of ME [J]. research_notes/"Svaltgrans och startreserv"
-    # (a-umlaut) mammals_u.md.
-    maintenance_level: 0.089
+    # (a-umlaut) mammals_u.md. Section 352: the protein phase 250 on ME 7706:
+    # u = 250/7706.
+    maintenance_level: 0.032442
     # Section 323: start reserve centred on 0.7 (inference as before; training
     # U[0.4, 1.0]); monthly mammal fills are judgement only.
     start_fill: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7]
@@ -1843,7 +1859,15 @@
     # eat least in the moult, when thinnest. Rule 240: frozen fix114 fill
     # 0.97 (porpoises) / 0.98 (seals) in a ten-year probe. s* = 1.
     appetite: reserve_room
-    max_energy_reserve: 2800.0
+    # Section 352 (user): the mobilisable blubber lipid at the winter maximum +
+    # the protein phase 250: winter blubber 20 kg on 56 kg (Rojano-Donate et al.
+    # 2018) x (1 - structural 10.5 / 28 mm: starved 9-12 mm, winter 24.5-38 mm)
+    # x lipid 0.85 (Lockyer 1995: 83-87 %) x 39.3 MJ/kg = 7456 + 250 = 7706
+    # (6215-11587; floor = the yearly swing of 10 kg blubber, 5965 + 250). Was
+    # 2800 (section 46, "about the seasonal swing" from captive mass swings),
+    # 2.4x short of the model's Jan-May draw-down at design prey (6197 MJ/t).
+    # research_notes/"Tumlarnas vinter" summary.md, scripts/porpoise_reserve.py.
+    max_energy_reserve: 7706.0
     # Section 145: resting_metabolism is REST (no foraging, no travel),
     # not field metabolic rate. 60 MJ/t/tick = 0.24 MJ/kg/day, near the
     # lab rate of two 28 kg juveniles (Reed et al. 2000: 247 ml O2/min,
@@ -1896,9 +1920,16 @@
     # planktivores (6495 MJ/t; the porpoise h is a mass ceiling).
     # Section 346 (consistent rule, user): g pays P at the field mean fill = the mean of start_fill, as for every
     # fish group; 0.7 is the start_fill judgement (section 323) [J]; g scales with 1/(f - u).
-    growth_reference_fill: 0.7
+    # Section 353 (user: "Ja, bada daggdjuren"): a rate is paid at the fill it was measured at - a field P at
+    # the field fill (the fish, 340), r_max at the ideal fill s* = 1 (r_max is the growth far below K; a seal
+    # or porpoise population cannot grow faster: one young per female and year). 346's 0.7 paid r_max at
+    # fill 0.7, so a satiated group (probe fill ~1) grew 1.45x r_max (seals +20 %/yr against the field's
+    # 0 to -3 %/yr). 0 = the ideal-conditions s*. research_notes/"Ombokning av bottenfiskens predation".
+    growth_reference_fill: 0.0
     # Section 346: paid at the fill 0.7: 0.00015037925018 -> 0.00022421521590.
-    growth_rate: 0.00022421521590
+    # Section 352: (0.7 - u) with u 0.032442 (was 0.0002242152159).
+    # Section 353: at the ideal fill s* = 1 (was 0.000205218867750).
+    growth_rate: 0.000141588924816
     # M = M1 = 0.10 /yr, biomass weighted (Leslie models from adult
     # survival 0.90-0.95 excluding bycatch, plus calf mortality). No FG
     # preys on porpoises. Was 6.0e-05.
@@ -1920,8 +1951,14 @@
       amplitude_max: 1.0
     # Section 323: field time to death ~15 d: 24-h fasts lose 3.3 %/d net of gut
     # (SEAMARCO / Kastelein et al. 2019) to Chossat's ~50 % loss; the model's
-    # T95 at the active cost (feeding_cost x RM) from fill 0.7 = 15 d.
-    starve_rate: 0.81
+    # T95 at the active cost (feeding_cost x RM) from fill 0.7 = 15 d (0.81).
+    # Section 352: 3.3 %/d of body mass (~1.8 kg/d) is ~3x what the field
+    # metabolism can burn as blubber (Rojano-Donate et al. 2018: ~1 kg blubber
+    # per 2 days, 10-20 kg of blubber -> 20-40 d), and with ME 7706 the lipid
+    # alone lasts 14 d from fill 0.7. Same method on the blubber time: T95 from
+    # fill 0.7 = 30 d (20-40 d -> 3.94-0.89). The loss per tick is starve_rate
+    # x (u - s) <= 0.047, so a rate above 1 is a valid per-tick fraction.
+    starve_rate: 1.455
     # Section 270: a resting porpoise stays in the top metres and its clicks are inaudible to fish
     # whether it rests or forages; observation only. research_notes/"Sal och tumlare golv"
     visibility_floor: 0.55
@@ -1999,14 +2036,20 @@
     r_max: 0.11
     # Section 346 (consistent rule, user): g pays P at the field mean fill = the mean of start_fill, as for every
     # fish group; 0.7 is the start_fill judgement (section 323) [J]; g scales with 1/(f - u). Supersedes 345.
-    growth_reference_fill: 0.7
+    # Section 353 (user: "Ja, bada daggdjuren"): a rate is paid at the fill it was measured at - a field P at
+    # the field fill (the fish, 340), r_max at the ideal fill s* = 1 (r_max is the growth far below K; a seal
+    # or porpoise population cannot grow faster: one young per female and year). 346's 0.7 paid r_max at
+    # fill 0.7, so a satiated group (probe fill ~1) grew 1.45x r_max (seals +20 %/yr against the field's
+    # 0 to -3 %/yr). 0 = the ideal-conditions s*. research_notes/"Ombokning av bottenfiskens predation".
+    growth_reference_fill: 0.0
     # No regional carrying capacity since section 232.3 (was K 0.0075 t/km2
     # = 27 t, sections 199 and 206, for a seal stock that grew ~6 %/yr on the
     # old gadoids). In a frozen fix87 run the seals declined by starvation
     # with or without it (year-3 end/b0 0.62 with K, 0.58 without); the
     # loss took ~0.05 /yr and decided nothing.
     # Section 346: paid at the fill 0.7 (growth_reference_fill): 0.00016000535260 -> 0.00024014158929.
-    growth_rate: 0.00024014158929
+    # Section 353: at the ideal fill s* = 1 (was 0.00024014158929).
+    growth_rate: 0.00016000535260
     # M = M1 = 0.10 /yr, biomass weighted (Leslie models); no FG preys on
     # seals. Was 6.0e-05.
     natural_mortality: 6.85e-05
@@ -2276,7 +2319,8 @@ interaction_definitions:
     # the SMS diet (cod 0.132, haddock 0.012, gurnards 0.001; was 0.245 from
     # the redistributed diet of 223.9). research_notes/"Bestandsreglering"
     # (Swedish letters: a-ring) scripts/sms_m2_check.py.
-    predation_mortality: 0.1023
+    # Section 351: x 4.9612 / 4.46 (Q/B re-closed on today's FMR, P, E_t, gametes; was 0.1023).
+    predation_mortality: 0.1138
     assimilation_factor: 0.8
     # Section 223.28: h = E / ceiling_j, ceiling_j = 26.18 (E/4.184)^(1-b) / A,
     # b 0.75 (gadoid gastric evacuation ~E^-b), armour 1.0; was 272.1
@@ -2326,7 +2370,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.327 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.02939 x 0.0093929. Was 0.000800722. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.000276058
+    # Section 351: copy P at Q/B 4.9612 (was 0.000276058).
+    max_intake_rate: 0.000350866
     dark_ratio: 0.248
     light_threshold_deg: 0.0
     # Stage access [juvenile, adult] (stages.py): cod's window (prey <= 0.30
@@ -2401,7 +2446,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (1.445 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.00441056 x 0.81077. Was 0.00261428. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.00357593
+    # Section 351: copy P with the water column on the bottom layer (was 0.00357593).
+    max_intake_rate: 0.00354632
     dark_ratio: 0.125
     light_threshold_deg: -5.0
     # Section 232.2: window weighted by each predator length's share of a
@@ -2520,7 +2566,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.643 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0098945 x 0.18588. Was 0.00124441. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.00183923
+    # Section 353 (user): copy P re-run with whiting -> benthivores re-booked 0.0175; was 0.00183923.
+    max_intake_rate: 0.00199427
     dark_ratio: 0.34
     light_threshold_deg: -5.0
     # Stage access: whiting's window (0.39 x length; box whiting 22-28 cm
@@ -2789,7 +2836,8 @@ interaction_definitions:
   # accessible_fraction: the fish reach all of the accessible part.
   benthivorous_fish_preys_on_benthic_infauna:
     preys_on: true
-    predation_mortality: 0.0396
+    # Section 351: x 4.9612 / 4.46 (Q/B re-closed on today's FMR, P, E_t, gametes; was 0.0396).
+    predation_mortality: 0.04405
     assimilation_factor: 0.7
     # Section 223.28: h = E / ceiling_j, ceiling_j = 26.18 (E/4.184)^(1-b) / A,
     # b 0.75 (gadoid gastric evacuation ~E^-b), armour 1.0; was 99.3
@@ -2811,7 +2859,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (2.509 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0256 x 0.0074423. Was 7.60123e-05. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.000190523
+    # Section 351: copy P at Q/B 4.9612 (was 0.000190523).
+    max_intake_rate: 0.000240949
   # Section 221: shrimps, mysids and crabs moved to mobile_epifauna; the
   # predators' infauna is 3.9 % of their diet (M2 0.0016): unchecked.
   predatory_fish_preys_on_benthic_infauna:
@@ -2844,7 +2893,8 @@ interaction_definitions:
   # dark_ratio (f is a time mean). research_notes/"Havskrafta och exponerad epifauna" (Swedish letters).
   benthivorous_fish_preys_on_mobile_epifauna:
     preys_on: true
-    predation_mortality: 0.54
+    # Section 351: x 4.9612 / 4.46 (Q/B re-closed on today's FMR, P, E_t, gametes; was 0.54).
+    predation_mortality: 0.60068
     assimilation_factor: 0.8
     # Section 223.28: h = E / ceiling_j, ceiling_j = 26.18 (E/4.184)^(1-b) / A,
     # b 0.75 (gadoid gastric evacuation ~E^-b), armour 1.75 (crabs/hermits/Munida 2.0, northern shrimp 1.45, small shrimps 1.5, mysids 1.0); was 143.2
@@ -2867,7 +2917,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (1.381 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.11 x 0.0076189. Was 0.000326615. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.000838077
+    # Section 351: copy P at Q/B 4.9612 (was 0.000838077).
+    max_intake_rate: 0.00105989
   # Section 223.26: the water-column group's epifauna (horse mackerel,
   # mackerel, saithe traces; 1.2 % of its diet, M2 0.007) is UNCHECKED -
   # the point of the split: 63 % of the predator biomass lost a bed food it
@@ -2921,7 +2972,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.718 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0017864 x 0.53454. Was 0.000224671. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.000954904
+    # Section 353 (user): copy P re-run with whiting -> benthivores re-booked 0.0175; was 0.000954904.
+    max_intake_rate: 0.00104295
   # E1 (223.15): cod on emerged Nephrops (few haddock and long rough dab):
   # 1.5 % of the group's consumption (0.5-4.3 %) = 0.069 of the measured
   # epifauna diet, 0.103 t/km2/yr; cod 4.6 % of its intake (Dorman et al.
@@ -2940,7 +2992,8 @@ interaction_definitions:
   # detection width and capture; e 1.0, emergence and size are in f). research_notes/"Havskrafta och exponerad epifauna" (Swedish letters).
   benthivorous_fish_preys_on_norway_lobster:
     preys_on: true
-    predation_mortality: 0.0225
+    # Section 351: x 4.9612 / 4.46 (Q/B re-closed on today's FMR, P, E_t, gametes; was 0.0225).
+    predation_mortality: 0.025028
     assimilation_factor: 0.8
     # Section 223.28: h = E / ceiling_j, ceiling_j = 26.18 (E/4.184)^(1-b) / A,
     # b 0.75 (gadoid gastric evacuation ~E^-b), armour 2.0 (claws and carapace as crabs, J); was 137.6
@@ -2963,7 +3016,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.070 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.308 x 0.0035147. Was 0.000914523. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.00108252
+    # Section 351: copy P at Q/B 4.9612 (was 0.00108252).
+    max_intake_rate: 0.00136901
   # E1: no Nephrops in whiting, saithe or hake stomachs in the box or the
   # Skagerrak (whiting elsewhere 0.04 of its benthos): unchecked.
   predatory_fish_preys_on_norway_lobster:
@@ -3004,7 +3058,8 @@ interaction_definitions:
   # carries the gape). Night/day 0.10 at 0 deg. research_notes/"Rovfiskens uppdelning" (Swedish letters)/params_split_223.md.
   benthivorous_fish_preys_on_whiting:
     preys_on: true
-    predation_mortality: 0.18
+    # Section 351: x 4.9612 / 4.46 (Q/B re-closed on today's FMR, P, E_t, gametes; was 0.18).
+    predation_mortality: 0.20023
     assimilation_factor: 0.8
     # Section 223.28: h = E / ceiling_j, ceiling_j = 26.18 (E/4.184)^(1-b) / A,
     # b 0.75 (gadoid gastric evacuation ~E^-b), armour 1.0; was 183.3
@@ -3064,7 +3119,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.054 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0464 x 0.0051894. Was 0.00126415. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.000240789
+    # Section 351: copy P at Q/B 4.9612 (was 0.000240789).
+    max_intake_rate: 0.000306971
     dark_ratio: 0.182
     # Section 230: stage access from cod's window (prey <= 0.30 x its length,
     # box cod > 20 cm) on whiting's stage lengths, as benthivores ->
@@ -3165,7 +3221,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.156 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0181566 x 0.41029. Was 0.010762. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.00744948
+    # Section 351: copy P with the water column on the bottom layer (was 0.00744948).
+    max_intake_rate: 0.00737371
     dark_ratio: 0.164
     light_threshold_deg: -5.0
     # Section 243: the 232.2 windows (a-weighted over predator lengths,
@@ -3190,7 +3247,14 @@ interaction_definitions:
   whiting_preys_on_benthivorous_fish:
     # Section 245 (whiting's ration): x 1.103, see whiting_preys_on_krill.
     preys_on: true
-    predation_mortality: 0.1067
+    # Section 353 (user: "Ja, mitten 0,0175"): SMS 2023 partial M2 scaled to the box, the middle of 0.011-0.024
+    # (research_notes/"Utebliven predation pa bottenfisk" (a-umlaut) 2: whiting takes 0.268 of the haddock and
+    # 0.044 of the cod tonnes eaten, juveniles only; box whiting per haddock + cod tonne 0.39x the stock; box J/B
+    # 0.15). Was 0.1067, the stomach share 0.080-0.097 x ration (223.26, x1.103 in 245): 3-10x SMS, the encounter
+    # (0.030-0.037) and the pre-349 realised value (0.016). Since copy P (349) a booking sets the pair's a, so the
+    # over-booking was eaten (fix123 0.08-0.10 /yr). The SMS value rests on the box J/B 0.15 (315.9: ~0.07 on the
+    # SMS basis). research_notes/"Ombokning av bottenfiskens predation".
+    predation_mortality: 0.0175
     assimilation_factor: 0.8
     handling_time: 143.6
     # Section 232.2: window weighted by each predator length's share of a
@@ -3231,7 +3295,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.407 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0413798 x 0.32879. Was 0.00520423. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.0136051
+    # Section 353 (user): copy P re-run with whiting -> benthivores re-booked 0.0175; was 0.0136051.
+    max_intake_rate: 0.00244202
     dark_ratio: 0.56
     light_threshold_deg: -5.0
     depth_access_table:
@@ -3296,7 +3361,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.123 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.016401 x 0.9824. Was 0.00972139. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.0161124
+    # Section 351: copy P with the water column on the bottom layer (was 0.0161124).
+    max_intake_rate: 0.0159268
     dark_ratio: 0.138
     light_threshold_deg: -5.0
     depth_access_table:
@@ -3502,7 +3568,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.029 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 4.8202e-06 x 0.80849. Was 2.85709e-06. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 3.8971e-06
+    # Section 351: copy P with the water column on the bottom layer (was 3.8971e-06).
+    max_intake_rate: 3.86556e-06
     dark_ratio: 0.51
     light_threshold_deg: -5.0
   # Section 228.2: night/day from the stomachs, not the encounter model (visual
@@ -3580,7 +3647,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.095 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 2.1252e-05 x 0.66643. Was 2.67281e-06. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 1.41631e-05
+    # Section 353 (user): copy P re-run with whiting -> benthivores re-booked 0.0175; was 1.41631e-05.
+    max_intake_rate: 1.54529e-05
     dark_ratio: 0.78
     light_threshold_deg: -5.0
   planktivorous_fish_preys_on_krill:
@@ -3669,7 +3737,8 @@ interaction_definitions:
     # redistribution of the no-pool diet is not re-done (flagged). h = 5000 /
     # (26.18 (5.0/4.184)^0.25 / armour 1.0) (223.28).
     preys_on: true
-    predation_mortality: 0.035
+    # Section 351: x 4.9612 / 4.46 (Q/B re-closed on today's FMR, P, E_t, gametes; was 0.035).
+    predation_mortality: 0.038933
     assimilation_factor: 0.8
     handling_time: 182.7
     # Section 299: gadoid-eye Ke 0.02 -> 0.002 lx in the section 269 rule-A chain (K_deep 0.09; the
@@ -3707,7 +3776,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.118 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0072 x 0.0064265. Was 6.17701e-05. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 4.62711e-05
+    # Section 351: copy P at Q/B 4.9612 (was 4.62711e-05).
+    max_intake_rate: 5.8925e-05
     functional_response: 2
     dark_ratio: 0.0519
     light_threshold_deg: 0.0
@@ -3779,7 +3849,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (1.046 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0018942 x 0.56608. Was 0.00112275. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.00107226
+    # Section 351: copy P with the water column on the bottom layer (was 0.00107226).
+    max_intake_rate: 0.00107039
     functional_response: 2
     dark_ratio: 0.0367
     light_threshold_deg: 0.0
@@ -3921,7 +3992,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (2.338 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.007007 x 0.082368. Was 0.000881253. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.000577153
+    # Section 353 (user): copy P re-run with whiting -> benthivores re-booked 0.0175; was 0.000577153.
+    max_intake_rate: 0.000638105
     functional_response: 2
     depth_access_table:
       - {depth_m: 99.9, factor: 0.157}

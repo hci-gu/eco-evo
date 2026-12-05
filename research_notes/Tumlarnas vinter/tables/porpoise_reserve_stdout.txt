@@ -1,0 +1,5 @@
+seasonal-swing floor (10 kg on 56 kg, L 0.85): lipid 5965 MJ/t -> ME >= 6215
+model ME today 2800 (u 0.089, usable 2551); Jan-May draw-down at T = 1: 6197 MJ/t
+low      lipid   5159 -> ME   6215, u 0.040, usable   5965; fill after the Jan-May draw-down from full  0.00 (BELOW u)   [S Lockyer 1995 low end; ratio SEAMARCO emaciated 12 / Feb-Mar 24.5 mm; L 0.83]
+central  lipid   7456 -> ME   7706, u 0.032, usable   7456; fill after the Jan-May draw-down from full  0.20 (above u)   [S Rojano-Donate 20 kg on 56 kg; ratio starved 9-12 / mid of 24.5-38; L 0.85]
+high     lipid  11337 -> ME  11587, u 0.022, usable  11337; fill after the Jan-May draw-down from full  0.47 (above u)   [S Lockyer 1995 high end; ratio starved 10 / Rojano 38 mm; L 0.87]

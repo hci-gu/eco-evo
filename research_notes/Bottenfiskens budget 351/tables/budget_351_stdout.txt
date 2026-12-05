@@ -1,0 +1,79 @@
+== Library (benthivorous_fish) ==
+RM 4862 (3.33 x 1460), feeding_cost 1.02, c 0.69, sda 0.1, P 0.74, ec 3600.0, ME 1800.0, fill 0.62, tonne energy E_t = ec + s ME = 4716, gametes 181
+Booked diet (M2 x B at the manifest start densities; prey energy as energy_gain_mat):
+  planktivorous_fish     mass share 0.073  E   6495  AE 0.80
+  benthic_infauna        mass share 0.563  E   2600  AE 0.70
+  mobile_epifauna        mass share 0.310  E   3750  AE 0.80
+  norway_lobster         mass share 0.016  E   3600  AE 0.80
+  whiting                mass share 0.012  E   4800  AE 0.80
+  krill                  mass share 0.027  E   5000  AE 0.80
+  per tonne of food: gross 3348, assimilated 2532 (AE 0.756), SDA 335, kept 2197 (kept/gross 0.656)
+
+== 1. Null test (must reproduce cost_vs_ration.py: income 9800, cost 4959, growth 5898, gam 181, 1.13) ==
+income 9800  cost 4959  growth 5898 (of it synthesis c P E_t 2408, deposited P E_t 3490)  gametes 181  need 11038  need/income 1.126
+
+== 2. Collapse of the cost side (section 267.3 derivation) ==
+feeding_cost re-derived = (FMR 8891 - SDA 1534 - c P E_t 2408) / RM 4862 = 1.0179 (library 1.02; rounding costs +10 MJ)
+need = FC RM + (1 + c) P E_t + gam = FMR - SDA + P E_t + gam = 8891 - 1534 + 3490 + 181 = 11028  (library need 11038)
+So RM, feeding_cost and c do not enter the total at the field ration; they split FMR. Only FMR, P, E_t, gametes (need) and Q/B, diet energy, AE (income) do. SDA enters both sides.
+c rows (need/income):
+  c 0.00: feeding_cost re-derived  1.51 -> 1.125;  c changed ALONE (fc 1.02 kept) -> 0.881
+  c 0.46: feeding_cost re-derived  1.18 -> 1.125;  c changed ALONE (fc 1.02 kept) -> 1.044
+  c 0.69: feeding_cost re-derived  1.02 -> 1.125;  c changed ALONE (fc 1.02 kept) -> 1.126
+  c 1.01: feeding_cost re-derived  0.79 -> 1.125;  c changed ALONE (fc 1.02 kept) -> 1.240
+  activity floor: feeding_cost >= 1 (routine RM) needs c <= 0.71 at the central FMR, <= 0.44 at the low FMR 7 922, <= 1.03 at the high 9 979
+need/income in assimilated terms (SDA added back on both sides): 1.112; in kept terms 1.125
+
+== 3. The Q/B 4.46 closure: its inputs then vs the library now (assimilated MJ/t/yr) ==
+223.10: Q/B 4.46 x 2472 assimilated/t = 11025 (stated "~11 000" = FMR 8 200 + P 0.64 x 4 500 = 11080)
+  closure as built (FMR 8200, P 0.64 x 4500)                     requirement  11080  closing Q/B 4.482  ratio to 4.46 1.005
+  FMR 8 200 -> 8 891 (otolith, section 267)                      requirement  11771  closing Q/B 4.762  ratio to 4.46 1.068
+  P 0.64 (stock Z) -> 0.74 (box, section 250)                    requirement  12221  closing Q/B 4.944  ratio to 4.46 1.108
+  E_t 4 500 whole body -> 4 716 (lean + 0.62 ME, 223.10/340)     requirement  12381  closing Q/B 5.008  ratio to 4.46 1.123
+  gametes 0 -> 181 (section 279)                                 requirement  12562  closing Q/B 5.082  ratio to 4.46 1.139
+  diet: 2 472 -> 2532 assimilated per t of food (booked diet now) requirement  12562  closing Q/B 4.961  ratio to 4.46 1.112
+  -> in kept terms (engine: SDA 0.1 of gross netted on both sides) the same requirement gives 1.130 (cost_vs_ration 1.13)
+
+== 4. Independent comparison: bottom-up (FMR + P E_t + gam) vs measured consumption ==
+bottom-up assimilated requirement 12562 -> gross 16610 at the booked AE 0.756; Q/B on the booked diet 4.96
+  FMR 7922 P 0.62: Q/B required on the booked diet 4.36
+  FMR 7922 P 0.74: Q/B required on the booked diet 4.58
+  FMR 8891 P 0.62: Q/B required on the booked diet 4.74
+  FMR 8891 P 0.74: Q/B required on the booked diet 4.96
+  FMR 9979 P 0.62: Q/B required on the booked diet 5.17
+  FMR 9979 P 0.74: Q/B required on the booked diet 5.39
+Measured / published consumption (mass Q/B; converted at the booked diet gross 3348 unless stated):
+  pooled EcoBase/Greenstreet/FishBase, biomass-weighted        Q/B 3.48 2.47-4.71  gross  11651  share of bottom-up gross 0.70
+  SMS evacuation cod 4.57 + haddock 2.84 (gadoid 70 %)         Q/B 3.62            gross  12106  share of bottom-up gross 0.73
+  Greenstreet 1997 rations x 365: cod / haddock 5.26 / 4.75    Q/B 4.98            gross  16668  share of bottom-up gross 1.00
+  Greenstreet 1997 flatfish guild 1.47 %BW/d                   Q/B 5.37            gross  17978  share of bottom-up gross 1.08
+  Mackinson & Daskalov 2007 adults haddock 4.4 / cod 3.5       Q/B 4.00            gross  13379  share of bottom-up gross 0.81
+  Jones 1978 haddock 250 g: intake 1218 kcal/yr -> gross  20384 MJ/t/yr (mass Q/B 8.1 at 2.51 kJ/g); x0.61 single-meal  12435
+  Jones 1978 haddock 450 g: intake 1572 kcal/yr -> gross  14616 MJ/t/yr (mass Q/B 5.8 at 2.51 kJ/g); x0.61 single-meal   8916
+  Jones 1978 haddock 600 g: intake 2352 kcal/yr -> gross  16401 MJ/t/yr (mass Q/B 6.5 at 2.51 kJ/g); x0.61 single-meal  10005
+
+== 5. Each term over its own evidence range (others at the library), need/income; gap = 1.13 - 1 ==
+  library (collapsed form)                                       1.125
+  FMR low 7 922 (otolith, low case)                              1.026   share of the gap closed +0.79
+  FMR high 9 979                                                 1.236   share of the gap closed -0.89
+  FMR 8 200 (223.9 judged central)                               1.055   share of the gap closed +0.56
+  FMR plaice/witch otolith face value for all flatfish (~8 480)  1.083   share of the gap closed +0.33
+  P 0.62: flatfish (0.30 of B) at plaice adult 0.34              1.068   share of the gap closed +0.46
+  P 0.64: stock Z (the closure's own)                            1.077   share of the gap closed +0.38
+  P 0.52: haddock 217-362 g, Jones 1978 0.43-0.61 mid, whole group 1.019   share of the gap closed +0.84
+  P 1.1: SMS-basis box J/B 0.4-0.7 (low end)                     1.299   share of the gap closed -1.38
+  E_t 4 486: weighted whole body (223.10 table)                  1.108   share of the gap closed +0.14
+  E_t 4 200: small gadoid whole body (Lawson 1998)               1.086   share of the gap closed +0.31
+  E_t 4 750: cod whole body                                      1.128   share of the gap closed -0.02
+  gametes 97 (low)                                               1.117   share of the gap closed +0.07
+  gametes 322 (high)                                             1.140   share of the gap closed -0.11
+  SDA 0.13 (cod at satiation, 7 C), fc re-derived                1.130   share of the gap closed -0.04
+  SDA 0.06 (cod 2 C / halibut small meals), fc re-derived        1.120   share of the gap closed +0.04
+  AE +0.05 on every pair (fish 0.85, infauna 0.75)               1.046   share of the gap closed +0.64
+  infauna E 3 300 (top of 1 900-3 300)                           1.016   share of the gap closed +0.87
+  infauna E 1 900                                                1.261   share of the gap closed -1.08
+  comparison Q/B 3.48 (pooled published)                         1.442   share of the gap closed -2.53
+  comparison Q/B 3.6 (SMS gadoids)                               1.394   share of the gap closed -2.14
+  comparison Q/B 4.94 (223.9 closure redone, Faltmetabolism note) 1.016   share of the gap closed +0.87
+  comparison Q/B 5.0 (Greenstreet gadoids)                       1.008   share of the gap closed +0.94
+A share of the gap is arithmetic on one term with the others fixed; it is not a candidate value.

@@ -1,0 +1,13 @@
+benthivores: P 0.740 + import 0.176 - M1 0.355 - emigration 0.312 = +0.249 before predation; F 0.17
+== WP_hi: implied M2 on benthivores whitin 0.0294 predat 0.0628 seals 0.0543 porpoi 0.0108 = 0.157; net unfished +0.091, fished -0.079
+   whiting implied M2 on its prey: plankt 0.0654 mobile 0.0917 benthi 0.0294 zoopla 0.0046 krill 0.2254
+   porpoises implied M2 on its prey: plankt 0.1110 benthi 0.0108 predat 0.0185 whitin 0.0370
+== W_hi: implied M2 on benthivores whitin 0.0294 predat 0.0628 seals 0.0543 porpoi 0.0637 = 0.210; net unfished +0.039, fished -0.131
+   whiting implied M2 on its prey: plankt 0.0654 mobile 0.0917 benthi 0.0294 zoopla 0.0046 krill 0.2254
+   porpoises implied M2 on its prey: plankt 0.0886 benthi 0.0637 predat 0.0198 whitin 0.1880
+== W_lo: implied M2 on benthivores whitin 0.0135 predat 0.0628 seals 0.0543 porpoi 0.0637 = 0.194; net unfished +0.054, fished -0.116
+   whiting implied M2 on its prey: plankt 0.0666 mobile 0.0927 benthi 0.0135 zoopla 0.0048 krill 0.2284
+   porpoises implied M2 on its prey: plankt 0.0886 benthi 0.0637 predat 0.0198 whitin 0.1880
+== base: implied M2 on benthivores whitin 0.1189 predat 0.0628 seals 0.0543 porpoi 0.0637 = 0.300; net unfished -0.051, fished -0.221
+   whiting implied M2 on its prey: plankt 0.0607 mobile 0.0848 benthi 0.1189 zoopla 0.0044 krill 0.2086
+   porpoises implied M2 on its prey: plankt 0.0886 benthi 0.0637 predat 0.0198 whitin 0.1880

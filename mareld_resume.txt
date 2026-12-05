@@ -29546,3 +29546,166 @@ remain open exactly as described in 71.9 / 71.11.
 350.5 Open: (step 2) the level has no margin over T = 1 while the engine realises 0.72-0.81 of the potential;
       (step 3) the WC class gradient vs the saithe stomachs (no drop in krill feeding from 100-150 to 150-250 m
       beds, odds ratio 0.98). Retrain on the library (fix124, --init-from results/fix123_frozen).
+
+351 BENTHIVORE Q/B RE-CLOSED ON TODAY'S INPUTS; WATER COLUMN ON THE BOTTOM LAYER (2026-12-04)
+--------------------------------------------------------------------------------------------
+
+351.1 Why. Step 2 (rule350/step2) read need/income 1.13 for the benthivores at the field ration. The field
+      evidence (research_notes/"Bottenfiskens budget 351" summary.md, evidence.md) found it an accounting
+      mismatch: Q/B 4.46 is the 223.9 closure (FMR 8 200 + P 0.64 x 4 500), kept in 267.3 after its inputs
+      moved (FMR 8 891 in 267, P 0.74 in 250, E_t 4 716 in 340, gametes 181 in 279). Re-closed: (8 891 +
+      0.74 x 4 716 + 181) / 2 532 MJ assimilated per t of booked food = 4.9612. RM, feeding_cost and c only
+      split FMR (the total does not depend on them). The independent conflict (measured consumption 0.70-1.08
+      of the bottom-up need) is wider than the gap and is not resolved here.
+351.2 Applied (user: "Rakna om till 4,96"; "Skala alla sex lika"; "Behall 1,02 och c 0,69").
+      lib/diagnostics/field_diet.py FIELD_QB benthivores 4.46 -> 4.9612. fg_library.yaml: every benthivore
+      pair's predation_mortality x 4.9612/4.46 (the rule 268 used): planktivores 0.1023 -> 0.1138, infauna
+      0.0396 -> 0.04405, epifauna 0.54 -> 0.60068, Nephrops 0.0225 -> 0.025028, whiting 0.18 -> 0.20023, krill
+      0.035 -> 0.038933 (the planktivore and whiting pairs are SMS partial M2s; scaled too, user), so the booked
+      shares and the booked diet energy (3 348 MJ/t) are unchanged. B1 target 14 931 -> 16 609 MJ/t/yr.
+      Copy P re-run (calibrate_rule348.py on rule348/chain_lib.yaml, then calibrate_perpair.py, per tick):
+      the six benthivore a's x1.265-1.275 (potential near the ceiling: a rises more than the ration);
+      every other pair moved < 0.3 % (iteration tolerance) and was NOT copied. No benthivore pair capped.
+      Backup research_notes/"Bottenfiskens budget 351"/reclose/fg_library_before_351.yaml; logs and
+      factors.json in reclose/design, reclose/perpair.
+351.3 feeding_cost. 267.3's derivation (FMR - SDA at the ration - c P E_t) / RM at the new ration's SDA
+      gives 0.992: a feeding tick would cost less than a rest tick (resting_cost 1.0), impossible; >= 1 needs
+      c <= 0.68. Kept 1.02 and c 0.69 (user): need/income 1.013 (the model charges 1.3 % above the otolith
+      FMR, inside its +-12 %). Which FMR term is too large (c, the cod calibration, RM 1.24 x SMR) is open.
+351.4 Checks. cost_vs_ration: benthivores 1.01 (was 1.13), the rest unchanged. budget_gate: benthivore
+      potential 4.94 vs 4.96 at the field spread (1.00); diet gate unchanged (only WC -> mackerel OFF on the
+      prey side); prey-side benthivore pairs 0.82-1.03 implied/booked except -> whiting 0.44 (inside 1/3-3,
+      ok). Derived r: infauna 1.0396 -> 1.0440, epifauna 1.7561 -> 1.8168, Nephrops 0.3625 ->
+      0.3650 /yr; planktivores, whiting, krill unchanged (own P); stored growth_rate updated. The benthos K tables
+      x1.0043 / 1.0346 / 1.0070 (infauna / epifauna / Nephrops) keep the equilibrium start sums at their
+      pre-351 values (the 223.26 convention; the epifauna's had fallen 13 553 -> 12 672 t; start totals and so
+      the B1 design densities unchanged); scalar max_carrying_capacity (no depth map) not scaled. Tests:
+      test_half_saturation per-pair pins, test_open_pool krill M2 sum 2.5373 -> 2.5412. train.py 1 generation:
+      ran.
+351.5 Water column temperature layer (user: "Mat effekten forst", then "Bottenskikt + RM"; research_notes/
+      "Vattenpelarens budget"/scripts/layer_switch.py). With metabolism_t_ref annual_mean and ingestion q10
+      normalised to an annual mean of 1, a layer switch alone moves only the season (cost and intake flatter:
+      October 1.29 -> 0.97); the level moves with RM re-read at the new layer (the 223.26 convention). Applied:
+      mareld2.yaml group_layers predatory_fish at_50m -> bottom (backup "Vattenpelarens budget"/
+      mareld2_before_351.yaml); resting_metabolism 3.29 -> 3.29 x 2.3^((7.40 - 8.37)/10) = 3.036 (first quoted
+      to the user as 3.01, a ratio of convex annual means; 3.036 is the 3.29 derivation's own form). Copy P
+      re-run (layer351/): water column pairs -0.8 to -1.2 % (krill -0.2 %), mackerel pair capped as before,
+      nothing else copied. cost_vs_ration: water column need/income 1.14 -> 1.07 (cost 10 279 -> 9 486).
+      Estimated, not re-run (needs a GPU rollout): the 150-250 m class potential ~8 900 MJ/t/yr against cost
+      ~9 400: still short. train.py 1 generation: ran. Starve_rate (calibrated on RM's resting fast) not
+      re-calibrated: a lower RM lengthens the resting fast by ~9 % (flagged).
+351.6 Saithe SMR literature (user; research_notes/"Vattenpelarens budget"/smr/evidence_smr.md). RM 3.29 is
+      the measured SMR (library comment; my brief to the search agent wrongly said 1.24 x SMR, which is the
+      benthivores'). Sundnes 1957 (full text): routine 67.9 mg O2/kg/h at 1 kg, probably 10 C = 4.63 MJ/t/
+      tick; with routine/SMR 1.2-1.5 [J] SMR 3.1-3.9: consistent, not a confirmation. Activity: North Sea
+      split-beam tracking (Pedersen 2001) ~2 BL/s, mesocosm accelerometers (Broell & Taggart 2015) 0.8-1.0
+      BL/s; 2.14 inside the spread (otolith 1.6-2.0, mesocosm 1.8-2.0, at-sea ~3.8). feeding_cost 2.14 kept.
+      Gaps: Steinhausen 2005 full text, Tytler 1978, saithe SDA, hake respirometry.
+351.7 Rest-tick cost by group (user: "Det beror val pa om fiskgruppen standigt maste vara i rorelse eller
+      ej?"; research_notes/"Vattenpelarens budget"/rest_cost_by_group.md, survey only): mackerel RM = the
+      obligate swimming floor (fits), water column and whiting SMR (fit; spurdog swims continuously),
+      benthivores 1.2 x SMR "routine" though cod and flatfish rest on the bed (does not fit), planktivores an
+      SMR-type herring term though herring and sprat swim by day (open), porpoises lab rest (open). Nothing
+      changed.
+351.8 Benthivores' rest at SMR (user: "ja"). resting_metabolism 3.33 (the 223.26 bottom re-read of 3.6 =
+      SMR 3.0 x 1.2 routine) -> 2.773 = 3.0 x 2.25^((7.40 - 8.37)/10); feeding_cost 1.02 -> 1.2249 and
+      movement_cost 1.6 -> 1.9214 (x 3.33/2.773: the eat and move ticks cost what they did; the 267.3
+      derivation's RM 4 862 MJ/t/yr is 3.33 x 1460). Only the rest tick changes, -17 %. cost_vs_ration:
+      benthivores 1.01 unchanged, rest-only 1.00 -> 0.93. Growth g unchanged (reserve room, field fill).
+      tests/test_appetite_sda.py ideal_cost pin 2.773 x 1.2249. train.py 1 generation: ran. Not done:
+      starve_rate (247.2 kept "today's resting fast", 210 d for benthivores, at the old rest cost); with the
+      cheaper rest (and the water column's lower RM) the resting fast is longer than that. Not re-calibrated
+      (user: "only if the fasting time rests on solid ground"): it does not. No measured fish time to death
+      exists in the notes ("Svaltgrans och startreserv" fish.md, engine_audit.md 6): benthivores 181 d is a
+      section 46 model number, cod 84+ d (Hemre 1993: farmed, summer, no deaths) and plaice's Dec-Mar
+      winter fast (Rijnsdorp 1983) are lower bounds; whiting 201 d and saithe 132 d are AmP DEB model values.
+      Effect (model/fasting_time.py law): benthivores T50 / T95 117 / 210 -> 135 / 228 d, water column 137 /
+      258 -> 146 / 266 d; both above every lower bound.
+351.9 Open: the rest tick of the planktivores and porpoises (351.7); the WC feeding_cost 2.14 (closure); the monthly
+      B1 buffer (user: after the budgets close); the 349 mask if the deep class cannot pay. Benthivores'
+      re-closed Q/B is the only group re-closed on FMR + P; whiting (0.83) and planktivores (1.05) keep their
+      stomach / source-consistent Q/B. No training (fix124) started.
+
+352 THE PORPOISES' SPRING DEFICIT: A FIELD-SIZED RESERVE (2026-12-04)
+----------------------------------------------------------------------
+
+352.1 Why (user: "Ta dig an tumlarna nu"). Porpoises die in every probe (fix120 Nov-Dec yr 1; fix123). Policy-free
+      (research_notes/"Tumlarnas vinter"/scripts/porpoise_months.py; design prey, T = 1, per tick, equal cells):
+      income / need Jan-Dec 0.97 0.89 0.83 0.81 0.93 1.33 1.48 1.54 1.42 1.32 1.15 1.09 (annual 1.147). The
+      planktivores carry it (0.56 of the monthly need in April, 1.30 in August): design density 2.9 vs 4.9 t/km2
+      (adult presence Feb 0.6 of August, IBTS Q1/Q3) x energy factor 0.77 vs 1.35 (lean spring herring). Jan-May
+      deficit 6 197 MJ/t against the usable reserve (1 - u) ME = 2 551: 2.43x.
+352.2 Field (literature subagent, evidence.md; Waggitt et al. 2020 monthly maps downloaded by the user, scripts/
+      waggitt_box.py). Porpoises are in the Skagerrak all year: DCE 284 high density summer and winter, Store Rev
+      C-PODs 92-100 % of days with no Jan-May drop; Waggitt's grid ends at ~10.4 E (46 of the box's 49 cells
+      NODATA), the 26 valid cells within 60 km: Jan-Apr 0.93 of July, +-5 % over the year. Diet: herring 42-56 %,
+      gadoids 27-41 %, 4-27 % prey outside the model. Energetics: blubber and mass peak Jan-Mar, fall from April
+      to Aug-Oct, rebuilt Oct-Jan; captive intake lowest in April; yearly swing ~4 000-7 000 MJ/t. So the model's
+      draw-down is field-sized; its reserve was not (ME 2800 = "about the seasonal swing" from captive mass, 323).
+      The timing stays 3-5 months early (prey-driven in the model, a regulated cycle plus reproduction in the
+      field): not changed.
+352.3 Applied (user: "Ja, 7 706"; starve_rate "as the field / literature prescribe"). porpoises
+      max_energy_reserve 2800 -> 7706 = winter blubber 20 kg on 56 kg (Rojano-Donate 2018) x (1 - structural
+      10.5 / 28 mm) x lipid 0.85 (Lockyer 1995) x 39.3 MJ/kg = 7 456 + protein phase 250 (range 6 215-11 587;
+      scripts/porpoise_reserve.py); maintenance_level 0.089 -> 250/7706 = 0.032442; growth_rate re-derived
+      (0.7 - u): 0.0002242152159 -> 0.00020521886775. starve_rate 0.81 -> 1.455: 323's method (T95 at the active
+      cost from fill 0.7 = the field time) with the field time from the blubber burn (Rojano-Donate: ~1 kg per
+      2 days of 10-20 kg -> 20-40 d; T95 30 d; 3.94-0.89 over the bracket); 323's 3.3 %/d (24-h fasts) is ~3x
+      what the field metabolism can burn as blubber, and with ME 7706 the lipid alone lasts 14 d from fill 0.7.
+      lib/world/tick_time.py: starve_rate rescales as a FLUX (was "loss", which clamped any rate >= 1 to 1): the
+      per-tick loss is starve_rate x (u - s) <= 0.047, linear in k to O(loss^2); clamp 100. fgconfig range 0-100.
+      Backup research_notes/"Tumlarnas vinter"/fg_library_before_352.yaml. tests/test_start_fill.py mammal pin;
+      pytest 2238 green; train.py 1 generation (porpoises): ran.
+352.4 Check (month_buffer_check.py, tables/month_buffer_352.txt): yearly swing / usable reserve 3.29 -> 1.13 (A,
+      field ration) and 2.40 -> 0.82 (B, model cost at T = 1); income factor for min fill >= u from every start
+      month 1.175 -> 1.067 (A), 1.126 -> 1.020 (B): only a winter start at fill 0.7 still dips below u (the
+      probe starts in July). Open: the level (runs realise less than T = 1: fix120 winter 0.74-0.88 of need); the
+      phase; seals (A 1.019) unchanged.
+
+353 WHITING -> BENTHIVORES RE-BOOKED (2026-12-05; user: "Torsken skall oka ofiskat", "Ja, mitten 0,0175")
+----------------------------------------------------------------------------------------------------
+
+353.1 Paper budget (start J/B 0.153): P 0.740 + import 0.176 - M1 0.355 - emigration 0.312 = +0.249 before
+      predation; the copy-P potential M2 on benthivores 0.300 (whiting 0.119, porpoises 0.064, WC 0.063, seals
+      0.054) -> unfished -0.05, fished -0.22. The field (flat box GOV index under today's fishing, 315.1) asks
+      unfished ~+F.
+353.2 Since copy P (349) a booked share sets its pair's a, so 317.3's "re-booking moves no run" no longer holds:
+      the over-booked whiting -> benthivores (0.1067, stomach share x ration; SMS 0.011-0.024, encounter
+      0.030-0.037, 317.1) was realised at 0.08-0.11 /yr in fix123 and on 351+352.
+353.3 Frozen fix123 policies in the training tool's long-run probe (research_notes/"Ombokning av bottenfiskens
+      predation"/scripts/frozen_probe.py: 30x30, unfished, warm-up, 3 years, fix123's seed; fix123's own library
+      reproduces its probe 0.92 / 0.85 / 0.79). Benthivores year-end: 351+352 1.00 / 0.99 / 0.99 (ration 5.03 vs
+      4.96: 351 closes it); W 0.011 1.08 / 1.10 / 1.15; W 0.024 1.07 / 1.08 / 1.12; W 0.024 + the porpoises'
+      offshore diet 1.09 / 1.13 / 1.18. W over 351+352: +0.08 / +0.035 / +0.03 per year; year 3 has no porpoises.
+      The porpoise diet variant fails the month check (swing / usable reserve B 1.03): not applied.
+353.4 Applied (user: the middle, 0.0175): predation_mortality 0.1067 -> 0.0175; copy P re-run
+      (runs/W_mid): whiting -> benthivores a 0.0136051 -> 0.00244202, -> krill 0.000577153 -> 0.000638105,
+      -> epifauna 0.000954904 -> 0.00104295, -> planktivores 0.00183923 -> 0.00199427, -> zooplankton
+      1.41631e-05 -> 1.54529e-05; the other groups' a moved <= 0.7 % (convergence tolerance) and are kept.
+      Whiting's booked flow 3.77 -> 3.47 t/t/yr (copy-P ration stays Q/B 4.2). tests: test_half_saturation
+      per_pair whiting factors, test_open_pool whiting booked ration 3.47.
+353.5 Open: the seals (+20 %/yr, no K; their M2 on benthivores 0.065 -> 0.090 -> 0.105) use up W's margin
+      within ~2 more years (extrapolated); whiting already declines on 351+352 (0.70 at year 3: ration 0.8 of
+      field, its predators at 1.2-1.5x booking, living porpoises 0.20 /yr on it against a coastal booking 0.141);
+      porpoises live through year 1 on 352 and crash in year 2 with planktivores at 0.68-0.74 (frozen policies);
+      fished W paper only (~-0.12 /yr). One seed.
+353.6 On the applied library (frozen fix123, unfished): benthivores 1.08 / 1.09 / 1.13; 10 years (ticks 14600)
+      1.07 1.09 1.13 1.15 1.14 1.09 1.02 0.91 0.78 0.64 with the seals 1.23 ... 6.90 (+22 %/yr) and whiting
+      0.62 from year 4; porpoises gone from year 3 (frozen policies). pytest 2238 green; train.py 1 generation
+      (whiting): ran.
+353.7 Seals, investigation (user: "Ja, utred forst"; nothing applied). g = (r_max 0.11 + M1 0.10) / ((0.7 - u)
+      1460) since 346 pays an ideal-conditions rate at the field mean fill; at the probe fill ~1 the gross is
+      0.30, net +0.20 /yr (0.11 r_max + 0.09 from the fill). Field: at or just below K, counts -2.4 to -3.5 %/yr
+      since 2016-17 (Carroll et al. 2025, HaV 2025). Variant S1: r_max paid at the ideal fill (growth_reference_fill
+      0 on both mammals, s* = 1, g x0.667; the fish pay a field P at the field fill, unchanged): seals 1.11 / 1.22
+      / 1.35, 10 years 2.79 (+11 %/yr); benthivores peak 1.26 in years 6-7, 1.18 in year 10; whiting 0.54 at year
+      10 (0.62 without S1). Porpoises: break-even fill (g (s - u) = M1) 0.37 -> 0.52; net growth at the 352
+      walk's mean fill ~0.79 (design prey, T = 1) +0.13 -> +0.06 /yr, at 0.6 +0.07 -> +0.02.
+353.8 Applied (user: "Ja, bada daggdjuren" to S1; the remaining seal growth "Lamna som det ar"): porpoises and seals
+      growth_reference_fill 0.7 -> 0.0 (ideal s* = 1); growth_rate porpoises 0.000205218867750 -> 0.000141588924816,
+      seals 0.00024014158929 -> 0.00016000535260 (the pre-346 value). The rule: a rate is paid at the fill it was
+      measured at (a field P at the field fill, the fish since 340; r_max at the ideal fill). Seals now ~+11 %/yr
+      in a satiated box (r_max); the field's density dependence (at K, -2.4 to -3.5 %/yr) is not in the model;
+      window-group design or K left open (user). tests: test_field_fill, test_appetite_sda (mammals reference
+      fill 1.0, field_fill None). Frozen fix123 policies are not a test of the porpoises (they die in year 2-3
+      in every variant); retrain decides.

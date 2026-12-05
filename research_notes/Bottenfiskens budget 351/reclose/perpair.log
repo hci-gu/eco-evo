@@ -1,0 +1,50 @@
+benthivorous_fish    target    16609 MJ =   4.96 t/t/yr at booked  3348 MJ/t; booked flow / (ration x B) 0.967; shares plankt 0.073 benthi 0.563 mobile 0.310 norway 0.016 whitin 0.012 krill 0.027
+whiting              target    20813 MJ =   4.20 t/t/yr at booked  4955 MJ/t; booked flow / (ration x B) 0.898; shares plankt 0.153 mobile 0.171 benthi 0.097 zoopla 0.023 krill 0.557
+planktivorous_fish   target    29133 MJ =   6.20 t/t/yr at booked  4699 MJ/t; booked flow / (ration x B) 0.889; shares zoopla 0.602 krill 0.398
+predatory_fish       target    16329 MJ =   2.83 t/t/yr at booked  5770 MJ/t; booked flow / (ration x B) 0.922; shares plankt 0.510 benthi 0.055 whitin 0.043 macker 0.011 zoopla 0.010 krill 0.370
+mackerel             target    23988 MJ =   4.99 t/t/yr at booked  4807 MJ/t; booked flow / (ration x B) 0.374; shares plankt 0.055 zoopla 0.551 krill 0.394
+seals                target   157328 MJ =  31.06 t/t/yr at booked  5065 MJ/t; booked flow / (ration x B) 0.687; shares benthi 0.641 predat 0.023 whitin 0.070 plankt 0.266
+porpoises            target   155125 MJ =  26.22 t/t/yr at booked  5917 MJ/t; booked flow / (ration x B) 0.747; shares plankt 0.684 benthi 0.159 predat 0.020 whitin 0.137
+iter 0: worst |log ratio| 4.8267; capped 0
+iter 1: worst |log ratio| 1.4987; capped 1
+iter 2: worst |log ratio| 0.4539; capped 1
+iter 3: worst |log ratio| 0.1682; capped 2
+iter 4: worst |log ratio| 0.0839; capped 2
+iter 5: worst |log ratio| 0.0454; capped 2
+iter 6: worst |log ratio| 0.0262; capped 2
+iter 7: worst |log ratio| 0.0159; capped 2
+iter 8: worst |log ratio| 0.0101; capped 2
+iter 9: worst |log ratio| 0.0072; capped 2
+iter 10: worst |log ratio| 0.0051; capped 2
+iter 11: worst |log ratio| 0.0036; capped 2
+  benthivorous_fish_preys_on_benthic_infauna    a348 9.761e-05 -> 0.0002409 (x2.468) potential 2.782 / target 2.791 t
+  benthivorous_fish_preys_on_krill              a348 7.933e-05 -> 5.893e-05 (x0.743) potential 0.131 / target 0.132 t
+  benthivorous_fish_preys_on_mobile_epifauna    a348 0.0004194 -> 0.00106 (x2.527) potential 1.531 / target 1.536 t
+  benthivorous_fish_preys_on_norway_lobster     a348 0.001174 -> 0.001369 (x1.166) potential 0.077 / target 0.078 t
+  benthivorous_fish_preys_on_planktivorous_fish a348 0.001028 -> 0.0003509 (x0.341) potential 0.362 / target 0.364 t
+  benthivorous_fish_preys_on_whiting            a348 0.001623 -> 0.000307 (x0.189) potential 0.060 / target 0.060 t
+  mackerel_preys_on_krill                       a348 0.0005104 -> 0.0003295 (x0.646) potential 1.964 / target 1.964 t
+  mackerel_preys_on_planktivorous_fish          a348 0.005872 -> 0.004582 (x0.780) potential 0.276 / target 0.276 t
+  mackerel_preys_on_zooplankton                 a348 0.0001077 -> 0.0002079 (x1.930) potential 2.750 / target 2.750 t
+  planktivorous_fish_preys_on_krill             a348 0.0008599 -> 0.0009521 (x1.107) potential 2.467 / target 2.467 t
+  planktivorous_fish_preys_on_zooplankton       a348 0.0004663 -> 0.0004354 (x0.934) potential 3.733 / target 3.733 t
+  porpoises_preys_on_benthivorous_fish          a348 0.0009028 -> 0.006069 (x6.723) potential 4.161 / target 4.171 t
+  porpoises_preys_on_planktivorous_fish         a348 0.008426 -> 0.007049 (x0.837) potential 17.890 / target 17.929 t
+  porpoises_preys_on_predatory_fish             a348 0.001505 -> 0.02157 (x14.334) potential 0.519 / target 0.520 t
+  porpoises_preys_on_whiting                    a348 0.001505 -> 0.01468 (x9.756) potential 3.588 / target 3.598 t
+  predatory_fish_preys_on_benthivorous_fish     a348 0.013 -> 0.007448 (x0.573) potential 0.156 / target 0.156 t
+  predatory_fish_preys_on_krill                 a348 0.001357 -> 0.001072 (x0.790) potential 1.046 / target 1.046 t
+  predatory_fish_preys_on_mackerel              a348 3.758e-06 -> 5.247e-06 (x1.396) potential 0.000 / target 0.031 t  CAPPED at chain a
+  predatory_fish_preys_on_planktivorous_fish    a348 0.003159 -> 0.003575 (x1.132) potential 1.445 / target 1.445 t
+  predatory_fish_preys_on_whiting               a348 0.01175 -> 0.01611 (x1.371) potential 0.123 / target 0.123 t
+  predatory_fish_preys_on_zooplankton           a348 3.452e-06 -> 3.897e-06 (x1.129) potential 0.029 / target 0.029 t
+  seals_preys_on_benthivorous_fish              a348 0.03835 -> 0.03682 (x0.960) potential 19.919 / target 19.915 t
+  seals_preys_on_planktivorous_fish             a348 0.000767 -> 0.000869 (x1.133) potential 8.269 / target 8.268 t
+  seals_preys_on_predatory_fish                 a348 0.01918 -> 0.05 (x2.608) potential 0.679 / target 0.711 t  CAPPED at chain a
+  seals_preys_on_whiting                        a348 0.01918 -> 0.01081 (x0.563) potential 2.166 / target 2.166 t
+  whiting_preys_on_benthivorous_fish            a348 0.00524 -> 0.0136 (x2.596) potential 0.407 / target 0.407 t
+  whiting_preys_on_krill                        a348 0.0008873 -> 0.000577 (x0.650) potential 2.339 / target 2.338 t
+  whiting_preys_on_mobile_epifauna              a348 0.0002262 -> 0.0009547 (x4.220) potential 0.718 / target 0.718 t
+  whiting_preys_on_planktivorous_fish           a348 0.001253 -> 0.001839 (x1.468) potential 0.643 / target 0.643 t
+  whiting_preys_on_zooplankton                  a348 2.691e-06 -> 1.416e-05 (x5.262) potential 0.095 / target 0.095 t
+pairs without a booked M2 (348 a kept): []

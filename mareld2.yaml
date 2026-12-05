@@ -153,7 +153,9 @@ simulation_settings:
       zooplankton: mean_0_50m
       microzooplankton: mean_0_50m
       benthivorous_fish: bottom
-      predatory_fish: at_50m
+      # Section 351 (user): the water column stands over the beds (349; saithe 0-35 m
+      # above the bed in the box's hauls), so it reads the bed water (was at_50m).
+      predatory_fish: bottom
       # Section 228: mackerel feeds in its prey's layer (user).
       mackerel: mean_0_50m
       # Section 223.26: whiting forages on the bed (J, as the benthivores).

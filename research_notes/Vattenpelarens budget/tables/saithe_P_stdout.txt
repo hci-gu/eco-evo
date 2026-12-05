@@ -1,0 +1,77 @@
+
+=== SMS saithe 2013-2022
+A  stock-biomass-weighted 2+ quarterly growth (closure_249 form): P = 0.417 /yr
+   per age (Q3 -> Q3 next year): G_w from west, G_L = 3 ln(L ratio) from Lsea; W at Q3 kg; L at Q3 cm
+     G_w    G_L  W_mid   W_q3  L_q3
+0  3.100  2.492  0.024  0.005  12.9
+1  1.428  0.781  0.227  0.111  29.6
+2  0.788  0.325  0.687  0.463  38.4
+3  0.306  0.490  1.188  1.019  42.8
+4  0.304  0.427  1.571  1.366  50.4
+5  0.299  0.511  2.076  1.813  58.1
+6  0.279  0.230  2.693  2.371  68.9
+7  0.265  0.266  3.508  3.104  74.4
+8  0.186  0.298  4.382  3.998  81.3
+9  0.363  0.379  5.735  4.800  89.8
+B  box q3     biomass-weighted SMS weight growth (W by L-W): P = 0.428 /yr | B2 (age by Lsea): 0.394 | D  Lsea length growth: 0.405 /yr
+B  box pooled biomass-weighted SMS weight growth (W by L-W): P = 0.429 /yr | B2 (age by Lsea): 0.396 | D  Lsea length growth: 0.406 /yr
+B  box q1     biomass-weighted SMS weight growth (W by L-W): P = 0.441 /yr | B2 (age by Lsea): 0.408 | D  Lsea length growth: 0.408 /yr
+   box fish >= 45 cm only (share 0.83 of Q3 biomass): B 0.333, B2 0.285
+
+=== SMS saithe 2000-2022
+A  stock-biomass-weighted 2+ quarterly growth (closure_249 form): P = 0.364 /yr
+   per age (Q3 -> Q3 next year): G_w from west, G_L = 3 ln(L ratio) from Lsea; W at Q3 kg; L at Q3 cm
+     G_w    G_L  W_mid   W_q3  L_q3
+0  3.100  2.492  0.024  0.005  12.9
+1  1.428  0.781  0.227  0.111  29.6
+2  0.837  0.325  0.704  0.463  38.4
+3  0.138  0.490  1.169  1.092  42.8
+4  0.297  0.427  1.443  1.256  50.4
+5  0.287  0.511  1.912  1.674  58.1
+6  0.292  0.230  2.506  2.188  68.9
+7  0.241  0.266  3.231  2.891  74.4
+8  0.194  0.298  3.971  3.626  81.3
+9  0.313  0.379  5.129  4.407  89.8
+B  box q3     biomass-weighted SMS weight growth (W by L-W): P = 0.401 /yr | B2 (age by Lsea): 0.353 | D  Lsea length growth: 0.401 /yr
+B  box pooled biomass-weighted SMS weight growth (W by L-W): P = 0.403 /yr | B2 (age by Lsea): 0.355 | D  Lsea length growth: 0.401 /yr
+B  box q1     biomass-weighted SMS weight growth (W by L-W): P = 0.417 /yr | B2 (age by Lsea): 0.368 | D  Lsea length growth: 0.405 /yr
+   box fish >= 45 cm only (share 0.83 of Q3 biomass): B 0.290, B2 0.238
+
+=== SMS saithe 1991-2022
+A  stock-biomass-weighted 2+ quarterly growth (closure_249 form): P = 0.372 /yr
+   per age (Q3 -> Q3 next year): G_w from west, G_L = 3 ln(L ratio) from Lsea; W at Q3 kg; L at Q3 cm
+     G_w    G_L  W_mid   W_q3  L_q3
+0  3.100  2.492  0.024  0.005  12.9
+1  1.428  0.781  0.227  0.111  29.6
+2  0.886  0.325  0.722  0.463  38.4
+3  0.084  0.490  1.176  1.129  42.8
+4  0.308  0.427  1.428  1.233  50.4
+5  0.293  0.511  1.925  1.674  58.1
+6  0.299  0.230  2.583  2.240  68.9
+7  0.243  0.266  3.383  3.010  74.4
+8  0.206  0.298  4.251  3.842  81.3
+9  0.313  0.379  5.572  4.773  89.8
+B  box q3     biomass-weighted SMS weight growth (W by L-W): P = 0.411 /yr | B2 (age by Lsea): 0.350 | D  Lsea length growth: 0.399 /yr
+B  box pooled biomass-weighted SMS weight growth (W by L-W): P = 0.413 /yr | B2 (age by Lsea): 0.351 | D  Lsea length growth: 0.400 /yr
+B  box q1     biomass-weighted SMS weight growth (W by L-W): P = 0.429 /yr | B2 (age by Lsea): 0.365 | D  Lsea length growth: 0.404 /yr
+   box fish >= 45 cm only (share 0.83 of Q3 biomass): B 0.290, B2 0.231
+
+=== C  von Bertalanffy G(L) = 3 K (Linf/L - 1), box biomass-weighted (L < Linf only)
+   Linf   87.7 K 0.211 (63N 150 m, males            ): q3 0.394  pooled 0.396
+   Linf  106.0 K 0.140 (ref 719                     ): q3 0.402  pooled 0.404
+   Linf  107.0 K 0.190 (Norwegian Sea               ): q3 0.556  pooled 0.559
+   Linf  120.0 K 0.150 (66N 17W tagging             ): q3 0.547  pooled 0.549
+   Linf  128.0 K 0.130 (66N 17W                     ): q3 0.531  pooled 0.534
+   Linf  101.0 K 0.196 (Faroe Bank otoliths         ): q3 0.508  pooled 0.511
+   Linf  118.0 K 0.170 (ref 967                     ): q3 0.601  pooled 0.604
+   Linf  136.5 K 0.098 (Norwegian Sea Lmax/Lm/tm    ): q3 0.444  pooled 0.446
+   Linf  106.0 K 0.170 (NW Atlantic                 ): q3 0.488  pooled 0.490
+
+=== presence by quarter (library outside_season, mean 1): [0.204 0.996 1.793 1.007]
+   age 2: quarterly log growth [0.144 0.695 0.365 0.105]; annual 1.310; per tonne present 1.482 x4 -> 1.482
+   age 3: quarterly log growth [ 0.196  0.122  0.121 -0.017]; annual 0.422; per tonne present 0.361 x4 -> 0.361
+   age 4: quarterly log growth [ 0.113  0.077  0.105 -0.018]; annual 0.277; per tonne present 0.270 x4 -> 0.270
+   age 5: quarterly log growth [0.098 0.098 0.07  0.056]; annual 0.322; per tonne present 0.299 x4 -> 0.299
+   age 6: quarterly log growth [0.074 0.069 0.07  0.082]; annual 0.295; per tonne present 0.292 x4 -> 0.292
+   age 7: quarterly log growth [0.061 0.055 0.048 0.118]; annual 0.283; per tonne present 0.272 x4 -> 0.272
+   age 8: quarterly log growth [0.044 0.044 0.04  0.066]; annual 0.194; per tonne present 0.191 x4 -> 0.191

@@ -1,0 +1,11 @@
+at_50m: monthly C [ 7.7  7.2  6.6  6.6  6.8  7.2  8.   8.5 10.2 11.7 10.6  9.3] mean 8.37
+  cost, t_ref annual_mean: annual mean 1.0000; t_ref 8.37 C: 1.0093
+  cost (t_ref 8.37) by month [0.957 0.906 0.867 0.865 0.88  0.913 0.969 1.026 1.166 1.285 1.201 1.077]
+  ingestion f by month       [0.95  0.9   0.863 0.861 0.875 0.907 0.961 1.016 1.151 1.265 1.185 1.066]
+bottom: monthly C [7.8  6.99 6.59 6.58 6.69 6.96 7.22 7.41 7.7  8.04 8.36 8.5 ] mean 7.40
+  cost, t_ref annual_mean: annual mean 1.0000; t_ref 8.37 C: 0.9241
+  cost (t_ref 8.37) by month [0.953 0.895 0.865 0.863 0.871 0.89  0.909 0.924 0.947 0.973 0.997 1.002]
+  ingestion f by month       [1.031 0.969 0.938 0.935 0.945 0.964 0.984 1.    1.024 1.052 1.077 1.082]
+RM re-read at the bottom layer (223.26 convention, annual_mean kept): 3.29 x 0.9156 = 3.012 MJ/t/tick
+need/income: at_50m 1.139; bottom with RM re-read 1.061
+150-250 m class (arm C, design prey, T = 1): potential 8 953 vs cost 10279 -> 9411; vs need 12650 -> 11782

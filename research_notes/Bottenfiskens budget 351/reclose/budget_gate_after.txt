@@ -1,0 +1,202 @@
+=== per (predator, prey): what ONE prey alone would have to do ===
+A row that does not clear the bar on its own is low-quality food,
+not pure loss - the verdict is the per-predator block below.
+
+      predator               prey   u_x   h(u)    cost   a*gain  sat_min  need_vis   B/cell      max        alone
+benthivorous_fish    benthic_infauna  0.08  1.000     3.4     13.9    0.244    11.947    93.61   113.53           ok
+benthivorous_fish              krill  0.08  1.000     3.4     19.2    0.177    20.019     5.00     7.58  unreachable
+benthivorous_fish    mobile_epifauna  0.08  1.000     3.4     10.2    0.333     1.831     3.78     5.68           ok
+benthivorous_fish     norway_lobster  0.08  1.000     3.4      8.8    0.385     1.601     4.58     8.10           ok
+benthivorous_fish planktivorous_fish  0.08  1.000     3.4     20.5    0.166     2.553     4.74    11.37           ok
+benthivorous_fish            whiting  0.08  1.000     3.4     19.0    0.179     4.012     0.45     0.82  unreachable
+      mackerel              krill  0.06  1.000     4.7     45.0    0.104     4.664     5.00     7.58           ok
+      mackerel planktivorous_fish  0.06  1.000     4.7     45.0    0.104     0.258     4.74    11.37           ok
+      mackerel        zooplankton  0.06  1.000     4.7     45.0    0.104     8.213     9.76    23.49           ok
+planktivorous_fish              krill  0.08  1.000    13.2     59.7    0.221     5.159     5.00     7.58           ok
+planktivorous_fish        zooplankton  0.08  1.000    13.2     59.7    0.221    12.536     9.76    23.49           ok
+     porpoises  benthivorous_fish  0.09  1.000    90.0    132.2    0.681    12.326     1.53     3.88  unreachable
+     porpoises planktivorous_fish  0.09  1.000    90.0    204.4    0.440     3.911     4.74    11.37           ok
+     porpoises     predatory_fish  0.09  1.000    90.0    149.2    0.603     2.470     0.62     1.44  unreachable
+     porpoises            whiting  0.09  1.000    90.0    141.0    0.638     4.218     0.45     0.82  unreachable
+predatory_fish  benthivorous_fish  0.07  1.000     7.0     20.3    0.348     0.473     1.53     3.88           ok
+predatory_fish              krill  0.07  1.000     7.0     20.3    0.347     2.960     5.00     7.58           ok
+predatory_fish           mackerel  0.07  1.000     7.0     20.3    0.348   323.111     0.85     1.62  unreachable
+predatory_fish planktivorous_fish  0.07  1.000     7.0     20.3    0.348     0.683     4.74    11.37           ok
+predatory_fish            whiting  0.07  1.000     7.0     20.3    0.348     0.205     0.45     0.82           ok
+predatory_fish        zooplankton  0.07  1.000     7.0     20.3    0.348   905.048     9.76    23.49  unreachable
+         seals  benthivorous_fish  0.10  1.000    87.5    180.4    0.485     1.206     1.53     3.88           ok
+         seals planktivorous_fish  0.10  1.000    87.5    187.2    0.468    33.081     4.74    11.37  unreachable
+         seals     predatory_fish  0.10  1.000    87.5    180.7    0.484     0.786     0.62     1.44           ok
+         seals            whiting  0.10  1.000    87.5    180.5    0.485     3.851     0.45     0.82  unreachable
+       whiting  benthivorous_fish  0.07  1.000     5.8     21.3    0.272     0.192     1.53     3.88           ok
+       whiting              krill  0.07  1.000     5.8     21.3    0.272     4.065     5.00     7.58           ok
+       whiting    mobile_epifauna  0.07  1.000     5.8     21.3    0.272     3.277     3.78     5.68           ok
+       whiting planktivorous_fish  0.07  1.000     5.8     21.3    0.272     0.982     4.74    11.37           ok
+       whiting        zooplankton  0.07  1.000     5.8     21.3    0.272   184.094     9.76    23.49  unreachable
+   zooplankton   microzooplankton  0.50  1.000    90.0    900.0    0.100     0.278     0.40     0.97           ok
+   zooplankton      phytoplankton  0.50  1.000    90.0    780.0    0.115     1.087    22.31    53.68           ok
+   zooplankton subsurface_phytoplankton  0.50  1.000    90.0    780.0    0.115     0.652    11.15    26.84           ok
+
+=== per predator: the budget the engine actually closes ===
+      predator    ration  %bm/day    cost    need_q    best_q   worst_q  min share      verdict
+benthivorous_fish   0.00894     3.6%     3.4       380      4546      1560      0.000     any diet
+      mackerel   0.01471     5.9%     4.7       318      4417      3060      0.000     any diet
+planktivorous_fish   0.01923     7.7%    13.2       686      3450      3105      0.000     any diet
+     porpoises   0.03497    14.0%    90.0      2574      5846      3780      0.000     any diet
+predatory_fish   0.00662     2.6%     7.0      1064      6365      3060      0.000     any diet
+         seals   0.04717    18.9%    87.5      1855      5716      3825      0.000     any diet
+       whiting   0.00835     3.3%     5.8       695      4417      2550      0.000     any diet
+   zooplankton   0.25000   100.0%    90.0       360      3600      3120      0.000     any diet
+
+Units: ration in t prey / t predator / 6 h; cost and quality in
+MJ / t. quality is (assimilation_factor - sda_fraction) * energy_content, i.e. the
+energy the predator keeps per tonne eaten.
+
+Sensitivity for porpoises -> planktivorous_fish (the pair in question):
+   u_x    h(u)  sat_min  need_visible_t/cell
+  0.50   1.000    0.440                3.911
+  0.40   1.000    0.440                3.911
+  0.30   1.000    0.440                3.911
+
+=== diet gate: encounter-implied diet vs booked diet (section 232) ===
+enc = a*B_vis share (concurrent search), booked = M2*B share; ratio
+outside 1/3-3 on a pair with either share >= 0.05 is OFF. sat = a h B_vis / (1 + a h B_vis), the
+share of the ceiling the pair pays on its own. Densities t/km2.
+benthivorous_fish               prey       B   B_vis    enc booked   ratio   sat  verdict
+                  benthic_infauna   93.61  18.722  0.568  0.563    1.01  0.34  ok
+                            krill    5.00   5.000  0.022  0.027    0.82  0.03  ok
+                  mobile_epifauna    3.78   2.342  0.313  0.310    1.01  0.39  ok
+                   norway_lobster    4.58   0.092  0.016  0.016    1.01  0.03  ok
+               planktivorous_fish    4.72   1.717  0.076  0.073    1.03  0.12  ok
+                          whiting    0.45   0.139  0.005  0.012    0.44  0.01  ok
+      mackerel               prey       B   B_vis    enc booked   ratio   sat  verdict
+                            krill    5.00   5.000  0.405  0.394    1.03  0.10  ok
+               planktivorous_fish    4.72   0.047  0.058  0.055    1.04  0.02  ok
+                      zooplankton    9.72   9.722  0.538  0.551    0.98  0.12  ok
+planktivorous_fish               prey       B   B_vis    enc booked   ratio   sat  verdict
+                            krill    5.00   5.000  0.410  0.398    1.03  0.15  ok
+                      zooplankton    9.72   9.722  0.590  0.602    0.98  0.18  ok
+     porpoises               prey       B   B_vis    enc booked   ratio   sat  verdict
+                benthivorous_fish    1.53   1.049  0.137  0.159    0.86  0.15  ok
+               planktivorous_fish    4.72   4.722  0.714  0.684    1.04  0.49  ok
+                   predatory_fish    0.62   0.033  0.015  0.020    0.78  0.02  ok
+                          whiting    0.45   0.427  0.134  0.137    0.98  0.15  ok
+predatory_fish               prey       B   B_vis    enc booked   ratio   sat  verdict
+                benthivorous_fish    1.53   0.102  0.065  0.055    1.19  0.10  ok
+                            krill    5.00   5.000  0.313  0.370    0.85  0.38  ok
+                         mackerel    0.85   0.119  0.000  0.011    0.00  0.00  ok
+               planktivorous_fish    4.72   1.754  0.539  0.510    1.06  0.58  ok
+                          whiting    0.45   0.057  0.079  0.043    1.81  0.13  ok
+                      zooplankton    9.72   9.722  0.003  0.010    0.32  0.01  ok
+         seals               prey       B   B_vis    enc booked   ratio   sat  verdict
+                benthivorous_fish    1.53   0.881  0.570  0.641    0.89  0.41  ok
+               planktivorous_fish    4.72   4.722  0.341  0.266    1.28  0.37  ok (Type III)
+                   predatory_fish    0.62   0.018  0.016  0.023    0.69  0.02  ok
+                          whiting    0.45   0.386  0.073  0.070    1.05  0.09  ok
+       whiting               prey       B   B_vis    enc booked   ratio   sat  verdict
+                benthivorous_fish    1.53   0.017  0.063  0.097    0.65  0.03  ok
+                            krill    5.00   5.000  0.437  0.557    0.78  0.21  ok
+                  mobile_epifauna    3.78   1.096  0.280  0.171    1.64  0.11  ok
+               planktivorous_fish    4.72   0.375  0.184  0.153    1.20  0.12  ok
+                      zooplankton    9.72   9.722  0.037  0.023    1.63  0.02  ok
+   zooplankton: skipped (plankton pairs scale with the mixed layer)
+
+Diet gate: every generalist's encounters match its booked diet.
+
+=== diet gate at the field spread (section 248) ===
+The predator over the bed-depth classes < 100 / 100-150 / 150-250 / > 250 m as in
+NS-IBTS GOV hauls inside the box; encounters averaged over its cells, prey at
+their manifest density x a field shape (open pool depth shape, GOV bed shares,
+else uniform; section 252; the benthivores by stage, J on their recruit shape,
+adults on their GOV shares; section 270).
+cells per class at this 16x16 grid: 0.203 / 0.289 / 0.340 / 0.168
+predatory_fish (saithe, GOV in the box: 0.043 / 0.127 / 0.782 / 0.048)
+                benthivorous_fish enc  0.062 booked  0.055 ratio   1.12  ok
+                            krill enc  0.338 booked  0.370 ratio   0.91  ok
+                         mackerel enc  0.000 booked  0.011 ratio   0.01  ok
+               planktivorous_fish enc  0.531 booked  0.510 ratio   1.04  ok
+                          whiting enc  0.064 booked  0.043 ratio   1.46  ok
+                      zooplankton enc  0.006 booked  0.010 ratio   0.57  ok
+       whiting (whiting, GOV in the box: 0.769 / 0.204 / 0.027 / 0.001)
+                benthivorous_fish enc  0.091 booked  0.097 ratio   0.94  ok
+                            krill enc  0.559 booked  0.557 ratio   1.00  ok
+                  mobile_epifauna enc  0.153 booked  0.171 ratio   0.90  ok
+               planktivorous_fish enc  0.177 booked  0.153 ratio   1.16  ok
+                      zooplankton enc  0.020 booked  0.023 ratio   0.89  ok
+
+Diet gate at the field spread: every pair within the band.
+
+=== prey-side check: encounter-implied M2 vs booked M2 per prey (section 249) ===
+implied = booked M2 x (encounter share / booked share) of the predator's diet;
+a pair carrying >= 0.1 of its prey's booked M2 with a ratio outside 1/3-3 is OFF.
+field = the same with the predator at its field bed-depth spread (where it has one).
+     benthic_infauna: booked M2 0.04405 /yr, implied 0.04449 (ratio 1.01)
+                         benthivorous_fish booked  0.04405 (1.00)  implied  0.04449 ratio   1.01  ok
+   benthivorous_fish: booked M2 0.2496 /yr, implied 0.2118 (ratio 0.85)
+                                   whiting booked   0.1067 (0.43)  implied  0.06886 ratio   0.65  ok  field      0.1 ( 0.94)
+                            predatory_fish booked    0.058 (0.23)  implied  0.06891 ratio   1.19  ok  field    0.065 ( 1.12)
+                                 porpoises booked   0.0476 (0.19)  implied  0.04084 ratio   0.86  ok
+                                     seals booked   0.0373 (0.15)  implied  0.03318 ratio   0.89  ok
+               krill: booked M2 2.541 /yr, implied 2.545 (ratio 1.00)
+                        planktivorous_fish booked    2.071 (0.81)  implied    2.136 ratio   1.03  ok
+                                   whiting booked   0.1873 (0.07)  implied   0.1469 ratio   0.78  ok  field   0.1881 ( 1.00)
+                                  mackerel booked    0.125 (0.05)  implied   0.1285 ratio   1.03  ok
+                            predatory_fish booked    0.119 (0.05)  implied   0.1009 ratio   0.85  ok  field   0.1088 ( 0.91)
+                         benthivorous_fish booked  0.03893 (0.02)  implied  0.03201 ratio   0.82  ok
+            mackerel: booked M2 0.021 /yr, implied 0.0001017 (ratio 0.00)
+                            predatory_fish booked    0.021 (1.00)  implied 0.0001017 ratio   0.00  OFF  field 0.0001452 ( 0.01)
+     mobile_epifauna: booked M2 0.6768 /yr, implied 0.7313 (ratio 1.08)
+                         benthivorous_fish booked   0.6007 (0.89)  implied   0.6067 ratio   1.01  ok
+                                   whiting booked   0.0761 (0.11)  implied   0.1246 ratio   1.64  ok  field  0.06817 ( 0.90)
+      norway_lobster: booked M2 0.02503 /yr, implied 0.02528 (ratio 1.01)
+                         benthivorous_fish booked  0.02503 (1.00)  implied  0.02528 ratio   1.01  ok
+       phytoplankton: booked M2 22.63 /yr, implied 22.63 (ratio 1.00)
+                               zooplankton booked    22.63 (1.00)  not judged (gate skips it)
+  planktivorous_fish: booked M2 0.4321 /yr, implied 0.4621 (ratio 1.07)
+                            predatory_fish booked    0.174 (0.40)  implied   0.1838 ratio   1.06  ok  field    0.181 ( 1.04)
+                         benthivorous_fish booked   0.1138 (0.26)  implied   0.1178 ratio   1.03  ok
+                                 porpoises booked   0.0662 (0.15)  implied  0.06909 ratio   1.04  ok
+                                   whiting booked   0.0545 (0.13)  implied  0.06565 ratio   1.20  ok  field  0.06306 ( 1.16)
+                                  mackerel booked   0.0186 (0.04)  implied  0.01941 ratio   1.04  ok
+                                     seals booked  0.00501 (0.01)  implied  0.00641 ratio   1.28  ok
+      predatory_fish: booked M2 0.018 /yr, implied 0.01368 (ratio 0.76)
+                                 porpoises booked   0.0147 (0.82)  implied  0.01142 ratio   0.78  ok
+                                     seals booked   0.0033 (0.18)  implied 0.002265 ratio   0.69  ok
+subsurface_phytoplankton: booked M2 22.63 /yr, implied 22.63 (ratio 1.00)
+                               zooplankton booked    22.63 (1.00)  not judged (gate skips it)
+             whiting: booked M2 0.5118 /yr, implied 0.5248 (ratio 1.03)
+                         benthivorous_fish booked   0.2002 (0.39)  implied  0.08865 ratio   0.44  ok
+                            predatory_fish booked    0.157 (0.31)  implied   0.2837 ratio   1.81  ok  field   0.2294 ( 1.46)
+                                 porpoises booked   0.1407 (0.27)  implied   0.1378 ratio   0.98  ok
+                                     seals booked   0.0139 (0.03)  implied  0.01463 ratio   1.05  ok
+         zooplankton: booked M2 1.708 /yr, implied 1.673 (ratio 0.98)
+                        planktivorous_fish booked    1.612 (0.94)  implied    1.578 ratio   0.98  ok
+                                  mackerel booked     0.09 (0.05)  implied  0.08779 ratio   0.98  ok
+                                   whiting booked   0.0039 (0.00)  implied 0.006373 ratio   1.63  ok  field 0.003487 ( 0.89)
+                            predatory_fish booked   0.0017 (0.00)  implied 0.0005394 ratio   0.32  ok  field 0.0009624 ( 0.57)
+
+Prey-side check: OFF pairs - predatory_fish -> mackerel booked M2 0.021 vs implied 0.0001017
+
+=== total ration: booked flow vs field Q/B (section 245) ===
+            predator  booked  field  ratio  source
+   benthivorous_fish    4.80   4.96   0.97  closure FMR + P + gametes, section 351
+            mackerel    1.87   2.75   0.68  stock Q/B 2.2 presence-weighted, section 268
+  planktivorous_fish    5.51   6.20   0.89  source-consistent Q/B (5.8-6.6), section 268
+      predatory_fish    2.61   2.83   0.92  params_split_223 (2.6-3.6)
+             whiting    3.77   4.20   0.90  SMS 2023, Lauerburg 2018 (3.3-5.6)
+
+=== potential ration at the field spread vs field Q/B (section 298) ===
+t prey / t predator / yr if the month lasted a year; T = 1, every prey attacked,
+no reserve cap, no depletion: an upper bound, so the field Q/B must fit under it.
+   benthivorous_fish (adults, GOV in the box, annual) field Q/B 4.96: potential 4.94 = 1.00 x  SHORT; months 0.96-1.03 x; ceiling share 0.58; krill share 0.03
+                     by month (x field Q/B): 1.00 0.97 0.96 0.96 0.97 0.99 1.00 1.01 1.02 1.02 1.03 1.03
+            mackerel (equal cells) field Q/B 2.75: potential 4.05 = 1.47 x  short in 2 of 12 months; months 0.94-2.17 x; ceiling share 0.20; krill share 0.41
+                     by month (x field Q/B): 0.96 0.94 1.00 1.09 1.31 1.63 2.09 2.17 2.06 1.79 1.44 1.17
+  planktivorous_fish (equal cells) field Q/B 6.20: potential 6.20 = 1.00 x  SHORT; months 0.63-1.43 x; ceiling share 0.23; krill share 0.41
+                     by month (x field Q/B): 0.63 0.64 0.70 0.79 0.92 1.13 1.38 1.41 1.43 1.24 0.97 0.76
+      predatory_fish (saithe, GOV in the box) field Q/B 2.83: potential 2.80 = 0.99 x  SHORT; months 0.70-1.31 x; ceiling share 0.37; krill share 0.38
+                     by month (x field Q/B): 0.70 0.71 0.77 0.88 1.02 1.15 1.31 1.30 1.21 1.09 0.92 0.79
+             whiting (whiting, GOV in the box) field Q/B 4.20: potential 4.20 = 1.00 x  short in 6 of 12 months; months 0.73-1.21 x; ceiling share 0.47; krill share 0.53
+                     by month (x field Q/B): 1.08 1.00 0.97 0.90 0.73 0.75 0.84 0.92 1.21 1.20 1.20 1.20
+
+Potential ration at the field spread below field Q/B - benthivorous_fish 4.94 vs 4.96 (SHORT, 5 of 12 months short); mackerel 4.05 vs 2.75 (annual ok, 2 of 12 months short); planktivorous_fish 6.20 vs 6.20 (SHORT, 7 of 12 months short); predatory_fish 2.80 vs 2.83 (SHORT, 6 of 12 months short); whiting 4.20 vs 4.20 (annual ok, 6 of 12 months short)
