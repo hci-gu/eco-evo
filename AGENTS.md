@@ -458,6 +458,11 @@ fabricates mass.
   copy P re-run for the porpoises (month check B 0.82 -> 0.88); whiting
   year 1 0.85 -> 0.96 while the porpoises live. research_notes/"Ombokning
   av bottenfiskens predation".
+  Section 357 (user, 2026-12-05): whiting's design against the field (GOV box 2000-25 +0.03 /yr under
+  fishing; the design gave -0.06): benthivores -> whiting 0.20023 -> 0.13 and water column -> whiting 0.157 ->
+  0.13 (box stomach M2 of 250.6, the 353 convention); copy P re-run for both predators (whiting a x0.656 /
+  x0.826, their other pairs x1.002-1.010). Whiting's design: +0.115 /yr unfished, +0.035 fished.
+  research_notes/"Vitlingens design", "Vitlingens samforekomst" (o-umlaut).
   Benthivore RM = SMR 2.773 (was routine 1.2 x SMR; user: rest costs SMR for
   a group that can stop), feeding_cost 1.2249 and movement_cost 1.9214 keep
   the eat and move cost per tick.

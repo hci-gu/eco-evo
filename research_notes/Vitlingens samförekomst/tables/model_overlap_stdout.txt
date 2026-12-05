@@ -1,0 +1,17 @@
+calibration (copy P: field class shares, uniform inside a class): L_btw 1.34, with the depth access 2.12
+
+== runs/model_60_2y.json: 49 snapshots, every 15 days
+  all        yr1: L 1.57  L_btw 1.52  L_in 1.03  L_in by class 1.02 1.03 1.26 1.08  shares benth 0.29 0.58 0.08 0.05  whiting 0.46 0.48 0.05 0.02
+  all        yr2: L 1.58  L_btw 1.58  L_in 1.00  L_in by class 1.00 1.01 1.18 1.16  shares benth 0.34 0.62 0.03 0.01  whiting 0.66 0.30 0.03 0.01
+  window     yr1: L 1.55  L_btw 1.51  L_in 1.03  L_in by class 1.01 1.02 1.26 1.09  shares benth 0.29 0.58 0.08 0.05  whiting 0.48 0.46 0.05 0.02
+  window     yr2: L 1.56  L_btw 1.57  L_in 0.99  L_in by class 0.99 1.00 1.18 1.16  shares benth 0.34 0.62 0.03 0.01  whiting 0.67 0.28 0.03 0.01
+  window_eff yr1: L 2.29  L_btw 2.24  L_in 1.02  L_in by class 1.01 1.02 1.26 1.09  shares benth 0.29 0.58 0.08 0.05  whiting 0.48 0.46 0.05 0.02
+  window_eff yr2: L 2.42  L_btw 2.44  L_in 0.99  L_in by class 0.99 1.00 1.18 1.16  shares benth 0.34 0.62 0.03 0.01  whiting 0.67 0.28 0.03 0.01
+
+== runs/model_30_2y.json: 49 snapshots, every 15 days
+  all        yr1: L 1.96  L_btw 1.75  L_in 1.12  L_in by class 1.11 1.14 1.70 1.28  shares benth 0.37 0.58 0.04 0.01  whiting 0.57 0.40 0.02 0.01
+  all        yr2: L 1.93  L_btw 1.82  L_in 1.06  L_in by class 1.02 1.15 1.42 1.40  shares benth 0.41 0.56 0.02 0.00  whiting 0.70 0.28 0.02 0.00
+  window     yr1: L 1.94  L_btw 1.75  L_in 1.11  L_in by class 1.10 1.13 1.71 1.28  shares benth 0.37 0.58 0.04 0.01  whiting 0.58 0.39 0.02 0.01
+  window     yr2: L 1.91  L_btw 1.82  L_in 1.05  L_in by class 1.01 1.14 1.42 1.39  shares benth 0.41 0.56 0.02 0.00  whiting 0.70 0.28 0.02 0.01
+  window_eff yr1: L 3.02  L_btw 2.72  L_in 1.11  L_in by class 1.10 1.13 1.71 1.28  shares benth 0.37 0.58 0.04 0.01  whiting 0.58 0.39 0.02 0.01
+  window_eff yr2: L 3.04  L_btw 2.92  L_in 1.04  L_in by class 1.01 1.14 1.42 1.39  shares benth 0.41 0.56 0.02 0.00  whiting 0.70 0.28 0.02 0.01

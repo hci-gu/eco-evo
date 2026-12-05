@@ -29846,3 +29846,44 @@ remain open exactly as described in 71.9 / 71.11.
       built in k (bitwise; without the copy they differ), also on CUDA graphs captured in another window. Smoke:
       --crop 30x30 --frame-average 8, 4 pairs x 2 worlds x 20 ticks ~1.5 s/update, resume restores the window.
 
+355 Whiting's co-occurrence with the benthivores, field and model (user: "Ja, utred faltoverlappet i GOV-halen";
+      research_notes/"Vitlingens samforekomst" (o-umlaut), nothing changed). Area-weighted Lloyd L split into L_btw
+      (bed-class means only) and L_in = L / L_btw (inside the classes); copy P (349) assumed L_in = 1, L_btw 1.34 at
+      the field_diet class shares (2.12 with the pair's depth access). Field, NS-IBTS GOV box 2000-25 (436 hauls,
+      ShootLat key), cod >= 20 cm x whiting 10-28 cm: Q1 L_btw 1.33, L_in 1.13 (0.93-1.34); Q3 1.00 / 1.58
+      (0.68-2.40); 2013-25 1.17 / 0.96 (0.73-1.26); the pooled 1.67 comes from a few large 2000-12 catches (L_in
+      2.69, 0.88-4.23). Frozen fix124, unfished, 2 yr: 60x60 L_btw 1.51-1.57, L_in 0.99-1.03 (effective with the
+      depth access 2.24-2.44 = 1.06-1.15x calibrated); 30x30 L_btw 1.75-1.82, L_in 1.05-1.12. The model's excess is
+      between the classes: benthivores avoid 150-250 m (0.03-0.08, field 0.19) and pile on 100-150 m (0.58-0.62,
+      field 0.44). Reading: no field co-occurrence the calibration missed; the pair's a stands. The 1.34-1.50x of
+      353.11 was the 30x30 grid; on 60x60 the benthivores take 1.10-1.13x booked. Realised M2 on whiting there
+      0.40 / 0.46 / 0.49 / 0.50 (booked 0.40); the yr-4 excess 0.097 = porpoises 0.033 + water column 0.030 +
+      benthivores 0.024 + seals 0.010, against a paper budget of +0.419 before M2.
+
+356 Whiting's design against the field (user: "Prova designen"; research_notes/"Vitlingens design", nothing
+      changed). Library budget per tonne (J/B 0.165): P 0.61 + import 0.386 - M1 0.293 - emigration 0.283 = +0.419
+      before predation; booked M2 0.401 (benthivores 0.200, water column 0.157, porpoises 0.030, seals 0.014) ->
+      unfished +0.018 /yr, fished (F 0.08) -0.062 /yr. Field, NS-IBTS GOV box 2000-25 (scripts/box_trend.py,
+      area-weighted index, year bootstrap): whiting +0.027 (Q1; -0.004 to +0.062) / +0.039 (Q3; +0.003 to +0.075)
+      /yr under fishing; 2013-25 +0.105 / +0.143 while cod >= 20 cm fell -0.190 / -0.205 /yr (the region agrees:
+      Skagerrak whiting +0.03 2015-25, NS SSB doubled 2019-23). The model's benthivores carry the long-run cod share,
+      so the long-run trend is the comparison: the design is ~0.09 /yr (0.06-0.14) low. The two big bookings sit
+      above the box field estimates of 250.6 (stomachs): benthivores 0.200 vs 0.13 (0.06-0.26; box-depth stomachs
+      cap cod at 0.10-0.14; 0.18 -> 0.20 came from the predator's 351 Q/B re-closure), water column 0.157 vs 0.13
+      (0.06-0.20; ~0.10 with box segregation). At those values the fished design is +0.035 to +0.065 /yr, about the
+      field. Options for the user: re-book both at the box field M2 (353 convention, copy P re-run for both
+      predators), widen import / emigration inside their ranges (no field direction), or keep the design.
+
+357 Applied (user: "Kor A, med vattenpelaren pa 0,13"). fg_library.yaml: benthivores -> whiting
+      predation_mortality 0.20023 -> 0.13, water column -> whiting 0.157 -> 0.13 (box field M2 of 250.6, the 353
+      convention). Copy P re-run (calibrate_perpair.py on rule348/chain_lib.yaml; research_notes/"Vitlingens
+      design"/rebook, backup fg_library_before_357.yaml): benthivores -> whiting a 0.000306971 -> 0.000201277
+      (x0.656), water column -> whiting 0.0159268 -> 0.0131555 (x0.826); the two predators' other pairs x1.002-1.010
+      (rations kept); every other group moved < 0.5 % (tolerance) and was NOT copied. Whiting's design: before
+      predation +0.419, booked M2 0.304 -> +0.115 /yr unfished, +0.035 fished (field box +0.03-0.04).
+      tests/test_half_saturation.py per-pair factors updated.
+357.1 Frozen fix124 on 60x60, unfished, 4 years (results/fix124_frozen_60_4y_357): whiting 0.94 / 0.90 / 0.82 /
+      0.74 (was 0.88 / 0.80 / 0.71 / 0.65); benthivores 1.01 / 1.00 / 0.97 / 0.92 (unchanged), others unchanged.
+      Realised M2 on whiting 0.31 / 0.37 / 0.39 / 0.39 against booked 0.304: benthivores 1.00-1.14x, water column
+      1.03-1.24x, porpoises 1.4-2.1x (0.041-0.061 on 0.030), seals 0.6-2.0x. Whiting's ration 3.2-3.4 of Q/B 4.2.
+      The frozen policies were trained on the old library: the check is the retrained run (fix127 resumed).

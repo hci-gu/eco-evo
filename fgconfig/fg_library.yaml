@@ -2371,7 +2371,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.02939 x 0.0093929. Was 0.000800722. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 0.000276058).
-    max_intake_rate: 0.000350866
+    # Section 357: copy P re-run after the whiting re-booking (was 0.000350866).
+    max_intake_rate: 0.000353916
     dark_ratio: 0.248
     light_threshold_deg: 0.0
     # Stage access [juvenile, adult] (stages.py): cod's window (prey <= 0.30
@@ -2447,7 +2448,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.00441056 x 0.81077. Was 0.00261428. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P with the water column on the bottom layer (was 0.00357593).
-    max_intake_rate: 0.00354632
+    # Section 357: copy P re-run after the whiting re-booking (was 0.00354632).
+    max_intake_rate: 0.00356982
     dark_ratio: 0.125
     light_threshold_deg: -5.0
     # Section 232.2: window weighted by each predator length's share of a
@@ -2861,7 +2863,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0256 x 0.0074423. Was 7.60123e-05. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 0.000190523).
-    max_intake_rate: 0.000240949
+    # Section 357: copy P re-run after the whiting re-booking (was 0.000240949).
+    max_intake_rate: 0.000243438
   # Section 221: shrimps, mysids and crabs moved to mobile_epifauna; the
   # predators' infauna is 3.9 % of their diet (M2 0.0016): unchecked.
   predatory_fish_preys_on_benthic_infauna:
@@ -2919,7 +2922,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.11 x 0.0076189. Was 0.000326615. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 0.000838077).
-    max_intake_rate: 0.00105989
+    # Section 357: copy P re-run after the whiting re-booking (was 0.00105989).
+    max_intake_rate: 0.00107084
   # Section 223.26: the water-column group's epifauna (horse mackerel,
   # mackerel, saithe traces; 1.2 % of its diet, M2 0.007) is UNCHECKED -
   # the point of the split: 63 % of the predator biomass lost a bed food it
@@ -3018,7 +3022,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.308 x 0.0035147. Was 0.000914523. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 0.00108252).
-    max_intake_rate: 0.00136901
+    # Section 357: copy P re-run after the whiting re-booking (was 0.00136901).
+    max_intake_rate: 0.00138315
   # E1: no Nephrops in whiting, saithe or hake stomachs in the box or the
   # Skagerrak (whiting elsewhere 0.04 of its benthos): unchecked.
   predatory_fish_preys_on_norway_lobster:
@@ -3060,7 +3065,9 @@ interaction_definitions:
   benthivorous_fish_preys_on_whiting:
     preys_on: true
     # Section 351: x 4.9612 / 4.46 (Q/B re-closed on today's FMR, P, E_t, gametes; was 0.18).
-    predation_mortality: 0.20023
+    # Section 357: re-booked at the box field M2 (stomachs, research_notes/"Vitlingens predatorer" 250.6;
+    # "Vitlingens design"): was 0.20023; copy P re-run, a 0.000306971 -> 0.000201277.
+    predation_mortality: 0.13
     assimilation_factor: 0.8
     # Section 223.28: h = E / ceiling_j, ceiling_j = 26.18 (E/4.184)^(1-b) / A,
     # b 0.75 (gadoid gastric evacuation ~E^-b), armour 1.0; was 183.3
@@ -3121,7 +3128,7 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0464 x 0.0051894. Was 0.00126415. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 0.000240789).
-    max_intake_rate: 0.000306971
+    max_intake_rate: 0.000201277
     dark_ratio: 0.182
     # Section 230: stage access from cod's window (prey <= 0.30 x its length,
     # box cod > 20 cm) on whiting's stage lengths, as benthivores ->
@@ -3223,7 +3230,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0181566 x 0.41029. Was 0.010762. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P with the water column on the bottom layer (was 0.00744948).
-    max_intake_rate: 0.00737371
+    # Section 357: copy P re-run after the whiting re-booking (was 0.00737371).
+    max_intake_rate: 0.00738809
     dark_ratio: 0.164
     light_threshold_deg: -5.0
     # Section 243: the 232.2 windows (a-weighted over predator lengths,
@@ -3324,7 +3332,9 @@ interaction_definitions:
   # ling); a per rest tonne.
   predatory_fish_preys_on_whiting:
     preys_on: true
-    predation_mortality: 0.157
+    # Section 357: re-booked at the box field M2 (stomachs, research_notes/"Vitlingens predatorer" 250.6;
+    # "Vitlingens design"): was 0.157; copy P re-run, a 0.0159268 -> 0.0131555.
+    predation_mortality: 0.13
     assimilation_factor: 0.8
     handling_time: 161.1
     # Section 299: gadoid-eye Ke 0.02 -> 0.002 lx in the section 269 rule-A chain (K_deep 0.09; the
@@ -3363,7 +3373,7 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.016401 x 0.9824. Was 0.00972139. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P with the water column on the bottom layer (was 0.0161124).
-    max_intake_rate: 0.0159268
+    max_intake_rate: 0.0131555
     dark_ratio: 0.138
     light_threshold_deg: -5.0
     depth_access_table:
@@ -3570,7 +3580,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 4.8202e-06 x 0.80849. Was 2.85709e-06. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P with the water column on the bottom layer (was 3.8971e-06).
-    max_intake_rate: 3.86556e-06
+    # Section 357: copy P re-run after the whiting re-booking (was 3.86556e-06).
+    max_intake_rate: 3.89758e-06
     dark_ratio: 0.51
     light_threshold_deg: -5.0
   # Section 228.2: night/day from the stomachs, not the encounter model (visual
@@ -3778,7 +3789,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0072 x 0.0064265. Was 6.17701e-05. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 4.62711e-05).
-    max_intake_rate: 5.8925e-05
+    # Section 357: copy P re-run after the whiting re-booking (was 5.8925e-05).
+    max_intake_rate: 5.94223e-05
     functional_response: 2
     dark_ratio: 0.0519
     light_threshold_deg: 0.0
@@ -3851,7 +3863,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0018942 x 0.56608. Was 0.00112275. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P with the water column on the bottom layer (was 0.00107226).
-    max_intake_rate: 0.00107039
+    # Section 357: copy P re-run after the whiting re-booking (was 0.00107039).
+    max_intake_rate: 0.00107841
     functional_response: 2
     dark_ratio: 0.0367
     light_threshold_deg: 0.0
