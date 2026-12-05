@@ -1,0 +1,110 @@
+run fix124, probe 24 at update 230: 3 probe year(s)
+share = realised share of the year's tonnes eaten; booked = M2 x B share over the booked
+pairs; ratio outside 1/3-3 on a share >= 0.05 is OFF (the diet gate's band); unbooked prey are marked '-'.
+
+benthivorous_fish: ration 5.01 / 4.96 / 4.93 t/t/yr (field Q/B 4.9612, closure FMR + P + gametes, section 351)
+                      prey  booked         year 1         year 2         year 3
+           benthic_infauna   0.563   0.609  1.08    0.672  1.19    0.706  1.25 
+                     krill   0.027   0.024  0.91    0.029  1.08    0.031  1.15 
+           mobile_epifauna   0.310   0.229  0.74    0.178  0.57    0.148  0.48 
+            norway_lobster   0.016   0.017  1.07    0.020  1.27    0.022  1.38 
+        planktivorous_fish   0.073   0.106  1.44    0.086  1.17    0.080  1.09 
+                   whiting   0.012   0.016  1.28    0.016  1.31    0.014  1.16 
+
+mackerel: ration 3.84 / 3.62 / 3.69 t/t/yr (field Q/B 2.75, stock Q/B 2.2 presence-weighted, section 268)
+                      prey  booked         year 1         year 2         year 3
+                     krill   0.394   0.519  1.32    0.564  1.43    0.553  1.40 
+        planktivorous_fish   0.055   0.041  0.73    0.023  0.41    0.020  0.37 
+               zooplankton   0.551   0.440  0.80    0.413  0.75    0.427  0.77 
+
+planktivorous_fish: ration 5.35 / 5.58 / 5.56 t/t/yr (field Q/B 6.2, source-consistent Q/B (5.8-6.6), section 268)
+                      prey  booked         year 1         year 2         year 3
+                     krill   0.398   0.513  1.29    0.520  1.31    0.521  1.31 
+               zooplankton   0.602   0.487  0.81    0.480  0.80    0.479  0.80 
+
+porpoises: ration 23.93 / 23.71 / 23.71 t/t/yr
+                      prey  booked         year 1         year 2         year 3
+         benthivorous_fish   0.178   0.182  1.02    0.214  1.20    0.215  1.21 
+        planktivorous_fish   0.767   0.782  1.02    0.742  0.97    0.744  0.97 
+            predatory_fish   0.022   0.001  0.04    0.001  0.05    0.002  0.07 
+                   whiting   0.033   0.035  1.06    0.042  1.28    0.039  1.19 
+
+predatory_fish: ration 1.90 / 1.89 / 1.92 t/t/yr (field Q/B 2.83, params_split_223 (2.6-3.6))
+                      prey  booked         year 1         year 2         year 3
+         benthivorous_fish   0.055   0.049  0.90    0.062  1.12    0.064  1.16 
+                     krill   0.370   0.522  1.41    0.578  1.56    0.590  1.60 
+                  mackerel   0.011   0.000  0.02    0.000  0.02    0.000  0.02 
+        planktivorous_fish   0.510   0.379  0.74    0.303  0.59    0.296  0.58 
+                   whiting   0.043   0.045  1.04    0.052  1.20    0.045  1.04 
+               zooplankton   0.010   0.005  0.44    0.004  0.44    0.005  0.45 
+
+seals: ration 29.30 / 30.54 / 30.93 t/t/yr
+                      prey  booked         year 1         year 2         year 3
+         benthivorous_fish   0.641   0.747  1.17    0.830  1.30    0.855  1.33 
+        planktivorous_fish   0.266   0.206  0.77    0.103  0.39    0.082  0.31*
+            predatory_fish   0.023   0.001  0.04    0.000  0.02    0.000  0.01 
+                   whiting   0.070   0.046  0.67    0.067  0.95    0.063  0.90 
+
+whiting: ration 3.46 / 3.27 / 3.20 t/t/yr (field Q/B 4.2, SMS 2023, Lauerburg 2018 (3.3-5.6))
+                      prey  booked         year 1         year 2         year 3
+         benthivorous_fish   0.017   0.023  1.30    0.025  1.47    0.025  1.47 
+                     krill   0.606   0.545  0.90    0.649  1.07    0.694  1.15 
+           mobile_epifauna   0.186   0.192  1.03    0.164  0.88    0.144  0.77 
+        planktivorous_fish   0.166   0.222  1.33    0.140  0.84    0.115  0.69 
+               zooplankton   0.025   0.019  0.76    0.021  0.86    0.021  0.87 
+
+zooplankton: ration 57.18 / 57.73 / 57.74 t/t/yr
+                      prey  booked         year 1         year 2         year 3
+          microzooplankton       -   0.030      -   0.031      -   0.032      -
+             phytoplankton   0.667   0.166  0.25*   0.179  0.27*   0.175  0.26*
+  subsurface_phytoplankton   0.333   0.804  2.41    0.790  2.37    0.793  2.38 
+
+cells: share ratio (* = OFF)
+
+=== prey side: realised M2 (t eaten / mean prey biomass, /yr) vs booked M2 ===
+     benthic_infauna: booked 0.04405; realised 0.0481 / 0.05134 / 0.05075
+                         benthivorous_fish booked  0.04405 (1.00)    0.0481  1.09    0.05134  1.17    0.05075  1.15 
+   benthivorous_fish: booked 0.1604; realised 0.1875 / 0.2242 / 0.2502
+                            predatory_fish booked    0.058 (0.36)   0.03639  0.63    0.04248  0.73    0.04668  0.80 
+                                 porpoises booked   0.0476 (0.30)   0.06807  1.43    0.08547  1.80    0.09648  2.03 
+                                     seals booked   0.0373 (0.23)    0.0603  1.62    0.07434  1.99    0.08803  2.36 
+                                   whiting booked   0.0175 (0.11)   0.02272  1.30    0.02189  1.25    0.01897  1.08 
+               krill: booked 2.541; realised 2.526 / 2.25 / 2.142
+                        planktivorous_fish booked    2.071 (0.81)     1.843  0.89      1.549  0.75      1.458  0.70 
+                                   whiting booked   0.1873 (0.07)    0.1754  0.94     0.1788  0.95     0.1581  0.84 
+                                  mackerel booked    0.125 (0.05)    0.3463  2.77     0.3501  2.80     0.3482  2.79 
+                            predatory_fish booked    0.119 (0.05)    0.1224  1.03      0.127  1.07     0.1321  1.11 
+                         benthivorous_fish booked  0.03893 (0.02)    0.0387  0.99    0.04542  1.17    0.04621  1.19 
+            mackerel: booked 0.021; realised 0.0003231 / 0.000297 / 0.0002935
+                            predatory_fish booked    0.021 (1.00)  0.0003231  0.02*  0.000297  0.01*  0.0002935  0.01*
+     mobile_epifauna: booked 0.6768; realised 0.484 / 0.3423 / 0.2675
+                         benthivorous_fish booked   0.6007 (0.89)    0.4141  0.69     0.2949  0.49     0.2333  0.39 
+                                   whiting booked   0.0761 (0.11)   0.06988  0.92    0.04739  0.62    0.03425  0.45 
+      norway_lobster: booked 0.02503; realised 0.02706 / 0.03011 / 0.02987
+                         benthivorous_fish booked  0.02503 (1.00)   0.02706  1.08    0.03011  1.20    0.02987  1.19 
+       phytoplankton: booked 22.63; realised 34.96 / 37.1 / 35.94
+                               zooplankton booked    22.63 (1.00)     34.96  1.54       37.1  1.64      35.94  1.59 
+  planktivorous_fish: booked 0.4321; realised 0.6771 / 0.6606 / 0.6555
+                            predatory_fish booked    0.174 (0.40)    0.1324  0.76     0.1246  0.72     0.1317  0.76 
+                         benthivorous_fish booked   0.1138 (0.26)    0.2516  2.21     0.2543  2.23     0.2386  2.10 
+                                 porpoises booked   0.0662 (0.15)    0.1387  2.10     0.1773  2.68     0.2027  3.06*
+                                   whiting booked   0.0545 (0.13)    0.1062  1.95    0.07224  1.33    0.05211  0.96 
+                                  mackerel booked   0.0186 (0.04)   0.04024  2.16    0.02654  1.43    0.02531  1.36 
+                                     seals booked  0.00501 (0.01)  0.007879  1.57   0.005507  1.10   0.005113  1.02 
+      predatory_fish: booked 0.018; realised 0.001093 / 0.001424 / 0.001942
+                                 porpoises booked   0.0147 (0.82)  0.000911  0.06*  0.001321  0.09*  0.001859  0.13*
+                                     seals booked   0.0033 (0.18)  0.0001819  0.06*  0.0001033  0.03*  8.298e-05  0.03*
+subsurface_phytoplankton: booked 22.63; realised 45.6 / 45.57 / 45.77
+                               zooplankton booked    22.63 (1.00)      45.6  2.01      45.57  2.01      45.77  2.02 
+             whiting: booked 0.4011; realised 0.439 / 0.5225 / 0.5448
+                         benthivorous_fish booked   0.2002 (0.50)    0.2676  1.34     0.3003  1.50     0.2997  1.50 
+                            predatory_fish booked    0.157 (0.39)     0.114  0.73     0.1361  0.87      0.142  0.90 
+                                 porpoises booked     0.03 (0.07)   0.04449  1.48    0.06349  2.12     0.0754  2.51 
+                                     seals booked   0.0139 (0.03)   0.01288  0.93    0.02264  1.63    0.02761  1.99 
+         zooplankton: booked 1.708; realised 1.046 / 0.8672 / 0.8324
+                        planktivorous_fish booked    1.612 (0.94)    0.8925  0.55     0.7326  0.45     0.6907  0.43 
+                                  mackerel booked     0.09 (0.05)    0.1495  1.66     0.1312  1.46     0.1387  1.54 
+                                   whiting booked   0.0039 (0.00)  0.003049  0.78   0.002975  0.76   0.002494  0.64 
+                            predatory_fish booked   0.0017 (0.00)  0.0005388  0.32   0.0005054  0.30    0.00053  0.31 
+OFF: seals -> planktivorous_fish year 3 0.082 vs booked 0.266; zooplankton -> phytoplankton year 1 0.166 vs booked 0.667; zooplankton -> phytoplankton year 2 0.179 vs booked 0.667; zooplankton -> phytoplankton year 3 0.175 vs booked 0.667
+Prey side OFF: predatory_fish -> mackerel year 1 M2 0.000323 vs booked 0.021; predatory_fish -> mackerel year 2 M2 0.000297 vs booked 0.021; predatory_fish -> mackerel year 3 M2 0.000293 vs booked 0.021; porpoises -> planktivorous_fish year 3 M2 0.203 vs booked 0.0662; porpoises -> predatory_fish year 1 M2 0.000911 vs booked 0.0147; porpoises -> predatory_fish year 2 M2 0.00132 vs booked 0.0147; porpoises -> predatory_fish year 3 M2 0.00186 vs booked 0.0147; seals -> predatory_fish year 1 M2 0.000182 vs booked 0.0033; seals -> predatory_fish year 2 M2 0.000103 vs booked 0.0033; seals -> predatory_fish year 3 M2 8.3e-05 vs booked 0.0033

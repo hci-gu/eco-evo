@@ -29729,3 +29729,74 @@ remain open exactly as described in 71.9 / 71.11.
       unchanged. Way B (literature: Cusson & Bourget 2005, depth not retained below 50 m, +0.007 log10 P/B per C;
       bed 7.8 -> 7.0 C): g(c) flat within 3 %, = today. Infauna and Nephrops: <= 9 %. Clamp (epifauna held at its
       start every tick, upper bound): whiting +21 % at yr 6, ration 3.48, still -4-5 %/yr; benthivores 1.4x.
+353.11 fix124 (user: "Analysera fix124"; from scratch on the 353.9 library, 30x30, frame-average 8, lr 0.025, stopped
+      at u234; checkpoints frozen in results/fix124_frozen). Long-run probe (unfished, 3 yr) flat from ~u150. u230,
+      annual means: benthivores 1.02 / 1.04 / 1.00 (ration 4.93-5.01 = Q/B 4.96; epifauna 0.74 -> 0.48 of its
+      booked share, infauna up), water column 0.97 (ration 1.9, 0.67 of 2.83, as fix123), planktivores 0.68 / 0.54 /
+      0.51 (as fix123), porpoises 1.05 / 1.15 / 1.24 (fix123's last probe 0.90 / 0.50 / 0.04) and seals 1.03 / 1.12 /
+      1.22: both grow at ~r_max (0.10 / 0.11), consistent with food not binding (fill not read; no K). Their M2 on the benthivores 1.4-2.0x
+      (porpoises) and 1.6-2.4x (seals) booked, rising with them. Crowding 0.4-0.7x field (no clumps). Whiting 1.02 /
+      0.94 / 0.80, -13-14 %/yr in years 2-3. Frozen u234, unfished, 3 yr (runs/fix124_frozen_3y.json): whiting 401 ->
+      392 / 343 / 295 t, the same total as frozen fix123 on this library (386 / 333 / 302) with another predator mix
+      (fix123's porpoises die in yr 2-3; fix124's benthivores fewer but closer, WC overlap 0.3-0.5 vs up to 0.8).
+      Whiting stands 0.72-0.79 on < 100 m beds; shallow epifauna 3.69 -> 1.74 t/cell in 3 yr (deep beds rise to
+      8.2); ration (u230 probe) 3.46 / 3.27 / 3.20 (0.82 -> 0.76 of 4.2), its epifauna intake 272 -> 145 t, planktivores 308 -> 114
+      t. Realised M2 on whiting 0.44 / 0.52 / 0.54 vs booked 0.40: benthivores 1.34-1.50x (seen whiting 1.9-2.0x the
+      box mean), porpoises 1.5-2.5x, seals 0.9-2.0x, water column 0.73-0.90x. The benthivores stand shallower than
+      under fix123 (150-250 m 0.02-0.03, was 0.08-0.20) and eat less epifauna (983 vs 1688 t in year 3).
+      Paper budget (353.9, +0.419 /yr before M2) at the realised M2: -0.02 / -0.10 / -0.13 /yr against the
+      observed -2 / -12.5 / -14 %: the predation above booking is about the whole decline; the epifauna acts through
+      the fill and P (353.10's clamp: +21 % at yr 6). Probe 3 yr, one seed.
+353.12 fix124 frozen 10 yr (user: "Kor 10-arskorningen fryst forst"; frozen_probe.py of "Ombokning av bottenfiskens
+      predation" -> results/fix124_frozen_10y; whiting_ration_probe.py -> runs/fix124_frozen_10y.json; diets in
+      tables/fix124_frozen_10y_diets.txt; unfished, one seed). Years 1-3 equal the training probe. Year-end ratios
+      yr 1 / 3 / 5 / 7 / 10: porpoises 1.10 / 1.30 / 1.52 / 1.76 / 2.18 (+8-9 %/yr throughout, ration flat 23.1-23.7),
+      seals 1.07 / 1.24 / 1.39 / 1.63 / 1.85 (slowing to +3 % in yr 10, ration 31.4 -> 29.7), benthivores 1.04 / 0.97 /
+      0.83 / 0.67 / 0.47 (-7 %/yr in yr 4 to -12 %/yr in yr 9-10; fill 0.61-0.62 every year, ration 4.94 -> 5.20: not
+      food), whiting 0.97 / 0.73 / 0.63 / 0.62 / 0.69 (trough yr 6, 248 t; recovers as the benthivores' M2 on it falls
+      0.30 -> 0.18 and the < 100 m epifauna returns 1.61 -> 3.42 t/cell), WC 0.97, planktivores 0.66-0.67 flat,
+      epifauna 1.44, Nephrops 1.36. M2 on the benthivores 0.19 -> 0.49 /yr (booked 0.16): seals 0.068 -> 0.231 (6.2x
+      booked), porpoises 0.060 -> 0.171 (3.6x), WC 0.065, whiting 0.020. The mammals, growing at ~r_max with no brake
+      (no K, user rule), decide the benthivores after year 3; field harbour seals 0 to -3 %/yr (353.7).
+353.13 Grid scale (user: seed 12 on 60x60 ends porpoises at 48.1 t, seals 21.4 t). fix124 frozen, inference.py, 10 yr,
+      unfished (inference maps muted in a manifest copy): 60x60 seed 12 porpoises 1.01 (yr 3) / 0.91 (yr 5) / 0.57
+      (yr 10), seals 1.43, benthivores 0.71; 60x60 seed 20260530 0.60 / 1.38 / 0.73; 30x30 seed 12 2.14 / 1.79 /
+      0.47; 30x30 seed 20260530 2.12 / 1.96 / 0.45: the grid, not the seed. Fished 60x60 seed 12: porpoises 45.9 t,
+      seals 10.2 t (0.68), benthivores 0.53. The 30x30 world is the box resampled nearest-neighbour with 1 km cells
+      (distances and gradients halved); training and its probe run there. research_notes/"Rutnatets skala"
+      (a-umlaut) mammal_budget_probe.py, 3 yr frozen probe world on each grid: porpoise ration equal (23.3-25.2
+      t/t/yr; diets equal, tables/fix124_frozen_60_4y_diets.txt of "Vitlingens ranson 353"), but on 60x60 fill
+      0.79-0.95 (30x30 0.93-0.99, lowest Aug-Oct) and starvation 0.04-0.10 /yr (0.002-0.014): growth +0.02-0.04
+      against +0.08-0.09 /yr. Seals: 60x60 start fill 0.76 (0.90), -13 % by starvation in the first 4 months, then
+      +8-9 %/yr as on 30x30; they level off in years 7-10 as the benthivores fall. Mechanism of the porpoises' lower
+      fill at equal tonnes (cost of following prey over twice the cells, prey energy, intake spread) not examined.
+353.14 The porpoises' lower fill on 60x60 (user: "Utred tumlarnas lagre fyllnad pa 60x60 forst"; "Rutnatets skala"
+      porpoise_energy_book.py, porpoise_prey_seen.py, frozen fix124, probe world, 2 yr per grid). Energy book (MJ per
+      tonne-tick, 2 yr): gain 91.6 / 91.1 (30x30 / 60x60), cost 89.6 / 89.5 (equal: rest 0.01, eat 0.69 / 0.65, move
+      0.31 / 0.34; no tonnes eat in empty cells), net +2.0 / +1.6 (a margin of ~2 % on both); tonnes eaten 23.7 / 24.2
+      t/t/yr at 5 645 / 5 489 MJ per tonne. On 60x60 four months a year (the planktivores' lean season) run at a net
+      -1.2 to -1.7 with 5 130-5 300 MJ/t (30x30 +1.2 to +1.8 at ~5 500), and the porpoise share at fill >= 0.9 falls
+      to 0.42-0.67 (30x30 0.84-1.00), up to 0.15 below 0.5: the starvation. Cause: the planktivores (0.77 of the diet,
+      eaten with their reserve) are leaner on 60x60 - box fill 0.40-0.47 vs 0.44-0.51 in those months - and the
+      porpoises stand on fatter ones less (fill where they stand 0.42-0.47 vs 0.52-0.53; overlap 'seen' 1.07-1.52 vs
+      1.25-1.69 in the low months). Why the planktivores are leaner on the 60x60 grid is not examined.
+353.15 Why the planktivores are leaner on 60x60 (user: "1."; "Rutnatets skala" group_energy_book.py, plank_placement.py,
+      frozen fix124, probe world). Energy book 2 yr (MJ per tonne-tick, 30x30 / 60x60): gain 12.31 / 11.69 (-5 %),
+      cost 11.27 / 11.28, net +1.04 / +0.42; MJ per tonne eaten equal (3 315 / 3 307); ration zooplankton 2.60 / 2.52,
+      krill 2.82 / 2.64 t/t/yr; eat 0.84 / 0.78, move 0.16 / 0.21 (forage time -1.5 %, intake per forage time -3.6 %);
+      fill 0.53 / 0.49; starvation 0.01-0.05 per tonne-month in the krill months on 60x60 only. Placement (1 yr): the
+      krill pair's depth access is x3.0 over < 100 m beds (0.85 / 0.16 / 0.08 deeper); after the autumn arrivals the
+      planktivores reach the shallow beds later on 60x60 (< 100 m share in months 1-4 0.20 / 0.22 / 0.26 / 0.32 vs
+      0.28 / 0.33 / 0.38 / 0.41; >= 250 m 0.06-0.13 vs 0.01-0.05), effective krill encounter ~10 % lower then (0.52-0.83
+      vs 0.58-0.88); zooplankton overlap ~1 on both. Reading: the 30x30 world keeps 1 km cells on half the geography,
+      so every distance is halved; on the box's real scale the planktivores need twice the moves to the shallow
+      krill beds, eat ~5 % less, stay leaner, and the porpoises (planktivores 0.77 of their diet, energy margin ~2 %)
+      lose their growth (353.14). The policies have only seen the halved distances.
+353.16 Can the water column hold its field depth without the 349 descend-only mask? (user question; nothing changed).
+      wc_deep_ration.py on frozen fix124 (mask on), 60x60 unfished, 1 yr, current library: potential (T = 1, every
+      prey, no caps) MJ/t/yr by class < 100 / 100-150 / 150-250 / >= 250 m: design prey on field shapes 21 805 /
+      18 463 / 8 943 / 4 320; run prey 21 041 / 19 165 / 6 376 / 2 481; cost ~9 486 (351.5). Realised at 150-250 m
+      6 106 (0.89 of the run potential). Over the field depth even the upper bound with design prey is short;
+      shallow pays 2-2.4x the cost. Without the mask the payoff points shallow, as before 349 (fix106-110). The
+      deep gap is the planktivores: 0.45 (run) vs 1.23 (design) t/t/yr at 150-250 m, visible 0.44 vs 1.35 t/km2;
+      the group lumps herring with Norway pout, saithe's deep prey, and has no field bed shares (349.6).
