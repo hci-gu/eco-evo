@@ -12,7 +12,9 @@ import torch
 
 from lib.gpu.cli import (add_common_arguments, builder_from_args, positive_int,
                          targets_from_args, trainer_options)
+from lib.config.config_loader import load_config
 from lib.gpu.config import ProjectSpec
+from lib.world.window import reference_box
 from lib.gpu.device import default_execution, resolve_device
 from lib.runners.stop_request import StopRequested, set_stop_check
 from lib.gpu.trainer import TensorARSTrainer
@@ -153,6 +155,17 @@ def main(argv=None, *, on_step=None):
         if torch.cuda.is_available():
             torch.backends.cuda.matmul.allow_tf32 = False
         builder = builder_from_args(args)
+        if args.crop is not None:
+            # Section 354: blocks of the box at 1 km; the box is the project's
+            # reference grid, and --grid (the probes' grid) must be it.
+            if not args.project:
+                raise ValueError("--crop needs --project")
+            box = reference_box(load_config(args.project))
+            if tuple(args.grid) != box:
+                raise ValueError(f"--crop cuts the project's reference grid {box[0]}x{box[1]}; "
+                                 f"set --grid {box[0]}x{box[1]}")
+            if args.crop[0] > box[0] or args.crop[1] > box[1]:
+                raise ValueError("--crop is larger than the box")
         spec = ProjectSpec(builder, seed=args.seed)
         targets = targets_from_args(args, spec.env.dm_ids)
         trainer = TensorARSTrainer(spec, device=args.device, **options)
@@ -293,6 +306,8 @@ def main(argv=None, *, on_step=None):
                                               elapsed_seconds=now - started,
                                               seconds_per_update=(now - last_log_time) / (trainer.iterations_completed - last_log_update),
                                               worlds=count, **metrics)
+                                if trainer.crop is not None:
+                                    record["window"] = trainer.window.as_dict()
                                 if spawn:
                                     # Absent = the project's spawn.
                                     record["spawn_overrides"] = spawn

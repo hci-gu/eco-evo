@@ -13,6 +13,7 @@ from lib.environments.ecosystem import EcosystemEnvironment
 from lib.environments.ecosystem_env.currents import CurrentConfig
 from lib.world.impact_maps import project_baseline_maps, sample_impact_maps
 from lib.world import habitat
+from lib.world import window as window_module
 from lib.world.tick_time import LIBRARY_TICK_HOURS
 
 
@@ -40,6 +41,11 @@ class EnvironmentBuilder:
     # and is never rewritten; anything else is converted in memory as the
     # groups are built. Section 106.
     tick_hours: int = LIBRARY_TICK_HOURS
+    # ``--crop HxW`` (train_gpu.py, section 354): the training worlds are
+    # blocks of this size cut out of the box at a drawn offset each update,
+    # same 1 km cells; ``grid`` stays the box, so the long-run and viewer
+    # probes keep running on it. None = the whole grid.
+    crop: tuple | None = None
 
     def __post_init__(self):
         # The manifest's ``library`` key replaces the default library; an
@@ -85,12 +91,25 @@ class EnvironmentBuilder:
 
 
 class ProjectSpec:
-    """Read YAML once, retaining the CPU environment as a reference schema."""
-    def __init__(self, builder, seed=0, allowed_mask=None):
+    """Read YAML once, retaining the CPU environment as a reference schema.
+
+    ``window`` (section 354; a ``lib.world.window.Window``): the world is
+    that block of the box, every map built on the box and cut, the start
+    totals the window's share. With a ``builder.crop`` and no window the
+    block at the box's corner (the trainer draws its own per update).
+    """
+    def __init__(self, builder, seed=0, allowed_mask=None, window=None):
         self.builder = builder
         library = load_config(builder.library_path)
         project = load_config(builder.project_path) if builder.project_path else None
-        kwargs = dict(library_path=builder.library_path, grid_size=builder.grid,
+        if window is None and getattr(builder, "crop", None):
+            if project is None:
+                raise ValueError("--crop needs a project (the box is its reference grid)")
+            window = window_module.make(0, 0, builder.crop, window_module.reference_box(project))
+        self.window = window
+        grid = tuple(builder.grid) if window is None else window.shape
+        self.grid = grid
+        kwargs = dict(library_path=builder.library_path, grid_size=grid,
                       seed=seed, spawn_seed=seed, allowed_mask=allowed_mask,
                       library_config=library,
                       tick_hours=getattr(builder, "tick_hours", LIBRARY_TICK_HOURS),
@@ -101,11 +120,11 @@ class ProjectSpec:
             impact_vars, impact_ranges, observable = [], {}, []
             if project is not None:
                 groups, impact_vars, impact_ranges, observable = load_project_config(
-                    builder.project_path, project_config=project, **kwargs)
+                    builder.project_path, project_config=project, window=window, **kwargs)
             else:
                 groups = setup_full_mareld_mvp(**kwargs)
             self.env = EcosystemEnvironment(
-                dict(height=builder.grid[0], width=builder.grid[1]), groups,
+                dict(height=grid[0], width=grid[1]), groups,
                 observable_impact_vars=observable,
                 migration=builder.migration, apply_natural_mortality=builder.mortality,
                 mortality_multiplier=builder.mortality_multiplier,
@@ -121,14 +140,14 @@ class ProjectSpec:
         self.observable_impact_vars = list(observable)
         self.impact_ranges = dict(impact_ranges)
         self.baseline_maps = (project_baseline_maps(project, builder.project_path,
-                                                    tuple(builder.grid))
+                                                    grid, window=window)
                               if project is not None else {})
         self.impact_spawn_specs = (load_impact_spawn_specs(builder.project_path)
                                    if project is not None else {})
         # Section 207: the depth map (spawn reference field ``depth``); the
         # equilibrium patterns ride on the CPU groups (``equilibrium_map``).
         self.depth = habitat.load_depth_map(project, builder.project_path,
-                                            tuple(builder.grid))
+                                            grid, window=window)
         self.allowed_mask = allowed_mask
         self.randomize_energy = project is not None
         self.spawn_order = tuple(groups)
@@ -146,7 +165,7 @@ class ProjectSpec:
                 return max(3, int(meta.get(key, 60)))
             except (TypeError, ValueError):
                 return 60
-        scale = (builder.grid[0] * builder.grid[1] /
+        scale = (grid[0] * grid[1] /
                  (reference_size("reference_grid_width") * reference_size("reference_grid_height")))
         # Colony counts scale with the totals; a library-only world scales
         # neither, as on the CPU engine (section 258).
@@ -162,8 +181,11 @@ class ProjectSpec:
             if lo is None and hi is None:
                 lo = hi = 1000
             elif project is not None:
-                lo = max(lo * scale, 1.0)
-                hi = max(hi * scale, lo)
+                # Section 354: a window's share of the box total (the
+                # loader's ``total_scale``); else the area scale.
+                group_scale = float(getattr(fg, "total_scale", scale))
+                lo = max(lo * group_scale, 1.0)
+                hi = max(hi * group_scale, lo)
             self.ranges[fid] = (int(round(lo)), int(round(hi)))
         self.policy_params = {
             fid: (int(self.env.per_dm_in_dim[i]), 5 + self.env.N_all)

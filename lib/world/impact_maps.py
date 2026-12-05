@@ -130,7 +130,7 @@ def active_baseline_signature(project_path):
     return signature
 
 
-def project_baseline_maps(project, project_path, grid_size, verbose=False):
+def project_baseline_maps(project, project_path, grid_size, verbose=False, window=None):
     """Load the Impact Editor's baseline maps, ``{impact_id: (H, W) field}``.
 
     ``baseline_map`` on an active ``impact_variables`` entry is a .npz
@@ -139,6 +139,10 @@ def project_baseline_maps(project, project_path, grid_size, verbose=False):
     impact whose file is missing or invalid has no baseline map, and
     neither has one with ``baseline_map_muted: true``.
     """
+    if window is not None:
+        # Section 354: read on the box, then cut.
+        return {k: window.crop(v) for k, v in project_baseline_maps(
+            project, project_path, window.box, verbose=verbose).items()}
     H, W = grid_size
     maps = {}
     for impact_id, path in _active_baseline_paths(project, project_path):

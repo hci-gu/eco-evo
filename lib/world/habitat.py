@@ -58,15 +58,19 @@ def depth_map_path(project, project_path=None):
     return os.path.normpath(os.path.join(base, stored))
 
 
-def load_depth_map(project, project_path, grid_size, verbose=False):
+def load_depth_map(project, project_path, grid_size, verbose=False, window=None):
     """The manifest's depth map on ``grid_size`` (float64, m), or None.
 
     A configured map that cannot be read is an error, not a silent
-    fallback: the capacity and the start pattern depend on it.
+    fallback: the capacity and the start pattern depend on it. With a
+    ``window`` (lib/world/window.py, section 354) the map is read on the
+    box and cut.
     """
     path = depth_map_path(project, project_path)
     if path is None:
         return None
+    if window is not None:
+        return window.crop(load_depth_map(project, project_path, window.box, verbose=verbose))
     from lib.world.impact_maps import load_impact_map_npz
     H, W = int(grid_size[0]), int(grid_size[1])
     field = load_impact_map_npz(path, "depth", H, W, verbose=verbose)
@@ -148,7 +152,7 @@ def _spawn_mode(spec, override=None):
 
 
 def build(project, project_path, library, grid_size, active_ids,
-          overrides=None, baseline_maps=None, verbose=False):
+          overrides=None, baseline_maps=None, verbose=False, window=None):
     """Depth map and per-group habitat maps for one project load.
 
     Returns ``(depth, {fg_id: {"capacity": K map or None,
@@ -158,7 +162,26 @@ def build(project, project_path, library, grid_size, active_ids,
     ``juvenile_stage.recruit_depth_table`` has "recruit_weight" (section
     270; both at equal-cell mean 1). ``capacity`` is None
     when the group keeps its scalar K (no table or no depth map).
+
+    With a ``window`` (section 354) everything is built on the box
+    (``baseline_maps`` too, then on the box) and cut, so the equal-cell
+    means are the box's; each entry with a start pattern also gets
+    "window_share", the share of the pattern's box sum in the window.
     """
+    if window is not None:
+        if tuple(int(v) for v in grid_size) != window.shape:
+            raise ValueError(f"window {window.shape} does not match the grid {tuple(grid_size)}")
+        depth, out = build(project, project_path, library, window.box, active_ids,
+                           overrides=overrides, baseline_maps=baseline_maps,
+                           verbose=verbose)
+        for entry in out.values():
+            pattern = entry.get("equilibrium")
+            if pattern is not None:
+                entry["window_share"] = window.pattern_share(pattern)
+            for key, value in list(entry.items()):
+                if isinstance(value, np.ndarray) and value.shape[-2:] == window.box:
+                    entry[key] = window.crop(value)
+        return (None if depth is None else window.crop(depth)), out
     H, W = int(grid_size[0]), int(grid_size[1])
     specs = (library or {}).get("species_definitions") or {}
     overrides = overrides or {}

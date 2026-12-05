@@ -425,7 +425,12 @@ def _open_population_tables(env, j, spec, per_year, months, hours):
         if weight.shape != (env.H, env.W):
             raise ValueError(f"'{fid}': recruit weight map {weight.shape} does not match the "
                              f"grid {(env.H, env.W)}")
-        env.stage_import_map[j] = (weight / weight.mean()).astype(env.dtype)
+        # Equal-cell mean 1 on the grid; in a window (section 354) the
+        # loader's map keeps the box's mean, so the window's import is its
+        # share of the box's (the recruits settle over shallow beds).
+        if not getattr(env.fgs[fid], "window_entry", False):
+            weight = weight / weight.mean()
+        env.stage_import_map[j] = weight.astype(env.dtype)
     env.stage_adult_import[:, j] = float(spec["adult_import"] or 0.0) / per_year
     e_j, e_a = spec["emigration"] or (0.0, 0.0)
     env.stage_emig_keep[0, j] = math.exp(-e_j / per_year)

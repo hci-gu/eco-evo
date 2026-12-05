@@ -185,6 +185,27 @@ class WorldSpawner:
         self.random_groups = ()
         self.last_choices = None
 
+    def adopt(self, spec):
+        """Section 354: the static fields of another window of the same
+        project (same grid and groups): the depth reference field, the
+        equilibrium patterns and the start totals."""
+        if tuple(spec.spawn_order) != tuple(self.spec.spawn_order):
+            raise ValueError("adopt: another project's spec")
+        model = self.model
+        depth = getattr(spec, "depth", None)
+        self.static_fields = ({} if depth is None else
+                              {"depth": model.tensor(np.asarray(depth).reshape(1, -1), self.wide)})
+        self.equilibrium = {}
+        for fid in model.ids:
+            pattern = getattr(spec.env.fgs[fid], "equilibrium_map", None)
+            if pattern is not None:
+                self.equilibrium[fid] = model.tensor(
+                    np.asarray(pattern, dtype=np.float64).reshape(1, self.H, self.W), self.wide)
+        self.floors = {f: spec.env.fgs[f].spawn_floor_units * spec.env.fgs[f].min_split_biomass
+                       for f in model.ids}
+        self.biomass_scale = float(getattr(spec, "biomass_scale", 1.0))
+        self.spec = spec
+
     def _prepare(self, cfg):
         mode = str(cfg.get("mode", "")).strip().lower()
         if mode == "perlin":

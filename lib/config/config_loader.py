@@ -619,10 +619,34 @@ def impact_observed_by(project):
     return out
 
 
+def resolve_window(window, grid_size, box):
+    """Section 354: None, or the Window of ``grid_size`` in ``box`` that
+    ``window`` (a Window or a ``(row, col)`` offset) names."""
+    if window is None:
+        return None
+    from lib.world import window as window_module
+    if isinstance(window, window_module.Window):
+        resolved = window
+    else:
+        row, col = window
+        resolved = window_module.make(row, col, grid_size, box)
+    if resolved.shape != tuple(int(v) for v in grid_size) or resolved.box != tuple(box):
+        raise ValueError(f"window {resolved.shape} in {resolved.box} does not match the grid "
+                         f"{tuple(grid_size)} in the reference grid {tuple(box)}")
+    return resolved
+
+
 def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', grid_size=(60, 60), seed=None, mode='train',
                         spawn_seed=None, allowed_mask=None, project_config=None, library_config=None,
-                        tick_hours=LIBRARY_TICK_HOURS, apply_natural_mortality=True):
+                        tick_hours=LIBRARY_TICK_HOURS, apply_natural_mortality=True,
+                        window=None):
     """Load a project config and build its FunctionalGroups.
+
+    ``window`` (section 354; a ``lib.world.window.Window`` or a ``(row,
+    col)`` offset into the reference grid): the world is the block of the
+    box at that offset, ``grid_size`` cells, every map built on the box
+    and cut, each group's start total the window's share of the box
+    total (its fixed start pattern's share, else the area share).
 
     ``spawn_seed`` (optional) controls the per-cell biomass distribution
     independently of ``seed`` (which drives total-biomass / energy sampling).
@@ -736,6 +760,7 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
     ref_cells = ref_w * ref_h
     act_cells = H_act * W_act
     biomass_scale = (act_cells / ref_cells) if ref_cells > 0 else 1.0
+    window = resolve_window(window, grid_size, (ref_h, ref_w))
 
     impact_ranges = project_impact_ranges(project)
 
@@ -808,7 +833,10 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
     # capacity table or the equilibrium spawn.
     depth_field, habitat_maps = habitat.build(
         project, project_path, lib, grid_size, project_fg_ids,
-        overrides=project_fg_overrides)
+        overrides=project_fg_overrides, window=window)
+    # Section 354: the pairs' depth access is normalised on the box.
+    pair_depth_field = (depth_field if window is None else
+                        habitat.load_depth_map(project, project_path, window.box))
     if depth_field is not None:
         env_fields['depth'] = depth_field
     # Section 311: the decision makers' bed-depth observation.
@@ -849,7 +877,9 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
                     params['menu'].append(prey_id)
                     # Section 245: a pair's depth table becomes its per-cell
                     # multiplier on a (equal-cell mean 1) on this depth map.
-                    depth_mult = habitat.pair_depth_map(idef, depth_field, iid)
+                    depth_mult = habitat.pair_depth_map(idef, pair_depth_field, iid)
+                    if depth_mult is not None and window is not None:
+                        depth_mult = window.crop(depth_mult)
                     if depth_mult is not None:
                         idef = dict(idef, _depth_access_map=depth_mult)
                     params['interaction'][iid] = idef
@@ -1020,6 +1050,18 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
         # [min, max] on every call so each spatial layout varies even when the
         # configured range is unchanged.
         override = project_fg_overrides.get(sid, {})
+        # Section 354: in a window the total is the window's share of the
+        # box total - the share of the group's fixed start pattern where it
+        # has one (the equilibrium spawns), else the area share.
+        total_scale = biomass_scale
+        if window is not None:
+            share = habitat_maps.get(sid, {}).get('window_share')
+            if share is not None:
+                total_scale = (window.box[0] * window.box[1] / ref_cells) * share
+        fg.total_scale = total_scale
+        # Section 354: the env keeps the box normalisation of the window's
+        # maps (open_pool.build_tables, stages) instead of renormalising.
+        fg.window_entry = window is not None
         if mode == 'inference':
             # Inference uses the per-FG fixed value entered in the FG config
             # tool's "Inference" tab. No random sampling: the exact value is
@@ -1029,7 +1071,7 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
             if fixed is None:
                 total_b = 0.0
             else:
-                scaled = float(fixed) * biomass_scale
+                scaled = float(fixed) * total_scale
                 total_b = max(scaled, 1.0) if float(fixed) > 0 else 0.0
         else:
             min_b, max_b = _resolve_initial_biomass_range(override, specs)
@@ -1044,8 +1086,8 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
             # scaled lower bound is clamped to >= 1 ton so degenerate small
             # grids cannot produce zero-biomass spawns.
             if min_b is not None and max_b is not None:
-                min_b_s = max(min_b * biomass_scale, 1.0)
-                max_b_s = max(max_b * biomass_scale, min_b_s)
+                min_b_s = max(min_b * total_scale, 1.0)
+                max_b_s = max(max_b * total_scale, min_b_s)
                 total_b = _sample_total_biomass(min_b_s, max_b_s, _tb_rng)
             else:
                 total_b = _sample_total_biomass(min_b, max_b, _tb_rng)

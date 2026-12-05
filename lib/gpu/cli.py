@@ -39,6 +39,14 @@ def add_common_arguments(parser):
     parser.add_argument("--project", default=None, help="Project YAML; omitted means all library groups")
     parser.add_argument("--library", default=DEFAULT_LIBRARY)
     parser.add_argument("--grid", type=grid_size, default=(60, 60))
+    parser.add_argument(
+        "--crop", type=grid_size, default=None, metavar="HxW",
+        help=("Train on blocks of this size cut out of the box (--grid, which "
+              "must be the project's reference grid) at an offset drawn per "
+              "world epoch: same 1 km cells, every map normalised on the box, "
+              "each group's start total the block's share; the block's edge is "
+              "a closed wall. The long-run and viewer probes stay on --grid. "
+              "Default: train on the whole grid. Section 354."))
     parser.add_argument("--n-deltas", "--n_deltas", dest="n_deltas", type=positive_int, default=10)
     parser.add_argument("--top-deltas", "--top_deltas", dest="top_deltas", type=positive_int)
     parser.add_argument("--worlds", "--rollouts_per_delta", dest="worlds", type=positive_int, default=1)
@@ -150,7 +158,8 @@ def builder_from_args(args):
                               mass_balance=bool(
                                   getattr(args, "mass_balance",
                                           DEFAULT_MASS_BALANCE)),
-                              tick_hours=int(getattr(args, "tick_length", 6)))
+                              tick_hours=int(getattr(args, "tick_length", 6)),
+                              crop=getattr(args, "crop", None))
 
 
 def trainer_options(args):

@@ -29800,3 +29800,49 @@ remain open exactly as described in 71.9 / 71.11.
       shallow pays 2-2.4x the cost. Without the mask the payoff points shallow, as before 349 (fix106-110). The
       deep gap is the planktivores: 0.45 (run) vs 1.23 (design) t/t/yr at 150-250 m, visible 0.44 vs 1.35 t/km2;
       the group lumps herring with Norway pout, saithe's deep prey, and has no field bed shares (349.6).
+353.17 Window test (user: train on 30x30 blocks of the 60x60 box?; no code change, CPU, frozen fix124): 30x30 windows of
+      maps/depth.npz at 1 km (the loader resamples only on a shape mismatch) in temporary manifests; window "best"
+      rows 11-40, cols 0-29 (bed shares 0.14 / 0.30 / 0.41 / 0.15, box 0.23 / 0.30 / 0.32 / 0.15) and the four
+      quadrants (NW 0.00 / 0.10 / 0.39 / 0.51, NE 0.07 / 0.33 / 0.52 / 0.07, SW 0.55 / 0.42 / 0.03 / 0.00, SE 0.30 /
+      0.34 / 0.36 / 0.00). Porpoise growth / starvation per year, years 2-3: resampled 30x30 +0.078 / 0.007, +0.074 /
+      0.013; 60x60 +0.038 / 0.035, +0.017 / 0.053; window +0.046 / 0.040, +0.017 / 0.068 (NE, SE alike; NW -0.038 in yr
+      3; SW collapses, -0.58 in yr 3, seals -0.16 / -0.28): at true distances the porpoises behave as on 60x60. Year 1
+      in the window is like the resampled grid (60x60's year-1 loss is a separate start transient). Planktivores in
+      the window reach < 100 m beds as slowly as on 60x60 (months 0-5 0.18-0.34 vs 0.20-0.37; resampled 0.25-0.43), but
+      gain 12.39 MJ per tonne-tick, krill 2.91 t/t/yr, fill 0.55: the window renormalises the krill depth access to
+      its own mean (x1.30 on every class, 3.996 over < 100 m against 2.98), a confound towards more krill. Reading:
+      distance is the main cause (353.15 stands); a crop build must normalise every equal-cell-mean-1 map on the full
+      box and set start totals and pool targets as the window's share; fixed quadrants are four different worlds.
+      Files: research_notes/"Rutnatets skala" runs/window/.
+
+354 Crop training: blocks of the box at 1 km (2026-12-05; user: "Bygg, slumpade", "Stangd vagg, acceptera").
+354.1 Why: the resampled 30x30 grid halves every distance and flatters the mammals (353.13-353.17); training on the
+      60x60 box costs ~4x per update (fix126 ~670 s/update). train_gpu.py --grid 60x60 --crop 30x30: each world
+      epoch (each update with the default world refresh) the training worlds are the 30x30 block of the box at an
+      offset drawn uniformly from (seed, epoch) (lib/world/window.py draw; 31 x 31 positions), same 1 km cells.
+      --grid must be the project's reference grid (refused otherwise); the long-run probe and the viewer stay on it.
+354.2 Loader (lib/world/window.py Window; load_project_config(window=), habitat.build(window=), load_depth_map,
+      impact_maps.project_baseline_maps, ProjectSpec(window=)): every map is built on the box and cut, so the
+      equal-cell-mean-1 maps keep the box's normalisation (open pool depth shapes and months, the water column's
+      entry shape, the import shapes, each pair's depth_access_table); pure depth maps (K tables, descend classes,
+      depth observation) are the same either way. fg.window_entry stops open_pool.build_tables and the stage import
+      from renormalising on the block. Totals: fg.total_scale = the share of the group's fixed start pattern (the
+      equilibrium spawns: three benthos groups, krill, the water column) in the block, else the area share 0.25;
+      ProjectSpec.ranges use it; the water column's migration target is density x the sum of its entry map in the
+      block (its start share too). Planktivores and mackerel keep density x cells (uniform target) and arrive on
+      the block's own W / NW edge segments. The block's edge is a closed wall for the fish (edge moves masked, as on
+      the box edge); mammals and zooplankton re-enter on it with --migration on. Deep blocks keep the 349
+      descend-only mask: a water-column group in a block of beds >= 250 m cannot climb (349.6's sink).
+354.3 Trainer (lib/gpu/trainer.py set_window, window_for; lib/gpu/window_swap.py adopt; WorldSpawner.adopt): the
+      window's TensorEcosystem is built on the host (~0.2 s) and its tensors copied into the live model in place, so
+      the captured CUDA graphs keep their storage; any non-tensor difference between windows is an error. 11 tensors
+      change per window (dm_move_mask, depth_obs_field, start_fill, capacity, stage_import_map, open_target,
+      open_months, open_dm_total(64), open_dm_entry, pair_depth). The window rides in trainer.pth (a resume restores
+      it) and in training.jsonl ("window", the logged update's).
+354.4 Tests (tests/test_window.py): the four quadrants tile the box on every static per-cell map of the env and the
+      groups (allowlist: spawned state, the closed-edge move masks, edge immigration segments, arrival
+      distributions, whose product with the target tiles); the totals and scales sum to the box's; a box-sized
+      window is the ordinary load bit for bit; a trainer swapped to window k gives the same rewards and theta as one
+      built in k (bitwise; without the copy they differ), also on CUDA graphs captured in another window. Smoke:
+      --crop 30x30 --frame-average 8, 4 pairs x 2 worlds x 20 ticks ~1.5 s/update, resume restores the window.
+

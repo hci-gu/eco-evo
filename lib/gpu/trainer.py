@@ -16,6 +16,8 @@ from lib.config.config_loader import load_config, spawn_mix_settings
 from lib.gpu.spawn import (WorldSpawner, closed_edge_rows, load_spawn_templates,
                             random_spawn_menu)
 from lib.world.impact_maps import sample_impact_maps
+from lib.world import window as window_module
+from lib.gpu import window_swap
 
 
 def ars_update(weights, deltas, positive, negative, lr, top_deltas):
@@ -103,6 +105,11 @@ class TensorARSTrainer:
         self.theta = self.bank.flat_weights()
         self.spawner = WorldSpawner(spec, self.model)
         self.edge_rows = closed_edge_rows(spec.env, self.model.ids)
+        # Section 354: with ``--crop`` the worlds are a block of the box at a
+        # window drawn per world epoch from the seed (``set_window``).
+        self.window = getattr(spec, "window", None)
+        self.crop = (tuple(spec.builder.crop) if self.window is not None
+                     and getattr(spec.builder, "crop", None) else None)
         self.n_deltas, self.worlds = int(n_deltas), int(worlds)
         self.top_deltas = max(1, n_deltas // 2) if top_deltas is None else int(top_deltas)
         if not 1 <= self.top_deltas <= n_deltas:
@@ -287,9 +294,34 @@ class TensorARSTrainer:
             raise ValueError("Temperature must be positive and finite")
         self.temperature.fill_(temperature)
 
+    def window_for(self, epoch_key):
+        """Section 354: the crop window of a world epoch, a pure function of
+        the seed and the epoch (a resume draws the same windows)."""
+        key = zlib.adler32(f"{self.seed_value}:window:{int(epoch_key)}".encode())
+        return window_module.draw(self.crop, self.window.box, key)
+
+    def set_window(self, window):
+        """Move the training worlds to ``window`` (section 354): the
+        window's model is built on the host and its static tensors copied
+        into the live model in place (the captured graphs keep their
+        storage); anything else that differs is refused. Returns True when
+        the window changed."""
+        if self.crop is None:
+            raise ValueError("set_window needs a trainer built with a crop")
+        if window == self.window:
+            return False
+        spec = type(self.spec)(self.spec.builder, seed=self.seed_value, window=window)
+        window_swap.adopt(self.model, TensorEcosystem(spec.env, self.model.device))
+        self.spawner.adopt(spec)
+        self.spec, self.window = spec, window
+        return True
+
     def refresh_worlds(self, epoch=None):
         if epoch is not None and epoch == self.last_world_epoch:
             return
+        if self.crop is not None:
+            self.set_window(self.window_for(
+                self.iterations_completed if epoch is None else epoch))
         keys = self._world_keys(self.iteration if epoch is None else epoch)
         self.world_biomass.copy_(self.spawner.biomass(keys))
         # The calendar start belongs to the world, like its fields: every
@@ -578,6 +610,7 @@ class TensorARSTrainer:
                     iterations_completed=self.iterations_completed, temperature=cpu(self.temperature),
                     worlds=self.worlds, last_world_epoch=self.last_world_epoch,
                     frame_average=self.frame_average,
+                    window=(None if self.window is None else self.window.as_dict()),
                     world_biomass=cpu(self.world_biomass),
                     world_light_start=cpu(self.world_light_start))
 
@@ -608,6 +641,10 @@ class TensorARSTrainer:
             destination.copy_(state[name])
         self.seed_value = int(state["seed"])
         self.iterations_completed = int(state["iterations_completed"])
+        if self.crop is not None and state.get("window"):
+            # Section 354: the locked worlds live in the saved window.
+            w = state["window"]
+            self.set_window(window_module.make(w["row"], w["col"], self.crop, self.window.box))
         if state["worlds"] == self.worlds:
             self.world_biomass.copy_(state["world_biomass"])
             self.last_world_epoch = state["last_world_epoch"]

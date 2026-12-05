@@ -373,6 +373,11 @@ def build_tables(env):
                 weight = (np.ones(shape, dtype=np.float64) if weight is None
                           else np.asarray(weight, dtype=np.float64))
                 env.open_dm_entry[fid] = (weight / weight.sum()).astype(env.dtype)
+                if getattr(fg, "window_entry", False):
+                    # Section 354: in a window of the box the map keeps the
+                    # box's mean 1, so its sum is the window's share of the
+                    # density x box cells (the start pattern's share too).
+                    env.open_dm_total[fid] = settings["density"] * float(weight.sum())
             else:
                 env.open_dm_entry[fid] = entry_weights(settings["entry"], shape).astype(env.dtype)
             if daylight_on:
