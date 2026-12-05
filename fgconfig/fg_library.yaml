@@ -2627,7 +2627,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (17.929 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 1.12 x 0.00628. Was 0.00842571. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.00703365
+    # Section 353: copy P re-run with porpoises -> whiting re-booked 0.030; was 0.00703365.
+    max_intake_rate: 0.00761134
     assimilation_factor: 0.9
     handling_time: 28.6
     # Section 270: floor 0.95 -> 1.0: biosonar sees through a school and depth (> 90 % capture on
@@ -4123,7 +4124,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (4.171 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.12 x 0.050452. Was 0.000902755. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.00605422
+    # Section 353: copy P re-run with porpoises -> whiting re-booked 0.030; was 0.00605422.
+    max_intake_rate: 0.00628171
     assimilation_factor: 0.84
     handling_time: 28.6
     visibility_floor: 0.75
@@ -4171,7 +4173,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.520 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.2 x 0.1076. Was 0.00150459. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.0215198
+    # Section 353: copy P re-run with porpoises -> whiting re-booked 0.030; was 0.0215198.
+    max_intake_rate: 0.0241652
     # Section 244.9: stage_access on a prey without a juvenile compartment
     # is one share of the whole group (f_J = f_A; the same as an
     # accessible_fraction, value unchanged). With a compartment it would be
@@ -4191,7 +4194,11 @@ interaction_definitions:
     # research_notes/"Tumlarens byten" (Swedish letters) summary.md.
     # Section 272: x7 with the porpoise start 12 -> 84 t (SCANS-IV; the booked
     # flow Q/B 19.5 x 84 t); was 0.0201.
-    predation_mortality: 0.1407
+    # Section 353 (user: "Ja, 0,030"): the offshore porpoise diet, whiting 3 % of the booked flow
+    # ("Daggdjurens attackrater" (a-umlaut) 7.3, encounter-derived [D/J]; budget_gate's encounter 0.016). Was
+    # 0.1407, the coastal stomach sets (13-40 m bycatch and strandings): whiting's design deficit (-0.09 /yr
+    # unfished) was this booking, eaten since copy P (0.18-0.22 /yr while the porpoises lived).
+    predation_mortality: 0.030
     assimilation_factor: 0.84
     handling_time: 28.6
     # Section 270: floor 0.75 -> 0.9: whiting neither bury nor leave the sonar's reach on the bed.
@@ -4213,7 +4220,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (3.598 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.2 x 0.073177. Was 0.00150459. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.0146354
+    # Section 353: copy P re-run with porpoises -> whiting re-booked 0.030; was 0.0146354.
+    max_intake_rate: 0.0029955
     # Section 230: porpoise prey window 0-40 cm on whiting's stage lengths:
     # every juvenile, 0.95 of the adults. {NOTE}.
     stage_access: [1.0, 0.95]

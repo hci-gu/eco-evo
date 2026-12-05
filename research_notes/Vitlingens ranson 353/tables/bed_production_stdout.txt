@@ -1,0 +1,79 @@
+
+=== mobile_epifauna: g 1.817/yr, M2 0.6768 (benthivorous_fish 0.6007, whiting 0.0761), F mean 0.186
+bands (cells [834, 1077, 1165, 524])           <100 100-150 150-250   >=250
+target B* t/cell            3.98    3.82    3.74    3.36
+F (trawl, fished)           0.10    0.09    0.32    0.24
+M2 even                     0.68    0.68    0.68    0.68
+M2 at field placement       1.15    0.87    0.32    0.21
+K today                     6.93    6.60    8.43    7.04
+keep A min 0.269, cells <= 0: 0
+A: K rows [12.57, 7.82, 4.55, 7.54, 5.53, 3.46] rms 10 %
+A: K                       11.94    8.13    5.99    4.64
+A: K / K today              1.72    1.23    0.71    0.66
+A: B* fished (=target)      3.76    3.83    3.86    3.42
+A: P/B = Z at B*, fished    1.24    0.96    0.64    0.46
+A: B* unfished, M2 field    4.39    4.22    4.94    4.10  total x1.19 of fished
+A: B* unfished, M2 even (engine start today)    7.49    5.10    3.76    2.91
+today: B* unfished, M2 field    2.55    3.42    6.95    6.23
+B: member r_max by band     1.24    1.25    1.26    1.30 (relative, biomass-weighted mean 1:    0.98    0.99    1.01    1.03 )
+B[C&B 2005]: g(c)/g            0.99    0.99    1.00    1.03
+B[C&B 2005]: B* fished, K today, M2 field    2.14    3.08    5.41    5.20
+B[C&B 2005]: K refit / K today    1.76    1.24    0.71    0.65  rms 11 %
+B[Q10 2]: g(c)/g            1.01    1.00    1.00    1.00
+B[Q10 2]: B* fished, K today, M2 field    2.23    3.09    5.38    5.16
+B[Q10 2]: K refit / K today    1.69    1.24    0.71    0.66  rms 10 %
+bed temperature (C)         7.80    7.47    7.25    6.99
+
+=== norway_lobster: g 0.365/yr, M2 0.0250 (benthivorous_fish 0.0250), F mean 0.087
+bands (cells [834, 1077, 1165, 524])           <100 100-150 150-250   >=250
+target B* t/cell            7.10    4.77    4.32    0.71
+F (trawl, fished)           0.05    0.04    0.15    0.11
+M2 even                     0.03    0.03    0.03    0.03
+M2 at field placement       0.03    0.03    0.01    0.01
+K today                     8.80    5.83    8.57    1.54
+keep A min 0.205, cells <= 0: 0
+A: K rows [9.65, 4.98, 6.85, 10.65, 2.76, 0.19] rms 1 %
+A: K                        9.03    5.91    7.99    1.39
+A: K / K today              1.03    1.01    0.93    0.91
+A: B* fished (=target)      7.09    4.75    4.34    0.71
+A: P/B = Z at B*, fished    0.08    0.07    0.15    0.17
+A: B* unfished, M2 field    8.21    5.43    7.74    1.36  total x1.36 of fished
+A: B* unfished, M2 even (engine start today)    8.41    5.51    7.44    1.30
+today: B* unfished, M2 field    8.00    5.35    8.30    1.51
+B[C&B 2005]: g(c)/g            1.00    1.00    1.00    0.99
+B[C&B 2005]: B* fished, K today, M2 field    6.92    4.69    4.61    0.78
+B[C&B 2005]: K refit / K today    1.02    1.01    0.94    0.91  rms 1 %
+B[Q10 2]: g(c)/g            1.02    1.00    0.98    0.96
+B[Q10 2]: B* fished, K today, M2 field    6.94    4.68    4.55    0.76
+B[Q10 2]: K refit / K today    1.02    1.02    0.95    0.94  rms 1 %
+bed temperature (C)         7.80    7.47    7.25    6.99
+
+=== benthic_infauna: g 1.044/yr, M2 0.0440 (benthivorous_fish 0.0440), F mean 0.136
+bands (cells [834, 1077, 1165, 524])           <100 100-150 150-250   >=250
+target B* t/cell          118.35  112.34   75.86   55.19
+F (trawl, fished)           0.07    0.06    0.23    0.17
+M2 even                     0.04    0.04    0.04    0.04
+M2 at field placement       0.06    0.05    0.02    0.01
+K today                   132.92  125.32  102.10   70.28
+keep A min 0.565, cells <= 0: 0
+A: K rows [134.44, 62.37] rms 1 %
+A: K                      134.44  126.20  101.02   66.52
+A: K / K today              1.01    1.01    0.99    0.95
+A: B* fished (=target)    117.61  111.82   77.36   54.10
+A: P/B = Z at B*, fished    0.13    0.12    0.24    0.18
+A: B* unfished, M2 field  126.67  119.56   99.00   65.63  total x1.14 of fished
+A: B* unfished, M2 even (engine start today)  128.76  120.87   96.75   63.72
+today: B* unfished, M2 field  125.23  118.73  100.06   69.34
+B[C&B 2005]: g(c)/g            1.01    1.00    1.00    0.99
+B[C&B 2005]: B* fished, K today, M2 field  116.36  111.04   78.04   57.12
+B[C&B 2005]: K refit / K today    1.01    1.01    0.99    0.95  rms 1 %
+B[Q10 2]: g(c)/g            1.02    1.00    0.98    0.97
+B[Q10 2]: B* fished, K today, M2 field  116.65  111.03   77.73   56.79
+B[Q10 2]: K refit / K today    1.01    1.01    0.99    0.96  rms 1 %
+bed temperature (C)         7.80    7.47    7.25    6.99
+
+Member P/B per band (split_e1 massbal_neph stocks; low / central / high), vs way A required Z 1.24 / 0.96 / 0.64 / 0.46
+  low        0.66   0.67   0.76   0.88
+  central    1.01   1.03   1.12   1.24
+  high       1.38   1.41   1.50   1.66
+  crab share   0.73   0.72   0.60   0.46

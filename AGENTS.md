@@ -451,7 +451,11 @@ fabricates mass.
   1.00 / 0.98 / 0.99 on 351+352 -> 1.08 / 1.09 / 1.13, peak 1.15 in year 4, 0.64 in
   year 10 as the seals (+20 %/yr, no K) reach 6.9x: the seals decide the longer trend.
   With r_max at the ideal fill (353, both mammals) the seals grow +11 %/yr and
-  the benthivores peak at 1.26 in years 6-7 (1.18 in year 10). research_notes/"Ombokning
+  the benthivores peak at 1.26 in years 6-7 (1.18 in year 10).
+  Porpoises -> whiting booked 0.1407 -> 0.030 (offshore diet share 3 %; the
+  coastal booking was whiting's whole design deficit, -0.09 /yr unfished),
+  copy P re-run for the porpoises (month check B 0.82 -> 0.88); whiting
+  year 1 0.85 -> 0.96 while the porpoises live. research_notes/"Ombokning
   av bottenfiskens predation".
   Benthivore RM = SMR 2.773 (was routine 1.2 x SMR; user: rest costs SMR for
   a group that can stop), feeding_cost 1.2249 and movement_cost 1.9214 keep

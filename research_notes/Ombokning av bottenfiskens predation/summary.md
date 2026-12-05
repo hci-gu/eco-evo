@@ -109,3 +109,22 @@ coastal population's density; design first: edge moves masked for a DM with its 
 warm-up re-anchor list, reward on the ledger without the exchange; the exchange rate from trip data in
 "Daggdjurens saknade kostnader" seals_at_sea.md), or a K (the user's call; the field fits a logistic). Hunting
 ~0.01 /yr is too small to matter.
+
+## Porpoises -> whiting (user: "Prova ombokning, visa forst"; applied 2026-12-05 as PW_030, user: "Ja, 0,030", resume 353.9)
+Whiting's paper budget (J/B 0.165): P 0.61 + import 0.386 - M1 0.293 - emigration 0.283 = +0.419; booked M2 0.512
+(benthivores 0.200, WC 0.157, porpoises 0.141, seals 0.014) -> unfished -0.09 /yr by design. The porpoise booking
+is the coastal stomach share (317.1: encounter-implied 0.016; offshore derived diet 3 % of the flow = 0.030).
+Variants on the 353 library (copy P re-run for porpoises: -> whiting a x0.21 / x0.11, others x1.04-1.14):
+PW_030 (0.030) and PW_016 (0.016). Paper: whiting net -0.09 -> +0.02 / +0.03.
+Porpoise month check (B, swing / usable reserve): 0.82 -> 0.88 / 0.90; income factor for min fill >= u 1.020 ->
+1.030 / 1.032: passes.
+Frozen fix123, unfished, 10 years (porpoises die in year 2-3 in every run, so years 4-10 do not test the pair):
+| | yr 1 | 2 | 3 | 4 | 6 | 10 |
+|---|---|---|---|---|---|---|
+| whiting, 353 + S1 | 0.85 | 0.66 | 0.63 | 0.61 | 0.57 | 0.54 |
+| whiting, PW_030 | 0.96 | 0.83 | 0.74 | 0.68 | 0.60 | 0.54 |
+| whiting, PW_016 | 0.98 | 0.85 | 0.77 | 0.69 | 0.60 | 0.54 |
+Benthivores +0.02 (1.20 vs 1.18 at year 10); seals, planktivores unchanged.
+After the porpoises are gone whiting still falls ~5-8 %/yr to 0.54: ration 3.50 -> 3.04 t/t/yr (0.72 of 4.2; the
+epifauna share 0.19 -> 0.07 while the epifauna stock stays ~1.0) and predation above booking (benthivores
+0.26 -> 0.34 = 1.3-1.7x as the benthivores grow, WC 0.14 -> 0.20 = 1.1-1.25x, seals 0.016 -> 0.046).
