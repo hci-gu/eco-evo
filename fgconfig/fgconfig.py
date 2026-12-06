@@ -922,6 +922,8 @@ class FGConfigApp:
             ("  Entry Edges (e.g. west, north:0-0.5)", "outside_entry", "entry", 0.0, 0.0),
             # Section 349: arrivals by bed depth instead of edges (open_pool.ENTRY_DEPTH_KEY).
             ("  Entry by bed depth (depth m: weight, ...; replaces Entry Edges; empty = edges)", "outside_entry_depth_table", "entry", 0.0, 0.0),
+            # Section 364: arrivals join the cells holding a unit (open_pool.RESIDENT_KEY).
+            ("  Arrivals join the residents (true; empty = the entry cells, which stay the fallback)", "outside_entry_residents", "entry", 0.0, 0.0),
             # Section 349: moves into a shallower bed class are masked (habitat.descend_move_mask).
             ("Descend-only bed classes (class edges in m, e.g. 100, 150, 250; empty = off)", "descend_only_bed_depths", "entry", 0.0, 0.0),
             ("Max Net Growth r_max (1/yr, literature, net of the field predation; 0 with no Gross production = set Max Growth by hand)", "r_max", "entry", 0.0, 100.0),
@@ -5437,6 +5439,10 @@ class FGConfigApp:
                     # Section 246: edge segments as "west, north:0-0.5".
                     var.set(self._entry_text(config.get(key)))
                     continue
+                if key == "outside_entry_residents":
+                    # Section 364: shown as "true", absent / false as empty.
+                    var.set("true" if config.get(key) is True else "")
+                    continue
                 if key == "outside_entry_depth_table":
                     # Section 349: rows as "depth: weight, ...".
                     var.set(", ".join(f"{float(r['depth_m']):g}: {float(r['weight']):g}"
@@ -6049,6 +6055,19 @@ class FGConfigApp:
                     messagebox.showerror("Invalid value",
                                          f"Energy Season: {exc}. No changes were saved.")
                     return
+            elif key == "outside_entry_residents":
+                # Section 364: "true" keeps the key, empty / false removes it.
+                from lib.environments.ecosystem_env import open_pool as _open_pool
+                try:
+                    on = _open_pool.parse_residents(str(val or "").strip(), fg_id)
+                except ValueError as exc:
+                    messagebox.showerror("Invalid value",
+                                         f"Arrivals join the residents: {exc}. No changes were saved.")
+                    return
+                if on:
+                    config[key] = True
+                else:
+                    config.pop(key, None)
             elif key == "outside_entry_depth_table":
                 # Section 349: "depth: weight, ..."; empty removes the key.
                 text = str(val or "").strip()
@@ -6220,7 +6239,8 @@ class FGConfigApp:
         # rate; 0 / empty closes it and its keys leave the library below.
         open_pool_on = False
         outside_keys = (("outside_density", "outside_exchange_rate", "outside_season",
-                         "outside_fill", "outside_entry", "outside_entry_depth_table") if is_dm else
+                         "outside_fill", "outside_entry", "outside_entry_depth_table",
+                     "outside_entry_residents") if is_dm else
                         ("outside_density", "outside_exchange_rate", "outside_season",
                          "outside_depth_season"))
         try:
@@ -6592,7 +6612,8 @@ class FGConfigApp:
         # Sections 245, 246: an emptied season, depth shape, fill or entry,
         # or a closed pool, leaves the library entry too.
         for key in (("outside_density", "outside_exchange_rate", "outside_season",
-                     "outside_fill", "outside_entry", "outside_entry_depth_table") if is_dm else
+                     "outside_fill", "outside_entry", "outside_entry_depth_table",
+                     "outside_entry_residents") if is_dm else
                     ("outside_density", "outside_exchange_rate", "outside_season",
                      "outside_depth_table", "outside_depth_season", "energy_season")):
             if key not in config:

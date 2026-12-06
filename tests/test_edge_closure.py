@@ -117,8 +117,9 @@ def test_mareld2_closes_the_fish_groups():
     with evaluation_randomness(1):
         env = build_inference_env(cfg, 1)
     closed = {fid for fid, c in zip(env.dm_ids, env.dm_edge_closed) if c}
+    # Section 364: the porpoises migrate on the group total (an open window), so their edge closes too.
     assert closed == {"planktivorous_fish", "benthivorous_fish", "whiting",
-                      "predatory_fish", "mackerel"}
-    for fid in ("porpoises", "seals", "zooplankton"):
+                      "predatory_fish", "mackerel", "porpoises"}
+    for fid in ("seals", "zooplankton"):
         i = list(env.dm_ids).index(fid)
         np.testing.assert_array_equal(env.dm_move_mask[i], env.move_mask)

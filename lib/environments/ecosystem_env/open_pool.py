@@ -83,6 +83,18 @@ rewarded for its local production and losses, not for the migration.
     group whose bed-depth spread is measured but not explained (the water
     column's saithe, GOV in the box; research_notes/"Sejens djuplage").
 
+``outside_entry_residents`` (section 364, DM only, with ``outside_entry`` or
+``outside_entry_depth_table`` as the fallback)
+    ``true``: the immigrants join the residents, pro rata with the adult
+    biomass of every cell that holds at least one unit
+    (``min_split_biomass``; any biomass when the group has no unit), the
+    mirror of the export; the entry cells only when no cell holds one. For a
+    group whose animals cross the box in a few days while the model moves
+    them one cell per tick (harbour porpoises: a 60 km square is left in ~4 d,
+    research_notes/"Tumlarnas utbyte"): the arrival point is below the
+    model's resolution of the exchange, and an import spread thinly over the
+    entry cells would fall below the extinction sweep's threshold.
+
 A DM with a ``juvenile_stage`` (section 250: the planktivores, a window on
 mobile stocks) migrates on its ADULTS: ``outside_density`` is the adults'
 box mean, the net is (T - A_tot)(1 - exp(-k)) with A = B - J, the export
@@ -102,6 +114,7 @@ DEPTH_SEASON_KEY = "outside_depth_season"
 FILL_KEY = "outside_fill"
 ENTRY_KEY = "outside_entry"
 ENTRY_DEPTH_KEY = "outside_entry_depth_table"
+RESIDENT_KEY = "outside_entry_residents"
 EDGES = ("north", "south", "west", "east")
 SEASON_MEAN_TOL = 0.05
 
@@ -117,6 +130,8 @@ def parse(params, group_id=""):
         for key in (RATE_KEY, SEASON_KEY, DEPTH_KEY, DEPTH_SEASON_KEY, FILL_KEY, ENTRY_KEY, ENTRY_DEPTH_KEY):
             if (params or {}).get(key) not in (None, "", []):
                 raise ValueError(f"{group_id}: {key} needs {DENSITY_KEY} (section 245)")
+        if (params or {}).get(RESIDENT_KEY) not in (None, "", [], False):
+            raise ValueError(f"{group_id}: {RESIDENT_KEY} needs {DENSITY_KEY} (section 364)")
         return None
     is_dm = bool(params.get("is_decision_maker", False))
     try:
@@ -149,6 +164,8 @@ def parse(params, group_id=""):
         for key in (FILL_KEY, ENTRY_KEY, ENTRY_DEPTH_KEY):
             if params.get(key) not in (None, "", []):
                 raise ValueError(f"{group_id}: {key} is for decision makers (section 246)")
+        if params.get(RESIDENT_KEY) not in (None, "", [], False):
+            raise ValueError(f"{group_id}: {RESIDENT_KEY} is for decision makers (section 364)")
         return out
     if params.get(DEPTH_KEY) not in (None, "", []):
         raise ValueError(f"{group_id}: {DEPTH_KEY} is for non decision makers; a migrating "
@@ -160,6 +177,7 @@ def parse(params, group_id=""):
     if len(fill) != 12 or not all(math.isfinite(v) and 0.0 <= v <= 1.0 for v in fill):
         raise ValueError(f"{group_id}: {FILL_KEY} must be 12 fills in [0, 1] (section 246)")
     out["fill"] = fill
+    out["residents"] = parse_residents(params.get(RESIDENT_KEY), group_id)
     depth_rows = params.get(ENTRY_DEPTH_KEY)
     if depth_rows not in (None, "", []):
         if params.get(ENTRY_KEY) not in (None, "", []):
@@ -172,6 +190,32 @@ def parse(params, group_id=""):
     out["entry"] = parse_entry(params.get(ENTRY_KEY), group_id)
     out["entry_depth"] = None
     return out
+
+
+def parse_residents(value, group_id=""):
+    """``outside_entry_residents`` as a bool (absent = False)."""
+    if value in (None, "", [], False, 0):
+        return False
+    if value is True or value == 1:
+        return True
+    if isinstance(value, str) and value.strip().lower() in ("true", "yes", "on"):
+        return True
+    if isinstance(value, str) and value.strip().lower() in ("false", "no", "off"):
+        return False
+    raise ValueError(f"{group_id}: {RESIDENT_KEY} must be true or false (section 364)")
+
+
+def resident_weights(adult, unit, fallback):
+    """Section 364: the import's per-cell share for a group whose arrivals
+    join the residents: the adult biomass of the cells holding at least one
+    unit (any biomass without a unit), sum 1; ``fallback`` (the entry
+    cells) when no cell holds one."""
+    adult = np.asarray(adult, dtype=np.float64)
+    held = np.where(adult >= unit, adult, 0.0) if unit > 0.0 else np.where(adult > 0.0, adult, 0.0)
+    total = float(held.sum())
+    if total <= 0.0:
+        return np.asarray(fallback)
+    return (held / total).astype(np.asarray(fallback).dtype)
 
 
 def parse_entry(rows, group_id=""):
@@ -353,6 +397,8 @@ def build_tables(env):
     env.open_dm_season = {}
     env.open_dm_fill = {}
     env.open_dm_entry = {}
+    # Section 364: the arrivals of these groups join the residents.
+    env.open_dm_residents = {}
     env.tick_exchange_energy = {}
     env.tick_exchange_biomass = {}
     env.tick_exchange_reserve = {}
@@ -365,6 +411,7 @@ def build_tables(env):
         if fg.is_decision_maker:
             shape = fg.biomass.shape
             env.open_dm_ids.append(fid)
+            env.open_dm_residents[fid] = bool(settings.get("residents", False))
             env.open_dm_total[fid] = settings["density"] * float(np.prod(shape))
             if settings.get("entry_depth") is not None:
                 # Section 349: arrivals by bed depth (the loader's map,
@@ -487,6 +534,9 @@ def migrate(env):
             reserve_flow = -leaving_reserve
         else:
             weights = env.open_dm_entry[fid]
+            if getattr(env, "open_dm_residents", {}).get(fid, False):
+                weights = resident_weights(adult, float(getattr(fg, "min_split_biomass", 0.0) or 0.0),
+                                           weights)
             fg.biomass = (fg.biomass + np.float32(net) * weights).astype(env.dtype, copy=False)
             fg.energy_reserve = (fg.energy_reserve
                                  + np.float32(net * fill * me) * weights).astype(env.dtype, copy=False)
@@ -519,7 +569,8 @@ def note_import_cells(env, fid, biomass, reserve):
     cells[fid] = (biomass, reserve) if old is None else (old[0] + biomass, old[1] + reserve)
 
 
-__all__ = ["DENSITY_KEY", "DEPTH_KEY", "DEPTH_SEASON_KEY", "ENTRY_DEPTH_KEY", "ENTRY_KEY", "FILL_KEY", "RATE_KEY", "SEASON_KEY",
+__all__ = ["DENSITY_KEY", "DEPTH_KEY", "DEPTH_SEASON_KEY", "ENTRY_DEPTH_KEY", "ENTRY_KEY", "FILL_KEY", "RATE_KEY",
+           "RESIDENT_KEY", "SEASON_KEY", "resident_weights", "parse_residents",
            "build_tables", "depth_weight_map", "entry_weights", "grow",
            "is_open", "migrate", "month_weights", "monthly_weight_maps", "note_import_cells", "parse",
            "parse_depth_season", "parse_depth_table", "parse_entry", "season_table",

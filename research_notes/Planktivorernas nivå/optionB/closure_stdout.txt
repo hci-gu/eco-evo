@@ -1,0 +1,5 @@
+benthivorous_fish  field Q/B  4.96 x gain   2192 =  10876 | need: cost   4959 (temp x1.000) growth  5072 reserve   826 gametes  181 =  11038 | need/field 1.015 -> Q/B_B 5.035
+whiting            field Q/B  4.20 x gain   3397 =  14267 | need: cost   8475 (temp x1.000) growth  2379 reserve   683 gametes  275 =  11813 | need/field 0.828 -> Q/B_B 4.200
+planktivorous_fish field Q/B  6.20 x gain   3242 =  20102 | need: cost  16066 (temp x0.834) growth  2640 reserve  2272 gametes   34 =  21013 | need/field 1.045 -> Q/B_B 6.481
+predatory_fish     field Q/B  2.83 x gain   3929 =  11118 | need: cost   9486 (temp x1.000) growth  1756 reserve   596 gametes   19 =  11856 | need/field 1.066 -> Q/B_B 3.018
+mackerel           field Q/B  4.99 x gain   3269 =  16312 | need: cost   6835 (temp x1.000) growth   330 reserve   350 gametes    0 =   7516 | need/field 0.461 -> Q/B_B 4.990

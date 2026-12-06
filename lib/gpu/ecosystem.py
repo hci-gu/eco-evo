@@ -530,6 +530,16 @@ class TensorEcosystem:
                 np.asarray(env.open_dm_entry[fid], dtype=np.float32).reshape(-1)
                 if fid in dm_open else np.zeros(self.C, dtype=np.float32)
                 for fid in self.ids]))[None]
+            # Section 364: groups whose arrivals join the residents (pro rata
+            # with the adults of the cells holding a unit; the entry cells
+            # when none does), as ``open_pool.resident_weights``.
+            residents = getattr(env, "open_dm_residents", {})
+            self.open_dm_resident_on = any(residents.get(fid, False) for fid in dm_open)
+            if self.open_dm_resident_on:
+                self.open_dm_resident = tensor([bool(residents.get(fid, False)) for fid in self.ids],
+                                               torch.bool)[None, :, None]
+                self.open_dm_unit = tensor([float(getattr(env.fgs[fid], "min_split_biomass", 0.0) or 0.0)
+                                            for fid in self.ids])[None, :, None]
             daylight_on = bool(getattr(env, "_has_daylight", False))
             self.open_dm_tables = daylight_on
             if daylight_on:
@@ -2146,10 +2156,17 @@ class TensorEcosystem:
         share = share64.to(b.dtype)
         fill_energy = (net64.clamp_min(0) * fill.to(self.wide) * self.max_reserve.to(self.wide)).to(b.dtype)
         keep = (1.0 - share64).to(b.dtype)
+        entry = self.open_dm_entry
+        if self.open_dm_resident_on:
+            unit = self.open_dm_unit
+            held = torch.where(torch.where(unit > 0, adult >= unit, adult > 0), adult, 0.0).to(self.wide)
+            held_sum = held.sum(-1, keepdim=True)
+            joined = (held / held_sum.clamp_min(1e-30)).to(b.dtype)
+            entry = torch.where(self.open_dm_resident & (held_sum > 0), joined, entry)
         if juvenile is None:
             leaving = (r * share).sum(-1)
-            b = b * keep + imported * self.open_dm_entry
-            r = r * keep + fill_energy * self.open_dm_entry
+            b = b * keep + imported * entry
+            r = r * keep + fill_energy * entry
         else:
             # Staged rows lose adults only (each cell's reserve pro rata with
             # its biomass, as the reference); unstaged rows as above. An
@@ -2161,8 +2178,8 @@ class TensorEcosystem:
                                 keep)
             kept = r * ratio
             leaving = (r - kept).sum(-1)
-            b = new_b + imported * self.open_dm_entry
-            r = kept + fill_energy * self.open_dm_entry
+            b = new_b + imported * entry
+            r = kept + fill_energy * entry
         if record is not None:
             ec = self.energy_content
             out = (share64 * total64)[..., 0].to(b.dtype)
@@ -2174,7 +2191,7 @@ class TensorEcosystem:
             record["exchange_energy"] = (record["exchange_biomass"] * ec
                                          + record["exchange_reserve"])
         # Per-cell arrivals, for the sweep (section 304).
-        return b, r, imported * self.open_dm_entry
+        return b, r, imported * entry
 
     def _stage_exchange(self, b, r, juvenile, light_index, record):
         """Section 250, mirror of ``stages.exchange``: emigration per stage,

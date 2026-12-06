@@ -207,7 +207,89 @@ def test_mareld2_mackerel_migrates():
     assert fgs["mackerel"].open_pool["entry"] == [("west", 0.0, 1.0), ("north", 0.0, 0.5)]
     from lib.environments.ecosystem_env.environment import EcosystemEnvironment
     env = EcosystemEnvironment({"height": 60, "width": 60}, fgs, {})
-    assert env.open_dm_ids == ["mackerel", "planktivorous_fish", "predatory_fish"]  # 250
+    assert env.open_dm_ids == ["mackerel", "planktivorous_fish", "porpoises", "predatory_fish"]  # 250, 364
     assert env.open_dm_total["mackerel"] == pytest.approx(0.85 * 3600)
     w = env.open_dm_entry["mackerel"]
     assert (w > 0).sum() == 60 + 30 - 1                   # west column + half the top row
+
+
+# Section 364: the arrivals join the residents (outside_entry_residents).
+RESIDENTS = dict({k: v for k, v in OPEN.items() if k != "outside_season"}, outside_entry_residents=True)
+
+
+def test_resident_key_is_checked():
+    dm = dict(RESIDENTS, is_decision_maker=True)
+    assert FunctionalGroup("m", dm).open_pool["residents"] is True
+    assert FunctionalGroup("m", dict(OPEN, is_decision_maker=True)).open_pool["residents"] is False
+    for bad in (dict(dm, outside_entry_residents="maybe"),
+                {k: v for k, v in dm.items() if k != "outside_entry"}):   # the fallback is required
+        with pytest.raises(ValueError):
+            FunctionalGroup("m", bad)
+    with pytest.raises(ValueError):          # needs an open pool
+        FunctionalGroup("n", {"is_decision_maker": True, "outside_entry_residents": True})
+    with pytest.raises(ValueError):          # decision makers only
+        FunctionalGroup("n", {"outside_density": 1.0, "outside_exchange_rate": 0.1,
+                              "outside_entry_residents": True})
+
+
+def test_import_joins_the_cells_holding_a_unit():
+    env = make_env(min_split=1000.0, extinction_factor=0.0, regen={"a": RESIDENTS})   # unit 1 t
+    env.build_static_caches()
+    a = env.fgs["a"]
+    b0, r0 = a.biomass.astype(np.float64).copy(), a.energy_reserve.astype(np.float64).copy()
+    assert b0.sum() < 40.0 and (b0 < 1.0).any() and (b0 >= 1.0).any()
+    open_pool.migrate(env)
+    net = (40.0 - b0.sum()) * (1 - math.exp(-K))
+    held = np.where(b0 >= 1.0, b0, 0.0)
+    w = held / held.sum()
+    fill = float(np.mean(FILL))
+    np.testing.assert_allclose(a.biomass, b0 + net * w, rtol=1e-5, atol=1e-6)
+    np.testing.assert_allclose(a.energy_reserve, r0 + net * fill * a.max_energy_reserve * w,
+                               rtol=1e-5, atol=1e-6)
+    np.testing.assert_array_equal(a.biomass[b0 < 1.0], b0[b0 < 1.0].astype(np.float32))
+    assert env.gain_exchange["a"] == pytest.approx(net, rel=1e-5)
+    # The sweep spares exactly the cells that received arrivals (section 304).
+    arrived = np.asarray(env.tick_import_cells["a"][0]) > 0
+    np.testing.assert_array_equal(arrived, b0 >= 1.0)
+
+
+def test_import_falls_back_to_the_entry_cells():
+    env = make_env(min_split=1000.0 * 10, extinction_factor=0.0, regen={"a": RESIDENTS})  # unit 10 t
+    env.build_static_caches()
+    a = env.fgs["a"]
+    b0 = a.biomass.astype(np.float64).copy()
+    assert (b0 < 10.0).all()
+    open_pool.migrate(env)
+    net = (40.0 - b0.sum()) * (1 - math.exp(-K))
+    np.testing.assert_allclose(a.biomass, b0 + net * env.open_dm_entry["a"], rtol=1e-5, atol=1e-6)
+
+
+def test_resident_weights_without_a_unit_take_any_biomass():
+    adult = np.array([[0.0, 1.0], [3.0, 0.0]])
+    fallback = np.full((2, 2), 0.25, dtype=np.float32)
+    np.testing.assert_allclose(open_pool.resident_weights(adult, 0.0, fallback), [[0, 0.25], [0.75, 0]])
+    np.testing.assert_allclose(open_pool.resident_weights(adult, 5.0, fallback), fallback)
+
+
+def test_resident_migration_matches_reference(device):
+    keys = dict(OPEN, outside_entry_residents=True)
+    env = make_env(min_split=1000.0, extinction_factor=0.3, mortality=True, regen={"a": keys},
+                   daylight=DAYLIGHT)
+    model = _assert_parity(env, device, ticks=8)
+    assert model.open_dm_on and model.open_dm_resident_on
+
+
+def test_mareld2_porpoises_are_an_open_window():
+    """Section 364 in the library and the loaded world."""
+    from lib.config.config_loader import load_config, load_project_config
+    root = Path(__file__).resolve().parents[1]
+    spec = load_config(str(root / "fgconfig" / "fg_library.yaml"))["species_definitions"]["porpoises"]
+    assert spec["outside_density"] == pytest.approx(0.519 * 0.045)
+    assert spec["outside_exchange_rate"] * 1460 == pytest.approx(40.0, rel=1e-4)
+    assert np.mean(spec["outside_season"]) == pytest.approx(1.0, abs=2e-3)
+    assert spec["outside_entry_residents"] is True and float(spec["r_max"]) == 0.0
+    fgs = load_project_config("mareld2.yaml", mode="inference")[0]
+    from lib.environments.ecosystem_env.environment import EcosystemEnvironment
+    env = EcosystemEnvironment({"height": 60, "width": 60}, fgs, {})
+    assert "porpoises" in env.open_dm_ids and env.open_dm_residents["porpoises"]
+    assert env.open_dm_total["porpoises"] == pytest.approx(0.519 * 0.045 * 3600)

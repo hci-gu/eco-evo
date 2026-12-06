@@ -1914,8 +1914,12 @@
     # --mortality on; with --mortality off the loader leaves M1 out. Edit
     # r_max, natural_mortality or the predation matrix, not this value.
     # r_max 0.10 /yr (Lockyer 2003; Caswell et al. 1998; Forney et al.
-    # 2021: 9.6 %/yr after bycatch ended).
-    r_max: 0.10
+    # 2021: 9.6 %/yr after bycatch ended) until section 364.1: since the
+    # group is an open window (364) it takes the open-pool convention of
+    # section 245 (user: "Satt r_max till 0"): r_max 0, the local
+    # production pays the booked losses (M1) and the level is set by the
+    # exchange with the outside population.
+    r_max: 0.0
     # Section 243.3: 0.00046279 -> 0.00049590, s* lower on the leaner
     # planktivores (6495 MJ/t; the porpoise h is a mass ceiling).
     # Section 346 (consistent rule, user): g pays P at the field mean fill = the mean of start_fill, as for every
@@ -1929,7 +1933,8 @@
     # Section 346: paid at the fill 0.7: 0.00015037925018 -> 0.00022421521590.
     # Section 352: (0.7 - u) with u 0.032442 (was 0.0002242152159).
     # Section 353: at the ideal fill s* = 1 (was 0.000205218867750).
-    growth_rate: 0.000141588924816
+    # Section 364.1: r_max 0, g pays M1 only (was 0.000141588924816).
+    growth_rate: 7.07992143439e-05
     # M = M1 = 0.10 /yr, biomass weighted (Leslie models from adult
     # survival 0.90-0.95 excluding bycatch, plus calf mortality). No FG
     # preys on porpoises. Was 6.0e-05.
@@ -1942,6 +1947,34 @@
     # observed maximum and the un-anchored (since removed) satiation_scale was silently
     # doing the ceiling's job of setting the ration (Section 92).
     max_intake_rate: 0.035
+    # Section 364 (user, option b of research_notes/"Tumlarnas utbyte" design.md): the box is an open window
+    # on the North Sea population (~340 000 animals; the box ~0.55 %): the group total relaxes towards the
+    # SCANS-IV NS-L density, 0.519 /km2 x 45 kg = 0.023355 t/km2 (84.08 t in the box, the manifest start;
+    # section 264.11), open_pool.migrate. Without it the group grew at r_max (+8 %/yr, 2.15x in 10 years of
+    # frozen fix129, ration flat) against a flat field level. r_max 0 since 364.1 (it moved the level < 1 % at
+    # this k; the open-pool convention of section 245). The exchange is booked and taken out of the reward ledger; the edge moves are masked (266.16).
+    outside_density: 0.023355
+    # 40 /yr per 1460 ticks: the steady deficit under an in-box difference sustained over a season to a
+    # year (k_int 35-47 /yr; 78-93 for pulses of days-weeks; 30-90 the range): a random walk built from
+    # Stalder et al. 2020 movement modes and checked against the Skagen-tagged tracks, research_notes/
+    # "Tumlarnas utbyte" evidence.md, scripts/exchange_rate.py. A tagged animal leaves a 60 km square in ~4 d.
+    outside_exchange_rate: 0.027397
+    # Waggitt et al. 2020 monthly maps, Skagerrak 57.5-59 N, 8-11 E, fitted / mean: present all year
+    # (research_notes/"Tumlarnas vinter" tables/waggitt_box_stdout.txt).
+    outside_season: [0.97, 0.97, 0.97, 0.97, 0.98, 1.00, 1.03, 1.05, 1.05, 1.03, 1.00, 0.98]
+    # The arrivals' fill = the start_fill judgement (section 323) [J]; the exchange is a net flow, so it
+    # matters little.
+    outside_fill: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7]
+    # The arrivals join the residents, pro rata with the cells holding at least one animal (the mirror of
+    # the export; section 364): spread over the entry cells, the import (~0.2 t per tick at a 10 % deficit,
+    # < 1 kg per edge cell) would sit below the sweep's 5 kg and be removed at the first tick without one.
+    # The four edges are the fallback when no cell holds an animal.
+    outside_entry_residents: true
+    outside_entry:
+      - {edge: north}
+      - {edge: south}
+      - {edge: west}
+      - {edge: east}
     spawn:
       mode: colony
       n_colonies: 25
@@ -2290,7 +2323,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.004392 x 0.099129. Was 0.000437843. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.000435376).
-    max_intake_rate: 0.000621605
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 0.000621605).
+    max_intake_rate: 0.000665611
     dark_ratio: 0.03
     light_threshold_deg: 0.0
     visibility_floor: 0.5
@@ -2375,7 +2409,8 @@ interaction_definitions:
     # the day/night swing): chain a 0.02939 x 0.0093929. Was 0.000800722. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 0.000276058).
     # Section 357: copy P re-run after the whiting re-booking (was 0.000350866).
-    max_intake_rate: 0.000353916
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 0.000353916).
+    max_intake_rate: 0.000366348
     dark_ratio: 0.248
     light_threshold_deg: 0.0
     # Stage access [juvenile, adult] (stages.py): cod's window (prey <= 0.30
@@ -2453,7 +2488,8 @@ interaction_definitions:
     # Section 351: copy P with the water column on the bottom layer (was 0.00357593).
     # Section 357: copy P re-run after the whiting re-booking (was 0.00354632).
     # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.00356982).
-    max_intake_rate: 0.00356604
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 0.00356604).
+    max_intake_rate: 0.00402145
     dark_ratio: 0.125
     light_threshold_deg: -5.0
     # Section 232.2: window weighted by each predator length's share of a
@@ -2870,7 +2906,8 @@ interaction_definitions:
     # the day/night swing): chain a 0.0256 x 0.0074423. Was 7.60123e-05. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 0.000190523).
     # Section 357: copy P re-run after the whiting re-booking (was 0.000240949).
-    max_intake_rate: 0.000243438
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 0.000243438).
+    max_intake_rate: 0.000251867
   # Section 221: shrimps, mysids and crabs moved to mobile_epifauna; the
   # predators' infauna is 3.9 % of their diet (M2 0.0016): unchecked.
   predatory_fish_preys_on_benthic_infauna:
@@ -2929,7 +2966,8 @@ interaction_definitions:
     # the day/night swing): chain a 0.11 x 0.0076189. Was 0.000326615. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 0.000838077).
     # Section 357: copy P re-run after the whiting re-booking (was 0.00105989).
-    max_intake_rate: 0.00107084
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 0.00107084).
+    max_intake_rate: 0.00110792
   # Section 223.26: the water-column group's epifauna (horse mackerel,
   # mackerel, saithe traces; 1.2 % of its diet, M2 0.007) is UNCHECKED -
   # the point of the split: 63 % of the predator biomass lost a bed food it
@@ -3030,7 +3068,8 @@ interaction_definitions:
     # the day/night swing): chain a 0.308 x 0.0035147. Was 0.000914523. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 0.00108252).
     # Section 357: copy P re-run after the whiting re-booking (was 0.00136901).
-    max_intake_rate: 0.00138315
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 0.00138315).
+    max_intake_rate: 0.00143104
   # E1: no Nephrops in whiting, saithe or hake stomachs in the box or the
   # Skagerrak (whiting elsewhere 0.04 of its benthos): unchecked.
   predatory_fish_preys_on_norway_lobster:
@@ -3135,7 +3174,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0464 x 0.0051894. Was 0.00126415. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 0.000240789).
-    max_intake_rate: 0.000201277
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 0.000201277).
+    max_intake_rate: 0.000207655
     dark_ratio: 0.182
     # Section 230: stage access from cod's window (prey <= 0.30 x its length,
     # box cod > 20 cm) on whiting's stage lengths, as benthivores ->
@@ -3239,7 +3279,8 @@ interaction_definitions:
     # Section 351: copy P with the water column on the bottom layer (was 0.00744948).
     # Section 357: copy P re-run after the whiting re-booking (was 0.00737371).
     # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.00738809).
-    max_intake_rate: 0.00737605
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 0.00737605).
+    max_intake_rate: 0.00842193
     dark_ratio: 0.164
     light_threshold_deg: -5.0
     # Section 243: the 232.2 windows (a-weighted over predator lengths,
@@ -3383,7 +3424,8 @@ interaction_definitions:
     # the day/night swing): chain a 0.016401 x 0.9824. Was 0.00972139. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P with the water column on the bottom layer (was 0.0161124).
     # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.0131555).
-    max_intake_rate: 0.0131046
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 0.0131046).
+    max_intake_rate: 0.0151495
     dark_ratio: 0.138
     light_threshold_deg: -5.0
     depth_access_table:
@@ -3743,7 +3785,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0081 x 0.11755. Was 0.000807498. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.000952139).
-    max_intake_rate: 0.000947396
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 0.000947396).
+    max_intake_rate: 0.00101394
     functional_response: 2
     dark_ratio: 0.57
     light_threshold_deg: 0.0
@@ -3810,7 +3853,8 @@ interaction_definitions:
     # the day/night swing): chain a 0.0072 x 0.0064265. Was 6.17701e-05. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P at Q/B 4.9612 (was 4.62711e-05).
     # Section 357: copy P re-run after the whiting re-booking (was 5.8925e-05).
-    max_intake_rate: 5.94223e-05
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 5.94223e-05).
+    max_intake_rate: 6.15238e-05
     functional_response: 2
     dark_ratio: 0.0519
     light_threshold_deg: 0.0
@@ -3885,7 +3929,8 @@ interaction_definitions:
     # Section 351: copy P with the water column on the bottom layer (was 0.00107226).
     # Section 357: copy P re-run after the whiting re-booking (was 0.00107039).
     # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.00107841).
-    max_intake_rate: 0.00107733
+    # Section 363: copy P re-run at the engine's own need at T = 1 (option B; was 0.00107733).
+    max_intake_rate: 0.00122078
     functional_response: 2
     dark_ratio: 0.0367
     light_threshold_deg: 0.0

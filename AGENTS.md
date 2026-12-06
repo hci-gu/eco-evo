@@ -470,6 +470,25 @@ fabricates mass.
   mackerel 0.12936, whiting 0.0056057, water column 0.0024435); copy P re-run: planktivores -> zooplankton a x1.428,
   mackerel x1.432, whiting and water column -> zooplankton capped at the chain a. Frozen fix127 u134: planktivores
   0.68 -> 0.72 of design. research_notes/"Planktivorernas niva" (a-ring) summary.md, rebook/.
+  Section 363 (user, 2026-12-06, option B of 361): copy P's ration target is the engine's own need at T = 1 where
+  that exceeds the field Q/B: feeding cost (RM x year-mean temperature x feeding_cost x 1460) + P x the tonne
+  price at s_ref + the new tonnes' reserve P s_ref ME (a new tonne arrives with an empty reserve) + gametes,
+  over the booked diet's net gain per tonne (closure_check.py). `field_diet.FIELD_QB`: planktivores 6.2 -> 6.4809,
+  water column 2.83 -> 3.0179, benthivores 4.9612 -> 5.0351 (whiting 0.83 and mackerel 0.46 of their field value:
+  unchanged); booked M2 untouched (the coverage lift carries it). Copy P: planktivore a x1.07, water column
+  x1.13-1.16, benthivores x1.035. Frozen u134: planktivore growth 0.60 -> 0.67 of P, B / design 0.72 -> 0.74 in
+  year 3, benthivores +4.5 %. research_notes/"Planktivorernas niva" (a-ring) summary.md, optionB/.
+  Section 364 (user, 2026-12-06): the porpoises are an open window on the North Sea population (the box ~0.55 %
+  of ~340 000 animals; a tagged animal leaves a 60 km square in ~4 d): open_pool.migrate on the group total
+  towards SCANS-IV NS-L 0.023355 t/km2 (84.08 t) x the Waggitt Skagerrak season (0.97-1.05), k 40 /yr
+  (0.027397 per tick: the steady deficit of a sustained in-box difference, 35-47; 78-93 for pulses; a random
+  walk from Stalder et al. 2020 checked on the Skagen tracks), arrival fill 0.7. New DM key
+  `outside_entry_residents` (open_pool.RESIDENT_KEY, both engines, FG editor field): the arrivals join the
+  cells holding at least one unit, pro rata with their adults (the mirror of the export; the entry edges only
+  when no cell holds one) - spread over edges the ~0.2 t/tick import would fall below the 5 kg sweep. Every a
+  unchanged; since 364.1 (user) r_max 0, the open-pool convention of 245 (g pays M1 only, 7.08e-05; r_max 0.1
+  had moved the level < 1 % at this k); porpoises out of warmup.reanchor; their edge is closed (266.16). Why: frozen fix129 u200 grew them +8 %/yr to 2.15x in 10 years against a flat field
+  level. Retrain (--init-from). research_notes/"Tumlarnas utbyte" design.md, evidence.md.
   Benthivore RM = SMR 2.773 (was routine 1.2 x SMR; user: rest costs SMR for
   a group that can stop), feeding_cost 1.2249 and movement_cost 1.9214 keep
   the eat and move cost per tick.

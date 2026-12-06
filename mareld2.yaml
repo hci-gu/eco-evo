@@ -16,13 +16,13 @@ simulation_settings:
   # inference.py --warmup-days) these groups are scaled back to their start
   # totals on the settled layout, fill and juvenile share kept. Only groups
   # whose level no outside exchange sets (the loader refuses an open pool or
-  # a migrating window: planktivores, water column, mackerel, krill); the
+  # a migrating window: planktivores, water column, mackerel, krill and, since
+  # section 364, porpoises); the
   # plankton keep what the warm-up gave them.
   warmup:
     reanchor:
       - benthivorous_fish
       - whiting
-      - porpoises
       - seals
   # Section 308.9: in this share of the GPU training worlds each listed group
   # draws its start pattern from its own spawn and the spawn templates

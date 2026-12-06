@@ -134,23 +134,25 @@ def test_fish_pairs_carry_the_encounter_theory_rates():
     # pairs re-booked 0.13 (research_notes/"Vitlingens design"/rebook/perpair/factors.json).
     # Section 359: the zooplankton predators' factors from the copy P re-run with the zooplankton at A17's
     # annual mean (research_notes/"Planktivorernas niva" (a-ring) rebook/perpair/factors.json).
+    # Section 363: benthivores, planktivores and water column at the engine's own need (option B;
+    # research_notes/"Planktivorernas niva" (a-ring) optionB/perpair/factors.json).
     per_pair = {
-        ('benthivorous_fish', 'benthic_infauna'): 0.009509299781415658,
-        ('benthivorous_fish', 'krill'): 0.008253095220596527,
-        ('benthivorous_fish', 'mobile_epifauna'): 0.009734887175395661,
-        ('benthivorous_fish', 'norway_lobster'): 0.004490749654145302,
-        ('benthivorous_fish', 'planktivorous_fish'): 0.012042072051838859,
-        ('benthivorous_fish', 'whiting'): 0.004337856473946101,
+        ('benthivorous_fish', 'benthic_infauna'): 0.009838562883122222,
+        ('benthivorous_fish', 'krill'): 0.008544970453132437,
+        ('benthivorous_fish', 'mobile_epifauna'): 0.01007198480143535,
+        ('benthivorous_fish', 'norway_lobster'): 0.004646229657979303,
+        ('benthivorous_fish', 'planktivorous_fish'): 0.01246505890512327,
+        ('benthivorous_fish', 'whiting'): 0.004475328210751777,
         ('mackerel', 'krill'): 0.08254591645529585,
         ('mackerel', 'planktivorous_fish'): 0.0997521350952529,
         ('mackerel', 'zooplankton'): 0.3544110824752802,
-        ('planktivorous_fish', 'krill'): 0.11696241795462897,
-        ('planktivorous_fish', 'zooplankton'): 0.14153118913993706,
-        ('predatory_fish', 'benthivorous_fish'): 0.4062464612086594,
-        ('predatory_fish', 'krill'): 0.5687534773506069,
+        ('planktivorous_fish', 'krill'): 0.12517820268729543,
+        ('planktivorous_fish', 'zooplankton'): 0.15155087801803913,
+        ('predatory_fish', 'benthivorous_fish'): 0.4638493763697811,
+        ('predatory_fish', 'krill'): 0.6444841182460535,
         ('predatory_fish', 'mackerel'): 1.0,
-        ('predatory_fish', 'planktivorous_fish'): 0.8085238439302168,
-        ('predatory_fish', 'whiting'): 0.7990103381529385,
+        ('predatory_fish', 'planktivorous_fish'): 0.9117773639701049,
+        ('predatory_fish', 'whiting'): 0.923696321482048,
         ('predatory_fish', 'zooplankton'): 1.0,
         ('whiting', 'benthivorous_fish'): 0.05887660227754078,
         ('whiting', 'krill'): 0.0914463159304654,

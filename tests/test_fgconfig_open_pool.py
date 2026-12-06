@@ -271,3 +271,29 @@ def test_water_column_depth_entry_and_descend_mask_round_trip(app):
     assert not [t for t, _ in app.shown[-1:] if t.startswith("Invalid")], app.shown[-1:]
     assert "descend_only_bed_depths" not in entry and "outside_entry_depth_table" not in entry
     assert entry["outside_entry"] == [{"edge": "west"}, {"edge": "north"}]
+
+
+def test_porpoise_residents_entry_round_trips_and_validates(app):
+    """Section 364: the arrivals-join-residents field shows, keeps, refuses and removes."""
+    entry = app.global_library["species_definitions"]["porpoises"]
+    before = copy.deepcopy(entry)
+    app.project_data["decision_makers"].append({"group_id": "porpoises"})
+    app.current_fg_configs["porpoises"] = entry
+    app.update_fg_list()
+    app.refresh_matrix()
+    _select_dm(app, "porpoises")
+    v = app.prop_vars
+    assert v["outside_entry_residents"].get() == "true"
+    app.apply_fg_changes()
+    assert not [t for t, _ in app.shown if t.startswith("Invalid")], app.shown
+    for key in ("outside_density", "outside_exchange_rate", "outside_season", "outside_fill",
+                "outside_entry", "outside_entry_residents"):
+        assert entry[key] == before[key], key
+    _select_dm(app, "porpoises")
+    v["outside_entry_residents"].set("maybe")
+    app.apply_fg_changes()
+    assert app.shown[-1][0] == "Invalid value"
+    _select_dm(app, "porpoises")
+    v["outside_entry_residents"].set("")
+    app.apply_fg_changes()
+    assert "outside_entry_residents" not in entry

@@ -40,7 +40,8 @@ from lib.runners.training_progress import build_inference_env
 from lib.runners.warmup import reanchor, reanchor_snapshot, run_warmup, settle
 
 PROJECT = "mareld2.yaml"
-LISTED = {"benthivorous_fish", "whiting", "porpoises", "seals"}
+# Section 364: the porpoises left the list (an open window; the loader refuses re-anchoring one).
+LISTED = {"benthivorous_fish", "whiting", "seals"}
 
 
 def _env(seed=3, grid=(6, 7)):

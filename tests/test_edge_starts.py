@@ -18,7 +18,8 @@ def _trainer(edge, depleted=0.0, migration=True, warmup=0, worlds=8):
 
 def test_closed_edge_rows_are_the_mobile_dms_with_closed_edges():
     on = _trainer(0.0)
-    fish = {"benthivorous_fish", "mackerel", "planktivorous_fish", "predatory_fish", "whiting"}
+    # Section 364: the porpoises migrate on their total, so their edge is closed too.
+    fish = {"benthivorous_fish", "mackerel", "planktivorous_fish", "predatory_fish", "whiting", "porpoises"}
     assert {on.model.ids[r] for r in on.edge_rows} == fish
     off = _trainer(0.0, migration=False)
     rows = {off.model.ids[r] for r in off.edge_rows}

@@ -184,7 +184,8 @@ def test_every_library_fg_has_a_literature_budget():
                 assert "r_max" not in spec, fid
         elif spec.get("outside_density") not in (None, ""):
             # Section 245: an open pool is derived with r_max 0 (its density
-            # is set outside the box; local production = booked losses).
+            # is set outside the box; local production = booked losses);
+            # since section 364.1 the porpoises' open window too.
             assert float(spec.get("r_max", 0.0)) == 0.0, fid
         else:
             assert float(spec.get("r_max", 0.0)) > 0.0, fid
@@ -231,7 +232,7 @@ def test_loader_leaves_m1_out_when_mortality_is_off():
     full_off = setup_full_mareld_mvp(grid_size=(6, 6), seed=0, spawn_seed=0,
                                      apply_natural_mortality=False)
     full_on = setup_full_mareld_mvp(grid_size=(6, 6), seed=0, spawn_seed=0)
-    # An r_max group with an M1 (porpoises) pays it only while M1 is applied.
+    # A group whose g pays an M1 (porpoises, r_max 0) pays it only while M1 is applied.
     assert full_off["porpoises"].growth_rate < full_on["porpoises"].growth_rate
     # Sections 250, 306: a group paying a measured gross production P keeps
     # its g whatever the mortality switch (M1 is not in it).

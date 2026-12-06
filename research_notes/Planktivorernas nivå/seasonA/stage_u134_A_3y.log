@@ -1,0 +1,51 @@
+year 1: J 7162 A 7676 J/B 0.483 (design 0.417); A/target 1.009; B/design 1.138; fill 0.85
+   currents         J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   energy_costs     J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   extinction       J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   graduation_est   J   -0.480 /yr per t J   A   +0.448 /yr per t A
+   impacts          J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   migration        J   +0.000 /yr per t J   A   -0.324 /yr per t A
+   movement         J   +1.352 /yr per t J   A   +0.375 /yr per t A
+   pop_rest         J   -0.691 /yr per t J   A   +0.237 /yr per t A
+   predation        J   -1.031 /yr per t J   A   -0.294 /yr per t A
+   stage_exchange   J   +0.165 /yr per t J   A   +0.000 /yr per t A
+   eaten by benthivorous_fish  J   0.309   A   0.091
+   eaten by mackerel           J   0.100   A   0.018
+   eaten by porpoises          J   0.097   A   0.099
+   eaten by predatory_fish     J   0.262   A   0.069
+   eaten by seals              J   0.007   A   0.007
+   eaten by whiting            J   0.256   A   0.011
+year 2: J 5538 A 7650 J/B 0.420 (design 0.417); A/target 1.005; B/design 1.009; fill 0.84
+   currents         J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   energy_costs     J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   extinction       J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   graduation_est   J   -0.480 /yr per t J   A   +0.348 /yr per t A
+   impacts          J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   migration        J   +0.000 /yr per t J   A   -0.197 /yr per t A
+   movement         J   +1.364 /yr per t J   A   +0.407 /yr per t A
+   pop_rest         J   -0.692 /yr per t J   A   +0.136 /yr per t A
+   predation        J   -1.281 /yr per t J   A   -0.348 /yr per t A
+   stage_exchange   J   +0.243 /yr per t J   A   +0.000 /yr per t A
+   eaten by benthivorous_fish  J   0.438   A   0.127
+   eaten by mackerel           J   0.078   A   0.018
+   eaten by porpoises          J   0.111   A   0.117
+   eaten by predatory_fish     J   0.232   A   0.059
+   eaten by seals              J   0.007   A   0.007
+   eaten by whiting            J   0.415   A   0.018
+year 3: J 4161 A 7633 J/B 0.353 (design 0.417); A/target 1.002; B/design 0.901; fill 0.83
+   currents         J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   energy_costs     J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   extinction       J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   graduation_est   J   -0.480 /yr per t J   A   +0.262 /yr per t A
+   impacts          J   +0.000 /yr per t J   A   +0.000 /yr per t A
+   migration        J   +0.000 /yr per t J   A   -0.113 /yr per t A
+   movement         J   +1.512 /yr per t J   A   +0.463 /yr per t A
+   pop_rest         J   -0.691 /yr per t J   A   +0.051 /yr per t A
+   predation        J   -1.461 /yr per t J   A   -0.399 /yr per t A
+   stage_exchange   J   +0.356 /yr per t J   A   -0.000 /yr per t A
+   eaten by benthivorous_fish  J   0.522   A   0.151
+   eaten by mackerel           J   0.081   A   0.019
+   eaten by porpoises          J   0.127   A   0.137
+   eaten by predatory_fish     J   0.266   A   0.064
+   eaten by seals              J   0.006   A   0.007
+   eaten by whiting            J   0.460   A   0.020

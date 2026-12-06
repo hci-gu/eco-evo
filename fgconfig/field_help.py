@@ -960,6 +960,20 @@ FIELD_HELP = {
         "(0.19 / 0.42 / 2.42 / 0.33 for < 100 / 100-150 / 150-250 / >= 250 m). "
         "Empty = Entry Edges."
     ),
+    "outside_entry_residents": (
+        "Arrivals join the residents (section 364): 'true' places a "
+        "migrating decision maker's immigrants on the cells that already "
+        "hold at least one unit (Min Split Biomass), pro rata with their "
+        "adult biomass - the mirror of the export, which leaves every cell "
+        "pro rata. The Entry Edges (or Entry by bed depth) stay the "
+        "fallback when no cell holds a unit.\n\n"
+        "For a group whose animals cross the box in days while the model "
+        "moves them one cell per tick: where they arrive is below the "
+        "model's resolution of the exchange, and an import spread over the "
+        "edge cells would fall below the extinction sweep's threshold. "
+        "Harbour porpoises (a tagged animal leaves a 60 km square in ~4 d). "
+        "Empty = the entry cells."
+    ),
     "descend_only_bed_depths": (
         "Descend-only bed classes (section 349): bed-depth class edges in m, "
         "increasing, e.g. '100, 150, 250'. A move into a cell of a SHALLOWER "

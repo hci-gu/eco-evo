@@ -29987,3 +29987,106 @@ remain open exactly as described in 71.9 / 71.11.
       starvation -0.75, import 1 704 t/yr]: steady J ~1 520 t (B / design ~0.70); at neutral realisation
       ~2 120 (~0.74); at the source rates ~2 030 (~0.73); at the booking ~3 170 (~0.82); design J ~5 430. At
       today's lean growth (fill 0.53, design 0.69) the design J needs M2 on J ~0.51, below the booking.
+361 THE PLANKTIVORES' FILL: NO CYCLE, SUMMER INTAKE SHORT (user: "Undersok planktivorernas magra fyllnad",
+    2026-12-06; research_notes/"Planktivorernas niva" (a-ring) summary.md; nothing changed)
+361.1 Frozen u134 on the 359 library, probe world, 2 years (fill_budget.py: R and B around every phase; the
+      energy step split into assimilated intake, gametes, costs, growth). Fill by month (year 2) 0.50-0.61, mean
+      0.56 against the group's start_fill row (herring, pout by a gadoid proxy) 0.20-0.96, mean 0.63: flat, not
+      lean on average. Per tonne: intake 18 524 / 18 855 MJ/yr, costs 16 474 / 16 403, growth 1 654 / 1 593
+      (0.41 / 0.40 t/t/yr, P 0.66), gametes 27. Design intake Q/B 6.2 x 4 699 x 0.69 = 20 102 against a need of
+      21 180-21 380 (costs + P ec + gametes + the new tonnes' reserve at fill 0.63-0.69): ~5 % short at T = 1,
+      half covered by the imports' reserve; realised 0.92-0.94 of it.
+361.2 growth_caps.py (year 1): the fill ceiling B g (s - u) ec sets 0.79 of the growth paid, its total 0.88 of
+      P ec (window fill ~0.60 against 0.69); the surplus I - C cuts the rest: paid / ceiling 0.90 May, 0.75 Jun,
+      0.60 Jul, 0.46 Aug, 0.68 year; material cap and store never bind. Growth 0.88 x 0.68 = 0.60 of P.
+361.3 Intake the field row needs at the engine's costs: Oct-Mar 8 700, Apr-Sep 33 100, year 20 900; model 14 800
+      (1.7x) / 22 200 (0.67x) / 18 500. Winter: "Krillparen mot vintermagar" (field fish eat ~maintenance,
+      0.45-1.0 %BW/d, with krill met) led to the set point (271), built on satiated fish; under copy P the fill
+      (~0.5) stays under its room top 0.72-0.85 and the winter intake is ~1.0 %BW/d. Summer: the field cycle
+      needs 2.1-2.3x the annual mean in May-Jun; copy P's design potential is 0.92-1.13x there and peaks Jul-Sep
+      (1.37-1.43x). The model's zooplankton bloom is in March.
+361.4 Effect [J]: growth at P gives steady J ~3 300 t, B / design ~0.8 (today ~0.70), the largest term so far.
+      Options (open, user): A copy P on the season for the planktivores (window potential to the field need; the
+      set point then closes the winter room as designed), an exception grounded in 271; B a T = 1 margin for the
+      new tonnes' reserve in every group's copy P target (uniform; ~+0.05 of P here); C keep.
+362 TEST OF OPTION A (361): COPY P ON THE SEASON FOR THE PLANKTIVORES (user: "Testa", 2026-12-06; library copy
+    research_notes/"Planktivorernas niva" (a-ring) seasonA/lib_A.yaml; fgconfig untouched)
+362.1 season_copyp.py: one factor k on both planktivore pairs (diet split kept) so the T = 1 potential over the
+      growth window (budget_gate 298 per tick, design densities) carries the window's field-implied need (38 247
+      MJ/t/yr): k 2.35 (zooplankton a 0.00146165, krill 0.00222771; chain a not reached). Static: potential 1.70x
+      Q/B, diet gate unchanged, nothing else moves; potential / need May 0.71, Jun 0.77, Jul-Aug 1.2-1.4, winter
+      2.9-5.4.
+362.2 Frozen u134, unfished probe world, 3 years, CPU (fill_budget, stage_budget): fill 0.85 / 0.84 / 0.83 (Jan-Apr
+      0.72-0.82 on the set point, Jun-Oct 0.88-0.96; 359: 0.56-0.58 flat); intake 23 600-24 000 MJ/t/yr (field-
+      implied 20 900); growth 0.81-0.85 t/t/yr (1.25-1.3x P: spring starts at the set point's 0.72-0.76, not the
+      field 0.20, so the window fill ~0.88 exceeds g's reference 0.69); B / design 1.14 / 1.01 / 0.90 (J 7 162 /
+      5 538 / 4 161; M2 on J 1.03 / 1.28 / 1.46); benthivores 5 866 -> 7 629 t, whiting 1 888 -> 2 818 t (359: 6 082,
+      1 804 in year 3). The summer works; the gain passes to benthivores and whiting, which eat J down; the winter
+      fill stays on s_T (depth 0.5 x share 0.554 floors it at 0.72). Not applied.
+363 TEST OF OPTION B (361): COPY P'S TARGET AT THE ENGINE'S OWN NEED (user: "Ja, testa B", 2026-12-06; library
+    copy research_notes/"Planktivorernas niva" (a-ring) optionB/lib_B.yaml; fgconfig untouched)
+363.1 closure_check.py: need at T = 1 (feeding cost RM x year-mean temperature x feeding_cost x 1460 + P x tonne
+      price at s_ref + the new tonnes' reserve P s_ref ME + gametes) / field ration (Q/B x booked diet net gain):
+      planktivores 1.045 (Q/B 6.20 -> 6.48, sources 5.8-6.6), water column 1.066 (2.83 -> 3.02, 2.6-3.6),
+      benthivores 1.015 (4.96 -> 5.04), whiting 0.83 and mackerel 0.46 (unchanged under B = max(field, need)).
+      Copy P (calibrate_B.py): planktivore a x1.07, water column x1.13-1.16, benthivores x1.035; diets unchanged.
+363.2 Frozen u134, unfished probe world, 3 years, CPU: planktivore intake +3 % (19 091-19 386 MJ/t/yr), growth
+      0.458 / 0.438 / 0.436 t/t/yr (0.66-0.69 of P; 359 0.60-0.63), fill 0.62 / 0.60 / 0.56 (flat), B / design
+      0.97 / 0.80 / 0.74 (359 0.96 / 0.78 / 0.72), M2 on J 1.10-1.34; year 3 benthivores 6 358 t (+4.5 %), whiting
+      1 860 (+3 %), water column 2 137 (+1 %). Half the extra potential is realised; the gain is +0.02 of B /
+      design, below the estimate. Not applied.
+363.3 Applied (user: "Gor B", 2026-12-06): lib/diagnostics/field_diet.FIELD_QB planktivores 6.4809, water
+      column 3.0179, benthivores 5.0351; the 12 a of lib_B.yaml in fgconfig/fg_library.yaml ("Section 363"
+      comments); tests/test_half_saturation.py per_pair factors from optionB/perpair/factors.json. Booked M2
+      untouched. Retrain (fix128 restarted with --init-from).
+
+364 fix129 assessed; harbour porpoises as an open window (2026-12-06)
+364.1 fix129 = init-from fix128 on the 363 (option B) library, crop 30x30, frame-average 8, lr 0.025, unfished
+      probes. At u210: planktivore B / design (year-3 mean / 3.62 t/km2 x 3600) fix128 u30 0.736, fix129 u0 0.748
+      (B with fix128 policies: +0.012, the frozen 363 test said +0.013), u210 0.735: training took it back.
+      Ration 5.90 (0.91 of 6.48) flat; realised M2 on the planktivores u0 0.61 -> u210 0.66 vs booked 0.43
+      (porpoises 0.17 -> 0.21 as their year 3 lost its dip: 1.13 -> 1.30, years 1-2 and ration per tonne
+      unchanged, one seed; benthivores 0.19 -> 0.20). Benthivores 1.10 / 1.19 / 1.22, seals 1.35, whiting
+      1.16 / 1.15 / 1.02, water column ration 2.09 = 0.69 of 3.02 (its planktivore share 0.58 of booked).
+364.2 Frozen fix129 u200 (results/fix129_frozen_u200, the gen-3 checkpoint), 10 yr, CPU, 60x60, unfished, one
+      seed (results/fix129_frozen_u200_10y; diets_10y.txt): planktivore B / design 0.74 -> 0.71 flat from yr 4
+      although their M2 rose 0.65 -> 0.79 (porpoises 0.13 -> 0.39, 5.9x booked: adults held by migration, J and
+      the import pay); benthivores plateau 1.24 from yr 4 (fix124 0.47 at yr 10); whiting trough 0.86 yr 7-8,
+      0.88 yr 10; porpoises +8 %/yr to 2.15 (as fix124: r_max at the ideal fill, ration flat 21.4-23.3);
+      seals peak 1.78 in Aug yr 8, then autumn drops to 1.43 (cause not checked).
+364.3 User: "Vad gora at tumlarna?" -> option A, the box as an open window on the North Sea population
+      (~340 000 animals, the box ~0.55 %). research_notes/"Tumlarnas utbyte":
+      evidence.md and scripts/exchange_rate.py (literature subagent): no published residence time at the
+      10^3-10^4 km2 scale; a daily random walk from Stalder et al. 2020 movement modes (area-restricted 81 %,
+      ~11 km/d; directed 6 %, ~57 km/d), checked on the 24 Skagen tracks: mean exit from a 60 km square ~4 d;
+      the box total's deficit relaxes at k_c 78-93 /yr for pulses and k_int 35-47 /yr for a difference
+      sustained over 90 d - 1 yr (30 /yr at 2 yr; 3-17 only for near-resident animals as in the Wadden Sea).
+364.4 Applied (user: "Ja, gor (b) med k = 40"): DM key `outside_entry_residents` (open_pool.RESIDENT_KEY,
+      `resident_weights`; CPU migrate, GPU _migrate; FG editor field and help): the import joins the cells
+      holding at least one unit (min_split_biomass), pro rata with their adults, the entry cells only when none
+      does - spread over edges the ~0.2 t/tick import at a 10 % deficit (< 1 kg per edge cell) sat below the
+      porpoises' 5 kg sweep and was removed at the first tick without an import. Porpoises: outside_density
+      0.023355 t/km2 (0.519 /km2 x 45 kg, 84.08 t), outside_exchange_rate 0.027397 (40 /yr), outside_season
+      Waggitt Skagerrak 0.97-1.05, outside_fill 0.7, the four edges as fallback; r_max 0.1 and every a kept
+      (r_max moves the level < 1 % at k 40; the open-pool convention r_max 0 is left open, an explicit
+      exception in tests/test_growth_budget.py). mareld2.yaml: porpoises out of warmup.reanchor. The porpoise
+      edge is closed (266.16), so --edge-starts now includes them (off by default). Copy P not re-run (the
+      design density now varies +-5 % by month). Tests: test_open_dm.py (keys, weights, fallback, step, CPU
+      parity of the GPU code, the library), test_edge_closure, test_edge_starts, test_warmup_reanchor,
+      test_fgconfig_open_pool, test_fgconfig_field_help, test_growth_budget; full suite on CPU (CUDA hidden:
+      fix129 on the GPU) and a one-generation train.py run pass. Backups fg_library_before_364.yaml,
+      mareld2_before_364.yaml in the note folder.
+364.5 Frozen fix129 u200 on the 364 library, 10 yr (results/fix129_frozen_u200_10y_364; diets_10y_364.txt):
+      porpoises 84.1-84.3 t every year (1.00); planktivore M2 0.65 -> 0.62 flat (porpoises 0.13 -> 0.18, 2.8x
+      booked at planktivores 0.72 of design), planktivore B / design 0.72 (0.71 before); benthivores 1.29
+      (1.24); whiting 0.85 at yr 10 (0.88); seals grow on: 2.12 at yr 10 (1.43 before), peak 2.18 in yr 8,
+      their M2 on whiting 4.4x and on benthivores 2.7x booked - the seals are now the one unregulated group
+      (no K, user rule). Epifauna 0.90 (0.94). One seed; the policies were trained without 364. fix130 =
+      init-from fix129 on the 364 library (user, 2026-12-06 17:59).
+364.6 User: "Satt r_max till 0." The porpoises take the open-pool convention of section 245: r_max 0.10 -> 0,
+      so g pays M1 only (0.10 /yr at s* = 1: growth_rate 0.000141589 -> 7.07992e-05); the level is set by
+      the exchange (at k 40 /yr r_max 0.1 had moved it < 1 %). Every a unchanged. test_growth_budget's
+      porpoise exception removed (the open-pool branch covers them); test_open_dm checks r_max 0. Backup
+      research_notes/"Tumlarnas utbyte" fg_library_before_364_1.yaml. pytest (CPU) 2011 passed, 255 skipped;
+      one-generation train.py run OK. fix130 trains on 364 with r_max 0.1 (the GPU trainer does not reload
+      the library); its long-run probes reload it and so run with r_max 0 from the next probe on.

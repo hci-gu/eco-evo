@@ -378,3 +378,226 @@ The steady J is import / (losses - growth). It is an upper estimate: M2 on J ros
 - The anchor question (flow or rate) is worth up to ~0.08 more.
 - At today's growth (fill 0.53 against the design's 0.69), the design J would need M2 on J of about 0.51, below
   even the booking. The planktivores' lean growth is part of the J deficit, whatever the predation.
+
+## The planktivores' fill: flat cycle, summer intake short (2026-12-06)
+
+User: "Undersök planktivorernas magra fyllnad medan fix128 tränar." Nothing in fgconfig/, lib/, the manifest or tests
+changed.
+
+Run: frozen u134 on the 359 library, long-run probe world, 2 years, CPU.
+- `scripts/fill_budget.py` wraps every phase and reads the group's reserve R and biomass B before and after. The
+  energy step is split into intake (assimilated, after the room cap), gametes, costs and growth.
+- Output: `runs/fill_u134_359_2y.{json,log}`; `scripts/summarise_fill.py` -> `tables/fill_u134_359.txt`.
+- `tables/fill_field_implied.txt` gives the intake the field fat cycle needs.
+
+### The fill is not lean on average; it has no cycle
+
+| month | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| model, year 2 | 0.54 | 0.50 | 0.50 | 0.54 | 0.57 | 0.60 | 0.61 | 0.60 | 0.57 | 0.56 | 0.57 | 0.57 | 0.56 |
+| field (start_fill) | 0.50 | 0.36 | 0.26 | 0.20 | 0.32 | 0.81 | 0.94 | 0.96 | 0.88 | 0.88 | 0.76 | 0.68 | 0.63 |
+
+- Over the year the model is 0.56-0.58 against the field's 0.63.
+- In the growth window it is ~0.60 against 0.69.
+- The difference is the amplitude: the model is fatter than the field from February to May and much leaner from June
+  to December.
+
+### Energy per tonne (MJ/t/yr, years 1 / 2)
+
+| term | MJ/t/yr |
+|---|---|
+| assimilated intake | 18 524 / 18 855 |
+| action costs | 16 474 / 16 403 |
+| growth | 1 654 / 1 593 (0.41 / 0.40 t/t/yr, against P 0.66) |
+| gametes | 27 |
+
+- The design intake is Q/B 6.2 x 4 699 MJ/t x net assimilation 0.69 (0.8 - SDA 0.11) = 20 102 MJ/t/yr.
+- The need is 21 180-21 380: the engine's costs + P x ec 2 640 + gametes + the reserve the new tonnes need at the
+  field fill (0.66 x 0.63-0.69 x 4 990).
+- **So the design is ~5 % short at T = 1, even with full realisation.** The imports' reserve (stage exchange +566,
+  migration -119 MJ/t/yr) covers about half of it.
+- The model realises 0.92-0.94 of the design intake.
+
+### Which term limits growth (`scripts/growth_caps.py` -> `tables/growth_caps_u134_359.txt`, year 1)
+
+Growth = min(fill ceiling B g (s - u) ec x window gate, material cap, store above maintenance, the tick's surplus
+I - C), per cell.
+
+- **The fill ceiling** sets the growth in the cells that carry 0.79 of the growth paid. Its total is 0.88 of P x ec:
+  the window's fill is ~0.60 against the reference 0.69.
+- **The surplus** binds where the intake hardly exceeds the cost. There the growth is lost:
+  - growth paid / the ceiling's total is 0.90 in May, 0.75 in June, 0.60 in July and 0.46 in August;
+  - over the year it is 0.68.
+- **The material cap and the store** never bind.
+
+Growth = 0.88 (fill) x 0.68 (surplus) = 0.60 of P. The larger loss is the summer surplus, i.e. intake against cost
+in July-August.
+
+### The intake's season is the wrong shape
+
+`start_fill` is the group's row: herring, with a gadoid liver-cycle proxy for Norway pout ("Svältgräns och
+startreserv").
+
+The intake the field cycle needs = the engine's costs + P in the growth window + the reserve the field row gains or
+loses (and the reserve that fills the new tonnes):
+
+| | Oct-Mar | Apr-Sep | year |
+|---|---|---|---|
+| field-implied, at the engine's costs | 8 700 | 33 100 | 20 900 (the design's 20 100 within 4 %) |
+| model | 14 800 (1.7x) | 22 200 (0.67x) | 18 500 (0.88) |
+
+By month (model / implied): 2.5x in January, 0.64 in May, 0.50 in June, 0.59 in July and August.
+
+The winter side:
+- **Winter has already been investigated.** "Krillparen mot vintermagar" (2026-11-12) found that field herring and
+  pout meet krill in winter and eat about their maintenance, 0.45-1.0 %BW/d.
+- That led to the set point (271). It was designed when the fish were satiated, at the chain a, and it closes their
+  room in winter.
+- **Under copy P (346-350) the set point hardly acts.** The fish stay at ~0.5, under the room top 0.72-0.85.
+  - Only the top decile reaches it, January-May; an earlier run measured a 2-13 % cut.
+  - The winter intake is now ~1.0 %BW/d, at the top of the field's range.
+  - The fill does not fall towards the field's 0.20 in April, because the model's fish do not stop feeding.
+
+The summer side:
+- The field cycle needs 2.1-2.3x the annual mean intake in May-June.
+- Copy P's potential at the design densities (`tables/budget_gate_359_stdout.txt`, section 298 block) is
+  0.92-1.13x Q/B there. It peaks in July-September at 1.37-1.43x: flat zooplankton, the krill season and the
+  planktivores' presence.
+- The 1/h ceiling does not bind (ceiling share 0.23). Nor does the room cap after May (s_T = 1).
+- The model's zooplankton bloom is in March (17.9 t/km2 against A17's 1.56), before the growth window opens.
+
+Copy P, the user's rule since 346-350, puts the annual field ration at T = 1 with no margin. The seasonal shape
+therefore comes only from the prey fields. The field's summer feeding season is behaviour plus the lipostat, which
+the model carries only as the set point.
+
+### Effect [J]
+
+Growth at P instead of 0.40 t/t/yr (x1.65 on J, year-3 J budget of 360) gives a steady J of ~3 300 t and
+B / design ~0.8, against ~0.70 today. It is an upper estimate. Of the terms found so far, it is the largest.
+
+### Options (none applied)
+
+- **A. Copy P for the planktivores on the season.**
+  - The a would make the growth window's T = 1 potential meet the field-implied need, so the annual potential
+    exceeds Q/B.
+  - The set point (271) as designed then closes the room in winter, as it did on the satiated fish it was built
+    for.
+  - It departs from the copy P convention (per day, annual mean, every group). The grounds are that the
+    planktivores are the one group with an entrained set point.
+  - The set point's depth 0.5 (Bull 1996, Berg 2024; room top >= 0.72) stays a field value. The field row's 0.20
+    is a check, not a target.
+- **B. Margin at T = 1 for every group.** Copy P's target would include the reserve that the new tonnes need,
+  which is missing today (~5 % for the planktivores).
+  - This is a uniform convention change and moves every group.
+  - For the planktivores alone it moves growth by ~+0.05 of P.
+- **C. Keep the design.** Growth stays at ~0.6 of P and B / design at ~0.7-0.72.
+
+## Test of option A: copy P on the season (2026-12-06)
+
+User: "Testa". This is a library copy, `seasonA/lib_A.yaml`; fgconfig/ is untouched.
+
+Method:
+- `scripts/season_copyp.py` applies one factor k to both planktivore pairs, so the booked diet split is kept.
+- k is set so that the T = 1 potential over the growth window (budget_gate's per-tick 298 block, design densities)
+  carries the window's field-implied need, 38 247 MJ/t/yr.
+- Result: k = 2.35. Zooplankton a 0.000621605 -> 0.00146165; krill a 0.000947396 -> 0.00222771 (chain a not
+  reached).
+
+Static check (`seasonA/budget_gate_A_stdout.txt`):
+- Potential 10.56 t/t/yr = 1.70x Q/B; by month 1.07-2.45x.
+- Diet gate unchanged (krill 0.41, zooplankton 0.59); saturation 0.28-0.34.
+- Nothing else moves.
+- Potential / field-implied need by month: May 0.71, Jun 0.77, Jul 1.20, Aug 1.42; Oct-Mar 2.9-5.4.
+
+Frozen u134, unfished probe world, 3 years, CPU (`seasonA/fill_u134_A_3y`, `seasonA/stage_u134_A_3y`,
+`seasonA/fill_A_table.txt`):
+
+| | 359 | A, years 1 / 2 / 3 |
+|---|---|---|
+| fill, mean | 0.56-0.58 | 0.85 / 0.84 / 0.83 |
+| fill, Jan-Apr / Jun-Oct | 0.48-0.54 / 0.56-0.65 | 0.72-0.82 (on the set point) / 0.88-0.96 |
+| intake MJ/t/yr | 18 500-18 900 | 23 600-24 000 (field-implied 20 900) |
+| growth t/t/yr | 0.40-0.41 | 0.85 / 0.81 / 0.83 (P 0.66) |
+| B / design | 0.96 / 0.78 / 0.72 | 1.14 / 1.01 / 0.90 |
+| J (t) | 4 912 / 2 669 / 1 928 | 7 162 / 5 538 / 4 161 |
+| M2 on J | 1.09 / 1.26 / 1.31 | 1.03 / 1.28 / 1.46 |
+| benthivores (t), year 3 | 6 082 | 7 629 (start 5 500) |
+| whiting (t), year 3 | 1 804 | 2 818 (start 1 605) |
+
+Readings [D, frozen policies trained on the old a]:
+1. **The summer works.**
+   - The fill reaches the field's June-October level (0.88-0.96 against 0.81-0.96).
+   - The surplus no longer cuts growth.
+2. **Growth overshoots: 1.25-1.3x P.**
+   - The fish enter spring at the set point's room top (0.72-0.76 in March-April, field 0.20-0.26).
+   - The window fill (~0.88) is above the reference 0.69 that g pays P at.
+   - The winter fill sits on s_T and does not fall: the room cap holds the fish there, with intake about equal to
+     cost.
+   - With depth 0.5 x herring share 0.554 the set point cannot go below 0.72.
+3. **The predators take the extra production.**
+   - Benthivores grow +30 % and whiting +49 % over years 1-3 (in 359: +8 % and +4 %).
+   - Benthivores and whiting eat more of J (0.31 -> 0.52 and 0.26 -> 0.46 per t J).
+   - J falls each year and B / design reaches 0.90 in year 3, still falling. Where it settles is not seen in 3 years.
+
+So option A moves the planktivores' energy, but the gain passes up the web, and the winter side is not field-like.
+
+## Test of option B: copy P's target at the engine's own need (2026-12-06)
+
+User: "Ja, testa B". Library copy `optionB/lib_B.yaml`; fgconfig/ is untouched.
+
+### Closure check (`scripts/closure_check.py` -> `optionB/closure_stdout.txt`)
+
+For each fish group at T = 1, unfished, the engine's need per tonne per year is:
+- feeding cost: RM x the year-mean temperature factor x feeding_cost x 1460;
+- P x the tonne price at the reference fill;
+- the new tonnes' reserve, P x s_ref x ME;
+- gametes.
+
+It is compared with the field ration's assimilated energy (field Q/B x the booked diet's net gain per tonne eaten).
+
+| group | need / field | Q/B under B = max(field, need / gain) |
+|---|---|---|
+| planktivores | 1.045 | 6.20 -> 6.48 (sources 5.8-6.6) |
+| water column | 1.066 | 2.83 -> 3.02 (2.6-3.6) |
+| benthivores | 1.015 | 4.96 -> 5.04 |
+| whiting | 0.83 | unchanged |
+| mackerel | 0.46 | unchanged |
+
+### Copy P
+
+`scripts/calibrate_B.py` runs calibrate_perpair.py with FIELD_QB patched -> `optionB/perpair/`. The other groups
+converged within 0.5 % and were not copied. a changes:
+- planktivores x1.07;
+- water column x1.13-1.16 (its mackerel and zooplankton pairs stay capped at the chain a);
+- benthivores x1.035.
+
+budget_gate (`optionB/budget_gate_B_stdout.txt`): diets unchanged by construction; prey-side M2 within ~1 %.
+
+### Frozen u134, unfished probe world, 3 years, CPU
+
+Outputs: `optionB/fill_u134_B_3y`, `optionB/stage_u134_B_3y`, `optionB/fill_B_table.txt`.
+
+| | 359 | B, years 1 / 2 / 3 |
+|---|---|---|
+| intake MJ/t/yr | 18 524 / 18 855 | 19 091 / 19 386 / 19 327 (+3 %) |
+| growth t/t/yr | 0.413 / 0.398 | 0.458 / 0.438 / 0.436 (0.66-0.69 of P; 359 0.60-0.63) |
+| fill, mean (monthly range) | 0.58 / 0.56 (0.47-0.70) | 0.62 / 0.60 / 0.56 (0.48-0.73) |
+| B / design | 0.96 / 0.78 / 0.72 | 0.97 / 0.80 / 0.74 |
+| J (t) | 4 912 / 2 669 / 1 928 | 5 062 / 2 875 / 2 080 |
+| M2 on J | 1.09 / 1.26 / 1.31 | 1.10 / 1.27 / 1.34 |
+| benthivores, year 3 (t) | 6 082 | 6 358 (+4.5 %) |
+| whiting, year 3 (t) | 1 804 | 1 860 (+3 %) |
+| water column, year 3 (t) | 2 112 | 2 137 (+1 %) |
+
+The +7 % on a gives +3 % intake, because the planktivores realise about half of the extra potential. The gain is
+smaller than estimated before the test (+0.1 of P and +0.03 of B / design [J]): +0.06 of P and +0.02 of B /
+design. The fill keeps its flat shape. The predators gain a few per cent, the benthivores the most (their own a
+and more J to eat).
+
+### Applied (section 363, user: "Gör B")
+
+- `lib/diagnostics/field_diet.FIELD_QB`: planktivores 6.4809, water column 3.0179, benthivores 5.0351.
+- The 12 a of `optionB/lib_B.yaml` in fgconfig/fg_library.yaml, with "Section 363" comments.
+- The test factors from `optionB/perpair/factors.json`.
+- Booked M2 untouched.
+- fix128 must be restarted with --init-from.

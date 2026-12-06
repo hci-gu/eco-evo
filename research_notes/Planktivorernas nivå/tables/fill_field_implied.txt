@@ -1,0 +1,16 @@
+field-implied assimilated intake = model costs + design growth (P 0.66 in the window) + the field fill cycle
+ m  field  ds/yr  growth  implied I  model I  model/implied
+ 1  0.50  -1.92       0       4523    11497    2.54
+ 2  0.36  -1.44       0       6409    11803    1.84
+ 3  0.26  -0.96       0       8760    16458    1.88
+ 4  0.20  +0.36    3520      20210    22894    1.13
+ 5  0.32  +3.66    7040      43087    27524    0.64
+ 6  0.81  +3.72    7040      49008    24341    0.50
+ 7  0.94  +0.90    7040      37524    22042    0.59
+ 8  0.96  -0.36    7040      32387    19190    0.59
+ 9  0.88  -0.48       0      16610    17444    1.05
+10  0.88  -0.72       0      14667    18720    1.28
+11  0.76  -1.20       0      10561    16242    1.54
+12  0.68  -1.56       0       7352    13945    1.90
+year: implied 20925, model 18508 (0.88); design Q/B 6.2 x 4699 x 0.69 = 20102
+Oct-Mar: implied 8712, model 14778;  Apr-Sep: implied 33137, model 22239
