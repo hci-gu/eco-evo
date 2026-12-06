@@ -30090,3 +30090,80 @@ remain open exactly as described in 71.9 / 71.11.
       research_notes/"Tumlarnas utbyte" fg_library_before_364_1.yaml. pytest (CPU) 2011 passed, 255 skipped;
       one-generation train.py run OK. fix130 trains on 364 with r_max 0.1 (the GPU trainer does not reload
       the library); its long-run probes reload it and so run with r_max 0 from the next probe on.
+
+365 Log y axis in the inference viewer (user, 2026-12-06: "A rakt igenom, men det skall bara galla det
+      dedikerade inferensskriptet"). Inference viewers only (mode "inference": inference.py, simple_inference,
+      manual_play, api); the training viewer and its plots.html are unchanged (R still gives the signed
+      log10 form on every tab but biomass and viability, "plot:log" in its status text).
+365.1 Inference: `LiveVisualizer._plot_scale(tab)` -> linear | symlog (training) | log. With the log choice
+      on, the biomass and energy tabs (`_INFER_LOG_TABS`, ratios to the start) get a TRUE log10 axis in %
+      of start; the share tabs (actions, loss shares) stay linear. `_log_axis_range`: top = the largest
+      visible value or the pinned display max (the "Biomass scale" slider keeps its meaning); floor = the
+      smallest visible positive value, never below 0.01 % (`_LOG_FLOOR_PCT`), a decade lower when a
+      visible value is zero or under that floor, so an extinct group lies along the axis bottom; at least
+      0.3 decades (`_LOG_MIN_SPAN`) on a flat window. `_log_ticks`: gridlines at decades, with fewer than
+      three in range also 2 and 5, then 1..9, then round linear steps (1, 2, 5 x 10^k: a 105-290 % window
+      has no 1..9 x 10^k inside 100-200 and got one label); labels in real units, three significant digits
+      (0.01, 0.5, 150, 1000), none closer than 13 px; the 100 % line drawn like the zero line. Hover: markers clamped to the floor, every value with
+      its own three significant digits (`_log_value_labels`).
+365.2 Control: a "y: lin [r]" / "y: log [r]" button in the status bar left of the norm button, fixed width
+      (widest label in the widest language), green while log; R toggles the same. The choice is saved in
+      viewer_settings.json as `inference_plot_log` (`_LOG_SETTING`); the training viewer never reads it.
+365.3 HTML export ("Save plot as HTML..."): `biomass_html._build_html(..., y_log=)` (inference only) adds
+      a lin/log switch to the biomass and energy tabs, starting in the viewer's state; values below the
+      floor (same rule, ratio 1e-4) are drawn at the floor, hover shows the raw value (.4~g); the log axis
+      plots copies of the traces, so a legend hide is carried back to the tab's traces (plotly_restyle) and
+      survives a switch or tab change. Train mode's page is byte-identical (the fragments are injected only
+      for mode inference). Exercised in headless Chromium (toggle, hide, tab change).
+365.4 tests/test_viz_log_axis.py (12): helpers, training viewer unchanged (no button, R semantics, saved key
+      ignored), inference button toggle + persistence + calm layout, extinct group floor, pinned top,
+      share tabs linear, HTML switch only in inference. Checked visually on DISPLAY :1.
+
+366 Outside density sliders in the inference viewer (user, 2026-12-06: "Bygg reglaget enligt forslaget. Lagg
+      ocksa till checkrutan 'omstart vid andring' per varmekarta med oppen population. Checkrutan ar alltid
+      specifik for den fg eller paverkanskarta den beror. B0 reglaget ar dock frikopplad den (alltid omstart).
+      Gor en hover-over-ruta som visar vad reglagen gor, ingen text i ovrigt for reglagen, som nu.")
+      Why: for a group with an outside density the b0 slider is nearly inert - the exchange takes a start
+      deviation back within days to a month (e-folding: porpoises ~9 d, planktivore adults and mackerel
+      ~10 d, krill ~18 d, water column ~30 d) - so the outside density is the real level lever, and a
+      scenario parameter (the North Sea population's state).
+366.1 Engine: `open_pool.set_outside_scale(env, {fid: k})` - an open pool's target T(c) (and its monthly
+      maps, section 295) and a migrating group's total (a staged group's adults) become k x the library's;
+      season, arrival fill and exchange rate unchanged. `build_tables` keeps the unscaled values
+      (`open_base_*`) and applies `env.outside_scale`, so a rebuild of the static caches keeps it; 1x is
+      bit-identical. `open_pool.outside_info(env)`: density and box total at 1x. GPU:
+      `TensorEcosystem.refresh_open_targets(env)` copies the targets into the model's tensors in place
+      (captured CUDA graphs keep their storage), `GpuStepper.refresh_open_targets`. Training never sets it.
+366.2 inference.py (only it calls `set_outside_defaults`; simple_inference, manual_play, api get no
+      sliders): `apply_outside_scales` after the b0 and spawn overrides, before the warm-up, on the main and
+      the baseline worlds; a restart also scales the start biomass by k (on what spawn and b0 gave; a
+      staged group's adults only, its juveniles and each cell's fill kept - the planktivores migrate on
+      their adults), so the run opens without the exchange's transient. Unticked box: `apply_live_outside_change` gives the
+      running worlds the targets from the next tick (biomass untouched), mid-run or after the end (another
+      rollout length), both engines. A live release left over in main's wait (no running world) restarts.
+366.3 Viewer: under the b0 slider of every group with an outside density a slider [0, 4]x (tick and snap
+      at 1x, ring knob; key prefix `outside:` in `_slider_rects`) and its own "Restart on change" box
+      (ticked by default, `outside_restart` per group in viewer_settings.json; `_outside_dirty` restarts,
+      `_outside_live_dirty` applies live). Every panel grows by `_OUTSIDE_ROWS_H` (36 px) once there are
+      sliders (`_title_h`), so the heatmaps stay aligned; impact panels keep their slider row. The b0
+      slider always restarts. The B0 info line shows the next start (b0 x (s_J + k (1 - s_J)), marked *;
+      `outside_info` carries the start juvenile share s_J) - also after a live change, which no start
+      followed: it is the start of the next restart. The impact
+      panel's box now uses the shared `_draw_restart_box`.
+366.4 Hover box (`_draw_slider_tooltip`, `_slider_tooltip_lines`) over a slider or while dragging it, the
+      sliders' only text; on only in a viewer given `set_outside_defaults` (inference.py), never in the
+      training viewer or the other inference scripts: b0 - start biomass, value and project default, "x the outside density" for an
+      open group, releasing restarts; outside - density x k in t/km2 and the box total, the exchange draws
+      the box total towards it, a restart scales the start too, and what releasing does by its box;
+      impact - intensity x the loaded map and what releasing does. Translated (sv, it). For the
+      planktivores the box total is the adults' (they migrate on their adults, section 250).
+366.5 Tests: tests/test_outside_density_slider.py (21 tests, 25 cases; also no hover box without the
+      sliders, adults-only staged start, 0x on both engines: engine scale, 1x identity, rebuild, monthly maps,
+      GPU parity of a scaled env and the in-place refresh on cpu and cuda, start scaling, live change after
+      the end and mid-run with CPU = GPU loop, viewer slider/box/persistence/b0 restart/snap/hover/layout,
+      training viewer without). Checked with fix130 in inference.py --visual (60x60): mackerel,
+      planktivores, porpoises, water column and krill carry the rows. inference.main() driven under the
+      SDL dummy driver with a scripted release of the porpoise slider at 2x: ticked, a new rollout
+      starting at 168 t (84 t before); unticked, the same world on from tick 8, porpoises 84.6 -> 102 t
+      in 8 ticks (k 40 /yr: 0.80 of the deficit left). Full suite 2286 passed before the last fixes;
+      the viewer / inference / engine subset (772) and a one-generation train.py run after them.

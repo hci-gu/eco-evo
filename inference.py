@@ -283,6 +283,55 @@ def apply_live_impact_change(viz, envs, base_impact_maps, verbose=True):
     return True
 
 
+def apply_outside_scales(env, scales, scale_start=True):
+    """Section 366: the viewer's outside density sliders. Each open group's
+    target becomes k x the library's (``open_pool.set_outside_scale``);
+    with ``scale_start`` (a new rollout, before the warm-up) its start
+    biomass is k x what the spawn and the b0 slider gave - a staged group's
+    adults only, its juveniles kept - so the run does not open with the
+    exchange's transient. Returns the scales applied (k != 1 only)."""
+    from lib.environments.ecosystem_env import open_pool
+    open_pool.set_outside_scale(env, scales)
+    applied = {f: k for f, k in env.outside_scale.items() if abs(k - 1.0) > 1e-9}
+    if not (scale_start and applied):
+        return applied
+    staged = {f: k for f, k in applied.items()
+              if getattr(env.fgs[f], "juvenile", None) is not None}
+    apply_b0_overrides(env, {f: float(np.asarray(env.fgs[f].biomass, dtype=np.float64).sum()) * k
+                             for f, k in applied.items() if f not in staged})
+    for f, k in staged.items():
+        # A staged group migrates on its adults (section 250): only they
+        # follow the target; the juveniles (the recruit import) stay, so
+        # no juvenile transient replaces the adult one. Each cell keeps its
+        # fill. After the unstaged groups (apply_b0_overrides restarts J).
+        fg = env.fgs[f]
+        b = np.asarray(fg.biomass, dtype=np.float64)
+        juv = np.minimum(np.asarray(fg.juvenile, dtype=np.float64), b)
+        new_b = juv + float(k) * (b - juv)
+        ratio = np.where(b > 0.0, new_b / np.where(b > 0.0, b, 1.0), 0.0)
+        fg.biomass[...] = new_b.astype(np.float32)
+        fg.energy_reserve[...] = (np.asarray(fg.energy_reserve, dtype=np.float64)
+                                  * ratio).astype(np.float32)
+        fg.juvenile = juv.astype(env.dtype)
+    return applied
+
+
+def apply_live_outside_change(viz, envs, verbose=True):
+    """Give the running worlds ``envs`` the outside density targets when a
+    slider whose "Restart on change" box is unticked was released (section
+    366), from the next tick on; the biomass is left as it is. Returns True
+    when there was such a change."""
+    if not viz.consume_outside_live_change():
+        return False
+    scales = viz.get_outside_scales()
+    for e in envs:
+        apply_outside_scales(e, scales, scale_start=False)
+    if verbose:
+        print("    [live] outside density: "
+              + ", ".join(f"{k}={v:.2f}x" for k, v in scales.items()))
+    return True
+
+
 def _load_spawn_templates(project_path):
     """Read the global ``spawn_templates`` block from the project YAML.
 
@@ -966,29 +1015,34 @@ def _restart_requested(viz):
     """A released control that starts a new rollout: a b0 or length
     slider, a spawn dropdown, or an impact slider with "Restart on change" ticked."""
     return any(getattr(viz, flag, False) for flag in
-               ('_b0_dirty', '_ticks_dirty', '_spawn_dirty', '_impact_dirty'))
+               ('_b0_dirty', '_ticks_dirty', '_spawn_dirty', '_impact_dirty',
+                '_outside_dirty'))
 
 
 def _wait_to_continue(viz, envs, base_impact_maps, t, verbose,
                       on_impact_change=None):
     """At the end of a rollout: wait in the window. Returns the ticks to
     go on for when an impact slider with its "Restart on change" box unticked was
-    released (the running worlds take the new intensity), None to return
-    to the caller (window closed, or a change that restarts). Section 225."""
+    released (the running worlds take the new intensity) or an outside
+    density slider likewise (section 366), None to return to the caller
+    (window closed, or a change that restarts). Section 225."""
     if viz is None or not hasattr(viz, 'wait_for_close'):
         return None
     viz.end_rollout_recording()
     try:
         viz.wait_for_close(
             banner=f"inference at tick {t} — drag a slider to re-run, "
-                   "an impact slider with 'Restart on change' unticked to go on, "
+                   "an impact or outside density slider with 'Restart on change' "
+                   "unticked to go on, "
                    "or close window to exit (Q/ESC)")
     except KeyboardInterrupt:
         return None
     if (getattr(viz, '_quit', False) or not getattr(viz, 'enabled', False)
             or _restart_requested(viz)):
         return None
-    if apply_live_impact_change(viz, envs, base_impact_maps, verbose=verbose):
+    impact = apply_live_impact_change(viz, envs, base_impact_maps, verbose=verbose)
+    outside = apply_live_outside_change(viz, envs, verbose=verbose)
+    if impact or outside:
         if on_impact_change is not None:
             on_impact_change()
         viz.resume_rollout_recording()
@@ -1137,7 +1191,8 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
         if t >= n_ticks:
             more = _wait_to_continue(
                 viz, live_envs, base_impact_maps, t, verbose,
-                on_impact_change=(stepper.refresh_impacts
+                on_impact_change=((lambda: (stepper.refresh_impacts(),
+                                            stepper.refresh_open_targets()))
                                   if stepper is not None else None))
             if not more:
                 break
@@ -1354,6 +1409,12 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                                                      verbose=verbose)
                                 and stepper is not None):
                             stepper.refresh_impacts()
+                    # An outside density slider likewise (section 366).
+                    if getattr(viz, '_outside_live_dirty', False):
+                        if (apply_live_outside_change(viz, live_envs,
+                                                      verbose=verbose)
+                                and stepper is not None):
+                            stepper.refresh_open_targets()
                 else:
                     if verbose:
                         reasons = []
@@ -1365,6 +1426,8 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                             reasons.append("spawn")
                         if getattr(viz, '_impact_dirty', False):
                             reasons.append("impact intensity")
+                        if getattr(viz, '_outside_dirty', False):
+                            reasons.append("outside density")
                         print(f"    [change] {'/'.join(reasons)} changed "
                               f"mid-rollout at tick {t+1}/{n_ticks} — "
                               f"aborting probe to restart.")
@@ -1688,6 +1751,14 @@ def main():
             except Exception as _e:
                 print(f"[viz] could not load spawn defaults: {_e!r}",
                       file=sys.stderr)
+            # Outside density sliders under the b0 sliders of the groups
+            # with an outside density (section 366).
+            try:
+                from lib.environments.ecosystem_env import open_pool as _open_pool
+                viz.set_outside_defaults(_open_pool.outside_info(env))
+            except Exception as _e:
+                print(f"[viz] could not set outside density sliders: {_e!r}",
+                      file=sys.stderr)
             # Impact maps on the Impacts heatmap tab, with an intensity
             # slider each (section 224).
             try:
@@ -1736,6 +1807,8 @@ def main():
                 viz.consume_spawn_change()
                 viz.consume_impact_change()
                 viz.consume_impact_live_change()
+                viz.consume_outside_change()
+                viz.consume_outside_live_change()
             # Apply visualizer b0 overrides before the first environment
             # transition, preserving each FG's spatial biomass distribution.
             b0_overrides = (viz.get_b0_overrides() if viz is not None else {})
@@ -1762,6 +1835,14 @@ def main():
                               f"{k}={v.get('template')}({v.get('mode')})"
                               for k, v in spawn_overrides.items()))
 
+            # Section 366: outside density sliders (targets and the start).
+            outside_scales = (viz.get_outside_scales()
+                              if viz is not None else {})
+            applied = apply_outside_scales(env, outside_scales)
+            if applied and verbose:
+                print(f"    [outside density] Applied: "
+                      + ", ".join(f"{k}={v:.2f}x" for k, v in applied.items()))
+
             impact_scales = (viz.get_impact_scales()
                              if viz is not None else {})
             if any(abs(v - 1.0) > 1e-9 for v in impact_scales.values()):
@@ -1786,6 +1867,7 @@ def main():
                 if spawn_overrides:
                     apply_spawn_overrides(e, spawn_overrides,
                                           spawn_tpls_now, seed=args.seed)
+                apply_outside_scales(e, outside_scales)
                 apply_impact_scales(e, base_impact_maps, impact_scales)
                 # The same warm-up as the trained world (same seed, the
                 # trained policies), then its random DMs take over.
@@ -1846,7 +1928,8 @@ def main():
                 getattr(viz, '_b0_dirty', False)
                 or getattr(viz, '_ticks_dirty', False)
                 or getattr(viz, '_spawn_dirty', False)
-                or getattr(viz, '_impact_dirty', False))
+                or getattr(viz, '_impact_dirty', False)
+                or getattr(viz, '_outside_dirty', False))
             if not _mid_flight_change:
                 # wait_for_close returnerar tidigt om användaren dragit i en
                 # slider (musen släpps -> dirty=True). Vid stängning av
@@ -1855,7 +1938,8 @@ def main():
                 try:
                     viz.wait_for_close(
                         banner="inference finished — drag a slider (b0, "
-                               "rollout ticks or impact intensity) to "
+                               "rollout ticks, impact intensity or outside "
+                               "density) to "
                                f"{rerun_verb}, or close "
                                "window to exit (Q/ESC)")
                 except KeyboardInterrupt:
@@ -1866,8 +1950,12 @@ def main():
             ticks_changed = viz.consume_ticks_change()
             spawn_changed = viz.consume_spawn_change()
             impact_changed = viz.consume_impact_change()
+            # Unticked but no running world left (a dead world, or the end
+            # of a run that returned here): the change starts a new rollout.
+            outside_changed = (viz.consume_outside_change()
+                               | viz.consume_outside_live_change())
             if not (b0_changed or ticks_changed or spawn_changed
-                    or impact_changed):
+                    or impact_changed or outside_changed):
                 # Inget ändrades — användaren stängde fönstret.
                 break
             if verbose:
@@ -1880,6 +1968,8 @@ def main():
                     reasons.append("spawn")
                 if impact_changed:
                     reasons.append("impact intensity")
+                if outside_changed:
+                    reasons.append("outside density")
                 print(f"\n[change] {'/'.join(reasons)} changed — "
                       f"{rerun_ing} rollout…")
     except KeyboardInterrupt:

@@ -170,6 +170,8 @@ CATALOG = {
         "grid = {w}x{h}": "rutnät = {w}x{h}",
         "norm: rolling [n]": "norm: rullande [n]",
         "norm: fixed [n]": "norm: fast [n]",
+        "y: lin [r]": "y: lin [r]",
+        "y: log [r]": "y: log [r]",
         "Probe ticks{marker} = {value}": "Probe-ticks{marker} = {value}",
         "Perturbation ticks{marker} = {value}":
             "Perturbationsticks{marker} = {value}",
@@ -198,6 +200,22 @@ CATALOG = {
         "Impacts": "Påverkan",
         "Intensity = {value}x": "Intensitet = {value}x",
         "Restart on change": "Omstart vid ändring",
+        "Start biomass": "Startbiomassa",
+        "{value} t at the start (project: {default} t)":
+            "{value} t vid start (projektet: {default} t)",
+        "Times the outside density: {k}x": "Gånger den yttre tätheten: {k}x",
+        "Releasing it starts a new run": "När du släpper det startar en ny körning",
+        "Releasing it changes the running world from the next tick":
+            "När du släpper det ändras den pågående världen från nästa tick",
+        "Outside density": "Yttre täthet",
+        "{k}x = {density} t/km2, {total} t in the box":
+            "{k}x = {density} t/km2, {total} t i rutan",
+        "The exchange with the outside draws the box total towards it":
+            "Utbytet med omvärlden drar rutans totala biomassa mot den",
+        "A restart also scales the start biomass with it":
+            "En omstart skalar också startbiomassan med den",
+        "Intensity": "Intensitet",
+        "{k}x the loaded map": "{k}x den inlästa kartan",
         "Bottom trawling": "Bottentrålning",
         "Pelagic trawling": "Pelagisk trålning",
         "Mean = {value}": "Medel = {value}",
@@ -321,6 +339,8 @@ CATALOG = {
         "grid = {w}x{h}": "griglia = {w}x{h}",
         "norm: rolling [n]": "norm: mobile [n]",
         "norm: fixed [n]": "norm: fissa [n]",
+        "y: lin [r]": "y: lin [r]",
+        "y: log [r]": "y: log [r]",
         "Probe ticks{marker} = {value}": "Tick sonda{marker} = {value}",
         "Perturbation ticks{marker} = {value}":
             "Tick perturbazione{marker} = {value}",
@@ -349,6 +369,22 @@ CATALOG = {
         "Impacts": "Impatti",
         "Intensity = {value}x": "Intensità = {value}x",
         "Restart on change": "Riavvia alla modifica",
+        "Start biomass": "Biomassa iniziale",
+        "{value} t at the start (project: {default} t)":
+            "{value} t all'inizio (progetto: {default} t)",
+        "Times the outside density: {k}x": "Per la densità esterna: {k}x",
+        "Releasing it starts a new run": "Al rilascio parte una nuova simulazione",
+        "Releasing it changes the running world from the next tick":
+            "Al rilascio il mondo in corso cambia dal tick successivo",
+        "Outside density": "Densità esterna",
+        "{k}x = {density} t/km2, {total} t in the box":
+            "{k}x = {density} t/km2, {total} t nel riquadro",
+        "The exchange with the outside draws the box total towards it":
+            "Lo scambio con l'esterno porta il totale del riquadro verso di essa",
+        "A restart also scales the start biomass with it":
+            "Un riavvio scala anche la biomassa iniziale",
+        "Intensity": "Intensità",
+        "{k}x the loaded map": "{k}x la mappa caricata",
         "Bottom trawling": "Pesca a strascico di fondo",
         "Pelagic trawling": "Pesca a strascico pelagica",
         "Mean = {value}": "Media = {value}",

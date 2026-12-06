@@ -30,7 +30,12 @@ Keys:
     n       toggle rolling heatmap normalisation (per-frame maximum)
             instead of the fixed rollout-start maximum. Also a button
             in the status bar, "norm: fixed / rolling".
-    r       toggle log-scale on the reward/biomass plot y-axis
+    r       toggle log-scale on the plot y-axis. Training: the signed
+            log10 form on every tab but biomass and viability. Inference
+            (section 365): a true log axis in % of start on the biomass
+            and energy tabs (the other tabs stay linear), also the
+            "y: lin / log" button in the status bar; remembered in the
+            viewer settings.
     p       fold the plot panel in under the heatmaps / bring it back
             (also the button at the top of the splitter)
     wheel   over the heatmaps: scroll them when the grid is taller than
@@ -50,7 +55,7 @@ import json
 import os
 import sys
 import time
-from typing import Dict, Mapping, Optional, Sequence
+from typing import Dict, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -125,6 +130,14 @@ _RUN_PAUSE_LABELS = {"train": ("pause train", "resume train"),
 _IMPACT_KEY = "impact:"
 # Intensity slider range of an impact map (multiplier of the loaded field).
 _IMPACT_SCALE_MAX = 10.0
+# Outside density sliders of the inference viewer (section 366): one under
+# the b0 slider of every group with an outside density, key prefix in
+# ``_slider_rects``, range [0, 4]x of the library's density (the b0
+# slider's range), and the rows they and their "Restart on change" box add
+# above every heatmap.
+_OUTSIDE_KEY = "outside:"
+_OUTSIDE_SCALE_MAX = 4.0
+_OUTSIDE_ROWS_H = 36
 # A slider knob within this many pixels of the tick mark (the default b0,
 # or 1x on an intensity slider) snaps onto it (section 225.4).
 _SLIDER_SNAP_PX = 5
@@ -135,8 +148,18 @@ _IMPACT_NAMES = {"bottom_trawling": "Bottom trawling",
 # The viability tab's fixed axis (section 223.20): margins are <= 1 by
 # construction; anything below -1 (and an extinct group) is drawn at -1.
 _VIABILITY_AXIS = (-1.0, 1.0)
-# Tabs the R key's log axis never applies to.
+# Tabs the R key's log axis never applies to (training viewer).
 _LINEAR_TABS = ("biomass", "viability")
+# The inference viewer's log axis (section 365): a true log10 axis in %
+# of start on the ratio tabs only; the share tabs (0-100 % of a tick)
+# stay linear. Labelled in real units, floored at _LOG_FLOOR_PCT, at
+# least _LOG_MIN_SPAN decades tall. The choice is kept in the viewer
+# settings under _LOG_SETTING (inference viewers only).
+_INFER_LOG_TABS = ("biomass", "energy")
+_LOG_FLOOR_PCT = 0.01
+_LOG_MIN_SPAN = 0.3
+_LOG_REF_PCT = 100.0
+_LOG_SETTING = "inference_plot_log"
 
 _CAL_ROW_H = 14
 _CAL_BAND_H = 2 * _CAL_ROW_H + 3
@@ -473,6 +496,97 @@ def _axis_labels(values: Sequence[float], step: float) -> list:
     return [t.lstrip("-") if float(t) == 0.0 else t for t in out]
 
 
+def _log_axis_range(values: np.ndarray, ceiling: Optional[float] = None
+                    ) -> Optional[Tuple[float, float]]:
+    """(floor, top) of the inference plot's log axis, in % of start.
+
+    The top is the largest visible value, or ``ceiling`` (the pinned
+    display max). The floor is the smallest visible positive value, never
+    below _LOG_FLOOR_PCT; a decade lower when a visible value is zero or
+    under that floor, so a group going extinct draws along the axis
+    bottom, under the rest. None when nothing is finite.
+    """
+    v = np.asarray(values, dtype=np.float64)
+    v = v[np.isfinite(v)]
+    if v.size == 0:
+        return None
+    pos = v[v > 0.0]
+    low = float(pos.min()) if pos.size else _LOG_FLOOR_PCT
+    lo = max(low, _LOG_FLOOR_PCT)
+    if bool(np.any(v < _LOG_FLOOR_PCT)) and lo > _LOG_FLOOR_PCT:
+        lo = max(lo / 10.0, _LOG_FLOOR_PCT)
+    if ceiling is not None:
+        hi = float(ceiling)
+        if hi <= lo:
+            lo = max(hi / 10.0, _LOG_FLOOR_PCT * 1e-3)
+    else:
+        hi = max(float(pos.max()) if pos.size else lo, lo)
+    # A flat window (every group at 100 % at the start) still gets an
+    # axis a few labels tall: at least _LOG_MIN_SPAN decades.
+    span = np.log10(hi) - np.log10(lo)
+    if span < _LOG_MIN_SPAN:
+        pad = 10.0 ** ((_LOG_MIN_SPAN - span) / 2.0)
+        if ceiling is None:
+            hi *= pad
+        lo /= pad if ceiling is None else pad * pad
+    return lo, hi
+
+
+def _log_ticks(lo: float, hi: float) -> list:
+    """Gridline values of a log axis from ``lo`` to ``hi`` (real units).
+
+    Whole decades; with fewer than three in range the 2 and 5 steps too,
+    then every 1..9 step, and under that (a window inside one 1..2 or
+    2..3 step, e.g. 105-290 %) round linear steps of 1, 2 or 5 x 10^k:
+    a narrow window still gets at least three labels.
+    """
+    if not (lo > 0 and hi > lo):
+        return []
+    k0 = int(np.floor(np.log10(lo))) - 1
+    k1 = int(np.ceil(np.log10(hi))) + 1
+    eps = 1e-9
+    for mantissas in ((1,), (1, 2, 5), tuple(range(1, 10))):
+        out = [m * 10.0 ** k for k in range(k0, k1 + 1) for m in mantissas
+               if lo * (1 - eps) <= m * 10.0 ** k <= hi * (1 + eps)]
+        if len(out) >= 3:
+            return out
+    raw = (hi - lo) / 4.0
+    mag = 10.0 ** np.floor(np.log10(raw))
+    step = next(m * mag for m in (1, 2, 5, 10) if m * mag >= raw * (1 - eps))
+    while True:
+        first = int(np.ceil(lo / step - eps))
+        last = int(np.floor(hi / step + eps))
+        if last - first + 1 >= 3 or step <= mag / 10:
+            break
+        step /= 2.0
+    return [float(f"{i * step:.12g}") for i in range(first, last + 1)]
+
+
+def _log_label(value: float) -> str:
+    """One plain-decimal label of a log axis: 0.01, 0.5, 20, 150, 1000."""
+    v = float(value)
+    if v <= 0 or not np.isfinite(v):
+        return "0"
+    return _log_value_labels([v])[0]
+
+
+def _log_value_labels(values: Sequence[float]) -> list:
+    """Hover values on a log axis: three significant digits each, so a
+    group at 0.03 % reads as such next to one at 1500 %."""
+    out = []
+    for value in values:
+        v = float(value)
+        if v == 0.0 or not np.isfinite(v):
+            out.append("0" if v == 0.0 else str(v))
+            continue
+        decimals = int(min(12, max(0, 2 - np.floor(np.log10(abs(v))))))
+        t = f"{v:.{decimals}f}"
+        if "." in t:
+            t = t.rstrip("0").rstrip(".")
+        out.append(t)
+    return out
+
+
 def _decimate_polyline(xs: np.ndarray, ys: np.ndarray) -> tuple:
     """Reduce a polyline with non-decreasing integer ``xs`` to at most four
     points per pixel column (first, min, max, last).
@@ -533,6 +647,10 @@ class _NullViz:
     def get_impact_scales(self, *a, **kw): return {}
     def consume_impact_change(self, *a, **kw): return False
     def consume_impact_live_change(self, *a, **kw): return False
+    def set_outside_defaults(self, *a, **kw): pass
+    def get_outside_scales(self, *a, **kw): return {}
+    def consume_outside_change(self, *a, **kw): return False
+    def consume_outside_live_change(self, *a, **kw): return False
     def resume_rollout_recording(self, *a, **kw): pass
     def set_ticks_default(self, *a, **kw): pass
     def get_ticks_override(self, *a, **kw): return None
@@ -574,7 +692,8 @@ class LiveVisualizer:
     # Controls that restart or change a running rollout: a held rollout
     # gives the loop back to inference.py as soon as one is released.
     _RESTART_FLAGS = ("_b0_dirty", "_ticks_dirty", "_spawn_dirty",
-                      "_impact_dirty", "_impact_live_dirty")
+                      "_impact_dirty", "_impact_live_dirty",
+                      "_outside_dirty", "_outside_live_dirty")
     # Below this scrub-slider width the playback bar switches its frame
     # indicator to the compact texts (section 191).
     _MIN_SCRUB_W = 120
@@ -935,6 +1054,27 @@ class LiveVisualizer:
                                          else ())}
         self._impact_live_dirty: bool = False
         self._impact_restart_rects: list = []
+        # Outside density sliders (section 366, inference.py only): per
+        # group with an outside density its library density and box total
+        # (``_outside_info``), the user's multiplier (absent = 1) and its own
+        # "Restart on change" box (ticked by default; remembered per group
+        # as outside_restart). Ticked, releasing the slider restarts
+        # (``_outside_dirty``); unticked, the running world takes the new
+        # target (``_outside_live_dirty``). The b0 slider always restarts.
+        self._outside_info: Dict[str, dict] = {}
+        self._outside_scales: Dict[str, float] = {}
+        self._outside_dirty: bool = False
+        self._outside_live_dirty: bool = False
+        saved_outside = _load_settings().get("outside_restart")
+        self._outside_restart: Dict[str, bool] = {
+            str(k): bool(v) for k, v in (saved_outside.items()
+                                         if isinstance(saved_outside, dict)
+                                         else ())}
+        self._outside_restart_rects: list = []
+        self._slider_tips = False
+        # Height of the block above every heatmap: the info lines and the
+        # b0 slider, plus the outside rows once there are outside sliders.
+        self._title_h = self._TITLE_H
         # Rollout-längd-slider (ticks). ``_ticks_default`` är värdet från
         # CLI (--ticks i inference / --n_eval_ticks i train), satt av
         # ``set_ticks_default``. ``_ticks_override`` är användarens valda
@@ -1061,7 +1201,11 @@ class LiveVisualizer:
         # State.
         self._paused = False
         self._log_heatmap = False
-        self._log_plot = False
+        # The inference viewer remembers its plot axis (section 365); the
+        # training viewer always starts linear and never reads the key.
+        self._log_plot = (self._is_inference()
+                          and _load_settings().get(_LOG_SETTING) is True)
+        self._log_button_rect: Optional[tuple] = None
         self._solo: Optional[str] = None
         self._quit = False
         self._last_frame_ts = 0.0
@@ -1886,6 +2030,69 @@ class LiveVisualizer:
         dirty = bool(self._impact_dirty)
         self._impact_dirty = False
         return dirty
+
+    # ---- outside density sliders (section 366) --------------------------
+    def set_outside_defaults(self, info: Mapping[str, Mapping[str, float]]) -> None:
+        """Give every group with an outside density ({fid: {"density":
+        t/km2, "total": box tonnes}} at 1x) a slider ``[0, 4]x`` under its
+        b0 slider and a "Restart on change" box. Every panel grows by the
+        two rows, so the heatmaps stay aligned."""
+        if not self.enabled:
+            return
+        # The sliders' hover box comes with them: inference.py is the one
+        # caller (the training viewer and the other inference scripts keep
+        # their sliders without it).
+        self._slider_tips = True
+        self._outside_info = {
+            str(fid): {"density": float(v.get("density", 0.0)),
+                       "total": float(v.get("total", 0.0)),
+                       "juvenile_share": float(v.get("juvenile_share", 0.0))}
+            for fid, v in dict(info or {}).items() if str(fid) in self.fg_ids}
+        title_h = self._TITLE_H + (_OUTSIDE_ROWS_H if self._outside_info else 0)
+        if title_h != self._title_h:
+            self._panel_extra_h += title_h - self._title_h
+            self._title_h = title_h
+            self._compute_layout()
+
+    def outside_restarts(self, fid: str) -> bool:
+        """Whether releasing ``fid``'s outside density slider restarts the
+        rollout (its "Restart on change" box ticked) or the running world
+        goes on."""
+        return bool(self._outside_restart.get(str(fid), True))
+
+    def get_outside_scales(self) -> Dict[str, float]:
+        """The outside density multiplier of every group with a slider."""
+        return {fid: float(self._outside_scales.get(fid, 1.0))
+                for fid in self._outside_info}
+
+    def consume_outside_change(self) -> bool:
+        """True (and clears the flag) if an outside density slider whose box
+        is ticked was released since the last call: a new rollout."""
+        if not self.enabled:
+            return False
+        dirty = bool(self._outside_dirty)
+        self._outside_dirty = False
+        return dirty
+
+    def consume_outside_live_change(self) -> bool:
+        """True (and clears the flag) if an outside density slider whose box
+        is unticked was released: inference.py gives the running worlds the
+        new targets."""
+        if not self.enabled:
+            return False
+        dirty = bool(self._outside_live_dirty)
+        self._outside_live_dirty = False
+        return dirty
+
+    def _start_scale(self, fid: str) -> float:
+        """The factor a restart puts on ``fid``'s start biomass: its outside
+        density multiplier on the adults, the juveniles kept (1 for a group
+        without one; inference.apply_outside_scales)."""
+        info = self._outside_info.get(fid)
+        if info is None:
+            return 1.0
+        s = min(max(float(info.get("juvenile_share", 0.0)), 0.0), 1.0)
+        return s + float(self._outside_scales.get(fid, 1.0)) * (1.0 - s)
 
     # ---- ticks-slider API (rollout length) ----------------------------
     # ------------------------------------------------------------------
@@ -2922,7 +3129,7 @@ class LiveVisualizer:
         elif key == pg.K_n:
             self._rolling_heatmap = not self._rolling_heatmap
         elif key == pg.K_r:
-            self._log_plot = not self._log_plot
+            self._toggle_log_plot()
         elif key == pg.K_p:
             self._toggle_plot()
         elif key == pg.K_TAB:
@@ -2946,6 +3153,10 @@ class LiveVisualizer:
         if fid.startswith(_IMPACT_KEY):
             # An intensity slider: the multiplier, linear over the track.
             v_max = _IMPACT_SCALE_MAX
+            v_tick = 1.0
+        elif fid.startswith(_OUTSIDE_KEY):
+            # An outside density slider (section 366): the multiplier.
+            v_max = _OUTSIDE_SCALE_MAX
             v_tick = 1.0
         else:
             b0_default = self._b0_defaults.get(fid)
@@ -2976,6 +3187,8 @@ class LiveVisualizer:
         slider's start biomass, or an impact map's intensity."""
         if key.startswith(_IMPACT_KEY):
             self._impact_scales[key[len(_IMPACT_KEY):]] = float(value)
+        elif key.startswith(_OUTSIDE_KEY):
+            self._outside_scales[key[len(_OUTSIDE_KEY):]] = float(value)
         else:
             self._b0_overrides[key] = float(value)
 
@@ -2988,6 +3201,11 @@ class LiveVisualizer:
                 self._impact_dirty = True
             else:
                 self._impact_live_dirty = True
+        elif key is not None and key.startswith(_OUTSIDE_KEY):
+            if self.outside_restarts(key[len(_OUTSIDE_KEY):]):
+                self._outside_dirty = True
+            else:
+                self._outside_live_dirty = True
         else:
             self._b0_dirty = True
 
@@ -3304,10 +3522,18 @@ class LiveVisualizer:
                 self._impact_restart[iid] = not self.impact_restarts(iid)
                 _save_settings(impact_restart=dict(self._impact_restart))
                 return
+        for rect, fid in self._outside_restart_rects:
+            if self._hit_rect(rect, pos):
+                self._outside_restart[fid] = not self.outside_restarts(fid)
+                _save_settings(outside_restart=dict(self._outside_restart))
+                return
         # Heatmap normalisation button: sits in the status bar, so it must
         # be claimed before anything routes the click on to a heatmap.
         if self._hit_rect(self._hm_norm_button_rect, pos):
             self._rolling_heatmap = not self._rolling_heatmap
+            return
+        if self._hit_rect(self._log_button_rect, pos):
+            self._toggle_log_plot()
             return
         # Ticks-slider: kolla först av allt (sitter i status-baren ovanför
         # heatmapsen och får inte routas vidare som heatmap/tab-klick).
@@ -3974,6 +4200,7 @@ class LiveVisualizer:
         self._draw_splitter()
         self._draw_playback_bar()
         self._draw_member_tooltip()
+        self._draw_slider_tooltip()
         # Spawn-popup ritas sist så den ligger ovanpå allt annat.
         self._draw_spawn_popup()
         self._draw_lang_menu()
@@ -4331,7 +4558,9 @@ class LiveVisualizer:
             parts.append(self._t("[PAUSED]"))
         if self._log_heatmap:
             parts.append("hm:log")
-        if self._log_plot:
+        inference = self._is_inference()
+        if self._log_plot and not inference:
+            # The inference viewer shows it on its y button instead.
             parts.append(self._t("plot:log"))
         if self._solo:
             parts.append(f"solo = {self._display_name(self._solo)}")
@@ -4367,8 +4596,21 @@ class LiveVisualizer:
         self._draw_lang_button()
         btn_w = self._t_width(self._font, norm_key) + 12
         btn_x = lang_x - btn_w - 6
+        left_x = btn_x
+        # The inference viewer's plot y-axis button (section 365), left of
+        # the norm button: as wide as its longest label in the widest
+        # language, so a toggle never moves it from under the pointer.
+        self._log_button_rect = None
+        if inference:
+            log_on = bool(self._log_plot)
+            log_key = "y: log [r]" if log_on else "y: lin [r]"
+            log_w = max(self._t_width(self._font, k)
+                        for k in ("y: log [r]", "y: lin [r]")) + 12
+            log_x = btn_x - log_w - 6
+            self._log_button_rect = (log_x, btn_y, log_w, btn_h)
+            left_x = log_x
 
-        available = btn_x - (x + 6) - 12
+        available = left_x - (x + 6) - 12
         while len(parts) > n_fixed and self._font_big.size("  ".join(parts))[0] > available:
             parts.pop()
         text = "  ".join(parts)
@@ -4384,6 +4626,19 @@ class LiveVisualizer:
         self._screen.blit(norm_surf, (btn_x + (btn_w - norm_surf.get_width()) // 2,
                                       btn_y + 2))
         self._hm_norm_button_rect = (btn_x, btn_y, btn_w, btn_h)
+        if self._log_button_rect is not None:
+            lx, ly, lw, lh = self._log_button_rect
+            pg.draw.rect(self._screen,
+                         (55, 90, 60) if log_on else (55, 55, 65),
+                         (lx, ly, lw, lh))
+            pg.draw.rect(self._screen,
+                         (110, 180, 130) if log_on else (120, 130, 145),
+                         (lx, ly, lw, lh), 1)
+            log_surf = self._font.render(
+                self._t(log_key), True,
+                (220, 240, 220) if log_on else (210, 220, 230))
+            self._screen.blit(log_surf, (lx + (lw - log_surf.get_width()) // 2,
+                                         ly + 2))
 
         # ---- Rollout-längd-slider (rad 2 i status-baren) -------------
         # Layout: vänster label "rollout ticks = N", track, höger gränser.
@@ -4699,6 +4954,7 @@ class LiveVisualizer:
         self._member_rects = []
         self._hm_header_rects = []
         self._impact_restart_rects = []
+        self._outside_restart_rects = []
         self._draw_hm_tab_strip()
         impacts = self._hm_tab == "impacts" and bool(self._impact_maps)
         view = self._pg.Rect(vx, vy, vw, vh)
@@ -4721,7 +4977,8 @@ class LiveVisualizer:
                 self._screen.set_clip(span)
                 n0 = (len(self._slider_rects), len(self._spawn_dropdown_rects),
                       len(self._member_rects), len(self._impact_restart_rects),
-                      len(self._spawn_random_rects))
+                      len(self._spawn_random_rects),
+                      len(self._outside_restart_rects))
                 if impacts:
                     self._draw_one_impact_map(fid, px, py)
                 else:
@@ -4731,7 +4988,8 @@ class LiveVisualizer:
                                         "_spawn_dropdown_rects",
                                         "_member_rects",
                                         "_impact_restart_rects",
-                                        "_spawn_random_rects"), n0):
+                                        "_spawn_random_rects",
+                                        "_outside_restart_rects"), n0):
                     rects = getattr(self, name)
                     rects[start:] = self._clip_hit_rects(
                         rects[start:], (span.top, span.height))
@@ -4747,6 +5005,8 @@ class LiveVisualizer:
         self._member_rects = self._clip_hit_rects(self._member_rects)
         self._impact_restart_rects = self._clip_hit_rects(
             self._impact_restart_rects)
+        self._outside_restart_rects = self._clip_hit_rects(
+            self._outside_restart_rects)
         self._spawn_random_rects = self._clip_hit_rects(self._spawn_random_rects)
         self._hm_header_rects = self._clip_hit_rects(self._hm_header_rects)
         self._draw_hm_scrollbar()
@@ -5110,6 +5370,29 @@ class LiveVisualizer:
         # No tolerance to the left: the heatmap scrollbar ends there.
         return self._hit_rect((x, y, w + (0 if self._plot_collapsed else 3),
                                h), pos)
+
+    def _is_inference(self) -> bool:
+        return str(self.mode).lower().startswith("infer")
+
+    def _plot_scale(self, tab: str) -> str:
+        """The plot's y scale on ``tab``: linear, symlog or log.
+
+        Training viewer (unchanged): R gives the signed log10 form on
+        every tab but biomass and viability. Inference viewer (section
+        365): R gives a true log axis on the ratio tabs, every other tab
+        stays linear.
+        """
+        if not self._log_plot:
+            return "linear"
+        if self._is_inference():
+            return "log" if tab in _INFER_LOG_TABS else "linear"
+        return "linear" if tab in _LINEAR_TABS else "symlog"
+
+    def _toggle_log_plot(self) -> None:
+        """R and the inference viewer's y button."""
+        self._log_plot = not self._log_plot
+        if self._is_inference():
+            _save_settings(**{_LOG_SETTING: bool(self._log_plot)})
 
     def _toggle_plot(self) -> None:
         """Fold the plot panel in under the heatmaps, or roll it out.
@@ -5539,7 +5822,7 @@ class LiveVisualizer:
         # starvation: its third line is its loss breakdown 'pr/im = ...'
         # (eaten / impacts such as bottom trawling; an open pool adds its
         # export 'ex', section 245) and the rest is blank.
-        title_h = self._TITLE_H
+        title_h = self._title_h
         arr = self._biomass.get(fid)
         legend: list = []
         # Panel background.
@@ -5569,8 +5852,12 @@ class LiveVisualizer:
         # senast registrerade rollout-starten ``self._b0[fid]``.
         b0_default = self._b0_defaults.get(fid)
         b0_override = self._b0_overrides.get(fid)
-        if b0_override is not None:
-            b0_shown = b0_override
+        # An outside density slider off 1x scales the next start too
+        # (section 366).
+        k_start = self._start_scale(fid)
+        if b0_override is not None or (k_start != 1.0 and b0_default):
+            b0_shown = (b0_override if b0_override is not None
+                        else float(b0_default)) * k_start
             b0_marker = "*"
         else:
             b0_shown = b0
@@ -5688,7 +5975,7 @@ class LiveVisualizer:
         # satt (FG saknar inference_initial_biomass) ritas en disabled
         # placeholder så heatmap-origin förblir aligned med andra paneler.
         slider_h = int(getattr(self, '_slider_h', 16))
-        slider_y = py + title_h - slider_h - 4
+        slider_y = py + self._TITLE_H - slider_h - 4
         # Hovering the info lines above the slider lists the group's
         # species (multi-species groups) and which prey the codes on its
         # diet line stand for (``_draw_member_tooltip``).
@@ -5745,6 +6032,38 @@ class LiveVisualizer:
             # Disabled placeholder.
             pg.draw.rect(self._screen, (40, 40, 50),
                          (slider_x, track_y, slider_w, track_h))
+
+        # ---- outside density slider and its restart box (section 366) ----
+        # Under the b0 slider; no text of their own beyond the box's label
+        # (the hover box tells what each slider does).
+        if fid in self._outside_info:
+            o_y = py + self._TITLE_H
+            o_track_y = o_y + slider_h // 2 - 2
+            k = max(0.0, min(_OUTSIDE_SCALE_MAX,
+                             float(self._outside_scales.get(fid, 1.0))))
+            frac = k / _OUTSIDE_SCALE_MAX
+            pg.draw.rect(self._screen, (60, 60, 80) if not dim else (40, 40, 50),
+                         (slider_x, o_track_y, slider_w, track_h))
+            pg.draw.rect(self._screen,
+                         tuple(int(c * (0.25 if dim else 0.5)) for c in colour),
+                         (slider_x, o_track_y, int(slider_w * frac), track_h))
+            # A ring knob: the b0 slider's is filled.
+            knob = (int(slider_x + slider_w * frac), o_track_y + track_h // 2)
+            knob_col = tuple(int(c * (0.35 if dim else 1.0)) for c in colour)
+            pg.draw.circle(self._screen, (28, 28, 34), knob, max(4, slider_h // 2))
+            pg.draw.circle(self._screen, knob_col, knob, max(4, slider_h // 2), 2)
+            def_x = int(slider_x + slider_w / _OUTSIDE_SCALE_MAX)
+            pg.draw.line(self._screen, (220, 220, 230),
+                         (def_x, o_track_y - 3),
+                         (def_x, o_track_y + track_h + 3), 1)
+            self._slider_rects.append(((slider_x - 2, o_y - 2,
+                                        slider_w + 4, slider_h + 4),
+                                       _OUTSIDE_KEY + fid))
+            box_y = o_y + slider_h + 4
+            rect = self._draw_restart_box(px + pad, box_y,
+                                          self.outside_restarts(fid),
+                                          (180, 180, 190) if not dim else (90, 90, 95))
+            self._outside_restart_rects.append((rect, fid))
 
         if arr is None:
             return
@@ -5920,6 +6239,24 @@ class LiveVisualizer:
                              (tri_x + 3, tri_y + 2)])
             self._spawn_dropdown_rects.append((rect, fid, which))
 
+    def _draw_restart_box(self, x: int, y: int, ticked: bool,
+                          colour: tuple) -> tuple:
+        """A "Restart on change" box with its label, the top-left of the
+        row at (x, y); returns its hit rect (sections 225, 366)."""
+        pg = self._pg
+        b = self._FOLD_BOX
+        line_h = self._font.get_height() + 2
+        lbl_surf = self._font.render(self._t("Restart on change"), True, colour)
+        bx, by = x, y + (line_h - b) // 2
+        pg.draw.rect(self._screen, (36, 36, 46), (bx, by, b, b))
+        pg.draw.rect(self._screen, (150, 150, 170), (bx, by, b, b), 1)
+        if ticked:
+            pg.draw.lines(self._screen, (215, 215, 230), False,
+                          [(bx + 2, by + b // 2), (bx + b // 2 - 1, by + b - 3),
+                           (bx + b - 3, by + 2)], 2)
+        self._screen.blit(lbl_surf, (bx + b + 5, y))
+        return (bx - 2, y - 1, b + 5 + lbl_surf.get_width() + 4, line_h)
+
     def _draw_one_impact_map(self, iid: str, px: int, py: int) -> None:
         """An impact map's panel on the Impacts tab (section 224): its
         name, intensity and effort, the intensity slider (``[0, 10]x``,
@@ -5927,7 +6264,7 @@ class LiveVisualizer:
         laid out as an FG panel so the two tabs line up."""
         pg = self._pg
         pad = 4
-        title_h = self._TITLE_H
+        title_h = self._title_h
         base = self._impact_maps.get(iid)
         if base is None:
             return
@@ -5952,24 +6289,13 @@ class LiveVisualizer:
             self._screen.blit(self._font.render(text, True, txt_col),
                               (px + pad, py + 1 + (i + 1) * line_h))
         # The map's "Restart on change" box (section 225), under the info.
-        b = self._FOLD_BOX
         box_y = py + 1 + (len(lines) + 1) * line_h
-        lbl_surf = self._font.render(self._t("Restart on change"), True,
-                                     txt_col)
-        bx, by = px + pad, box_y + (line_h - b) // 2
-        pg.draw.rect(self._screen, (36, 36, 46), (bx, by, b, b))
-        pg.draw.rect(self._screen, (150, 150, 170), (bx, by, b, b), 1)
-        if self.impact_restarts(iid):
-            pg.draw.lines(self._screen, (215, 215, 230), False,
-                          [(bx + 2, by + b // 2), (bx + b // 2 - 1, by + b - 3),
-                           (bx + b - 3, by + 2)], 2)
-        self._screen.blit(lbl_surf, (bx + b + 5, box_y))
         self._impact_restart_rects.append(
-            ((bx - 2, box_y - 1, b + 5 + lbl_surf.get_width() + 4, line_h),
-             iid))
+            (self._draw_restart_box(px + pad, box_y, self.impact_restarts(iid),
+                                    txt_col), iid))
         # Intensity slider, where an FG panel has its b0 slider.
         slider_h = int(getattr(self, '_slider_h', 16))
-        slider_y = py + title_h - slider_h - 4
+        slider_y = py + self._TITLE_H - slider_h - 4
         slider_x = px + pad
         slider_w = self.grid_w * self.cell_px
         track_y = slider_y + slider_h // 2 - 2
@@ -6224,7 +6550,9 @@ class LiveVisualizer:
         # ``mode="inference"`` byter flik-titlar/sidhuvud/x-axel-etikett
         # från train-lägets "mean … per DM" / "sample index" till
         # per-tick-semantik ("… per-tick", "tick") som matchar live-vizen.
-        html = mod._build_html(run_dir, records, mode="inference")
+        # The page starts on the viewer's y scale (section 365).
+        html = mod._build_html(run_dir, records, mode="inference",
+                               y_log=bool(self._log_plot))
         with open(out_path, "w") as f:
             f.write(html)
         import time as _t
@@ -6335,7 +6663,9 @@ class LiveVisualizer:
         # display scale; log scaling is never applied to it.
         biomass_fixed_axis = (active == "biomass"
                               and self._biomass_scale_manual)
-        use_log_plot = bool(self._log_plot and active not in _LINEAR_TABS)
+        scale = self._plot_scale(active)
+        use_log_plot = scale == "symlog"
+        true_log = scale == "log"
         if biomass_fixed_axis:
             ylabel = self._t(
                 "{label}  display max = {pct}%", label=base_label,
@@ -6476,7 +6806,7 @@ class LiveVisualizer:
                 if xmax - xmin < 1:
                     xmax = xmin + 1
 
-            if biomass_fixed_axis:
+            if biomass_fixed_axis and not true_log:
                 ymin = 0.0
                 ymax = max(1.0, 100.0 * float(self._biomass_display_scale))
             elif viability:
@@ -6502,6 +6832,17 @@ class LiveVisualizer:
                        else np.empty(0, dtype=np.float64))
                 if arr.size == 0:
                     have_data = False
+                elif true_log:
+                    # log10 of the axis ends; the pinned display max is
+                    # the top (section 365).
+                    ceiling = (max(1.0, 100.0 * float(self._biomass_display_scale))
+                               if biomass_fixed_axis else None)
+                    rng = _log_axis_range(arr, ceiling)
+                    if rng is None:
+                        have_data = False
+                    else:
+                        ymin = float(np.log10(rng[0]))
+                        ymax = float(np.log10(rng[1]))
                 else:
                     if use_log_plot:
                         arr = np.sign(arr) * np.log10(np.abs(arr) + 1e-12)
@@ -6517,10 +6858,26 @@ class LiveVisualizer:
             # decimals - no scientific notation, no plus sign. A long
             # label widens the left margin instead of running into the
             # plot (px0/pw are not used before this point).
-            fracs = (0.0, 0.25, 0.5, 0.75, 1.0)
-            vals = [ymax - f * (ymax - ymin) for f in fracs]
-            labels = _axis_labels(vals, (ymax - ymin) / 4.0)
-            lab_w = max(self._font.size(t)[0] for t in labels)
+            if true_log:
+                # Gridlines at decades (and 2, 5 on a narrow axis),
+                # labelled in % of start (section 365).
+                ticks = _log_ticks(10.0 ** ymin, 10.0 ** ymax)
+                fracs = tuple((ymax - float(np.log10(t))) / (ymax - ymin)
+                              for t in ticks)
+                labels = [_log_label(t) for t in ticks]
+                # Never two labels closer than a text line.
+                keep, last = [], None
+                for i, f in enumerate(fracs):
+                    if last is None or abs(f - last) * ph >= 13:
+                        keep.append(i)
+                        last = f
+                fracs = tuple(fracs[i] for i in keep)
+                labels = [labels[i] for i in keep]
+            else:
+                fracs = (0.0, 0.25, 0.5, 0.75, 1.0)
+                vals = [ymax - f * (ymax - ymin) for f in fracs]
+                labels = _axis_labels(vals, (ymax - ymin) / 4.0)
+            lab_w = max((self._font.size(t)[0] for t in labels), default=0)
             if lab_w + 6 > plot_pad_l and w - (lab_w + 6) - plot_pad_r > 4:
                 plot_pad_l = lab_w + 6
                 px0 = x + plot_pad_l
@@ -6532,9 +6889,10 @@ class LiveVisualizer:
                 lab = self._font.render(lab_txt, True, (160, 160, 170))
                 self._screen.blit(lab, (x + 2, yy - 7))
 
-            # Zero line if in range.
-            if ymin < 0.0 < ymax:
-                yy = int(py0 + (ymax - 0.0) / (ymax - ymin) * ph)
+            # Zero line if in range; the start level (100 %) on a log axis.
+            ref = float(np.log10(_LOG_REF_PCT)) if true_log else 0.0
+            if ymin < ref < ymax:
+                yy = int(py0 + (ymax - ref) / (ymax - ymin) * ph)
                 pg.draw.line(self._screen, (90, 90, 110),
                              (px0, yy), (px0 + pw, yy), 1)
 
@@ -6577,6 +6935,9 @@ class LiveVisualizer:
                 v = vals[start_i:end_i + 1]
                 if use_log_plot:
                     v = np.sign(v) * np.log10(np.abs(v) + 1e-12)
+                elif true_log:
+                    # Below the floor (zero, extinct) along the axis bottom.
+                    v = np.log10(np.maximum(v, 10.0 ** ymin))
                 fx = (steps[start_i:end_i + 1] - xmin) / (xmax - xmin)
                 fy = (ymax - v) / (ymax - ymin)
                 # Klipp x till plot-arean så linjer inte spiller över.
@@ -7000,8 +7361,11 @@ class LiveVisualizer:
         # Rita en liten cirkelmarkör per serie vid dess (interpolerade) y.
         for fid, col, v in entries:
             v_plot = v
-            if self._log_plot and self._tabs[self._active_tab] not in _LINEAR_TABS:
+            scale = self._plot_scale(self._tabs[self._active_tab])
+            if scale == "symlog":
                 v_plot = float(np.sign(v_plot) * np.log10(abs(v_plot) + 1e-12))
+            elif scale == "log":
+                v_plot = float(np.log10(max(v_plot, 10.0 ** ymin)))
             if ymax - ymin < 1e-12:
                 continue
             fy = (ymax - v_plot) / (ymax - ymin)
@@ -7038,13 +7402,16 @@ class LiveVisualizer:
         # values read against its labels. On a log-scaled axis (whose
         # labels are log10) the raw values get three significant digits
         # of the largest one instead.
-        if (self._log_plot
-                and self._tabs[self._active_tab] not in _LINEAR_TABS):
+        scale = self._plot_scale(self._tabs[self._active_tab])
+        if scale == "symlog":
             big = max(abs(e[2]) for e in entries_sorted)
             step = 10.0 ** (np.floor(np.log10(big)) - 1) if big > 0 else 0.0
         else:
             step = (ymax - ymin) / 4.0
         texts = _axis_labels([e[2] for e in entries_sorted], step)
+        if scale == "log":
+            # Each value its own three significant digits (section 365).
+            texts = _log_value_labels([e[2] for e in entries_sorted])
         if viability:
             # Margins read to two decimals; the axis clips below -1.
             texts = ["<= -1" if e[2] <= _VIABILITY_AXIS[0] else f"{e[2]:+.2f}"
@@ -7104,6 +7471,82 @@ class LiveVisualizer:
                        f" ({self._tonnes_text(tonnes)} t)",
                        self._fg_colour.get(pid, (170, 170, 185)))
                       for pid, share, tonnes in predators]
+        win = (0, 0) + tuple(self._screen.get_size())
+        self._draw_tooltip_box(lines, mx, my, flip_rect=win, clamp_rect=win)
+
+    def _slider_tooltip_lines(self, key: str) -> list:
+        """What the slider ``key`` does (section 366): the b0 slider, an
+        outside density slider or an impact map's intensity slider."""
+        head = (235, 235, 245)
+        body = (210, 210, 220)
+        note = (170, 170, 185)
+
+        def release(restarts: bool):
+            return (self._t("Releasing it starts a new run") if restarts else
+                    self._t("Releasing it changes the running world from the next tick"),
+                    note)
+
+        if key.startswith(_IMPACT_KEY):
+            iid = key[len(_IMPACT_KEY):]
+            k = float(self._impact_scales.get(iid, 1.0))
+            name = self._t(_IMPACT_NAMES.get(iid)
+                           or self._display_name(iid, i18n.DEFAULT))
+            return [(name, head), (self._t("Intensity"), body),
+                    (self._t("{k}x the loaded map", k=f"{k:.2f}"), body),
+                    release(self.impact_restarts(iid))]
+        if key.startswith(_OUTSIDE_KEY):
+            fid = key[len(_OUTSIDE_KEY):]
+            info = self._outside_info.get(fid)
+            if info is None:
+                return []
+            k = float(self._outside_scales.get(fid, 1.0))
+            return [(self._display_name(fid), self._fg_colour.get(fid, head)),
+                    (self._t("Outside density"), body),
+                    (self._t("{k}x = {density} t/km2, {total} t in the box",
+                             k=f"{k:.2f}", density=f"{info['density'] * k:.3g}",
+                             total=(self._tonnes_text(info["total"] * k) if k > 0
+                                    else "0")), body),
+                    (self._t("The exchange with the outside draws the box total towards it"),
+                     note),
+                    (self._t("A restart also scales the start biomass with it"), note),
+                    release(self.outside_restarts(fid))]
+        fid = key
+        default = self._b0_defaults.get(fid)
+        if not default:
+            return []
+        override = self._b0_overrides.get(fid)
+        k = self._start_scale(fid)
+        value = (override if override is not None else float(default)) * k
+        lines = [(self._display_name(fid), self._fg_colour.get(fid, head)),
+                 (self._t("Start biomass"), body),
+                 (self._t("{value} t at the start (project: {default} t)",
+                          value=self._tonnes_text(value),
+                          default=self._tonnes_text(float(default))), body)]
+        if fid in self._outside_info:
+            lines.append((self._t("Times the outside density: {k}x", k=f"{float(self._outside_scales.get(fid, 1.0)):.2f}"),
+                          note))
+        lines.append(release(True))
+        return lines
+
+    def _draw_slider_tooltip(self) -> None:
+        """The hover box of the panel sliders (section 366): the slider
+        being dragged, else the one under the pointer. The sliders carry no
+        text of their own."""
+        if not self._slider_tips or self._spawn_popup or self._lang_menu_open:
+            return
+        try:
+            mx, my = self._pg.mouse.get_pos()
+        except Exception:
+            return
+        key = self._dragging_slider
+        if key is None:
+            key = next((k for rect, k in self._slider_rects
+                        if self._hit_rect(rect, (mx, my))), None)
+        if key is None:
+            return
+        lines = self._slider_tooltip_lines(key)
+        if not lines:
+            return
         win = (0, 0) + tuple(self._screen.get_size())
         self._draw_tooltip_box(lines, mx, my, flip_rect=win, clamp_rect=win)
 

@@ -658,6 +658,34 @@ class TensorEcosystem:
         self.n_obs_imp = len(self.observed_impacts)
         self._build_indices(env)
 
+    def refresh_open_targets(self, env):
+        """Section 366: copy ``env``'s open-pool targets and migrating
+        totals (after ``open_pool.set_outside_scale``) into the model's
+        tensors in place, so a running rollout and its captured CUDA
+        graphs take them from the next tick. The layout is the one
+        ``__init__`` built."""
+        open_ids = tuple(getattr(env, "open_ids", ()))
+        with torch.no_grad():
+            if self.open_on:
+                self.open_target.copy_(self.tensor(np.stack([
+                    np.asarray(env.open_target[fid], dtype=np.float32).reshape(-1)
+                    if fid in open_ids else np.zeros(self.C, dtype=np.float32)
+                    for fid in self.ids]))[None])
+                months = getattr(env, "open_target_months", {}) or {}
+                if self.open_months is not None:
+                    self.open_months.copy_(self.tensor(np.stack([
+                        np.asarray(months[fid], dtype=np.float32).reshape(12, -1)
+                        if fid in months else np.repeat(
+                            (np.asarray(env.open_target[fid], dtype=np.float32).reshape(1, -1)
+                             if fid in open_ids else np.zeros((1, self.C), dtype=np.float32)),
+                            12, axis=0)
+                        for fid in self.ids], axis=1)))
+            if self.open_dm_on:
+                totals = [env.open_dm_total.get(fid, 0.0) for fid in self.ids]
+                self.open_dm_total.copy_(self.tensor(totals)[None, :, None])
+                self.open_dm_total64.copy_(torch.tensor(
+                    totals, dtype=self.wide, device=self.device)[None, :, None])
+
     def tensor(self, value, dtype=torch.float32):
         return torch.as_tensor(value, dtype=dtype, device=self.device)
 

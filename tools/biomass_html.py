@@ -437,9 +437,98 @@ def _viability_metric(probes: List[dict],
     }
 
 
+# Inference tabs with the lin/log y switch (section 365; the live
+# inference viewer's ``_INFER_LOG_TABS``). Their values are ratios to the
+# start; the log floor is 0.01 % of it, as in the viewer.
+_INFER_LOG_TABS = ("biomass", "energy")
+_LOG_FLOOR_RATIO = 1e-4
+
+# Page fragments of the inference lin/log switch. Train mode gets none of
+# them, so plots.html stays as it was.
+_LOG_CSS = """
+  #ylog {
+    margin-left: auto;
+    align-self: center;
+    padding: 3px 10px;
+    background: #37373f;
+    color: #d2dce6;
+    border: 1px solid #788291;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    user-select: none;
+  }
+  #ylog.on { background: #375a3c; color: #dcf0dc; border-color: #6eb482; }"""
+
+_LOG_JS = """
+// Lin/log y switch of the ratio tabs (section 365). On a log axis every
+// value below the floor (zero, extinct) is drawn at the floor, as in the
+// live viewer; the hover reads the raw value.
+let logOn = !!DATA.y_log;
+const logBtn = document.createElement("div");
+logBtn.id = "ylog";
+logBtn.addEventListener("click", () => { logOn = !logOn; render(activeIdx); });
+tabsEl.appendChild(logBtn);
+
+function logFloor(traces) {
+  let low = Infinity, under = false;
+  traces.forEach(t => {
+    if (t.visible === "legendonly") return;
+    t.y.forEach(v => {
+      if (v === null || !isFinite(v)) return;
+      if (v > 0 && v < low) low = v;
+      if (v < FLOOR) under = true;
+    });
+  });
+  let lo = Math.max(isFinite(low) ? low : FLOOR, FLOOR);
+  if (under && lo > FLOOR) lo = Math.max(lo / 10, FLOOR);
+  return lo;
+}
+
+function logTraces(metric) {
+  const useLog = logOn && !!metric.log_capable;
+  logBtn.style.display = metric.log_capable ? "" : "none";
+  logBtn.textContent = logOn ? "y: log" : "y: lin";
+  logBtn.classList.toggle("on", logOn);
+  if (!useLog) return [metric.traces, false];
+  const lo = logFloor(metric.traces);
+  return [metric.traces.map(t => Object.assign({}, t, {
+    y: t.y.map(v => (v === null ? null : Math.max(v, lo))),
+    customdata: t.y,
+    hovertemplate: t.hovertemplate.replace("%{y}", "%{customdata:.4~g}"),
+  })), true];
+}
+
+// The log axis plots copies of the traces: a legend click hides the copy,
+// so carry its visibility back to the tab's own traces (kept across a
+// switch or a tab change, as on the linear axis).
+function syncVisible() {
+  const metric = DATA.metrics[activeIdx];
+  (plotEl.data || []).forEach((t, i) => {
+    if (metric.traces[i]) metric.traces[i].visible = t.visible;
+  });
+}
+
+"""
+
+_TRAIN_REACT = """  Plotly.react(plotEl, metric.traces, layoutFor(metric),
+               { responsive: true, displaylogo: false });"""
+
+_INFER_REACT = """  const [traces, useLog] = logTraces(metric);
+  const layout = layoutFor(metric);
+  if (useLog) layout.yaxis.type = "log";
+  Plotly.react(plotEl, traces, layout,
+               { responsive: true, displaylogo: false });
+  if (!plotEl.logHooked) {
+    plotEl.on("plotly_restyle", syncVisible);
+    plotEl.logHooked = true;
+  }"""
+
+
 def _build_html(run_dir: str, records: List[dict],
                 mode: str = "train",
-                meta: dict | None = None) -> str:
+                meta: dict | None = None,
+                y_log: bool = False) -> str:
     """Bygg standalone HTML-plot.
 
     ``mode`` styr flik-titlar, sidhuvud och x-axel-etikett:
@@ -452,6 +541,10 @@ def _build_html(run_dir: str, records: List[dict],
         semantik som live-vizen i inference-läget. Titlar från
         ``_INFER_TITLES`` (t.ex. "move-action % per DM (per-tick)",
         "predation share of tick loss (%)"). X-axel = "tick".
+
+    ``y_log`` (inference only, section 365): the biomass and energy tabs
+    get a lin/log y switch, starting in log when True. Train mode ignores
+    it and its page is unchanged.
     """
     is_infer = str(mode).lower().startswith("infer")
     # Build a stable global FG-id -> colour index, shared across all
@@ -561,6 +654,10 @@ def _build_html(run_dir: str, records: List[dict],
             for (k, l, fg, tr) in metric_blocks
         ] + ([viability] if viability else []),
     }
+    if is_infer:
+        payload["y_log"] = bool(y_log)
+        for m in payload["metrics"]:
+            m["log_capable"] = m["key"] in _INFER_LOG_TABS
     # ``ensure_ascii=False`` gör att unicode-tecken (α, β, γ, Δ, · osv.
     # i reward-flikens titel) hamnar som läsbara UTF-8-tecken i den
     # genererade HTML:en istället för ``\uXXXX``-escapes. Sidan
@@ -719,6 +816,15 @@ window.addEventListener("resize", () => Plotly.Plots.resize(plotEl));
 </body>
 </html>
 """
+    if is_infer:
+        # The lin/log switch (section 365): its style, its script before
+        # the first render, and the render that uses it.
+        html = html.replace("\n</style>", _LOG_CSS + "\n</style>", 1)
+        html = html.replace("\nrender(0);",
+                            f"\nconst FLOOR = {_LOG_FLOOR_RATIO!r};\n"
+                            + _LOG_JS + "render(0);", 1)
+        assert _TRAIN_REACT in html
+        html = html.replace(_TRAIN_REACT, _INFER_REACT, 1)
     return html
 
 

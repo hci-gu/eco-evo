@@ -458,6 +458,66 @@ def build_tables(env):
             if env.open_month_weights is None:
                 env.open_month_weights = month_weights(
                     env.light_period, int(env.daylight["tick_hours"])).astype(env.dtype)
+    # Section 366: the viewer's outside density scales (inference only).
+    _store_base(env)
+    _apply_scale(env)
+
+
+def _store_base(env):
+    """Keep the unscaled targets of ``build_tables`` (section 366)."""
+    env.open_base_target = {f: v.copy() for f, v in env.open_target.items()}
+    env.open_base_months = {f: v.copy() for f, v in env.open_target_months.items()}
+    env.open_base_dm_total = dict(env.open_dm_total)
+
+
+def _apply_scale(env):
+    """Every open group's target = its unscaled target x its outside scale."""
+    scales = getattr(env, "outside_scale", None) or {}
+    for f, v in env.open_base_target.items():
+        env.open_target[f] = (v * np.float64(scales.get(f, 1.0))).astype(env.dtype)
+    for f, v in env.open_base_months.items():
+        env.open_target_months[f] = (v * np.float64(scales.get(f, 1.0))).astype(env.dtype)
+    for f, v in env.open_base_dm_total.items():
+        env.open_dm_total[f] = float(v) * float(scales.get(f, 1.0))
+
+
+def outside_groups(env):
+    """The groups with an outside density, in the env's order: migrating
+    decision makers and open pools (section 366)."""
+    return [f for f in env.global_fg_order
+            if f in getattr(env, "open_dm_ids", ()) or f in getattr(env, "open_ids", ())]
+
+
+def outside_info(env):
+    """{fid: {"density": t/km2, "total": box tonnes, "juvenile_share": J/B}}
+    at scale 1 and season 1 - an open pool's target summed over the cells, a
+    migrating group's total (a staged group's adults, whose start share of
+    juveniles a restart keeps). For the inference viewer's sliders."""
+    out = {}
+    for f in outside_groups(env):
+        fg = env.fgs[f]
+        total = (env.open_base_dm_total[f] if f in env.open_base_dm_total
+                 else float(np.asarray(env.open_base_target[f], dtype=np.float64).sum()))
+        juv = getattr(fg, "juvenile", None)
+        b = float(np.asarray(fg.biomass, dtype=np.float64).sum())
+        share = (float(np.asarray(juv, dtype=np.float64).sum()) / b
+                 if juv is not None and b > 0.0 else 0.0)
+        out[f] = {"density": float(fg.open_pool["density"]),
+                  "total": float(total), "juvenile_share": share}
+    return out
+
+
+def set_outside_scale(env, scales):
+    """Section 366: the inference viewer's outside density sliders. Each
+    open group's target (an open pool's T(c), a migrating group's total)
+    becomes ``scale`` x the library's; the season, the arrival fill and the
+    exchange rate stay. Ids without an outside density are ignored; absent
+    = 1. Set before the first tick (restart) or between two ticks (live);
+    kept through a rebuild of the static caches."""
+    open_ids = set(outside_groups(env))
+    env.outside_scale = {str(f): float(k) for f, k in dict(scales or {}).items()
+                         if str(f) in open_ids}
+    _apply_scale(env)
 
 
 def target(env, fid):

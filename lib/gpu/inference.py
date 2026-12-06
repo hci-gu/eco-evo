@@ -349,6 +349,11 @@ class GpuStepper:
         if "impact_obs" in extra:
             self.runner.impact_obs.copy_(extra["impact_obs"])
 
+    def refresh_open_targets(self):
+        """Upload the envs' outside density targets again (a live outside
+        density change, section 366; every world has the same scales)."""
+        self.model.refresh_open_targets(self.envs[0])
+
     def mirror(self):
         m, r = self.model, self.runner
         tick = mirror_state(m, r, self.envs, self._staged)
