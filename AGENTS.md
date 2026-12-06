@@ -463,6 +463,13 @@ fabricates mass.
   0.13 (box stomach M2 of 250.6, the 353 convention); copy P re-run for both predators (whiting a x0.656 /
   x0.826, their other pairs x1.002-1.010). Whiting's design: +0.115 /yr unfished, +0.035 fished.
   research_notes/"Vitlingens design", "Vitlingens samforekomst" (o-umlaut).
+  Section 359 (user, 2026-12-06): the zooplankton's start in `mareld2.yaml` 35 000 -> 24 350 t (training range
+  12 175-48 700), A17's WP2 0-25 m annual mean 6.76 t/km2 (the 183.6 target); copy P had used the 35 000 t summer
+  start as the design density every month, so the planktivores' a was set for 9.76 t/km2 while their engine sees
+  ~6.8 (ration 0.83 of Q/B). The four zooplankton pairs' M2 x 35000/24350 (booked flows kept: planktivores 2.317,
+  mackerel 0.12936, whiting 0.0056057, water column 0.0024435); copy P re-run: planktivores -> zooplankton a x1.428,
+  mackerel x1.432, whiting and water column -> zooplankton capped at the chain a. Frozen fix127 u134: planktivores
+  0.68 -> 0.72 of design. research_notes/"Planktivorernas niva" (a-ring) summary.md, rebook/.
   Benthivore RM = SMR 2.773 (was routine 1.2 x SMR; user: rest costs SMR for
   a group that can stop), feeding_cost 1.2249 and movement_cost 1.9214 keep
   the eat and move cost per tick.

@@ -2259,7 +2259,9 @@ interaction_definitions:
     # fill (5.8-6.6; the 5.0 pays only the lowest metabolism, research_notes/
     # "Planktivorernas energibudget"): 1.30 -> 1.612.
     preys_on: true
-    predation_mortality: 1.612
+    # Section 359: the zooplankton's design density is A17's annual mean 24 350 t (was the 35 000 t summer
+    # start); M2 x 35000/24350 keeps the booked flow (the field diet), as 243.3 did. Was 1.612.
+    predation_mortality: 2.317
     assimilation_factor: 0.8
     handling_time: 52.0
     # Section 220: attack rate from encounter theory (f pi R^2 v p per fish,
@@ -2287,7 +2289,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (3.733 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.004392 x 0.099129. Was 0.000437843. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.000435376
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.000435376).
+    max_intake_rate: 0.000621605
     dark_ratio: 0.03
     light_threshold_deg: 0.0
     visibility_floor: 0.5
@@ -2449,7 +2452,8 @@ interaction_definitions:
     # the day/night swing): chain a 0.00441056 x 0.81077. Was 0.00261428. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P with the water column on the bottom layer (was 0.00357593).
     # Section 357: copy P re-run after the whiting re-booking (was 0.00354632).
-    max_intake_rate: 0.00356982
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.00356982).
+    max_intake_rate: 0.00356604
     dark_ratio: 0.125
     light_threshold_deg: -5.0
     # Section 232.2: window weighted by each predator length's share of a
@@ -2504,7 +2508,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (0.276 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.04579 x 0.10006. Was 0.00576471. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.00458163
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.00458163).
+    max_intake_rate: 0.00456765
     dark_ratio: 0.16
     light_threshold_deg: -5.0
     # Section 232.2: window weighted by each predator length's share of a
@@ -2569,7 +2574,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0098945 x 0.18588. Was 0.00124441. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 353 (user): copy P re-run with whiting -> benthivores re-booked 0.0175; was 0.00183923.
-    max_intake_rate: 0.00199427
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.00199427).
+    max_intake_rate: 0.00199939
     dark_ratio: 0.34
     light_threshold_deg: -5.0
     # Stage access: whiting's window (0.39 x length; box whiting 22-28 cm
@@ -2978,7 +2984,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0017864 x 0.53454. Was 0.000224671. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 353 (user): copy P re-run with whiting -> benthivores re-booked 0.0175; was 0.000954904.
-    max_intake_rate: 0.00104295
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.00104295).
+    max_intake_rate: 0.00104598
   # E1 (223.15): cod on emerged Nephrops (few haddock and long rough dab):
   # 1.5 % of the group's consumption (0.5-4.3 %) = 0.069 of the measured
   # epifauna diet, 0.103 t/km2/yr; cod 4.6 % of its intake (Dorman et al.
@@ -3231,7 +3238,8 @@ interaction_definitions:
     # the day/night swing): chain a 0.0181566 x 0.41029. Was 0.010762. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P with the water column on the bottom layer (was 0.00744948).
     # Section 357: copy P re-run after the whiting re-booking (was 0.00737371).
-    max_intake_rate: 0.00738809
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.00738809).
+    max_intake_rate: 0.00737605
     dark_ratio: 0.164
     light_threshold_deg: -5.0
     # Section 243: the 232.2 windows (a-weighted over predator lengths,
@@ -3305,7 +3313,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0413798 x 0.32879. Was 0.00520423. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 353 (user): copy P re-run with whiting -> benthivores re-booked 0.0175; was 0.0136051.
-    max_intake_rate: 0.00244202
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.00244202).
+    max_intake_rate: 0.0024363
     dark_ratio: 0.56
     light_threshold_deg: -5.0
     depth_access_table:
@@ -3373,7 +3382,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.016401 x 0.9824. Was 0.00972139. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P with the water column on the bottom layer (was 0.0161124).
-    max_intake_rate: 0.0131555
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.0131555).
+    max_intake_rate: 0.0131046
     dark_ratio: 0.138
     light_threshold_deg: -5.0
     depth_access_table:
@@ -3560,7 +3570,9 @@ interaction_definitions:
     # 0.009 -> M2 0.0017 (was 0.0521, 96 % krill), a x 0.13 (krill was
     # 0.87 of the 220 encounter). research_notes/"Krill i Skagerrak" (synthesis.md, diets/, pairs/).
     preys_on: true
-    predation_mortality: 0.0017
+    # Section 359: the zooplankton's design density is A17's annual mean 24 350 t (was the 35 000 t summer
+    # start); M2 x 35000/24350 keeps the booked flow (the field diet), as 243.3 did. Was 0.0017.
+    predation_mortality: 0.0024435
     assimilation_factor: 0.8
     handling_time: 151.1
     # Section 296: x0.16 on every predatory_fish pair, the measured-a level (whiting's Rindorf slope transferred [J]; one factor
@@ -3581,7 +3593,8 @@ interaction_definitions:
     # the day/night swing): chain a 4.8202e-06 x 0.80849. Was 2.85709e-06. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P with the water column on the bottom layer (was 3.8971e-06).
     # Section 357: copy P re-run after the whiting re-booking (was 3.86556e-06).
-    max_intake_rate: 3.89758e-06
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (capped at the chain a) (was 3.89758e-06).
+    max_intake_rate: 4.8202e-06
     dark_ratio: 0.51
     light_threshold_deg: -5.0
   # Section 228.2: night/day from the stomachs, not the encounter model (visual
@@ -3606,7 +3619,9 @@ interaction_definitions:
     # x 1.25: 0.072 -> 0.090 (research_notes/"Makrillens ranson"; the
     # energetic need of the field fat cycle, 4.99, would be x 2.27).
     preys_on: true
-    predation_mortality: 0.090
+    # Section 359: the zooplankton's design density is A17's annual mean 24 350 t (was the 35 000 t summer
+    # start); M2 x 35000/24350 keeps the booked flow (the field diet), as 243.3 did. Was 0.090.
+    predation_mortality: 0.12936
     assimilation_factor: 0.8
     handling_time: 68.0
     visibility_floor: 0.5
@@ -3625,7 +3640,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (2.750 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.00084 x 0.24754. Was 0.000105751. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.000207931
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.000207931).
+    max_intake_rate: 0.000297705
     dark_ratio: 0.24
     light_threshold_deg: -5.0
   # Whiting on krill and mysid-sized zooplankton: encounter 0.0018 x the
@@ -3637,7 +3653,9 @@ interaction_definitions:
     # 1605 t / 35000 t = 0.0039 (was 0.0544, 96 % krill), a x 0.06 (krill
     # was 0.94 of the 220 encounter). research_notes/"Krill i Skagerrak" (synthesis.md, diets/, pairs/).
     preys_on: true
-    predation_mortality: 0.0039
+    # Section 359: the zooplankton's design density is A17's annual mean 24 350 t (was the 35 000 t summer
+    # start); M2 x 35000/24350 keeps the booked flow (the field diet), as 243.3 did. Was 0.0039.
+    predation_mortality: 0.0056057
     assimilation_factor: 0.8
     handling_time: 143.6
     # Section 296: x0.16 on every whiting pair, the measured-a level (Rindorf & Gislason 2005 clupeid low-density slope; one factor
@@ -3660,7 +3678,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 2.1252e-05 x 0.66643. Was 2.67281e-06. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 353 (user): copy P re-run with whiting -> benthivores re-booked 0.0175; was 1.41631e-05.
-    max_intake_rate: 1.54529e-05
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (capped at the chain a) (was 1.54529e-05).
+    max_intake_rate: 2.1252e-05
     dark_ratio: 0.78
     light_threshold_deg: -5.0
   planktivorous_fish_preys_on_krill:
@@ -3723,7 +3742,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (2.467 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.0081 x 0.11755. Was 0.000807498. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.000952139
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.000952139).
+    max_intake_rate: 0.000947396
     functional_response: 2
     dark_ratio: 0.57
     light_threshold_deg: 0.0
@@ -3864,7 +3884,8 @@ interaction_definitions:
     # the day/night swing): chain a 0.0018942 x 0.56608. Was 0.00112275. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 351: copy P with the water column on the bottom layer (was 0.00107226).
     # Section 357: copy P re-run after the whiting re-booking (was 0.00107039).
-    max_intake_rate: 0.00107841
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.00107841).
+    max_intake_rate: 0.00107733
     functional_response: 2
     dark_ratio: 0.0367
     light_threshold_deg: 0.0
@@ -3931,7 +3952,8 @@ interaction_definitions:
     # PER PAIR - its potential = the group ration x the pair's booked diet share (1.964 t/t/yr) -
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.00398 x 0.082791. Was 0.00050106. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
-    max_intake_rate: 0.000329508
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.000329508).
+    max_intake_rate: 0.000328533
     functional_response: 2
     dark_ratio: 0.42
     light_threshold_deg: -5.0
@@ -4007,7 +4029,8 @@ interaction_definitions:
     # at the per-tick potential (budget_gate 298 per tick, field_diet.POTENTIAL_PER_TICK; the month-mean a credited
     # the day/night swing): chain a 0.007007 x 0.082368. Was 0.000881253. research_notes/"Motestakt ur magar" (o-umlaut) rule350/.
     # Section 353 (user): copy P re-run with whiting -> benthivores re-booked 0.0175; was 0.000577153.
-    max_intake_rate: 0.000638105
+    # Section 359: copy P re-run with the zooplankton at its A17 annual mean 24 350 t (was 0.000638105).
+    max_intake_rate: 0.000640764
     functional_response: 2
     depth_access_table:
       - {depth_m: 99.9, factor: 0.157}

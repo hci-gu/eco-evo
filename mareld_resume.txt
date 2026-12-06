@@ -29887,3 +29887,103 @@ remain open exactly as described in 71.9 / 71.11.
       Realised M2 on whiting 0.31 / 0.37 / 0.39 / 0.39 against booked 0.304: benthivores 1.00-1.14x, water column
       1.03-1.24x, porpoises 1.4-2.1x (0.041-0.061 on 0.030), seals 0.6-2.0x. Whiting's ration 3.2-3.4 of Q/B 4.2.
       The frozen policies were trained on the old library: the check is the retrained run (fix127 resumed).
+
+358 Planktivores below b0 (user; research_notes/"Planktivorernas niva" (a-ring), nothing changed). b0 (17 000 t) is
+      the July level; the design (adult migration target 2.111 x season / (1 - start_share)) is 0.60-1.0 of b0,
+      annual mean 0.77. Frozen fix127 u42, 60x60 probe world, 3 years (scripts/stage_budget.py wraps every tick
+      phase and books J and A): adults / migration target 0.99 every year; J/B 0.36 / 0.22 / 0.17 against the design
+      0.417; B / design 0.90 / 0.74 / 0.70 (the probe's 0.87 / 0.71 / 0.67): the deficit is the juveniles. Year 3 J
+      budget per t J: import +1.20, emigration -0.10, growth +0.76, predation -1.21, graduation -0.48, M1 +
+      starvation -0.34. Two terms of one size: (1) group production 0.28 /yr against P 0.66 (fill 0.48 against the
+      reference 0.69, ration 5.1-5.3 vs Q/B 6.2), and kappa 4.5's share 4.5J/(4.5J + A) makes the fall feed itself;
+      (2) predation on J ~1.6x its booking (~0.73 at the design J/B; benthivores 0.40 vs 0.19, water column 0.37 vs
+      0.30, whiting 0.26 vs 0.12, porpoises 0.10 vs 0.07, mackerel 0.08 vs 0.04). Steady J [J]: ~1 400 t at year-3
+      rates, ~2 100 with either term at design, ~4 200 with both (B / design ~0.9). One seed; u42 has ~5 updates on
+      the 357 library.
+358.1 The yearly peak "at b0" and why the planktivores are lean (user, fix127 stopped at u134; frozen copy
+      results/fix127_frozen_u134; research_notes/"Planktivorernas niva" (a-ring) summary.md; nothing changed).
+      (a) [J, the user's run not identified] The viewer's B0 is the rollout's settled start (inference.py's
+      update_biomass(tick=0) after the warm-up resets it), i.e. the design level of a random start day, 0.75-1.10
+      x 17 000 t over seven seeds. From year 2 every run settles on one cycle: summer peak 12 000-12 300 t (0.71
+      x 17 000), B / design 0.68-0.69. Year 1 always peaks at 1.00-1.06 x B0; later peaks read "at B0" only for a
+      start near late Oct-early Nov or late Apr-early May (seed 4, day ~307: peaks / B0 1.06 / 0.96 / 0.94). (b) Fished = unfished (0.683 vs 0.681
+      of design in year 4; the benthivores 0.66 vs 1.07). Every probe u0-u130 reads 0.74 / 0.68 / 0.66 and a
+      ration of 5.05-5.31 while the weights moved 53 % and the training eat share 0.43-0.81: training cannot
+      move the level. (c) Frozen u134 in the probe world, per tick (scripts room_cap.py, ration_parts.py,
+      zoo_access.py): the reserve-room cap cuts 2 % of the demand energy (10-12 % in March); foraging time T
+      0.96; ration 0.97 of T = 1 where the fish stand; placement x1.06 over equal cells; T = 1 at equal cells
+      4.97-5.08 against the static potential 6.2 (budget_gate's 298 block, which with the run's own monthly
+      zooplankton totals is still 6.22). The difference is what the planktivores see: the zooplankton's rest
+      (hide, floor 0.5) leaves 0.58-0.74 visible Apr-Oct (0.97-1.0 Jan-Feb; inferred from the visible share: implied
+      rest 0.53, training zooplankton rest 0.52). The static potential takes it
+      fully visible; with the engine's visible share it is 5.31 (0.86 x Q/B), ~0.9 of the 1.2 t/t/yr gap; the
+      rest is patchiness, krill layout and interference. So copy P (348-350) set the planktivore a at T = 1 on a
+      fully visible zooplankton with no margin, the engine's prey hides, the ration is 0.83 of Q/B, fill
+      0.47-0.48, growth 0.42 of P and J drains (with 358's predation on J, measured at u42). Effect [J, 358's steady state]: the
+      potential at 6.2 gives B / design ~0.75-0.8, with predation on J at its booking too ~0.9. Scripts first
+      added the warm-up to the start day twice (settle() already moves start_tick); corrected.
+358.2 The zooplankton the planktivores see while hunting (user asked for numbers on their access to the
+      vertically migrated zooplankton; nothing changed). zoo_access.py with the visible share weighted by the
+      pair's a per tick (by day, dark_ratio 0.03), frozen u134: Jan-Dec 0.97 1.00 0.87 0.70 0.63 0.61 0.60 0.59
+      0.58 0.61 0.72 0.80, as the all-tick mean (the hide has no diel pattern). Field (research_notes/"Sillens
+      vinterfoda" (o-umlaut) zooplankton_refuge.md, herring, 100 m bank, Kd 0.15 assumed): the daytime
+      accessible PRODUCT 0.63-0.90 summer, 0.5-0.8 winter; the floor alone ~0.4-0.6 (migrants at 40-60 m) or ~0.2
+      (darkest bottom layer); no Skagerrak profile, no pout / sprat / blue whiting, no herring light saturation.
+      [Reading withdrawn in 358.3: the October share is of whole-column copepods, the model's zooplankton is
+      the A17 0-25 m stock; different denominators.]
+358.3 The calibration density, not the hide (user: "Gor vad du tror ar bast"; field-only checks, nothing
+      changed). The model's zooplankton target is A17's WP2 25 m -> surface (183.6); 66 of the 89 timed 0-25 m
+      hauls are 18-05 h, so the night surface stock with the day migrants in it. Copy P (348-350) gives the
+      zooplankton its flat manifest start, 9.76 t/km2 (35 000 t, a summer value); A17's monthly row (183.6)
+      averages 6.76, and at it today's planktivore a gives 5.44 t/t/yr = 0.88 x Q/B. The model's zooplankton
+      visible by day (u134) averages 6.84 t/km2 = A17's mean (early bloom Feb-Mar, low Oct-Dec); its total is
+      1.47x A17. So the planktivores see about the field's stock but were calibrated on 9.76 every month. A
+      field-only fix is the calibration density (the A17 row in place of the flat start); effect [J] engine
+      potential ~5.7-5.9 vs 5.0, B / design ~0.72-0.74 (0.68). The floor question is coupled to the model's
+      total being 1.47x A17. 358.2's "double count" chat argument (whole-column density) was wrong.
+359 ZOOPLANKTON DESIGN DENSITY AT A17'S ANNUAL MEAN; COPY P RE-RUN FOR ITS PREDATORS (user: "Ja, genomfor det",
+    2026-12-06; research_notes/"Planktivorernas niva" (a-ring) summary.md, rebook/)
+359.1 Why (358.3): copy P (348-350) gives a group without a library season its manifest start as the design
+      density; the zooplankton's 35 000 t (9.76 t/km2) is a summer value, while the model's target, A17's WP2
+      0-25 m monthly row (183.6), averages 6.76. The planktivores' a was set for 9.76 every month; in the engine
+      they see ~6.8 (the visible stock matches A17's mean), so ration 0.83 of Q/B. At today's a a flat 6.76
+      gives 5.32 t/t/yr, the monthly row 5.44: the level, not the season, carries it.
+359.2 Applied. mareld2.yaml zooplankton inference_initial_biomass 35000 -> 24350 (6.764 x 3600), training
+      range 17500-70000 -> 12175-48700 (same factor). fg_library.yaml: the four zooplankton pairs' M2 x
+      35000/24350 so the booked flows (the field diets, booked over the 35 000 t pool) are kept, as 243.3:
+      planktivores 1.612 -> 2.317, mackerel 0.090 -> 0.12936, whiting 0.0039 -> 0.0056057, water column
+      0.0017 -> 0.0024435 (zooplankton g is its P, so unchanged). Copy P (calibrate_perpair.py, chain
+      rule348/chain_lib.yaml, log rebook/perpair.log): planktivores -> zooplankton a 0.000435376 ->
+      0.000621605 (x1.428), mackerel -> zooplankton 0.000207931 -> 0.000297705 (x1.432), whiting ->
+      zooplankton 1.54529e-05 -> 2.1252e-05 and water column -> zooplankton 3.89758e-06 -> 4.8202e-06 both
+      capped at the chain a (potential 0.098 / 0.103 and 0.025 / 0.029 t); the four groups' other pairs
+      x0.995-1.004 (shared handling). Benthivores, seals and porpoises not copied (x0.995-1.002, convergence
+      noise). tests/test_half_saturation.py per_pair factors from rebook/perpair/factors.json. Backups
+      rebook/fg_library_before_359.yaml, rebook/mareld2_before_359.yaml. pytest 2246 passed, 12 skipped;
+      train.py one-generation smoke OK.
+359.3 Frozen fix127 u134 (trained on the old a), inference GPU seed 20260530, 4 years, B / design of the
+      planktivores: fished 0.90 / 0.72 / 0.685 / 0.683 -> 0.95 / 0.77 / 0.72 / 0.72; unfished 0.91 / 0.72 /
+      0.69 / 0.68 -> 0.96 / 0.78 / 0.72 / 0.71. Year 4 fished: whiting 0.86 -> 0.97, porpoises 0.46 -> 0.66,
+      benthivores 0.66 -> 0.69, seals 1.02 -> 1.20; the zooplankton's mean 9.95 -> 9.82 t/km2. Retrain
+      (--init-from or resume; shapes unchanged, payoffs changed). Open: the zooplankton's total is 1.47x A17
+      (early bloom Feb-Mar, Jun-Sep x1.3-1.5), the floor question coupled to it; predation on J (358).
+360 PREDATION ON THE PLANKTIVORE JUVENILES (user: "Se over predationen pa ungfiskarna", 2026-12-06;
+    research_notes/"Planktivorernas niva" (a-ring) summary.md; nothing changed)
+360.1 Frozen u134 on the 359 library, probe world, 3 years (stage_budget.py, now also each predator's total and
+      Lloyd co-occurrence with J and A; j_predation.py). M2 on J (/yr per t J): realised 1.09 / 1.26 / 1.31;
+      booked 0.730 (pair M2 per tonne of the 17 000 t July start x f_J / (f_J s + f_A (1 - s)), s 0.417);
+      source rates 1.034 (243.3 multiplied the M2 by 12000/17000 to keep the flow when the pool grew); copy P's
+      T = 1 design 1.156 = booking x1.303 (flows per tonne of the 13 030 t design mean; 0.92 of the source
+      rates) x the coverage lift 1 / (booked flow / (ration x B)) (benthivores 0.963, whiting 0.826, water
+      column 0.915, mackerel 0.374 (x3.48, a quarter of the gap on J), porpoises 0.682, seals 0.687). Which
+      anchor, rate or flow, is open (user).
+360.2 Copy P's potential is a ceiling: overall realised ration / target (fix127 probes 13-15, 357 library):
+      benthivores 1.02, whiting 0.80, water column 0.71, mackerel 0.70, porpoises 0.92, seals 0.97. At each
+      predator's own realisation M2 on J would be 0.997 (year 3), about the source rates; the realised excess
+      +0.31 is placement: whiting +0.139 (pair 1.6-1.9x its overall realisation, Lloyd with J 1.6-1.8),
+      benthivores +0.112 (1.2-1.4x, 1.3), water column +0.057, porpoises +0.025, mackerel and seals below.
+      J and A alike: not the stage windows.
+360.3 Effect [J, upper estimates: M2 on J rose as J fell; year-3 J budget growth +0.94, graduation + M1 +
+      starvation -0.75, import 1 704 t/yr]: steady J ~1 520 t (B / design ~0.70); at neutral realisation
+      ~2 120 (~0.74); at the source rates ~2 030 (~0.73); at the booking ~3 170 (~0.82); design J ~5 430. At
+      today's lean growth (fill 0.53, design 0.69) the design J needs M2 on J ~0.51, below the booking.

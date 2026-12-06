@@ -209,9 +209,13 @@ decision_makers:
     initial_biomass_max: 3210
     inference_initial_biomass: 1605
   - group_id: zooplankton
-    initial_biomass_min: 17500
-    initial_biomass_max: 70000
-    inference_initial_biomass: 35000
+    # Section 359: the field annual mean of the model's target, A17's WP2 0-25 m
+    # monthly row (183.6; mean 6.764 t/km2 x 3600 km2 = 24 350 t); was 35000, a
+    # summer value that copy P (348-350) used as the design density every month.
+    # Training range scaled by the same 24350/35000.
+    initial_biomass_min: 12175
+    initial_biomass_max: 48700
+    inference_initial_biomass: 24350
 non_decision_makers:
   # Section 221: benthic_infauna is the infauna only (sum of today's
   # equilibrium B*(c), +/-25 %); mobile_epifauna is the split-out mobile

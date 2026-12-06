@@ -1,0 +1,9 @@
+realised zooplankton t/km2 by month: 0.2 0.2 1.6 19.3 26.0 11.4 6.9 4.6 3.7 2.9 3.5 0.9 (mean 6.76)
+
+[design (library calibration)]
+  planktivorous_fish (equal cells) field Q/B 6.20: potential 6.20 = 1.00 x  SHORT; months 0.63-1.43 x; ceiling share 0.23; krill share 0.41
+                     by month (x field Q/B): 0.63 0.64 0.70 0.79 0.92 1.13 1.38 1.41 1.43 1.24 0.97 0.76
+
+[realised zooplankton]
+  planktivorous_fish (equal cells) field Q/B 6.20: potential 5.44 = 0.88 x  SHORT; months 0.36-1.61 x; ceiling share 0.21; krill share 0.60
+                     by month (x field Q/B): 0.38 0.36 0.42 1.12 1.61 1.25 1.15 1.01 1.05 0.91 0.75 0.53

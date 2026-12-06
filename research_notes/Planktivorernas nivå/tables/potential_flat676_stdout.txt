@@ -1,0 +1,3 @@
+[realised zooplankton]
+  planktivorous_fish (equal cells) field Q/B 6.20: potential 5.32 = 0.86 x  SHORT; months 0.56-1.26 x; ceiling share 0.20; krill share 0.49
+                     by month (x field Q/B): 0.56 0.56 0.61 0.66 0.74 0.91 1.14 1.19 1.26 1.11 0.87 0.69
