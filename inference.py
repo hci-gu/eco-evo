@@ -283,37 +283,15 @@ def apply_live_impact_change(viz, envs, base_impact_maps, verbose=True):
     return True
 
 
-def apply_outside_scales(env, scales, scale_start=True):
+def apply_outside_scales(env, scales):
     """Section 366: the viewer's outside density sliders. Each open group's
-    target becomes k x the library's (``open_pool.set_outside_scale``);
-    with ``scale_start`` (a new rollout, before the warm-up) its start
-    biomass is k x what the spawn and the b0 slider gave - a staged group's
-    adults only, its juveniles kept - so the run does not open with the
-    exchange's transient. Returns the scales applied (k != 1 only)."""
+    target becomes k x the library's (``open_pool.set_outside_scale``); the
+    biomass is never touched - the start is the b0 slider's alone (366.6),
+    and the exchange draws the box towards the new target. Returns the
+    scales applied (k != 1 only)."""
     from lib.environments.ecosystem_env import open_pool
     open_pool.set_outside_scale(env, scales)
-    applied = {f: k for f, k in env.outside_scale.items() if abs(k - 1.0) > 1e-9}
-    if not (scale_start and applied):
-        return applied
-    staged = {f: k for f, k in applied.items()
-              if getattr(env.fgs[f], "juvenile", None) is not None}
-    apply_b0_overrides(env, {f: float(np.asarray(env.fgs[f].biomass, dtype=np.float64).sum()) * k
-                             for f, k in applied.items() if f not in staged})
-    for f, k in staged.items():
-        # A staged group migrates on its adults (section 250): only they
-        # follow the target; the juveniles (the recruit import) stay, so
-        # no juvenile transient replaces the adult one. Each cell keeps its
-        # fill. After the unstaged groups (apply_b0_overrides restarts J).
-        fg = env.fgs[f]
-        b = np.asarray(fg.biomass, dtype=np.float64)
-        juv = np.minimum(np.asarray(fg.juvenile, dtype=np.float64), b)
-        new_b = juv + float(k) * (b - juv)
-        ratio = np.where(b > 0.0, new_b / np.where(b > 0.0, b, 1.0), 0.0)
-        fg.biomass[...] = new_b.astype(np.float32)
-        fg.energy_reserve[...] = (np.asarray(fg.energy_reserve, dtype=np.float64)
-                                  * ratio).astype(np.float32)
-        fg.juvenile = juv.astype(env.dtype)
-    return applied
+    return {f: k for f, k in env.outside_scale.items() if abs(k - 1.0) > 1e-9}
 
 
 def apply_live_outside_change(viz, envs, verbose=True):
@@ -325,7 +303,7 @@ def apply_live_outside_change(viz, envs, verbose=True):
         return False
     scales = viz.get_outside_scales()
     for e in envs:
-        apply_outside_scales(e, scales, scale_start=False)
+        apply_outside_scales(e, scales)
     if verbose:
         print("    [live] outside density: "
               + ", ".join(f"{k}={v:.2f}x" for k, v in scales.items()))
@@ -1835,7 +1813,7 @@ def main():
                               f"{k}={v.get('template')}({v.get('mode')})"
                               for k, v in spawn_overrides.items()))
 
-            # Section 366: outside density sliders (targets and the start).
+            # Section 366: outside density sliders (the targets only, 366.6).
             outside_scales = (viz.get_outside_scales()
                               if viz is not None else {})
             applied = apply_outside_scales(env, outside_scales)

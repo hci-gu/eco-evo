@@ -489,21 +489,16 @@ def outside_groups(env):
 
 
 def outside_info(env):
-    """{fid: {"density": t/km2, "total": box tonnes, "juvenile_share": J/B}}
-    at scale 1 and season 1 - an open pool's target summed over the cells, a
-    migrating group's total (a staged group's adults, whose start share of
-    juveniles a restart keeps). For the inference viewer's sliders."""
+    """{fid: {"density": t/km2, "total": box tonnes}} at scale 1 and season
+    1 - an open pool's target summed over the cells, a migrating group's
+    total (a staged group's adults). For the inference viewer's sliders."""
     out = {}
     for f in outside_groups(env):
         fg = env.fgs[f]
         total = (env.open_base_dm_total[f] if f in env.open_base_dm_total
                  else float(np.asarray(env.open_base_target[f], dtype=np.float64).sum()))
-        juv = getattr(fg, "juvenile", None)
-        b = float(np.asarray(fg.biomass, dtype=np.float64).sum())
-        share = (float(np.asarray(juv, dtype=np.float64).sum()) / b
-                 if juv is not None and b > 0.0 else 0.0)
         out[f] = {"density": float(fg.open_pool["density"]),
-                  "total": float(total), "juvenile_share": share}
+                  "total": float(total)}
     return out
 
 

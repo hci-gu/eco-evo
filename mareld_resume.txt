@@ -30167,3 +30167,30 @@ remain open exactly as described in 71.9 / 71.11.
       starting at 168 t (84 t before); unticked, the same world on from tick 8, porpoises 84.6 -> 102 t
       in 8 ticks (k 40 /yr: 0.80 of the deficit left). Full suite 2286 passed before the last fixes;
       the viewer / inference / engine subset (772) and a one-generation train.py run after them.
+366.6 Decoupled (user, 2026-12-07: "Kan de inte bara vara frikopplade?"): the outside density slider moves the
+      target only and never the biomass, ticked box or not; the start is the b0 slider's alone. Removed: the
+      start scaling of 366.2 (incl. the adults-only staged scaling), the B0* line and the b0 hover's "x the
+      outside density" of 366.3-366.4, `outside_info`'s juvenile_share, the viewer's `_start_scale`, two i18n
+      keys. A restart at k != 1 opens with the exchange's transient (e-folding days to a month, 366 Why);
+      set b0 too to start near the new level. Why: the B0 line changed on a live change that no start
+      followed, and the two sliders read more simply as independent. Viewer / inference / engine subset 770
+      passed.
+
+367 Frozen fix130 at 0.5x / 2x outside density (user, 2026-12-07; should training vary the outside density?)
+367.1 Rig: fix130 policies (u75, copied), inference.py --engine gpu headless, 60x60, inference start and maps
+      (fished), 3 years, seeds 1 and 2; every open group's outside density x k (the 366.6 slider, start
+      unscaled), year means against the 1x run. Scripts and npz: scratchpad only (outside_probe/run.py, show.py).
+367.2 Open groups follow k: water column, mackerel, porpoises, krill 0.46-0.52 / 1.97-2.04; planktivores
+      0.54 / 1.76 by year 3 (adults only scaled, the recruit import fixed). Nothing goes extinct or breaks down
+      at 2x; zooplankton, phytoplankton, the benthos move <= 5 % (microzooplankton -6 to -9 % at 2x).
+      Closed groups, years 1 / 2 / 3 (seed 1; seed 2 within 0.15): whiting 0.84 / 0.59 / 0.41 at 0.5x and
+      1.08 / 1.27 / 1.45 at 2x; seals 0.99 / 0.97 / 0.70 (seed 2 0.86) at 0.5x, 1.00 at 2x; benthivores
+      0.91 / 1.10 in year 3.
+367.3 Attribution at 0.5x, one group at a time (seed 1, year 3): krill alone gives whiting 0.29, benthivores
+      0.82, seals 0.90; planktivores alone whiting 1.01, benthivores 0.92, seals 0.93; water column alone
+      whiting 1.18 (predation relief). Whiting's level hangs on the krill pool's outside density (5 t/km2,
+      section 245), a value with judged parts; the joint 0.41 is krill 0.29 offset by less water column.
+367.4 Reading: the responses are food-chain responses of plausible sign, no policy breakdown in either
+      direction; a frozen probe cannot tell whether retrained policies would respond otherwise. An
+      --outside-mix training flag is not urgent on this evidence. The finding of weight is the krill
+      density's leverage on whiting (and the benthivores). Nothing changed in code or library.

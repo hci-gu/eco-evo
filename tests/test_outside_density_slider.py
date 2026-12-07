@@ -4,8 +4,8 @@
    a migrating group's total (k x the library's), 1x is bit-identical, the
    scale survives a rebuild of the static caches, and the GPU model built
    from a scaled env, or refreshed in place, matches the CPU engine.
-2. inference.py: a restart scales the start biomass with the target; a live
-   change leaves the biomass alone.
+2. inference.py: the slider moves the target only, never the biomass - the
+   start is the b0 slider's alone (366.6).
 3. Viewer: a slider and a "Restart on change" box per group with an outside
    density, under the b0 slider; each box is the group's own (remembered),
    the b0 slider always restarts; the hover box tells what each slider does.
@@ -110,19 +110,17 @@ def test_gpu_refresh_writes_the_targets_in_place(device):
 
 # ---- 2. inference.py --------------------------------------------------------------
 
-def test_a_restart_scales_the_start_and_a_live_change_does_not():
+def test_the_slider_moves_the_target_and_never_the_biomass():
     import inference
     env = _env()
-    b_a = float(env.fgs["a"].biomass.sum())
-    b_c = float(env.fgs["c"].biomass.sum())
+    before = {f: (fg.biomass.copy(), fg.energy_reserve.copy()) for f, fg in env.fgs.items()}
     applied = inference.apply_outside_scales(env, {"a": 2.0, "c": 1.0})
     assert applied == {"a": 2.0}
-    assert float(env.fgs["a"].biomass.sum()) == pytest.approx(2.0 * b_a, rel=1e-5)
-    assert float(env.fgs["c"].biomass.sum()) == pytest.approx(b_c, rel=1e-6)
-    before = env.fgs["a"].biomass.copy()
-    inference.apply_outside_scales(env, {"a": 3.0}, scale_start=False)
-    np.testing.assert_array_equal(env.fgs["a"].biomass, before)
+    inference.apply_outside_scales(env, {"a": 3.0})
     assert env.outside_scale["a"] == 3.0
+    for f, (b, r) in before.items():
+        np.testing.assert_array_equal(env.fgs[f].biomass, b)
+        np.testing.assert_array_equal(env.fgs[f].energy_reserve, r)
 
 
 # ---- 3. the viewer ----------------------------------------------------------------
@@ -251,8 +249,8 @@ def test_the_hover_box_tells_what_each_slider_does(viz):
             in _texts(viz._slider_tooltip_lines("outside:porpoises")))
     b0 = _texts(viz._slider_tooltip_lines("porpoises"))
     assert "Start biomass" in b0
-    assert "200 t at the start (project: 100 t)" in b0
-    assert "Times the outside density: 2.00x" in b0
+    assert "100 t at the start (project: 100 t)" in b0
+    assert not any("outside" in t for t in b0)
     assert "Releasing it starts a new run" in b0
     closed = _texts(viz._slider_tooltip_lines("benthivorous_fish"))
     assert not any("outside" in t for t in closed)
@@ -270,10 +268,27 @@ def test_the_hover_box_is_drawn_over_a_slider(viz, monkeypatch):
     assert any(lines and "Outside density" in _texts(lines) for lines in calls)
 
 
-def test_the_start_shown_follows_the_outside_slider(viz):
+def test_b0_and_the_outside_slider_are_decoupled(viz):
     viz._outside_scales["porpoises"] = 2.0
-    assert viz._start_scale("porpoises") == 2.0
-    assert viz._start_scale("benthivorous_fish") == 1.0
+    viz._outside_restart["porpoises"] = False
+    viz._b0["porpoises"] = 100.0
+    texts = []
+    real = viz._font
+
+    class Spy:
+        def __getattr__(self, name):
+            return getattr(real, name)
+
+        def render(self, t, *a, **k):
+            texts.append(t)
+            return real.render(t, *a, **k)
+    viz._font = Spy()
+    try:
+        viz._render_full()
+    finally:
+        viz._font = real
+    assert any(t.startswith("B0 = 100") for t in texts)
+    assert not any(t.startswith("B0*") for t in texts)
 
 
 def test_the_training_viewer_gets_no_sliders(monkeypatch):
@@ -377,34 +392,6 @@ def test_no_hover_box_without_the_inference_sliders(monkeypatch):
             assert calls == [], mode
         finally:
             v.close()
-
-
-def test_a_restart_scales_a_staged_groups_adults_only():
-    import inference
-    from test_inference_live_change import _world
-    env = _world()
-    fg = env.fgs["planktivorous_fish"]
-    b, j = fg.biomass.astype(np.float64), fg.juvenile.astype(np.float64)
-    fill = fg.energy_reserve / np.maximum(fg.biomass, 1e-30)
-    share = open_pool.outside_info(env)["planktivorous_fish"]["juvenile_share"]
-    assert share == pytest.approx(j.sum() / b.sum())
-    inference.apply_outside_scales(env, {"planktivorous_fish": 2.0, "porpoises": 2.0})
-    np.testing.assert_allclose(fg.juvenile, j, rtol=1e-6)
-    np.testing.assert_allclose(fg.biomass, j + 2.0 * (b - j), rtol=1e-6)
-    np.testing.assert_allclose(fg.energy_reserve / np.maximum(fg.biomass, 1e-30), fill,
-                               rtol=1e-5)
-
-
-def test_the_start_shown_keeps_a_staged_groups_juveniles(monkeypatch):
-    info = dict(INFO, porpoises=dict(INFO["porpoises"], juvenile_share=0.25))
-    v = make_viewer(monkeypatch, info=info)
-    try:
-        v._outside_scales["porpoises"] = 2.0
-        assert v._start_scale("porpoises") == pytest.approx(0.25 + 2.0 * 0.75)
-        assert "175 t at the start (project: 100 t)" in _texts(
-            v._slider_tooltip_lines("porpoises"))
-    finally:
-        v.close()
 
 
 def test_zero_x_empties_the_target_on_both_engines(device, viz):

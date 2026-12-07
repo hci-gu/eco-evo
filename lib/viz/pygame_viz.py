@@ -2045,8 +2045,7 @@ class LiveVisualizer:
         self._slider_tips = True
         self._outside_info = {
             str(fid): {"density": float(v.get("density", 0.0)),
-                       "total": float(v.get("total", 0.0)),
-                       "juvenile_share": float(v.get("juvenile_share", 0.0))}
+                       "total": float(v.get("total", 0.0))}
             for fid, v in dict(info or {}).items() if str(fid) in self.fg_ids}
         title_h = self._TITLE_H + (_OUTSIDE_ROWS_H if self._outside_info else 0)
         if title_h != self._title_h:
@@ -2083,16 +2082,6 @@ class LiveVisualizer:
         dirty = bool(self._outside_live_dirty)
         self._outside_live_dirty = False
         return dirty
-
-    def _start_scale(self, fid: str) -> float:
-        """The factor a restart puts on ``fid``'s start biomass: its outside
-        density multiplier on the adults, the juveniles kept (1 for a group
-        without one; inference.apply_outside_scales)."""
-        info = self._outside_info.get(fid)
-        if info is None:
-            return 1.0
-        s = min(max(float(info.get("juvenile_share", 0.0)), 0.0), 1.0)
-        return s + float(self._outside_scales.get(fid, 1.0)) * (1.0 - s)
 
     # ---- ticks-slider API (rollout length) ----------------------------
     # ------------------------------------------------------------------
@@ -5852,12 +5841,8 @@ class LiveVisualizer:
         # senast registrerade rollout-starten ``self._b0[fid]``.
         b0_default = self._b0_defaults.get(fid)
         b0_override = self._b0_overrides.get(fid)
-        # An outside density slider off 1x scales the next start too
-        # (section 366).
-        k_start = self._start_scale(fid)
-        if b0_override is not None or (k_start != 1.0 and b0_default):
-            b0_shown = (b0_override if b0_override is not None
-                        else float(b0_default)) * k_start
+        if b0_override is not None:
+            b0_shown = b0_override
             b0_marker = "*"
         else:
             b0_shown = b0
@@ -7508,23 +7493,18 @@ class LiveVisualizer:
                                     else "0")), body),
                     (self._t("The exchange with the outside draws the box total towards it"),
                      note),
-                    (self._t("A restart also scales the start biomass with it"), note),
                     release(self.outside_restarts(fid))]
         fid = key
         default = self._b0_defaults.get(fid)
         if not default:
             return []
         override = self._b0_overrides.get(fid)
-        k = self._start_scale(fid)
-        value = (override if override is not None else float(default)) * k
+        value = override if override is not None else float(default)
         lines = [(self._display_name(fid), self._fg_colour.get(fid, head)),
                  (self._t("Start biomass"), body),
                  (self._t("{value} t at the start (project: {default} t)",
                           value=self._tonnes_text(value),
                           default=self._tonnes_text(float(default))), body)]
-        if fid in self._outside_info:
-            lines.append((self._t("Times the outside density: {k}x", k=f"{float(self._outside_scales.get(fid, 1.0)):.2f}"),
-                          note))
         lines.append(release(True))
         return lines
 
