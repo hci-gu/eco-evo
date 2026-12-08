@@ -65,7 +65,11 @@ def systematic_shares(fractions, n, u):
     # bitwise: such a fraction draws no unit.
     cum = np.cumsum(fractions.astype(f32), axis=1)
     cum = cum / np.maximum(cum[:, -1:], f32(1e-30)) * nf[:, None]
-    edges = np.floor(cum + u[:, None].astype(f32))
+    # At most nf: exact for u < 1, but in float32 nf + u rounds up to nf + 1
+    # when u is within half an ulp of 1 (u = 0.99999994: 1 + u = 2.0), and
+    # the cell's shares then summed to 2 - its biomass counted twice, ~once
+    # per 1e7 cell-ticks (a porpoise or seal out of nothing; section 373).
+    edges = np.minimum(np.floor(cum + u[:, None].astype(f32)), nf[:, None])
     lower = np.concatenate([np.floor(u[:, None].astype(f32)), edges[:, :-1]], axis=1)
     k = edges - lower
     return np.where(nf[:, None] >= 1, k / np.maximum(nf[:, None], f32(1.0)), f32(0.0)).astype(f32)

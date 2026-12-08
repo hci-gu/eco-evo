@@ -30380,3 +30380,16 @@ remain open exactly as described in 71.9 / 71.11.
       per line). The digest's run block gains start_day_of_year (after the warm-up).
 372.3 tests/test_rollout_analysis.py (7); i18n sv / it for the new strings (tests/test_viz_i18n.py reads
       analysis_panel.py too).
+
+373. A whole animal out of nothing in the unit draws (2026-12-08, found by the digest's residual)
+373.1 The analysis of a ten-year fix130 viewer rollout (gpu, seed 12, 60 x 60) flagged residuals of 0.065 t
+      for the seals in year 2 and 0.055 t for the porpoises in year 7: about one unit each (55 / 50 kg).
+      Reproduced at ticks 5705 and 9194 (porpoises): movement added 0.052 t to a cell of 1.042 units whose
+      drawn actions summed to 2 (move N 1.0 plus the policy's own rest/eat 1.0).
+373.2 Cause: the systematic allocation of section 313 (unit_draws.systematic_shares, GPU draw_units) takes
+      edges floor(C_i + u); in float32 nf + u rounds to nf + 1 when u is within half an ulp of 1
+      (u = 0.99999994: 1 + u = 2.0), so the last edge was nf + 1, the shares summed to 2 and the cell's
+      biomass was counted twice; ~once per 1e7 cell-ticks, on both engines. Fix: edges = min(floor(C_i + u),
+      nf), exact otherwise (bit-identical away from the rounding; checkpoints valid).
+      tests/test_unit_splits.py::test_a_uniform_next_to_one_never_doubles_a_cell (fails on the old code).
+      The same ten years now close every tick for both mammals.

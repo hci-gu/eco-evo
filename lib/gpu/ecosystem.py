@@ -1213,7 +1213,9 @@ class TensorEcosystem:
         nf = torch.floor(n)[:, :, None]
         part = fractions.cumsum(2)
         part = part / part[:, :, -1:].clamp_min(1e-30) * nf
-        edges = torch.floor(part + u[:, :, None])
+        # At most nf: float32 rounds nf + u up to nf + 1 for u within half
+        # an ulp of 1 (unit_draws.systematic_shares, section 373).
+        edges = torch.minimum(torch.floor(part + u[:, :, None]), nf)
         lower = torch.cat((torch.floor(u[:, :, None]), edges[:, :, :-1]), dim=2)
         shares = torch.where(nf >= 1, (edges - lower) / nf.clamp_min(1.0), 0.0)
         scale = shares[:, :, 4:] / stay.clamp_min(1e-30)

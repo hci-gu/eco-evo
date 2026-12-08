@@ -241,3 +241,27 @@ def test_large_cells_keep_the_deterministic_merge():
     u = rng.uniform(0, 1, n).astype(np.float32).reshape(1, 1, -1)
     np.testing.assert_array_equal(unit_draws.apply(env, probs_for(*raw), None, u=u),
                                   merge_subunit_fractions(env, probs_for(*raw)))
+
+
+def test_a_uniform_next_to_one_never_doubles_a_cell():
+    """Section 373: u = 0.99999994 (the largest float32 below 1) rounded
+    nf + u up to nf + 1, so the shares summed to 2 and the cell's biomass
+    was counted twice (frozen fix130: one porpoise or seal out of nothing,
+    ~once per 1e7 cell-ticks). Both engines."""
+    u_top = np.nextafter(np.float32(1.0), np.float32(0.0))
+    p = probs_for((1.0, 0.0, 0.0, 0.0, 0.0063, 0.155, 0.8387))
+    for biomass in (0.05212, 0.23, 1.7):
+        env = stub_draw_env([biomass])
+        out = unit_draws.apply(env, p, None, u=np.full((1, 1, 1), u_top, np.float32))
+        assert spatial(out)[:, 0].sum() == pytest.approx(1.0, abs=1e-6), biomass
+        from lib.gpu.ecosystem import TensorEcosystem
+        model = SimpleNamespace(min_split=torch.tensor([[[0.05]]]), A=7, unit_splits=True,
+                                action_indices=torch.arange(7)[None, None, :, None],
+                                fraction_indices=torch.arange(5)[None, None, :, None])
+        model.merge_subunit_fractions = lambda p_, b_: TensorEcosystem.merge_subunit_fractions(
+            model, p_, b_)
+        b = torch.tensor([[[biomass]]], dtype=torch.float32)
+        got = TensorEcosystem.draw_units(model, torch.from_numpy(p[:, :, 0])[None], b, b < 0.05,
+                                         torch.tensor([[[u_top]]]))
+        assert got[0, 0].sum().item() == pytest.approx(1.0, abs=1e-6), biomass
+        np.testing.assert_allclose(got[0].numpy(), out[:, :, 0], atol=1e-6)
