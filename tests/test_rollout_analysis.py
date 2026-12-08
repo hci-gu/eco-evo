@@ -68,6 +68,8 @@ def test_analysis_job_runs_once_and_caches_per_digest_and_language(tmp_path, dig
     assert snapshot.stat().st_size < path.stat().st_size
     assert "in Swedish" in calls[0] and "Every causal claim cites a number" in calls[0]
     assert "Never suggest tuning a parameter" in calls[0]
+    assert "Format: Markdown" in calls[0]                     # section 374
+    assert (tmp_path / f"analysis_sv_p{rollout_analysis.PROMPT_VERSION}_{job.key}.md").exists()
     again = rollout_analysis.AnalysisJob(digest, str(path), lang="sv", runner=runner)
     assert again.state == "done" and again.cached and again.text == job.text
     assert len(calls) == 1

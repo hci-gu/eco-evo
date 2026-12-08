@@ -25,6 +25,9 @@ RESIDUAL_TOL = 1e-3          # of the period's mean biomass
 TIMEOUT_S = 900
 LANG_NAMES = {"en": "English", "sv": "Swedish", "it": "Italian"}
 READ_ONLY_TOOLS = "Read,Grep,Glob"
+# Part of the cached text's name: a text written by an older prompt (372:
+# plain text; 374: Markdown) is not shown for the same digest.
+PROMPT_VERSION = 2
 # The claude processes running now: stopped when the viewer's process ends,
 # so closing the window does not leave an analysis running unseen.
 _RUNNING = set()
@@ -125,8 +128,11 @@ Rules:
    You may name realised-vs-booked gaps worth checking against field data.
 5. A partial period (cut short, or the last weeks of the rollout) carries its season: do not compare it
    with a whole year.
-6. Lead with the three to five largest changes in the system; at most about 600 words; plain text with
-   short headings.
+6. Lead with the three to five largest changes in the system; at most about 600 words.
+7. Format: Markdown, as the viewer renders it - `#` / `##` / `###` headings, short paragraphs, `-` bullet
+   lists (nested by two spaces), **bold** for the key numbers, *italic* to mark interpretation, `code` for
+   model names (groups, flags, files), and a `|` table with a `---` header row where a comparison of
+   several numbers reads better as one. No HTML, links, images or emoji.
 
 The digest's deterministic accounting (rates /yr on the period's mean biomass):
 
@@ -184,7 +190,7 @@ class AnalysisJob:
         self.cached = False
         self._runner = runner or _run_claude
         cache = os.path.join(os.path.dirname(os.path.abspath(digest_path)),
-                             f"analysis_{lang}_{self.key}.md")
+                             f"analysis_{lang}_p{PROMPT_VERSION}_{self.key}.md")
         if os.path.isfile(cache):
             with open(cache, encoding="utf-8") as fh:
                 self.text = fh.read()

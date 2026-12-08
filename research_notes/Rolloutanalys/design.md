@@ -314,3 +314,14 @@ matters above; read it before building that part.
 2. Digest and `drivers` (section 4), headless first.
 3. The `budget` and `analysis` tabs (section 5).
 4. The text layer (section 6), after question 3.
+
+## Step 3b as built (section 374): the analysis as Markdown
+
+The prompt's rule 7 asks `claude -p` for Markdown (headings, short paragraphs, `-` lists, **bold** for the
+key numbers, *italic* for interpretation, `code` for model names, a `|` table where a comparison reads
+better as one; no HTML, links, images or emoji). `lib/viz/markdown_render.py` draws it in the analysis tab:
+`parse` (blocks), `layout` (rows for a width, built once per digest, language, width and job) and `draw`
+(the visible rows, rendered text surfaces kept between frames). The accounting under it stays plain
+monospaced text. The cached text's name carries `PROMPT_VERSION` (2), so a plain-text analysis written by
+the 372 prompt is not shown again for the same digest: a click writes a new one. Measured: the 60 x 60
+three-year digest, 111 s.

@@ -30393,3 +30393,16 @@ remain open exactly as described in 71.9 / 71.11.
       nf), exact otherwise (bit-identical away from the rounding; checkpoints valid).
       tests/test_unit_splits.py::test_a_uniform_next_to_one_never_doubles_a_cell (fails on the old code).
       The same ten years now close every tick for both mammals.
+
+374. The analysis tab renders Markdown (2026-12-08, user: a more styled analysis text)
+374.1 lib/viz/markdown_render.py: a small Markdown renderer for pygame - # / ## / ### headings (a rule under
+      level 1), paragraphs, - * + and 1. list items nested by indentation with a hanging indent, | tables
+      (a --- separator row makes the first row a header; numeric cells right-aligned; too-wide columns give
+      way and clip), > quotes, fenced code blocks, --- rules; inline **bold**, *italic* / _italic_ (not
+      inside snake_case ids), `code`. parse -> layout (rows for a width, cached by the panel per digest,
+      language, width and job) -> draw (visible rows only, rendered runs cached between frames).
+374.2 The prompt's rule 7 (rollout_analysis._prompt) asks for that Markdown and nothing else (no HTML, links,
+      images, emoji). The cache name is analysis_<lang>_p<PROMPT_VERSION>_<hash>.md (PROMPT_VERSION 2): a
+      372 plain-text text is not reused. The deterministic accounting under the analysis stays monospaced
+      plain text. A real run on the 60 x 60 three-year digest: 111 s, headings, lists, a realised-vs-booked
+      M2 table and italic interpretation, all drawn as written. tests/test_markdown_render.py.

@@ -16,6 +16,7 @@ The panel holds no simulation state: the viewer hands it each digest
 (``LiveVisualizer.set_digest``) and a restart clears it.
 """
 from lib.diagnostics import rollout_analysis
+from lib.viz import markdown_render as md
 
 # (flow key in the budget, label, colour); inflows then outflows.
 INFLOWS = (
@@ -44,7 +45,9 @@ class AnalysisPanel:
         self.group = None
         self.job = None
         self.key = None
-        self._wrapped = None          # (cache key, wrapped lines)
+        self._wrapped = None          # (cache key, laid-out rows)
+        self._fonts = None            # markdown_render.Fonts, made at the first draw
+        self._surfaces = {}           # rendered text runs, reused between frames
         self.scroll = 0
         self._group_rects = []
         self._bar_rects = []
@@ -294,38 +297,40 @@ class AnalysisPanel:
         self._text_rect = (x, top, w, h - 30)
         done = matches and self.job.state == "done"
         cache_key = (self.key, viz._lang, w, done)
+        if self._fonts is None:
+            self._fonts = md.Fonts(pg)
         if self._wrapped is None or self._wrapped[0] != cache_key:
-            self._wrapped = (cache_key, self._wrap_text(done, w - 24))
-        wrapped = self._wrapped[1]
-        self._content_h = len(wrapped) * LINE_H
-        self.scroll = max(0, min(self.scroll, max(0, self._content_h - (h - 30))))
-        viz._screen.set_clip(pg.Rect(x, top, w, h - 30))
-        first = self.scroll // LINE_H
-        for i, (text, col) in enumerate(wrapped[first:first + (h - 30) // LINE_H + 2]):
-            if text and col is not None:
-                self._text(text, (x + 10, top + (first + i) * LINE_H - self.scroll), col)
+            self._wrapped = (cache_key, self._layout(done, w - 28))
+        rows = self._wrapped[1]
+        self._content_h = md.height(rows)
+        view = h - 30
+        self.scroll = max(0, min(self.scroll, max(0, self._content_h - view)))
+        viz._screen.set_clip(pg.Rect(x, top, w, view))
+        md.draw(viz._screen, self._fonts, rows, x + 12, top, self.scroll, view,
+                cache=self._surfaces)
         viz._screen.set_clip(None)
 
 
-    def _wrap_text(self, done, max_w):
-        """The analysis (when done) and the accounting, wrapped to
-        ``max_w``: built when the digest, language, width or job changes."""
-        viz = self.viz
-        lines = []
+    def _layout(self, done, width):
+        """Rows of the analysis (Markdown, when done) and of the accounting
+        (plain monospaced lines): built when the digest, language, width or
+        job changes, never per frame."""
+        viz, fonts = self.viz, self._fonts
+        rows = []
         if done:
-            lines += [(s, (225, 225, 235)) for s in self.job.text.splitlines()]
-            lines += [("", None), (viz._t("Accounting (from the digest, no model)"), (240, 220, 150))]
+            rows += md.layout(md.parse(self.job.text), fonts, width)
+            rows += md.layout([("gap",), ("hr",)], fonts, width)
         if self.digest is not None:
-            lines += [(s, (185, 185, 195))
-                      for s in rollout_analysis.drivers_text(self.digest, viz._display_name)]
-        wrapped = []
-        for text, col in lines:
-            heading = text.startswith("#")
-            text = text.lstrip("#").strip() if heading else text
-            col = (240, 220, 150) if heading else col
-            for part in _wrap(viz._font, text, max_w):
-                wrapped.append((part, col))
-        return wrapped
+            rows += md.layout([("h", 3, viz._t("Accounting (from the digest, no model)"))],
+                              fonts, width)
+            mono = fonts.by_style["code"]
+            for line in rollout_analysis.drivers_text(self.digest, viz._display_name):
+                for part in _wrap(mono, line, width) if line else [""]:
+                    row = md.Row(fonts.line_h - 2)
+                    if part:
+                        row.runs.append((0, part, "code", (185, 185, 195)))
+                    rows.append(row)
+        return rows
 
 
 def _hit(rect, mx, my):
