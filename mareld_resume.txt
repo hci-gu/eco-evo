@@ -30406,3 +30406,40 @@ remain open exactly as described in 71.9 / 71.11.
       372 plain-text text is not reused. The deterministic accounting under the analysis stays monospaced
       plain text. A real run on the 60 x 60 three-year digest: 111 s, headings, lists, a realised-vs-booked
       M2 table and italic interpretation, all drawn as written. tests/test_markdown_render.py.
+374.3 The deterministic accounting (rollout_analysis.drivers_text) is no longer drawn under the analysis
+      (user): it stays the model's input in the prompt. Before a click the tab shows only the Analyse button
+      and its status line.
+374.4 Functional groups are named only by their display names in the viewer's language (user: e.g.
+      "Bottendjursatande fisk" (a-umlaut), never benthivorous_fish): the panel hands AnalysisJob the names
+      (LiveVisualizer._display_name, i18n.FG_NAMES; English from the id), the prompt's rule 8 lists
+      "id = name" for every digest group and forbids the id anywhere in the text (code, tables, pair
+      names), and the accounting in the prompt is written with the names. PROMPT_VERSION 3. A real Swedish
+      run on the 60 x 60 three-year digest (134 s) used only the names (krill = Krill).
+374.5 The prompt's rule 9 names the units in the analysis language (user: Swedish "ton", never "tonne"):
+      rollout_analysis.UNIT_NOTES (en tonnes, sv ton, it tonnellate; /yr, /ar (a-ring), /anno).
+      PROMPT_VERSION 4.
+374.6 A language switch no longer hides the analysis (user): the panel keeps its jobs per (digest hash,
+      language); the display language's job is shown, else a text saved beside the digest in that language
+      (rollout_analysis.cached_job, never starts claude), else the latest finished text of the digest in
+      another language with the status "Shown in <language>: click Analyse to write it in this language."
+      tests/test_rollout_analysis.py::test_a_language_switch_keeps_the_analysis.
+374.7 A finished analysis follows a language switch (user): when the analysis tab is drawn in a language
+      with no text for the digest but a finished one in another, the panel starts AnalysisJob(...,
+      translate=(source job, its group names, the new names)) - one claude -p run with a translation prompt
+      (rollout_analysis._translation_prompt: keep the Markdown and every value, numbers in the target
+      convention, the group-name pairs, the unit rule; no file read), saved as that language's analysis.
+      The source text stays on screen with "Translating the analysis from <language> ... s"; Analyse is
+      off while it runs and on again if it fails. Measured: the 60 x 60 three-year Swedish text into
+      English, 20 s (a new analysis takes 110-135 s).
+374.8 The analysis text can be selected and copied (user). Drag with the left button to select (the text
+      scrolls along past its top or bottom edge), Ctrl+C copies the selection, Ctrl+A selects all, and a
+      Copy button beside Analyse copies the selection or, without one, the whole analysis as its Markdown.
+      markdown_render rows carry the copy separators (Row.join: newline, or a space for a wrapped line; a
+      gap row a blank line; Row.seps: ' ' between words, tabs between table cells); md.hit maps a point to
+      (row, run, character), md.selected_text gives plain text, md.draw shades the selection. The events go
+      through LiveVisualizer._handle_layout_event (all three event loops) to AnalysisPanel.handle_event,
+      only on the analysis tab. lib/viz/clipboard.py: pygame.scrap could not place text on the X11
+      clipboard here (SDL 2.32), so SDL_SetClipboardText through ctypes on the SDL pygame loaded (same
+      instance by soname), pygame.scrap as the fallback; checked from another process (tkinter
+      clipboard_get) while the window lived, Swedish letters and newlines kept. The window owns the
+      clipboard while open (X11).

@@ -325,3 +325,12 @@ better as one; no HTML, links, images or emoji). `lib/viz/markdown_render.py` dr
 monospaced text. The cached text's name carries `PROMPT_VERSION` (2), so a plain-text analysis written by
 the 372 prompt is not shown again for the same digest: a click writes a new one. Measured: the 60 x 60
 three-year digest, 111 s.
+The deterministic accounting is not drawn under it (374.3, user): it is the prompt's input only.
+Groups are named by their display names in the viewer's language, never by id (374.4): the prompt lists
+`id = name` for every group of the digest (rule 8) and writes its accounting with the names.
+A language switch keeps the text (374.6): the panel holds one job per digest and language, finds a saved
+text in the new language, and otherwise keeps showing the last one with a prompt to write it anew.
+Since 374.7 the switch translates the finished text with one `claude -p` run (~20 s, no file read), shown
+in place of the source when done and saved as the new language's analysis.
+The text can be selected (drag) and copied (Ctrl+C, Ctrl+A, a Copy button that copies the whole Markdown
+without a selection); 374.8, lib/viz/clipboard.py through SDL's clipboard.

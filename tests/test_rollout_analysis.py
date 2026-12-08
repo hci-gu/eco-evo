@@ -69,6 +69,9 @@ def test_analysis_job_runs_once_and_caches_per_digest_and_language(tmp_path, dig
     assert "in Swedish" in calls[0] and "Every causal claim cites a number" in calls[0]
     assert "Never suggest tuning a parameter" in calls[0]
     assert "Format: Markdown" in calls[0]                     # section 374
+    # 374.4: groups by display name only; ids without a name get a readable one.
+    assert "never by its id" in calls[0] and "whiting = Whiting" in calls[0]
+    assert "ton (t), never 'tonne'" in calls[0]                # 374.5
     assert (tmp_path / f"analysis_sv_p{rollout_analysis.PROMPT_VERSION}_{job.key}.md").exists()
     again = rollout_analysis.AnalysisJob(digest, str(path), lang="sv", runner=runner)
     assert again.state == "done" and again.cached and again.text == job.text
@@ -158,6 +161,7 @@ def test_viewer_tabs_draw_and_analyse_only_on_a_click(viewer, digest, tmp_path, 
     _wait(panel.job)
     viewer._render_full()
     assert panel.job.state == "done" and len(calls) == 1
+    assert f"whiting = {viewer._display_name('whiting')}" in calls[0]
     assert panel._content_h > 0
     assert viewer._handle_plot_wheel_zoom((bx[0] + 20, bx[1] + 60), -1) in (True, False)
     # A restart clears the tabs.
@@ -201,3 +205,100 @@ def test_run_inference_hands_the_written_digest_to_the_viewer(viewer, tmp_path, 
     panel = viewer._analysis_panel
     assert panel.path == str(path) and panel.digest["ticks_run"] == 4
     assert panel.can_analyse() and panel.job is None
+
+
+def test_a_language_switch_translates_the_finished_analysis(viewer, digest, tmp_path, monkeypatch):
+    """Sections 374.6-374.7: at a language switch the finished text stays
+    on screen while claude -p translates it (no new analysis); the
+    translation is saved, and a text saved in the new language is shown
+    without running claude."""
+    calls = []
+    release = []
+
+    def runner(prompt, folder):
+        calls.append(prompt)
+        if prompt.startswith("Translate"):
+            deadline = time.monotonic() + 10
+            while not release and time.monotonic() < deadline:
+                time.sleep(0.01)
+            return "# Analysis\nEnglish text"
+        return "# Analys\nsvensk text"
+
+    monkeypatch.setattr(rollout_analysis, "_run_claude", runner)
+    panel = viewer._analysis_panel
+    path = tmp_path / "digest.json"
+    rollout_digest.write(str(path), digest)
+    viewer.set_digest(digest, str(path))
+    viewer._active_tab = viewer._tabs.index("analysis")
+    viewer._lang = "sv"
+    viewer._render_full()
+    panel.start()
+    _wait(panel.job)
+    viewer._render_full()
+    swedish = panel.job
+    viewer._lang = "en"
+    viewer._render_full()                     # the switch starts the translation
+    job, other = panel.shown_job()
+    assert other and job is swedish and not panel.can_analyse()
+    assert len(calls) == 2 and calls[1].startswith("Translate the Markdown text below from Swedish")
+    assert "svensk text" in calls[1] and "Do not read any file" in calls[1]
+    release.append(True)
+    _wait(panel.translation())
+    viewer._render_full()
+    job, other = panel.shown_job()
+    assert not other and job.text == "# Analysis\nEnglish text" and job.source_lang == "sv"
+    assert os.path.isfile(rollout_analysis.cache_path(str(path), "en", panel.key))
+    viewer._lang = "sv"
+    assert panel.shown_job() == (swedish, False) and len(calls) == 2
+    # A text saved earlier in Italian is found, not written again.
+    with open(rollout_analysis.cache_path(str(path), "it", panel.key), "w", encoding="utf-8") as fh:
+        fh.write("# Analisi\ntesto")
+    viewer._lang = "it"
+    viewer._render_full()
+    job, other = panel.shown_job()
+    assert not other and job.cached and job.text.startswith("# Analisi") and len(calls) == 2
+    viewer._lang = "en"
+
+
+def test_the_analysis_text_can_be_selected_and_copied(viewer, digest, tmp_path, monkeypatch):
+    """Section 374.8: drag to select, Ctrl+C copies the selection as plain
+    text, the Copy button without a selection copies the whole Markdown,
+    Ctrl+A selects all; the events are the panel's only on its tab."""
+    from lib.viz import clipboard
+    copied = []
+    monkeypatch.setattr(clipboard, "copy", lambda text: copied.append(text) or True)
+    monkeypatch.setattr(rollout_analysis, "_run_claude",
+                        lambda prompt, folder: "# Title\n\nSome **bold** text here.\n\n- a\n- b")
+    panel = viewer._analysis_panel
+    path = tmp_path / "digest.json"
+    rollout_digest.write(str(path), digest)
+    viewer.set_digest(digest, str(path))
+    viewer._active_tab = viewer._tabs.index("analysis")
+    viewer._render_full()
+    panel.start()
+    _wait(panel.job)
+    viewer._render_full()
+    pg = viewer._pg
+    x, top, w, view = panel._text_rect
+    ev = lambda t, **k: viewer._handle_layout_event(pg.event.Event(t, **k))
+    assert ev(pg.MOUSEBUTTONDOWN, button=1, pos=(x + 2, top + 1))
+    assert ev(pg.MOUSEMOTION, pos=(x + w - 2, top + view - 2), rel=(0, 0), buttons=(1, 0, 0))
+    assert ev(pg.MOUSEBUTTONUP, button=1, pos=(x + w - 2, top + view - 2))
+    viewer._render_full()
+    assert panel.has_selection()
+    assert ev(pg.KEYDOWN, key=pg.K_c, mod=pg.KMOD_LCTRL, unicode="c", scancode=0)
+    assert copied[-1] == "Title\n\nSome bold text here.\n\n• a\n• b"
+    # Without a selection the button copies the Markdown as written.
+    ev(pg.MOUSEBUTTONDOWN, button=1, pos=(x + 2, top + 1))
+    ev(pg.MOUSEBUTTONUP, button=1, pos=(x + 2, top + 1))
+    assert not panel.has_selection()
+    cx, cy, _cw, _ch = panel._copy_rect
+    viewer._handle_click((cx + 2, cy + 2))
+    assert copied[-1] == panel.job.text
+    assert ev(pg.KEYDOWN, key=pg.K_a, mod=pg.KMOD_LCTRL, unicode="a", scancode=0)
+    assert panel.has_selection()
+    # On another tab the keys and the mouse are not the panel's.
+    viewer._active_tab = viewer._tabs.index("budget")
+    assert not ev(pg.KEYDOWN, key=pg.K_c, mod=pg.KMOD_LCTRL, unicode="c", scancode=0)
+    assert not panel.handle_event(pg.event.Event(pg.MOUSEBUTTONDOWN, button=1, pos=(x + 2, top + 1)),
+                                  "budget")

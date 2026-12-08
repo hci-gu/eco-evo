@@ -361,9 +361,16 @@ CATALOG = {
         "The analysis failed: {error}": "Analysen misslyckades: {error}",
         "Analysis written in {s} s (claude -p)": "Analysen skrevs på {s} s (claude -p)",
         "Analysis (saved earlier for this rollout)": "Analys (sparad tidigare för den här körningen)",
+        "Copy": "Kopiera",
+        "Copied to the clipboard.": "Kopierat till urklipp.",
+        "Copying failed: no clipboard.": "Kopieringen misslyckades: inget urklipp.",
+        "Translating the analysis from {language} with claude -p ... {s} s":
+            "Översätter analysen från {language} med claude -p ... {s} s",
+        "The translation failed: {error}": "Översättningen misslyckades: {error}",
+        "Analysis translated from {language} in {s} s (claude -p)":
+            "Analysen översatt från {language} på {s} s (claude -p)",
         "Click Analyse to have claude -p write an analysis of this rollout.":
             "Klicka Analysera så skriver claude -p en analys av körningen.",
-        "Accounting (from the digest, no model)": "Bokföring (ur sammanställningen, ingen modell)",
         "all": "alla",
         "Long run of the current policies (biomass, % of start)":
             "Långkörning med de aktuella policyerna (biomassa, % av start)",
@@ -614,9 +621,16 @@ CATALOG = {
         "The analysis failed: {error}": "L'analisi non è riuscita: {error}",
         "Analysis written in {s} s (claude -p)": "Analisi scritta in {s} s (claude -p)",
         "Analysis (saved earlier for this rollout)": "Analisi (salvata in precedenza per questa simulazione)",
+        "Copy": "Copia",
+        "Copied to the clipboard.": "Copiato negli appunti.",
+        "Copying failed: no clipboard.": "Copia non riuscita: appunti non disponibili.",
+        "Translating the analysis from {language} with claude -p ... {s} s":
+            "Traduzione dell'analisi (da: {language}) con claude -p ... {s} s",
+        "The translation failed: {error}": "La traduzione non è riuscita: {error}",
+        "Analysis translated from {language} in {s} s (claude -p)":
+            "Analisi tradotta (da: {language}) in {s} s (claude -p)",
         "Click Analyse to have claude -p write an analysis of this rollout.":
             "Clicca Analizza perché claude -p scriva un'analisi di questa simulazione.",
-        "Accounting (from the digest, no model)": "Contabilità (dal riepilogo, nessun modello)",
         "all": "tutti",
         "Long run of the current policies (biomass, % of start)":
             "Lungo periodo delle politiche attuali (biomassa, % dell'inizio)",

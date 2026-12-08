@@ -5706,6 +5706,10 @@ class LiveVisualizer:
         loop, ``wait_for_close``).
         """
         pg = self._pg
+        # Section 374.8: selecting and copying the analysis text.
+        if (event.type in (pg.MOUSEBUTTONDOWN, pg.MOUSEMOTION, pg.MOUSEBUTTONUP, pg.KEYDOWN)
+                and self._analysis_panel.handle_event(event, self._tabs[self._active_tab])):
+            return True
         if event.type in (pg.VIDEORESIZE,
                           getattr(pg, "WINDOWSIZECHANGED", pg.VIDEORESIZE)):
             surf = pg.display.get_surface()

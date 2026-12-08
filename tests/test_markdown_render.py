@@ -74,3 +74,24 @@ def test_layout_wraps_within_the_width_and_draws(fonts):
     cache = {}
     md.draw(screen, fonts, rows, 0, 0, 40, 200, cache=cache)
     assert cache                      # surfaces rendered and kept for the next frame
+
+
+def test_selected_text_joins_lines_blocks_and_cells(fonts):
+    """Section 374.8: a copy is plain text - wrapped lines joined by a space,
+    paragraphs by a blank line, list items by a newline, cells by a tab."""
+    text = ("First paragraph with **bold** words " + "and more words " * 12 + "end.\n\n"
+            "- item one\n- item `two`\n\n| A | B |\n|---|---|\n| 1 | 2 |")
+    rows = md.layout(md.parse(text), fonts, 220)
+    assert sum(1 for r in rows if r.join == " ") >= 2          # the paragraph wrapped
+    start, end = md.all_positions(rows)
+    copied = md.selected_text(rows, start, end)
+    assert copied.startswith("First paragraph with bold words and more words and more")
+    assert "end.\n\n• item one\n• item two\n\nA\tB\n1\t2" in copied
+    assert md.selected_text(rows, end, start) == copied        # either drag direction
+    # A position from a point and back: the part of a word after the hit.
+    first = rows[0]
+    x, word = first.runs[1][0], first.runs[1][1]               # "paragraph"
+    pos = md.hit(rows, fonts, x + fonts.by_style[""].size(word[:4])[0] + 1, 2)
+    assert pos == (0, 1, 4)
+    assert md.selected_text(rows, pos, (0, 1, len(word))) == word[4:]
+    assert md.selected_text(rows, pos, pos) == ""

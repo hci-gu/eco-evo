@@ -27,7 +27,14 @@ LANG_NAMES = {"en": "English", "sv": "Swedish", "it": "Italian"}
 READ_ONLY_TOOLS = "Read,Grep,Glob"
 # Part of the cached text's name: a text written by an older prompt (372:
 # plain text; 374: Markdown) is not shown for the same digest.
-PROMPT_VERSION = 2
+PROMPT_VERSION = 4          # 3: groups by display name only (374.4); 4: units (374.5)
+# Section 374.5: the unit words of each language (the digest's tonnes are
+# metric tonnes; "tonne" is English only).
+UNIT_NOTES = {
+    "en": "tonnes (t), per year (/yr)",
+    "sv": "ton (t), never 'tonne' or 'tonnes'; per år (/år)",
+    "it": "tonnellate (t), mai 'tonne'; all'anno (/anno)",
+}
 # The claude processes running now: stopped when the viewer's process ends,
 # so closing the window does not leave an analysis running unseen.
 _RUNNING = set()
@@ -107,9 +114,24 @@ def drivers_text(digest, name=None):
     return lines
 
 
-def _prompt(digest, digest_ref, lang):
+def digest_groups(digest):
+    """Every group id of the digest, in the order the periods list them."""
+    seen = {}
+    for period in digest.get("periods") or []:
+        for fid in period.get("groups") or {}:
+            seen.setdefault(fid, None)
+    return list(seen)
+
+
+def _prompt(digest, digest_ref, lang, names=None):
     language = LANG_NAMES.get(lang, "English")
-    accounting = "\n".join(drivers_text(digest))
+    names = dict(names or {})
+    for fid in digest_groups(digest):
+        if not names.get(fid):
+            s = fid.replace("_", " ").strip()
+            names[fid] = s[:1].upper() + s[1:]
+    accounting = "\n".join(drivers_text(digest, lambda f: names.get(f, f)))
+    name_list = "\n".join(f"{fid} = {names[fid]}" for fid in digest_groups(digest))
     return f"""You are reading the result of one inference rollout of the Mareld ecosystem model
 (this repository). Write a short analysis of what happened to the ecosystem and why, in {language}.
 
@@ -131,12 +153,36 @@ Rules:
 6. Lead with the three to five largest changes in the system; at most about 600 words.
 7. Format: Markdown, as the viewer renders it - `#` / `##` / `###` headings, short paragraphs, `-` bullet
    lists (nested by two spaces), **bold** for the key numbers, *italic* to mark interpretation, `code` for
-   model names (groups, flags, files), and a `|` table with a `---` header row where a comparison of
+   flags, files and mechanisms in the code, and a `|` table with a `---` header row where a comparison of
    several numbers reads better as one. No HTML, links, images or emoji.
+8. Name every functional group ONLY by its {language} name in this list, never by its id (the digest's
+   keys), also not in `code`, tables, pair names or quoted digest fields; write the name as it is (with
+   its capital letter at the start of a sentence, lower case inside one where {language} does so):
+{name_list}
+9. Units in {language}: {UNIT_NOTES.get(lang, UNIT_NOTES["en"])}.
 
 The digest's deterministic accounting (rates /yr on the period's mean biomass):
 
 {accounting}
+"""
+
+
+def _translation_prompt(text, source_lang, lang, source_names, names):
+    """Section 374.7: the finished analysis in another language."""
+    source = LANG_NAMES.get(source_lang, "English")
+    language = LANG_NAMES.get(lang, "English")
+    pairs = "\n".join(f"{source_names[f]} -> {names[f]}" for f in names
+                      if f in source_names and source_names[f] != names[f])
+    return f"""Translate the Markdown text below from {source} into {language}. Do not read any file.
+Rules:
+1. Keep the Markdown structure exactly: headings, lists, tables, bold, italic, code.
+2. Keep every value; write numbers in {language}'s convention (decimal separator, thousands spacing).
+3. Functional group names: use exactly the {language} name for each {source} name (also in tables):
+{pairs or "(the names are the same in both languages)"}
+4. Units in {language}: {UNIT_NOTES.get(lang, UNIT_NOTES["en"])}.
+5. Answer with the translated text only, nothing before or after it.
+
+{text}
 """
 
 
@@ -172,13 +218,33 @@ def claude_command():
     return local if os.path.isfile(local) and os.access(local, os.X_OK) else None
 
 
+def cache_path(digest_path, lang, key):
+    """Where the analysis of the digest ``key`` in ``lang`` is kept."""
+    return os.path.join(os.path.dirname(os.path.abspath(digest_path)),
+                        f"analysis_{lang}_p{PROMPT_VERSION}_{key}.md")
+
+
+def cached_job(digest, digest_path, lang, key=None):
+    """The saved analysis as a finished job, or None (never starts one)."""
+    key = key or digest_hash(digest)
+    if not os.path.isfile(cache_path(digest_path, lang, key)):
+        return None
+    return AnalysisJob(digest, digest_path, lang=lang, key=key)
+
+
 class AnalysisJob:
     """One ``claude -p`` run on a digest, in a background thread. States:
     'running', 'done' (``text``), 'error' (``error``). A cached text for
     the same digest and language is returned at once."""
 
-    def __init__(self, digest, digest_path, lang="en", runner=None, key=None):
+    def __init__(self, digest, digest_path, lang="en", runner=None, key=None, names=None,
+                 translate=None):
+        """``translate`` (section 374.7): ``(finished job, its names, the
+        names in lang)`` - the job's text is translated, not written anew."""
         self.digest = digest
+        self.names = names
+        self.translate = translate
+        self.source_lang = translate[0].lang if translate else None
         self.digest_path = digest_path
         self.lang = lang
         self.key = key or digest_hash(digest)
@@ -189,8 +255,7 @@ class AnalysisJob:
         self.finished = None
         self.cached = False
         self._runner = runner or _run_claude
-        cache = os.path.join(os.path.dirname(os.path.abspath(digest_path)),
-                             f"analysis_{lang}_p{PROMPT_VERSION}_{self.key}.md")
+        cache = cache_path(digest_path, lang, self.key)
         if os.path.isfile(cache):
             with open(cache, encoding="utf-8") as fh:
                 self.text = fh.read()
@@ -205,10 +270,16 @@ class AnalysisJob:
     def _work(self, cache):
         try:
             folder = os.path.dirname(os.path.abspath(self.digest_path))
-            ref = write_snapshot(self.digest, folder, self.key)
-            if ref.startswith(ROOT + os.sep):
-                ref = os.path.relpath(ref, ROOT)
-            text = self._runner(_prompt(self.digest, ref, self.lang), folder)
+            if self.translate is not None:
+                source, source_names, names = self.translate
+                prompt = _translation_prompt(source.text, source.lang, self.lang,
+                                             source_names, names)
+            else:
+                ref = write_snapshot(self.digest, folder, self.key)
+                if ref.startswith(ROOT + os.sep):
+                    ref = os.path.relpath(ref, ROOT)
+                prompt = _prompt(self.digest, ref, self.lang, self.names)
+            text = self._runner(prompt, folder)
             with open(cache, "w", encoding="utf-8") as fh:
                 fh.write(text)
             self.text, self.state = text, "done"

@@ -7,15 +7,18 @@ white mark at the net change per year. A dashed line marks a live change.
 The hover box shows the period's tonnes and its realised rates beside the
 library's booked P, M1 and M2.
 
-``analysis``: an Analyse button, the analysis text when one was asked for,
-and the digest's accounting (``rollout_analysis.drivers_text``). The text
-is written by ``claude -p`` only on a click, in a background thread, so
+``analysis``: an Analyse button and the analysis text (Markdown) when one
+was asked for; the digest's accounting is the model's input, not shown
+(section 374.3). The text is written by ``claude -p`` only on a click, in a background thread, so
 the window keeps answering; a status line shows the elapsed time.
 
 The panel holds no simulation state: the viewer hands it each digest
 (``LiveVisualizer.set_digest``) and a restart clears it.
 """
+import time
+
 from lib.diagnostics import rollout_analysis
+from lib.viz import clipboard
 from lib.viz import markdown_render as md
 
 # (flow key in the budget, label, colour); inflows then outflows.
@@ -43,7 +46,8 @@ class AnalysisPanel:
         self.digest = None
         self.path = None
         self.group = None
-        self.job = None
+        self.job = None               # the job started last
+        self._jobs = {}               # (digest key, language) -> job (374.6)
         self.key = None
         self._wrapped = None          # (cache key, laid-out rows)
         self._fonts = None            # markdown_render.Fonts, made at the first draw
@@ -55,6 +59,13 @@ class AnalysisPanel:
         self._text_rect = None
         self._content_h = 0
         self.rect = None              # the panel's area at the last draw
+        # Section 374.8: a text selection (two md positions) and copying.
+        self.selection = None
+        self._selecting = False
+        self._rows = []
+        self._shown = None            # the job whose text is on screen
+        self._copy_rect = None
+        self._copied = None           # (monotonic time, placed?)
 
     # --- state ------------------------------------------------------------
     def set_digest(self, digest, path=None):
@@ -72,19 +83,64 @@ class AnalysisPanel:
             groups = list(digest["periods"][0]["groups"])
             self.group = groups[0] if groups else None
 
-    def _job_matches(self):
-        return (self.job is not None and self.digest is not None
-                and self.job.key == self.key and self.job.lang == self.viz._lang)
+    def _language_job(self, lang):
+        """This digest's job in ``lang``: one started here, else a saved
+        text found beside the digest (looked up once per language)."""
+        if self.digest is None:
+            return None
+        k = (self.key, lang)
+        if k not in self._jobs and self.path is not None:
+            self._jobs[k] = rollout_analysis.cached_job(self.digest, self.path, lang, self.key)
+        return self._jobs.get(k)
+
+    def _names(self, lang):
+        return {fid: self.viz._display_name(fid, lang)
+                for fid in rollout_analysis.digest_groups(self.digest)}
+
+    def shown_job(self):
+        """(job, other_language): the job in the display language, else the
+        latest finished one of this digest in another language (374.6),
+        shown while its translation (374.7, started here at the switch) is
+        written."""
+        lang = self.viz._lang
+        job = self._language_job(lang)
+        if job is not None and (job.translate is None or job.state == "done"):
+            return job, False
+        others = [j for (key, _lang), j in self._jobs.items()
+                  if key == self.key and j is not None and j.state == "done"
+                  and j.lang != lang]
+        if not others:
+            return job, False
+        source = max(others, key=lambda j: j.finished or 0.0)
+        if job is None:
+            # A language switch with a finished text: translate it (one
+            # claude -p run, no new analysis); the source is shown meanwhile.
+            job = rollout_analysis.AnalysisJob(
+                self.digest, self.path, lang=lang, key=self.key, names=self._names(lang),
+                translate=(source, self._names(source.lang), self._names(lang)))
+            self._jobs[(self.key, lang)] = job
+        if job.state == "done":
+            return job, False
+        return source, True
+
+    def translation(self):
+        """The display language's translation job, if one is running or failed."""
+        job = self._jobs.get((self.key, self.viz._lang))
+        return job if job is not None and job.translate is not None else None
 
     def can_analyse(self):
+        job = self._language_job(self.viz._lang)
         return (self.digest is not None and self.path is not None
-                and not (self._job_matches() and self.job.state == "running"))
+                and not (job is not None and job.state == "running"))
 
     def start(self):
         if not self.can_analyse():
             return False
+        # Section 374.4: the text names the groups as the viewer does.
+        names = self._names(self.viz._lang)
         self.job = rollout_analysis.AnalysisJob(self.digest, self.path, lang=self.viz._lang,
-                                                key=self.key)
+                                                key=self.key, names=names)
+        self._jobs[(self.key, self.viz._lang)] = self.job
         self.scroll = 0
         return True
 
@@ -99,6 +155,65 @@ class AnalysisPanel:
         elif tab == "analysis":
             if self._button_rect is not None and _hit(self._button_rect, mx, my):
                 self.start()
+                return True
+            if self._copy_rect is not None and _hit(self._copy_rect, mx, my):
+                self.copy()
+                return True
+        return False
+
+    # --- selection and copying (section 374.8) ------------------------------
+    def _position(self, pos):
+        x, top, _w, view = self._text_rect
+        py = min(max(pos[1], top), top + view - 1) - top + self.scroll
+        return md.hit(self._rows, self._fonts, pos[0] - (x + 12), py)
+
+    def has_selection(self):
+        return self.selection is not None and self.selection[0] != self.selection[1]
+
+    def copy(self):
+        """The selection as plain text, or without one the whole analysis
+        (its Markdown), on the clipboard."""
+        if self.has_selection():
+            text = md.selected_text(self._rows, *self.selection)
+        elif self._shown is not None:
+            text = self._shown.text
+        else:
+            return False
+        self._copied = (time.monotonic(), clipboard.copy(text))
+        return self._copied[1]
+
+    def handle_event(self, event, tab):
+        """Drag to select, Ctrl+C to copy, Ctrl+A to select all in the
+        analysis text. True when the event was the panel's."""
+        pg = self.viz._pg
+        if tab != "analysis" or self._text_rect is None or not self._rows:
+            self._selecting = False
+            return False
+        kind = event.type
+        if kind == pg.MOUSEBUTTONDOWN and getattr(event, "button", 0) == 1 \
+                and _hit(self._text_rect, *event.pos):
+            here = self._position(event.pos)
+            self.selection = (here, here)
+            self._selecting = True
+            return True
+        if kind == pg.MOUSEMOTION and self._selecting:
+            x, top, _w, view = self._text_rect
+            # Past the text's top or bottom edge the text scrolls along.
+            if event.pos[1] < top:
+                self.scroll = max(0, self.scroll - LINE_H)
+            elif event.pos[1] >= top + view:
+                self.scroll = min(max(0, self._content_h - view), self.scroll + LINE_H)
+            self.selection = (self.selection[0], self._position(event.pos))
+            return True
+        if kind == pg.MOUSEBUTTONUP and getattr(event, "button", 0) == 1 and self._selecting:
+            self._selecting = False
+            return True
+        if kind == pg.KEYDOWN and getattr(event, "mod", 0) & pg.KMOD_CTRL:
+            if event.key == pg.K_c:
+                self.copy()
+                return True
+            if event.key == pg.K_a:
+                self.selection = md.all_positions(self._rows)
                 return True
         return False
 
@@ -268,8 +383,9 @@ class AnalysisPanel:
         viz, pg = self.viz, self.viz._pg
         x, y, w, h = rect
         # The button and the status line.
-        matches = self._job_matches()
-        running = matches and self.job.state == "running"
+        job, other = self.shown_job()
+        matches = job is not None and not other
+        running = matches and job.state == "running"
         enabled = self.can_analyse()
         label = viz._t("Analyse")
         bw = viz._t_width(viz._font, "Analyse") + 16
@@ -277,60 +393,83 @@ class AnalysisPanel:
         pg.draw.rect(viz._screen, (55, 55, 75) if enabled else (35, 35, 42), self._button_rect)
         pg.draw.rect(viz._screen, (110, 110, 130), self._button_rect, 1)
         self._text(label, (x + 16, y + 7), (235, 235, 245) if enabled else (110, 110, 120))
+        # The copy button: the selection, or the whole text (374.8).
+        can_copy = self._rows and self._shown is not None
+        cw = viz._t_width(viz._font, "Copy") + 16
+        self._copy_rect = (x + bw + 14, y + 4, cw, 18) if can_copy else None
+        pg.draw.rect(viz._screen, (55, 55, 75) if can_copy else (35, 35, 42),
+                     (x + bw + 14, y + 4, cw, 18))
+        pg.draw.rect(viz._screen, (110, 110, 130), (x + bw + 14, y + 4, cw, 18), 1)
+        self._text(viz._t("Copy"), (x + bw + 22, y + 7),
+                   (235, 235, 245) if can_copy else (110, 110, 120))
+        bw += cw + 6
         status = None
         if self.digest is None:
             status = viz._t("No digest yet: it is written when the rollout reaches its length.")
         elif self.path is None:
             status = viz._t("The rollout is running: the analysis opens at its end.")
         elif running:
-            status = viz._t("Writing the analysis with claude -p ... {s} s", s=int(self.job.elapsed()))
-        elif matches and self.job.state == "error":
-            status = viz._t("The analysis failed: {error}", error=self.job.error[:160])
-        elif matches and self.job.state == "done":
-            status = viz._t("Analysis written in {s} s (claude -p)", s=int(self.job.elapsed())) \
-                if not self.job.cached else viz._t("Analysis (saved earlier for this rollout)")
+            status = viz._t("Writing the analysis with claude -p ... {s} s", s=int(job.elapsed()))
+        elif matches and job.state == "error":
+            status = viz._t("The analysis failed: {error}", error=job.error[:160])
+        elif matches and job.state == "done" and job.cached:
+            status = viz._t("Analysis (saved earlier for this rollout)")
+        elif matches and job.state == "done" and job.translate is not None:
+            status = viz._t("Analysis translated from {language} in {s} s (claude -p)",
+                            language=language_name(viz._lang, job.source_lang), s=int(job.elapsed()))
+        elif matches and job.state == "done":
+            status = viz._t("Analysis written in {s} s (claude -p)", s=int(job.elapsed()))
+        elif other and self.translation() is not None and self.translation().state == "running":
+            status = viz._t("Translating the analysis from {language} with claude -p ... {s} s",
+                            language=language_name(viz._lang, job.lang),
+                            s=int(self.translation().elapsed()))
+        elif other and self.translation() is not None:
+            status = viz._t("The translation failed: {error}", error=self.translation().error[:160])
         else:
             status = viz._t("Click Analyse to have claude -p write an analysis of this rollout.")
+        if self._copied is not None and time.monotonic() - self._copied[0] < 2.5:
+            status = viz._t("Copied to the clipboard.") if self._copied[1] \
+                else viz._t("Copying failed: no clipboard.")
         self._text(status, (x + bw + 18, y + 7), (170, 170, 180))
         # The scrolled text: the analysis (when asked for), then the accounting.
         top = y + 28
         self._text_rect = (x, top, w, h - 30)
-        done = matches and self.job.state == "done"
-        cache_key = (self.key, viz._lang, w, done)
+        shown = job if job is not None and job.state == "done" else None
+        cache_key = (self.key, w, id(shown))
         if self._fonts is None:
             self._fonts = md.Fonts(pg)
         if self._wrapped is None or self._wrapped[0] != cache_key:
-            self._wrapped = (cache_key, self._layout(done, w - 28))
+            self._wrapped = (cache_key, self._layout(shown, w - 28))
+            self.selection, self._selecting = None, False
         rows = self._wrapped[1]
+        self._rows, self._shown = rows, shown
         self._content_h = md.height(rows)
         view = h - 30
         self.scroll = max(0, min(self.scroll, max(0, self._content_h - view)))
         viz._screen.set_clip(pg.Rect(x, top, w, view))
         md.draw(viz._screen, self._fonts, rows, x + 12, top, self.scroll, view,
-                cache=self._surfaces)
+                cache=self._surfaces, selection=self.selection)
         viz._screen.set_clip(None)
 
 
-    def _layout(self, done, width):
-        """Rows of the analysis (Markdown, when done) and of the accounting
-        (plain monospaced lines): built when the digest, language, width or
-        job changes, never per frame."""
-        viz, fonts = self.viz, self._fonts
-        rows = []
-        if done:
-            rows += md.layout(md.parse(self.job.text), fonts, width)
-            rows += md.layout([("gap",), ("hr",)], fonts, width)
-        if self.digest is not None:
-            rows += md.layout([("h", 3, viz._t("Accounting (from the digest, no model)"))],
-                              fonts, width)
-            mono = fonts.by_style["code"]
-            for line in rollout_analysis.drivers_text(self.digest, viz._display_name):
-                for part in _wrap(mono, line, width) if line else [""]:
-                    row = md.Row(fonts.line_h - 2)
-                    if part:
-                        row.runs.append((0, part, "code", (185, 185, 195)))
-                    rows.append(row)
-        return rows
+    def _layout(self, job, width):
+        """Rows of the shown analysis (Markdown): built when the digest,
+        width or shown job changes, never per frame."""
+        if job is None:
+            return []
+        return md.layout(md.parse(job.text), self._fonts, width)
+
+
+# Language names in each display language (the fallback's status line).
+LANGUAGE_NAMES = {
+    "en": {"en": "English", "sv": "Swedish", "it": "Italian"},
+    "sv": {"en": "engelska", "sv": "svenska", "it": "italienska"},
+    "it": {"en": "inglese", "sv": "svedese", "it": "italiano"},
+}
+
+
+def language_name(display, lang):
+    return LANGUAGE_NAMES.get(display, LANGUAGE_NAMES["en"]).get(lang, lang)
 
 
 def _hit(rect, mx, my):
@@ -347,21 +486,3 @@ def _short(value):
     if a >= 10:
         return f"{value:.0f}"
     return f"{value:.2g}"
-
-
-def _wrap(font, text, max_w):
-    """``text`` broken at spaces into lines no wider than ``max_w``."""
-    if not text:
-        return [""]
-    indent = len(text) - len(text.lstrip(" "))
-    words = text.split(" ")
-    out, line = [], ""
-    for word in words:
-        trial = word if not line else line + " " + word
-        if font.size(trial)[0] <= max_w or not line:
-            line = trial
-        else:
-            out.append(line)
-            line = " " * (indent + 2) + word
-    out.append(line)
-    return out

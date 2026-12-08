@@ -10,6 +10,13 @@ fenced code blocks, ``---`` rules. Inline: ``**bold**``, ``*italic*`` /
 ``layout`` turns the text into rows of positioned runs for a width once;
 ``draw`` blits the rows visible in a scrolled window. No HTML, no links,
 no images.
+
+Selection (section 374.8): every row knows how it joins the one before
+(``join``: a newline, or a space for a wrapped line; a paragraph gap adds
+a blank line) and every run the separator before it in its row (``seps``:
+'', ' ', or tabs between table cells). ``hit`` maps a point to a position
+(row, run, character), ``selected_text`` copies the text between two
+positions as plain text, ``draw`` shades a selection.
 """
 import re
 
@@ -20,6 +27,7 @@ CODE = (175, 215, 160)
 CODE_BG = (38, 40, 48)
 HEADING = {1: (240, 220, 150), 2: (232, 208, 145), 3: (215, 195, 145)}
 BULLET = (150, 175, 210)
+SELECTION = (58, 78, 128)
 RULE = (75, 75, 92)
 TABLE_HEAD_BG = (44, 46, 62)
 TABLE_LINE = (66, 68, 86)
@@ -162,12 +170,19 @@ def parse(text):
 
 class Row:
     """One laid-out line: ``height`` px, ``runs`` [(x, text, style or
-    heading level, colour)], and ``boxes`` [(x, y, w, h, colour, filled)]
-    relative to the row's top."""
-    __slots__ = ("height", "runs", "boxes")
+    heading level, colour)], ``seps`` (the copied separator before each
+    run), ``boxes`` [(x, y, w, h, colour, filled)] relative to the row's
+    top, ``join`` (the copied separator before the row) and ``gap`` (a
+    paragraph gap: a blank line in a copy)."""
+    __slots__ = ("height", "runs", "seps", "boxes", "join", "gap")
 
-    def __init__(self, height):
-        self.height, self.runs, self.boxes = height, [], []
+    def __init__(self, height, join="\n", gap=False):
+        self.height, self.runs, self.seps, self.boxes = height, [], [], []
+        self.join, self.gap = join, gap
+
+    def add(self, run, sep=""):
+        self.runs.append(run)
+        self.seps.append(sep)
 
 
 def _font(fonts, style):
@@ -195,6 +210,7 @@ def _wrap_runs(fonts, runs, width, indent, first_x, colour, height):
     rows = [Row(height)]
     x = first_x
     space = {}
+    pending = False
     for text, style in runs:
         font = _font(fonts, style)
         sp = space.setdefault(style, font.size(" ")[0])
@@ -205,12 +221,15 @@ def _wrap_runs(fonts, runs, width, indent, first_x, colour, height):
             if word.isspace():
                 if x > indent:
                     x += sp
+                pending = True
                 continue
             w = font.size(word)[0]
+            sep = " " if pending and rows[-1].runs else ""
             if x + w > width and x > indent:
-                rows.append(Row(height))
-                x = indent
-            rows[-1].runs.append((x, word, style, _colour(style, colour)))
+                rows.append(Row(height, join=" "))
+                x, sep = indent, ""
+            pending = False
+            rows[-1].add((x, word, style, _colour(style, colour)), sep)
             if style == "code":
                 rows[-1].boxes.append((x - 2, 1, w + 4, height - 2, CODE_BG, True))
             x += w
@@ -224,7 +243,7 @@ def layout(blocks, fonts, width):
     for block in blocks:
         kind = block[0]
         if kind == "gap":
-            out.append(Row(lh // 2))
+            out.append(Row(lh // 2, gap=True))
         elif kind == "h":
             level = block[1]
             h = fonts.heading[level].get_linesize() + 6
@@ -248,6 +267,9 @@ def layout(blocks, fonts, width):
             indent = base + max(mark_w, 8) + 6
             rows = _wrap_runs(fonts, inline_runs(text), width, indent, indent, TEXT, lh)
             rows[0].runs.insert(0, (base, label, "b" if ordered else "", BULLET))
+            rows[0].seps.insert(0, "")
+            if len(rows[0].seps) > 1:
+                rows[0].seps[1] = " "
             out.extend(rows)
         elif kind == "quote":
             rows = _wrap_runs(fonts, inline_runs(block[1], "i"), width, 14, 14, EMPH, lh)
@@ -258,7 +280,7 @@ def layout(blocks, fonts, width):
             for line in block[1] or [""]:
                 row = Row(lh)
                 row.boxes.append((0, 0, width, lh, CODE_BG, True))
-                row.runs.append((6, line, "code", CODE))
+                row.add((6, line, "code", CODE))
                 out.append(row)
         elif kind == "hr":
             row = Row(lh // 2 + 2)
@@ -302,7 +324,9 @@ def _table(fonts, rows, header, width):
         if head:
             r.boxes.append((0, 0, span, lh + 2, TABLE_HEAD_BG, True))
         r.boxes.append((0, lh + 1, span, 1, TABLE_LINE, True))
+        tabs = 0
         for c, runs in enumerate(row):
+            tabs += c > 0
             x = xs[c] + pad
             limit = xs[c] + widths[c] - pad
             numeric = all(re.fullmatch(r"[\s\d.,+\-−%x×/()]*", t) for t, _s in runs) and runs
@@ -313,7 +337,9 @@ def _table(fonts, rows, header, width):
                 w = _font(fonts, style).size(t)[0]
                 if x >= limit:
                     break
-                r.runs.append((x, t, style, _colour(style, HEADING[3] if head else TEXT)))
+                r.add((x, t, style, _colour(style, HEADING[3] if head else TEXT)),
+                      "\t" * tabs if r.runs else "")
+                tabs = 0
                 x += w
         out.append(r)
     top = Row(3)
@@ -321,13 +347,103 @@ def _table(fonts, rows, header, width):
     return [top] + out + [Row(4)]
 
 
-def draw(screen, fonts, rows, x, y, scroll, view_h, cache=None):
+def _char_span(i, k, text, start, end):
+    """The characters of run ``k`` of row ``i`` between the positions
+    ``start`` <= ``end``, as (lo, hi), or None."""
+    if (i, k) < start[:2] or (i, k) > end[:2]:
+        return None
+    lo = start[2] if (i, k) == start[:2] else 0
+    hi = end[2] if (i, k) == end[:2] else len(text)
+    return (lo, hi) if hi > lo else None
+
+
+def hit(rows, fonts, px, py):
+    """The position (row, run, character) nearest to the point ``(px,
+    py)`` in content coordinates (x from the text's left edge, y from the
+    top of the first row)."""
+    if not rows:
+        return (0, 0, 0)
+    top, i = 0, len(rows) - 1
+    for n, row in enumerate(rows):
+        if py < top + row.height:
+            i = n
+            break
+        top += row.height
+    if py < 0:
+        i = 0
+    row = rows[i]
+    for k, (rx, text, style, _c) in enumerate(row.runs):
+        font = _font(fonts, style)
+        w = font.size(text)[0]
+        if px < rx + w:
+            if px <= rx:
+                return (i, k, 0)
+            # The nearest character boundary inside the run.
+            best, best_d = 0, abs(px - rx)
+            for c in range(1, len(text) + 1):
+                d = abs(px - rx - font.size(text[:c])[0])
+                if d < best_d:
+                    best, best_d = c, d
+            return (i, k, best)
+    if row.runs:
+        return (i, len(row.runs) - 1, len(row.runs[-1][1]))
+    return (i, 0, 0)
+
+
+def ordered(a, b):
+    return (a, b) if a <= b else (b, a)
+
+
+def selected_text(rows, start, end):
+    """The text between the positions ``start`` and ``end`` (any order),
+    as plain text: wrapped lines joined by a space, blocks by a newline,
+    paragraphs by a blank line, table cells by tabs."""
+    start, end = ordered(start, end)
+    out = []
+    pending = None
+    for i in range(max(0, start[0]), min(len(rows) - 1, end[0]) + 1):
+        row = rows[i]
+        if row.gap:
+            pending = "\n\n" if out else None
+            continue
+        first = True
+        for k, (_x, text, _s, _c) in enumerate(row.runs):
+            span = _char_span(i, k, text, start, end)
+            if span is None:
+                continue
+            lo, hi = span
+            if out:
+                if first:
+                    out.append(pending or row.join)
+                elif lo == 0:
+                    out.append(row.seps[k])
+            pending, first = None, False
+            out.append(text[lo:hi])
+    return "".join(out)
+
+
+def all_positions(rows):
+    """(start, end) covering every row."""
+    last = len(rows) - 1
+    while last > 0 and not rows[last].runs:
+        last -= 1
+    if not rows or not rows[last].runs:
+        return (0, 0, 0), (0, 0, 0)
+    return (0, 0, 0), (last, len(rows[last].runs) - 1, len(rows[last].runs[-1][1]))
+
+
+def draw(screen, fonts, rows, x, y, scroll, view_h, cache=None, selection=None):
     """Blit the rows visible between ``scroll`` and ``scroll + view_h``
     (px into the content) at ``(x, y)``. ``cache`` (a dict) keeps the
-    rendered surfaces between frames."""
+    rendered surfaces between frames; ``selection`` (two positions) is
+    shaded behind the text."""
     import pygame as pg
+    if selection is not None:
+        selection = ordered(*selection)
+        if selection[0] == selection[1]:
+            selection = None
     top = 0
-    for row in rows:
+    for i, row in enumerate(rows):
         if top + row.height < scroll:
             top += row.height
             continue
@@ -336,6 +452,19 @@ def draw(screen, fonts, rows, x, y, scroll, view_h, cache=None):
         ry = y + top - scroll
         for bx, by, bw, bh, colour, filled in row.boxes:
             pg.draw.rect(screen, colour, (x + bx, ry + by, bw, bh), 0 if filled else 1)
+        if selection is not None and selection[0][0] <= i <= selection[1][0]:
+            for k, (rx, text, style, _c) in enumerate(row.runs):
+                span = _char_span(i, k, text, *selection)
+                if span is None:
+                    continue
+                font = _font(fonts, style)
+                x0 = rx + font.size(text[:span[0]])[0]
+                x1 = rx + font.size(text[:span[1]])[0]
+                # Shade the gap to the next run when the selection goes on.
+                if (span[1] == len(text) and k + 1 < len(row.runs)
+                        and _char_span(i, k + 1, row.runs[k + 1][1], *selection)):
+                    x1 = row.runs[k + 1][0]
+                pg.draw.rect(screen, SELECTION, (x + x0, ry, max(1, x1 - x0), row.height))
         for rx, text, style, colour in row.runs:
             key = (text, style, colour)
             surf = cache.get(key) if cache is not None else None
