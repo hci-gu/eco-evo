@@ -182,10 +182,12 @@ def _finish_warmup(env, snapshot):
 def _reset_books(env):
     """Zero the loss, exchange and intake books (as the env starts them),
     so a probe or inference rollout after a warm-up reports its own ticks."""
-    from lib.environments.ecosystem_env.loss_accounting import LOSS_CAUSES
+    from lib.environments.ecosystem_env.loss_accounting import (
+        LOSS_CAUSES, reset_flow_books)
     for _name, attr in LOSS_CAUSES:
         setattr(env, attr, {fid: 0.0 for fid in env.fgs})
     env.gain_exchange = {fid: 0.0 for fid in env.fgs}
+    reset_flow_books(env)           # section 370
     env.loss_natural_parts = {}
     env._extinction_events = {fid: 0 for fid in env.fgs}
     env.intake_by_pred_prey = {fid: {} for fid in env.fgs}

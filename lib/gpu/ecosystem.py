@@ -25,6 +25,11 @@ from lib.world.energy_balance import tonne_price
 HARVEST_FRACTION = float(MAX_HARVEST_FRAC)
 
 
+def _book(record, key, value):
+    """Add ``value`` [B, G] to ``record[key]`` (section 370's books)."""
+    record[key] = value if key not in record else record[key] + value
+
+
 class TensorEcosystem:
     def __init__(self, env, device="auto"):
         self.device = resolve_device(device)
@@ -1517,7 +1522,7 @@ class TensorEcosystem:
         return reserve.index_copy(1, self.dm_index, r - shed), shed.sum(-1)
 
     def movement(self, biomass, reserve, gains, actions, track=False,
-                 light_index=None, impact_cost=None, juvenile=None):
+                 light_index=None, impact_cost=None, juvenile=None, record=None):
         """Move, split and settle; ``track`` also returns the source flow.
 
         With ``track`` the third return value is
@@ -1596,6 +1601,14 @@ class TensorEcosystem:
             if juvenile is not None:
                 share = self.growth_share(b, j, light_index, self.dm_index)
                 stay_j = stay_j + (stay_b - before).clamp_min(0) * share
+            if record is not None:
+                # Section 370: the new tonnes before section 276's split
+                # (``movement.apply_energy_costs``).
+                grown = torch.zeros((b.shape[0], self.G), dtype=b.dtype, device=b.device)
+                _book(record, "growth", grown.index_copy(1, self.dm_index, (stay_b - before).sum(-1)))
+                if juvenile is not None:
+                    _book(record, "growth_juvenile", grown.index_copy(
+                        1, self.dm_index, ((stay_b - before).clamp_min(0) * share).sum(-1)))
         if self.tau_on:
             # Section 276 (``movement.apply_energy_costs``): the moving share
             # takes its foraging share of the intake net of new tissue, and
@@ -1967,10 +1980,27 @@ class TensorEcosystem:
         ``starvation`` (catabolism and the extinction sweep) and
         ``grazing`` (the NDM grazers' intake, one [B] per ``ndm_grazers``
         entry). None adds nothing to the tick."""
+        if record is not None and self.layer is not None and light_index is not None:
+            # Section 370: each layer's change per cell, gain and loss
+            # (direct form, ``population_change.apply_layer_exchange``).
+            L, t = self.layer, light_index.reshape(-1)
+            bm, bd = biomass[:, L["m"]], biomass[:, L["d"]]
+            moved = torch.zeros_like(biomass)
+            moved[:, L["m"]] = (L["b_mm"][t] - 1.0) * bm + L["b_md"][t] * bd
+            moved[:, L["d"]] = L["b_dm"][t] * bm + (L["b_dd"][t] - 1.0) * bd
+            _book(record, "layer_in", moved.clamp_min(0).sum(-1))
+            _book(record, "layer_out", (-moved).clamp_min(0).sum(-1))
         biomass, reserve = self.layer_exchange(biomass, reserve, light_index)
         biomass, reserve, ndm_totals = self.ndm_grazing(biomass, reserve, light_index)
         if record is not None:
             record["grazing"] = ndm_totals
+            if ndm_totals:
+                # Section 370: the grazers' new tonnes, gge x intake.
+                grazed = torch.zeros((biomass.shape[0], self.G), dtype=biomass.dtype,
+                                     device=biomass.device)
+                for entry, total in zip(self.ndm_grazers, ndm_totals):
+                    grazed[:, entry["g"]] = grazed[:, entry["g"]] + entry["gge"] * total
+                _book(record, "growth", grazed)
         if self.m1_exposure_on:
             if hidden is None:
                 raise ValueError("hidden is required with exposure-weighted M1")
@@ -2039,6 +2069,9 @@ class TensorEcosystem:
             delta = torch.where(delta > 0, gain, delta)
         loss = -torch.minimum(delta, torch.zeros_like(delta))
         starve_loss = torch.where(self.is_dm, torch.minimum(loss, b), 0.0)
+        if record is not None:
+            # Section 370: a DM's new tonnes after the mass-balance charge.
+            dm_growth = torch.where(self.is_dm, delta.clamp_min(0), 0.0)
         reduction = torch.where(loss > 0, (b - loss) / (b + 1e-9), 1.0).clamp(0, 1)
         dm_b, dm_r = (b + delta).clamp_min(0), r * reduction
         if juvenile is not None:
@@ -2046,6 +2079,9 @@ class TensorEcosystem:
             # of the state before the growth, losses pro rata, then the
             # graduation into the adults.
             share = self.growth_share(b, juvenile, light_index)
+            if record is not None:
+                _book(record, "growth_juvenile",
+                      torch.where(self.stage_mask, delta.clamp_min(0) * share, 0.0).sum(-1))
             juvenile = (juvenile * reduction + delta.clamp_min(0) * share) * self.stage_keep
             juvenile = torch.where(self.stage_mask, juvenile, 0.0)
 
@@ -2068,10 +2104,10 @@ class TensorEcosystem:
             a0 = phi * nb + (a0 - phi * nb) * self.refuge_relax
             r0 = nb - a0
             cap_a, cap_r = phi * self.capacity, (1.0 - phi) * self.capacity
-            a1 = torch.minimum((a0 + rate * a0 * (1.0 - a0 / (cap_a + 1e-9))
-                                + phi * seed).clamp_min(0), cap_a)
-            r1 = torch.minimum((r0 + rate * r0 * (1.0 - r0 / (cap_r + 1e-9))
-                                + (1.0 - phi) * seed).clamp_min(0), cap_r)
+            term_a = rate * a0 * (1.0 - a0 / (cap_a + 1e-9)) + phi * seed
+            term_r = rate * r0 * (1.0 - r0 / (cap_r + 1e-9)) + (1.0 - phi) * seed
+            a1 = torch.minimum((a0 + term_a).clamp_min(0), cap_a)
+            r1 = torch.minimum((r0 + term_r).clamp_min(0), cap_r)
             refuge_b = a1 + r1
             refuge_a = torch.minimum(a1, refuge_b)
         if self.nutrients_on:
@@ -2099,6 +2135,12 @@ class TensorEcosystem:
             ndm_r = torch.where(self.nutrient, pool - limited, reserve)
         ndm_delta = ndm_delta + self.seed_rate * self.capacity * seed_multiplier
         ndm_b = torch.minimum((nb + ndm_delta).clamp_min(0), self.capacity)
+        if record is not None:
+            # Section 370: an NDM's realised change, its gain growth and its
+            # loss (logistic above K, the clip at K) natural mortality.
+            # Direct form: clip(delta, -B, K - B), not ndm_b - nb.
+            change = torch.maximum(torch.minimum(ndm_delta, self.capacity - nb), -nb)
+            ndm_gain, ndm_loss = change.clamp_min(0), (-change).clamp_min(0)
         if self.open_on:
             # Section 245: growth and the exchange with the outside density.
             target = self.open_target
@@ -2115,6 +2157,10 @@ class TensorEcosystem:
             open_b = (target + (grown - target) * self.open_keep).clamp_min(0)
             ndm_b = torch.where(self.open_mask, open_b, ndm_b)
             if record is not None:
+                # Section 370: an open pool's local growth B x rate.
+                local = nb * rate
+                ndm_gain = torch.where(self.open_mask, local.clamp_min(0), ndm_gain)
+                ndm_loss = torch.where(self.open_mask, (-local).clamp_min(0), ndm_loss)
                 # The exchange per direction (loss_accounting's books):
                 # the export a loss cause, the import its own book.
                 flow = torch.where(self.open_mask, open_b - grown, 0.0)
@@ -2123,6 +2169,19 @@ class TensorEcosystem:
         if self.refuge_on:
             ndm_b = torch.where(self.refuge_mask, refuge_b, ndm_b)
             ndm_r = torch.where(self.refuge_mask, refuge_a, ndm_r)
+            if record is not None:
+                # Section 370 (``refuge.grow``): per compartment after the
+                # exchange.
+                ca = torch.maximum(torch.minimum(term_a, cap_a - a0), -a0)
+                cr = torch.maximum(torch.minimum(term_r, cap_r - r0), -r0)
+                ndm_gain = torch.where(self.refuge_mask,
+                                       ca.clamp_min(0) + cr.clamp_min(0), ndm_gain)
+                ndm_loss = torch.where(self.refuge_mask,
+                                       (-ca).clamp_min(0) + (-cr).clamp_min(0), ndm_loss)
+        if record is not None:
+            _book(record, "growth", torch.where(self.is_dm, dm_growth, ndm_gain).sum(-1))
+            # The loss above K is natural mortality (``loss_accounting``).
+            natural = natural + torch.where(self.is_dm, 0.0, ndm_loss)
         b = torch.where(self.is_dm, dm_b, ndm_b)
         r = torch.where(self.is_dm, dm_r, ndm_r)
         # Section 304: this tick's arrival cells (recruit import, migrating
@@ -2140,6 +2199,7 @@ class TensorEcosystem:
             # The extinction sweep is booked as starvation, as
             # ``population_change.apply_extinction_threshold`` does.
             swept = torch.where(sweep, b, 0.0)
+            _book(record, "swept", swept.sum(-1))            # section 370
             record["natural"] = natural.sum(-1)
             record["starvation"] = (starve_loss + swept).sum(-1)
         b = torch.where(sweep, 0.0, b)
@@ -2253,6 +2313,11 @@ class TensorEcosystem:
             zero = torch.zeros_like(out)
             record["exchange"] = record.get("exchange", zero) + out
             record["import"] = record.get("import", zero) + inn
+            # Section 370: of which the recruits, the adult import, the
+            # emigration.
+            _book(record, "recruit", recruits.sum(-1))
+            _book(record, "adult_import", (imported - recruits).sum(-1))
+            _book(record, "emigration", out)
             record["exchange_biomass"] = record.get("exchange_biomass", zero) + inn - out
             record["exchange_reserve"] = record.get("exchange_reserve", zero) + energy_in - leaving
             record["exchange_energy"] = (record.get("exchange_energy", zero)
@@ -2371,7 +2436,8 @@ class TensorEcosystem:
             if record is not None:
                 record["gamete"] = shed
         out = self.movement(b, r, gains, actions, track=track_source,
-                            light_index=light_index, impact_cost=impact_cost, juvenile=j)
+                            light_index=light_index, impact_cost=impact_cost, juvenile=j,
+                            record=record)
         b, r, flow = out[:3]
         if j is not None:
             j = out[3]

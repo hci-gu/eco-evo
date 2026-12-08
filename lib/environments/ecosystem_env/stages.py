@@ -479,7 +479,12 @@ def exchange(env):
         imported = float(arrivals.astype(np.float64).sum())
         arriving = imported * fill * me
         open_pool.note_import_cells(env, fid, arrivals, arrivals * np.float32(fill * me))
-        for book, amount in (("loss_exchange", export), ("gain_exchange", imported)):
+        # Section 370: of which the recruits, the adult import and the
+        # emigration.
+        recruits = float(per_cell.astype(np.float64).sum())
+        for book, amount in (("loss_exchange", export), ("gain_exchange", imported),
+                             ("loss_emigration", export), ("gain_recruit", recruits),
+                             ("gain_adult_import", float(adults_in.astype(np.float64).sum()))):
             books = getattr(env, book, None)
             if books is not None:
                 books[fid] = float(books.get(fid, 0.0)) + amount

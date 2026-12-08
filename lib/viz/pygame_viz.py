@@ -118,6 +118,9 @@ _VIABILITY_BINDING = {"floor": "floor", "ceiling": "ceiling",
 _FLOOR_NOTE_MAX_YEARS = 50.0
 # Tabs fed from the probe history instead of per-update buffers.
 _PROBE_TABS = ("progress", "viability")
+# Section 372: the inference tabs drawn by lib/viz/analysis_panel.py from the
+# rollout digest, not from per-tick series.
+_PANEL_TABS = ("budget", "analysis")
 # Display names of tabs whose internal id says something else (section
 # 223.21): the "progress" tab shows one long run of the frozen policies,
 # not training progress. The id, <run>/progress and probe.jsonl stay.
@@ -695,6 +698,7 @@ class _NullViz:
     def set_outside_defaults(self, *a, **kw): pass
     def set_score_panel(self, *a, **kw): pass
     def update_score(self, *a, **kw): pass
+    def set_digest(self, *a, **kw): pass
     def get_outside_scales(self, *a, **kw): return {}
     def consume_outside_change(self, *a, **kw): return False
     def consume_outside_live_change(self, *a, **kw): return False
@@ -849,7 +853,8 @@ class LiveVisualizer:
                           "progress", "viability"]
         else:
             self._tabs = ["biomass", "energy", "move", "rest", "eat",
-                          "predation", "starvation", "impacts", "natural"]
+                          "predation", "starvation", "impacts", "natural",
+                          "budget", "analysis"]
         # Inference receives per-tick values. Training uses final biomass
         # and energy ratios, plus action averages over each probe rollout.
         if self.mode == "train":
@@ -879,8 +884,13 @@ class LiveVisualizer:
                 "starvation": "starvation share of tick loss (%)",
                 "impacts": "impact share of tick loss (%)",
                 "natural": "natural mortality (M1) share of tick loss (%)",
+                "budget": "budget per period (t/yr), white = net",
+                "analysis": "analysis of the rollout",
             }
         self._active_tab = 0
+        # Section 372: the budget and analysis tabs (inference only).
+        from lib.viz.analysis_panel import AnalysisPanel
+        self._analysis_panel = AnalysisPanel(self)
         # Per-FG enable flag for plot panel (checkbox state). Toggled via
         # legend click; applies globally across all plot tabs.
         # Default: alla huvud-FG-serier ikryssade, alla ``_rnd``-baseline-
@@ -1736,6 +1746,13 @@ class LiveVisualizer:
             return
         self._score_on = bool(enabled)
         self._dirty = True
+
+    def set_digest(self, digest, path=None) -> None:
+        """Section 372: the rollout digest behind the budget and analysis
+        tabs (None clears them, as a restart does). ``path`` is set once
+        the digest is written; the Analyse button needs it."""
+        if self.enabled:
+            self._analysis_panel.set_digest(digest, path)
 
     def update_score(self, points: Sequence[dict]) -> None:
         """The score points of the running rollout, one per year reached
@@ -3563,6 +3580,13 @@ class LiveVisualizer:
             self._spawn_popup = None
             self._spawn_popup_item_rects = []
             return
+        # Section 372: a click inside the budget / analysis panel is the
+        # panel's (its own controls, or nothing), never a hidden control's.
+        if (self._tabs[self._active_tab] in _PANEL_TABS
+                and self._analysis_panel.rect is not None
+                and self._hit_rect(self._analysis_panel.rect, pos)):
+            self._analysis_panel.click(self._tabs[self._active_tab], (mx, my))
+            return
         # The heatmap tabs (section 224).
         for rect, tab in self._hm_tab_rects:
             if self._hit_rect(rect, pos):
@@ -4039,6 +4063,8 @@ class LiveVisualizer:
         Behåller den datapunkt musen pekar på under muspekaren så
         zoom känns naturlig. Returnerar True om något ändrades.
         """
+        if self._tabs[self._active_tab] in _PANEL_TABS:
+            return self._analysis_panel.wheel(self._tabs[self._active_tab], pos, dy)
         if dy == 0 or not self._hit_plot_area(pos):
             return False
         span = getattr(self, "_plot_scroll_span_cache", None)
@@ -6791,6 +6817,19 @@ class LiveVisualizer:
         title_y = y + strip_h + 2
         tsurf = self._font.render(ylabel, True, (200, 200, 210))
         self._screen.blit(tsurf, (x + 6, title_y))
+        if active in _PANEL_TABS:
+            # The series tabs' controls are not drawn here: their hit boxes
+            # must not stay live under the panel.
+            self._plot_scroll_track_rect = self._plot_scroll_thumb_rect = None
+            self._plot_area_rect = None
+            self._live_button_rect = self._save_plot_button_rect = None
+            self._score_rect = None
+            self._score_key_rects = []
+            self._legend_rects = []
+            self._legend_all_rect = None
+            top = title_y + 16
+            self._analysis_panel.draw(active, (x, top, w, y + h - top))
+            return
         if probe_tab:
             detail = self._font.render(
                 self._t(self._progress_fmt[0], **self._progress_fmt[1]),

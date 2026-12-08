@@ -335,6 +335,35 @@ CATALOG = {
         "natural mortality (M1) share of tick loss (%)":
             "naturlig dödlighet (M1), andel av tickets förlust (%)",
         "long run": "långkörning",
+        # Budget and analysis tabs (section 372).
+        "budget": "budget",
+        "analysis": "analys",
+        "budget per period (t/yr), white = net": "budget per period (t/år), vitt = netto",
+        "analysis of the rollout": "analys av körningen",
+        "The budget appears at the first year's end (or the rollout's end).":
+            "Budgeten visas vid första årets slut (eller körningens slut).",
+        "t/yr": "t/år",
+        "y{n}": "år{n}",
+        "growth": "tillväxt",
+        "recruits": "rekryter",
+        "adult import": "vuxenimport",
+        "exchange import": "utbytesimport",
+        "layer in": "skikt in",
+        "natural mortality": "naturlig dödlighet",
+        "emigration/export": "emigration/export",
+        "layer out": "skikt ut",
+        "Analyse": "Analysera",
+        "No digest yet: it is written when the rollout reaches its length.":
+            "Ingen sammanställning än: den skrivs när körningen når sin längd.",
+        "The rollout is running: the analysis opens at its end.":
+            "Körningen pågår: analysen öppnas vid dess slut.",
+        "Writing the analysis with claude -p ... {s} s": "Skriver analysen med claude -p ... {s} s",
+        "The analysis failed: {error}": "Analysen misslyckades: {error}",
+        "Analysis written in {s} s (claude -p)": "Analysen skrevs på {s} s (claude -p)",
+        "Analysis (saved earlier for this rollout)": "Analys (sparad tidigare för den här körningen)",
+        "Click Analyse to have claude -p write an analysis of this rollout.":
+            "Klicka Analysera så skriver claude -p en analys av körningen.",
+        "Accounting (from the digest, no model)": "Bokföring (ur sammanställningen, ingen modell)",
         "all": "alla",
         "Long run of the current policies (biomass, % of start)":
             "Långkörning med de aktuella policyerna (biomassa, % av start)",
@@ -559,6 +588,35 @@ CATALOG = {
         "natural mortality (M1) share of tick loss (%)":
             "quota della mortalità naturale (M1) sulla perdita del tick (%)",
         "long run": "lungo periodo",
+        # Budget and analysis tabs (section 372).
+        "budget": "bilancio",
+        "analysis": "analisi",
+        "budget per period (t/yr), white = net": "bilancio per periodo (t/anno), bianco = netto",
+        "analysis of the rollout": "analisi della simulazione",
+        "The budget appears at the first year's end (or the rollout's end).":
+            "Il bilancio appare alla fine del primo anno (o della simulazione).",
+        "t/yr": "t/anno",
+        "y{n}": "a{n}",
+        "growth": "crescita",
+        "recruits": "reclute",
+        "adult import": "importazione adulti",
+        "exchange import": "importazione per scambio",
+        "layer in": "strato in entrata",
+        "natural mortality": "mortalità naturale",
+        "emigration/export": "emigrazione/esportazione",
+        "layer out": "strato in uscita",
+        "Analyse": "Analizza",
+        "No digest yet: it is written when the rollout reaches its length.":
+            "Ancora nessun riepilogo: viene scritto quando la simulazione raggiunge la sua durata.",
+        "The rollout is running: the analysis opens at its end.":
+            "La simulazione è in corso: l'analisi si apre alla fine.",
+        "Writing the analysis with claude -p ... {s} s": "Scrittura dell'analisi con claude -p ... {s} s",
+        "The analysis failed: {error}": "L'analisi non è riuscita: {error}",
+        "Analysis written in {s} s (claude -p)": "Analisi scritta in {s} s (claude -p)",
+        "Analysis (saved earlier for this rollout)": "Analisi (salvata in precedenza per questa simulazione)",
+        "Click Analyse to have claude -p write an analysis of this rollout.":
+            "Clicca Analizza perché claude -p scriva un'analisi di questa simulazione.",
+        "Accounting (from the digest, no model)": "Contabilità (dal riepilogo, nessun modello)",
         "all": "tutti",
         "Long run of the current policies (biomass, % of start)":
             "Lungo periodo delle politiche attuali (biomassa, % dell'inizio)",

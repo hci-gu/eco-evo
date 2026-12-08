@@ -106,6 +106,8 @@ import math
 
 import numpy as np
 
+from lib.environments.ecosystem_env.loss_accounting import split_term
+
 DENSITY_KEY = "outside_density"
 RATE_KEY = "outside_exchange_rate"
 SEASON_KEY = "outside_season"
@@ -538,9 +540,17 @@ def grow(env, fg_id, fg, rate):
     """Growth and exchange of an open pool (its M1 already removed)."""
     keep = np.float32(math.exp(-float(fg.open_pool["rate"])))
     t = target(env, fg_id)
+    start = fg.biomass
     grown = fg.biomass * (np.float32(1.0) + np.float32(rate))
     fg.biomass = np.maximum(t + (grown - t) * keep, np.float32(0.0)).astype(
         env.dtype, copy=False)
+    # Section 370: the local growth B x rate (a negative rate would be
+    # natural mortality); the exchange below.
+    gain, loss = split_term(start * np.float32(rate), -np.inf, np.inf)
+    for book, amount in (("gain_growth", gain), ("loss_natural", loss)):
+        books = getattr(env, book, None)
+        if books is not None:
+            books[fg_id] = float(books.get(fg_id, 0.0)) + amount
     # The exchange per direction (the books of loss_accounting).
     flow = fg.biomass.astype(np.float64) - grown.astype(np.float64)
     for book, amount in (("loss_exchange", -np.minimum(flow, 0.0).sum()),

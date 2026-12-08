@@ -30297,3 +30297,86 @@ remain open exactly as described in 71.9 / 71.11.
       (sv, it) and word-wrapped at draw time to min(440 px, the plot panel). The pointer over a key
       repaints (the hover gate). tests/test_ecosystem_score.py: every key has its box in en / sv / it,
       the keys side by side from the plot's edge, the wrap, the hover gate. Viewer only (not plots.html).
+
+370 Budget books: growth and recruits (user, 2026-12-08: "Jag vill ha en bok for tillvaxt och rekryter"; step 1
+    of research_notes/Rolloutanalys/design.md, a rollout digest and an analysis panel in the inference viewer)
+370.1 Why: the books held the losses (LOSS_CAUSES) and the import (gain_exchange) but not the growth, and the
+      recruits sat inside the import with the migrants and the adult import. An explanation of a trajectory had
+      to come from a residual that also held every unbooked channel. Books are cumulative over a rollout,
+      zeroed at env construction and after the warm-up (warmup._reset_books); a restarting viewer control
+      builds a new env, a live impact / outside change does not zero them.
+370.2 loss_accounting.FLOW_BOOKS (user's choice: "of which" sub-books, the parents keep their meaning):
+      gain_growth (new tonnes in the box: DM reserve growth after the mass-balance charge, the fish's income /
+      material growth before section 276's split, NDM logistic and nutrient-limited growth, refuge growth per
+      compartment, an open pool's B x rate, a grazing NDM's gge x intake, seed_rate), gain_growth_juvenile (of
+      which into J), gain_recruit and gain_adult_import (of which gain_exchange: stages.exchange's recruit
+      import into J and section 305's adult import), loss_emigration (of which loss_exchange: the staged
+      groups' emigration), loss_swept (of which loss_starvation: the extinction sweep's tonnes;
+      _extinction_events counts cells), gain_layer / loss_layer (algae moved between the two phytoplankton
+      layers). closure(env, fid) -> (inflow, outflow): dB = growth + import + layer_in - sum(LOSS_CAUSES) -
+      layer_out. Every NDM term is booked in its direct form (clip(term, -B, K - B), B x rate, the layer
+      map's (b_mm - 1) B + b_md B_d), never as a difference of two float32 fields.
+370.3 Loss above K (logistic above K, the clip at K): measured first (user). Frozen fix130 (~u400, copied before
+      the run was stopped), 60 x 60, 60-day warm-up, 3 years, fished and unfished: 0.2 t/yr in the subsurface
+      phytoplankton only (~1e-7 of its losses), 0 in every benthos group. Booked as loss_natural (the < 0.1 %
+      rule of the design); no new loss cause.
+370.4 GPU: RolloutRunner.flow_book [E, len(FLOW_BOOKS), G] (diagnostics only, zeroed in reset()), rows from the
+      step's record (ecosystem._book; movement() now takes record for the income growth), mirrored by
+      GpuStepper.mirror. Training passes no record: its graph is unchanged. Headless run_gpu_inference keeps
+      diagnostics=False (user): no books there.
+370.5 tests/test_budget_books.py (7): mareld2 6 x 7 with M1, migration, currents, mass balance, the July start
+      (recruits) and an early-January start (the layer exchange): every group's budget closes per tick on both
+      engines (<= 1.2e-7 of B measured, tolerance 5e-7 of B), the sub-books stay inside their parents, the
+      GPU mirrors the CPU books, the warm-up zeroes them. The engines' float32 STATES drift ~1e-6 of B per
+      tick in a large slow stock (infauna 3930 t, 0.34 t growth per tick: 0.0017 t after one tick, 0.4 % of
+      the growth book); this predates the books (the mirror test's rtol 1e-4 on biomass hides it), so the
+      books are compared relative to B. At 60 x 60 the yearly budgets close to <= 0.84 t (krill, ~4e4 t
+      gross flows).
+370.6 What the books show on frozen fix130, year 3 unfished (t): benthivores growth 4475 (J 1504) + recruits
+      968 against predation 1233, M1 2198, emigration 1769; planktivores growth 4157 + import 7239 (recruits
+      1897) against predation 5936, M1 2029, export 2858, starvation 962; whiting growth 907 + recruits 196 +
+      adult import 423 against predation 709, M1 522, emigration 502; zooplankton growth 8.3e5 of which M1
+      takes 7.9e5 and predation 3.7e4. No sweep tonnes in either case.
+
+371. The rollout digest (step 2 of research_notes/Rolloutanalys/design.md; 2026-12-08, uncommitted)
+371.1 lib/diagnostics/rollout_digest.py: RolloutDigest reads section 370's books (LOSS_CAUSES, gain_exchange,
+      FLOW_BOOKS) and the diet books after every tick and closes a period at each whole year of the rollout
+      and at every live change (an impact map's mean or an outside scale differs from the period's start;
+      the digest finds it itself). Per period and group: budget (book differences, other_import, residual),
+      rates /yr on the mean B and net ln(B_end/B_start)/yr, eaten_by and m2_by_predator, DM fill and
+      move/rest/eat shares. Top level: run metadata (run name only, no absolute path; policies_saved = the
+      policy files' newest mtime, they carry no update number), events, periods, diets and year_biomass in the probe's
+      format (whole years), booked values from the library (P, M1 /yr, stage M1, M2 per checked pair),
+      drivers (three largest flows; for a whole year after a whole year the three largest rate changes,
+      per-predator M2 included, and for a predator the three largest ration changes per prey apart; partial
+      periods never compared: their rate is seasonal), score (369). finish() does not alter the recorder.
+      Not built: crowding, rnd-baseline budgets, impact tables at the period's scales.
+      Accounting only: which flow carried a change, not why.
+371.2 inference.py: run_inference(digest_path=...) writes <checkpoints>/inference/digest.json when the
+      rollout reaches its length (before the viewer waits) and, marked partial, when the loop ends early;
+      --no-digest turns it off. CPU engine and --engine gpu --visual; headless --engine gpu has no books
+      (370.4) and writes none. tools/probes/probe_diets.py --digest PATH reads a digest's whole years.
+371.3 Frozen fix130 on 12 x 12, 1600 ticks, seed 0: residual <= 4.6e-5 (CPU) / 4.7e-5 (GPU mirror) of mean B
+      per period; the engines' year-1 budgets agree within the known state drift (microzooplankton 0.07 %
+      of its flows); end biomass identical with and without the digest; cost CPU 25.8 vs 27.2 s (noise),
+      GPU mirror 7.1 vs 5.5 s. tests/test_rollout_digest.py (7, including a cut rollout -> partial).
+
+372. Budget and analysis tabs in the inference viewer (steps 3-4 of the Rolloutanalys design; 2026-12-08,
+     uncommitted)
+372.1 lib/viz/analysis_panel.py draws two inference tabs from the digest (LiveVisualizer.set_digest; cleared
+      at each rollout start, fed at each period close and with the written digest at the end or a cut).
+      budget: one group (list at the right), one bar per period in t/yr, inflows above zero, losses below,
+      white net mark, dashed line at a live change; hover: tonnes, realised vs booked P, M1, M2 per
+      predator, fill, residual above 1e-3 of mean B. analysis: Analyse button, status line, scrolled text
+      (the analysis, then the deterministic accounting, rollout_analysis.drivers_text).
+372.2 The analysis text runs only on a click (user). lib/diagnostics/rollout_analysis.py AnalysisJob: claude -p
+      with read-only tools (Read, Grep, Glob; --strict-mcp-config, no MCP server), cwd the repository, --add-dir the digest folder when outside,
+      prompt on stdin (the design's contract: cite digest numbers, accounting apart from interpretation, a
+      residual is a data problem, no tuning to the outcome; the viewer's language), background thread, cached
+      as analysis_<lang>_<digest hash>.md beside the digest; the model reads a compact snapshot
+      digest_<hash>.json (the next rollout may overwrite digest.json meanwhile); a running claude process is
+      killed when the viewer exits. The default plot panel is ~133 px wider (two more tabs). Measured: 3 s for a trivial read, 2 min 54 s for
+      a 12 x 12 one-year digest, 3 min 16 s for a 60 x 60 three-year digest (114 KB; snapshot 67 KB, one entry
+      per line). The digest's run block gains start_day_of_year (after the warm-up).
+372.3 tests/test_rollout_analysis.py (7); i18n sv / it for the new strings (tests/test_viz_i18n.py reads
+      analysis_panel.py too).

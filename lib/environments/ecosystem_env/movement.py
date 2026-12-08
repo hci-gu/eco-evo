@@ -1,7 +1,8 @@
 import numpy as np
 import torch
 
-from lib.environments.ecosystem_env import impacts, interactions, source_tracking, stages
+from lib.environments.ecosystem_env import (impacts, interactions, loss_accounting,
+                                            source_tracking, stages)
 from lib.environments.ecosystem_env.constants import EAST, NORTH, SOUTH, WEST
 from lib.environments.ecosystem_env.grid_masks import build_movement_mask
 from lib.environments.ecosystem_env.state import ActionSettlement
@@ -357,10 +358,21 @@ def apply_energy_costs(env, actions):
             env, biomass, reserve, temp_gains,
             rest_cost + eat_cost + move_cost,
             stationary_biomass, stationary_reserve, juvenile=juvenile)
+        # Section 370: the new tonnes, before section 276 hands the moving
+        # share its part of them.
+        grown = (stationary_biomass.astype(np.float64)
+                 - before.astype(np.float64)).sum(axis=(1, 2))
+        for i, fid in enumerate(env.dm_ids):
+            loss_accounting.book(env, "gain_growth", fid, grown[i])
         if juvenile is not None:
             # New tonnes go to J in the share w_J of the cell's start state.
-            stationary_juvenile = stationary_juvenile + _juvenile_growth(
+            to_juvenile = _juvenile_growth(
                 env, biomass, juvenile, stationary_biomass - before)
+            stationary_juvenile = stationary_juvenile + to_juvenile
+            juvenile_tonnes = to_juvenile.astype(np.float64).sum(axis=(1, 2))
+            for i, fid in enumerate(env.dm_ids):
+                loss_accounting.book(env, "gain_growth_juvenile", fid,
+                                     juvenile_tonnes[i])
     if tau_on:
         # Section 276: the intake landed in the stationary reserve and the
         # cell's growth (if any) was laid down there; the moving share

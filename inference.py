@@ -1057,7 +1057,8 @@ def run_warmup_days(checkpoint_dir):
 def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                   viz=None, rnd_env=None, rnd_solo_envs=None,
                   diagnostics_interval=None, base_impact_maps=None,
-                  engine="cpu", device="auto"):
+                  engine="cpu", device="auto", digest_path=None, digest_run=None,
+                  tick_hours=None, library=None):
     """Install policies + frozen stats and step the environment ``n_ticks`` times.
 
     If ``viz`` is a :class:`lib.viz.LiveVisualizer`, biomass heatmaps and a
@@ -1091,6 +1092,12 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
     (the baselines as zero-weight candidates of the same batch) and copies
     the state and books back into ``env`` and the baseline envs after each
     tick, so everything below reads them unchanged (section 235).
+
+    ``digest_path`` (section 371): at the end the rollout's digest - each
+    group's budget per year (lib.diagnostics.rollout_digest) - is written
+    there, marked ``partial`` when the rollout was cut short (a restart, a
+    dead world, Ctrl-C). ``digest_run`` is its run metadata, ``library`` the
+    library dict for the booked values, ``tick_hours`` the tick length.
     """
     env.policies = dict(policies)
     env.obs_mean = obs_mean
@@ -1123,12 +1130,48 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
         stepper = GpuStepper([env] + unique_rnd_envs, policies, obs_mean,
                              obs_var, random_dms=random_dms, device=device)
     # Frozen policies and frozen obs stats: the running observation sums
-    # are never read here. The action diagnostics feed only the viewer's
+    # are never read here. The action diagnostics feed the viewer's
     # move/rest/eat curves (and through them the saved inference plot
-    # HTML), so they are kept with a viewer and skipped headless.
+    # HTML) and the digest's action shares (section 371), so they are kept
+    # with a viewer or a digest and skipped otherwise.
     for _e in [env] + unique_rnd_envs:
         _e.collect_observation_stats = False
         _e.collect_action_diagnostics = viz is not None
+    digest = None
+    if digest_path:
+        from lib.diagnostics.rollout_digest import RolloutDigest
+        from lib.world.tick_time import ticks_per_year as _digest_tpy
+        # The digest's move / rest / eat shares read the action books.
+        env.collect_action_diagnostics = True
+        digest = RolloutDigest(env, _digest_tpy(tick_hours), run=digest_run,
+                               library=library, impact_ids=list(base_impact_maps or {}))
+    if viz is not None:
+        # A new rollout: the budget and analysis tabs start empty (372).
+        viz.set_digest(None)
+    completed = False
+    digest_written = [-1]      # ticks run at the last write
+
+    def _flush_digest(complete):
+        """Write the digest (the viewer reads it while the run waits)."""
+        if digest is None:
+            return
+        from lib.diagnostics.rollout_digest import write as _write_digest
+        ran = len(next(iter(history.values()), []))
+        if ran == digest_written[0]:
+            return
+        try:
+            final = digest.finish(ran, partial=not complete,
+                                  score=scorer.points() if scorer is not None else None)
+            path = _write_digest(digest_path, final)
+            digest_written[0] = ran
+            if viz is not None:
+                viz.set_digest(final, path)
+            if verbose:
+                print(f"    [digest] {'' if complete else 'partial '}"
+                      f"rollout digest ({ran} ticks) written to {path}")
+        except Exception as e:      # never lose the rollout over its digest
+            print(f"[digest] could not write the rollout digest: {e!r}",
+                  file=sys.stderr)
     # FGs each env reports, for the action-fraction push.
     rnd_report = {id(e): {f for f, e2 in rnd_env_for_fid.items() if e2 is e}
                   for e in unique_rnd_envs}
@@ -1176,6 +1219,8 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
     while True:
         t += 1
         if t >= n_ticks:
+            completed = True
+            _flush_digest(True)
             more = _wait_to_continue(
                 viz, live_envs, base_impact_maps, t, verbose,
                 on_impact_change=((lambda: (stepper.refresh_impacts(),
@@ -1183,6 +1228,7 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                                   if stepper is not None else None))
             if not more:
                 break
+            completed = False
             n_ticks = t + more
             if verbose:
                 print(f"    [live] continuing from tick {t} to {n_ticks}")
@@ -1208,6 +1254,13 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
             energy_history[fid].append(float(er.sum()) if er is not None else 0.0)
         if scorer is not None:
             scorer.add(t, {fid: h[-1] for fid, h in history.items()})
+        if digest is not None:
+            closed = len(digest.periods)
+            digest.add_tick(t)
+            if viz is not None and len(digest.periods) != closed:
+                # A period closed (a year end or a live change): the budget
+                # tab grows during the rollout; no file yet, so no Analyse.
+                viz.set_digest(digest.finish(t + 1, partial=True))
         for fid, _re in rnd_env_for_fid.items():
             fg = _re.fgs[fid]
             rnd_history[fid].append(float(fg.biomass.sum()))
@@ -1443,6 +1496,7 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
             pass
     if stepper is not None:
         stepper.close()
+    _flush_digest(completed)
     return history
 
 
@@ -1545,6 +1599,11 @@ def main():
                         default="auto",
                         help="Device for --engine gpu: cuda, cuda:1 or mps "
                              "(default auto: cuda, else mps).")
+    parser.add_argument("--no-digest", "--no_digest", dest="digest", action="store_false",
+                        help="Do not write <checkpoints>/inference/digest.json, the "
+                             "rollout's budget per group and year (section 371). "
+                             "Headless --engine gpu never writes one (its books "
+                             "are off).")
     add_current_arguments(parser)
     add_tick_length_argument(parser)
     args = parser.parse_args()
@@ -1665,6 +1724,15 @@ def main():
         print(f"Warm-up:      {args.warmup_days:g} days = {warm_ticks} ticks before the "
               f"recorded rollout (re-anchored: simulation_settings.warmup.reanchor)")
 
+    # The library's own numbers for the digest's booked values (section 371).
+    digest_library = None
+    if args.digest and args.project:
+        try:
+            from lib.config.config_loader import resolve_library_path
+            digest_library = load_config(resolve_library_path(load_config(args.project),
+                                                              args.project))
+        except Exception as e:
+            print(f"[digest] could not read the library: {e!r}", file=sys.stderr)
     env = build_env(args.project, args.grid, seed=args.seed,
                     tick_hours=args.tick_length, verbose=verbose,
                     apply_natural_mortality=(args.mortality == "on"),
@@ -1891,7 +1959,11 @@ def main():
                 print(f"    [ticks override] rollout length = {ticks_this_run}")
             if args.engine == "gpu" and viz is None:
                 # Headless: the world built above, stepped on the tensor
-                # engine in CUDA-graph blocks (section 234).
+                # engine in CUDA-graph blocks (section 234). No books, so
+                # no digest (section 371).
+                if args.digest and verbose:
+                    print("    [digest] none: headless --engine gpu keeps its books off "
+                          "(use --engine cpu or --visual for a digest)")
                 from lib.gpu.inference import run_gpu_inference
                 history = run_gpu_inference(
                     env, policies, mean, var, ticks_this_run,
@@ -1900,8 +1972,41 @@ def main():
                                     if progress_due(t, ticks_this_run,
                                                     diagnostics_interval)])
                 break
+            digest_path = digest_run = None
+            if args.digest:
+                digest_path = os.path.join(args.checkpoints, "inference", "digest.json")
+                # The run's name only (no absolute path: the digest may be
+                # handed to a text model). The policy files carry no update
+                # number, so their newest modification time identifies them.
+                import glob as _glob
+                import datetime as _dt
+                _mtimes = [os.path.getmtime(f) for f in
+                           _glob.glob(os.path.join(args.checkpoints, "policy_*.pth"))]
+                digest_run = {
+                    "run": os.path.basename(os.path.normpath(args.checkpoints)),
+                    "policies_saved": (_dt.datetime.fromtimestamp(max(_mtimes)).isoformat(
+                        timespec="seconds") if _mtimes else None),
+                    "project": args.project, "engine": args.engine, "seed": args.seed,
+                    "tick_hours": int(args.tick_length), "grid": list(args.grid),
+                    "warmup_days": float(args.warmup_days or 0.0),
+                    "start_tick_of_year": int(getattr(env, "light_start", 0) or 0),
+                    # Day of the year (1 = 1 January) the scored rollout
+                    # starts on, after the warm-up (rebase_calendar).
+                    "start_day_of_year": round(1.0 + int(getattr(env, "light_start", 0) or 0)
+                                               * int(args.tick_length) / 24.0, 2),
+                    "mortality": args.mortality, "migration": args.migration,
+                    "currents": currents is not None,
+                    "b0_overrides": dict(b0_overrides or {}),
+                    "spawn_overrides": dict(spawn_overrides or {}),
+                    "impact_scales": dict(impact_scales or {}),
+                    "outside_scales": dict(outside_scales or {}),
+                    "rnd_baseline": args.rnd_baseline,
+                }
             history = run_inference(env, policies, mean, var, ticks_this_run,
                                     verbose=verbose, viz=viz,
+                                    digest_path=digest_path, digest_run=digest_run,
+                                    tick_hours=int(args.tick_length),
+                                    library=digest_library,
                                     rnd_env=rnd_env,
                                     rnd_solo_envs=rnd_solo_envs,
                                     diagnostics_interval=diagnostics_interval,

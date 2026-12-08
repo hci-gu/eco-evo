@@ -10,6 +10,7 @@ from lib.environments.ecosystem_env import regeneration
 from lib.environments.ecosystem_env import refuge
 from lib.environments.ecosystem_env import open_pool
 from lib.environments.ecosystem_env import stages
+from lib.environments.ecosystem_env import loss_accounting
 
 
 DEFAULT_MORTALITY_MULTIPLIER = 1.0
@@ -266,12 +267,21 @@ def _apply_non_decision_maker_population_change(env, fg_id, fg):
         seed_delta = biomass_delta - (
             population_rate * fg.biomass
             * (1.0 - fg.biomass / (carrying_capacity + 1e-9)))
-        refuge.grow(fg, population_rate, carrying_capacity, seed_delta,
-                    env.dtype)
+        gain, loss = refuge.grow(fg, population_rate, carrying_capacity,
+                                 seed_delta, env.dtype)
+        loss_accounting.book(env, "gain_growth", fg_id, gain)
+        loss_accounting.book(env, "loss_natural", fg_id, loss)
         return
+    start = fg.biomass
     fg.biomass = np.clip(
         fg.biomass + biomass_delta, 0.0, carrying_capacity
     ).astype(env.dtype, copy=False)
+    # Section 370: the change clip(dB, -B, K - B), its gain growth and its
+    # loss (logistic above K, the clip at K) natural mortality.
+    gain, loss = loss_accounting.split_term(
+        biomass_delta, -start, np.asarray(carrying_capacity, dtype=np.float64) - start)
+    loss_accounting.book(env, "gain_growth", fg_id, gain)
+    loss_accounting.book(env, "loss_natural", fg_id, loss)
 
 
 def _apply_decision_maker_population_change(env, fg_id, fg):
@@ -361,6 +371,10 @@ def _apply_decision_maker_population_change(env, fg_id, fg):
     if getattr(env, "mass_balance", False):
         biomass_delta = _charge_growth_to_reserve(env, fg, biomass_delta)
 
+    # Section 370: the new tonnes (after the mass-balance charge).
+    new_tonnes = np.maximum(biomass_delta, np.float32(0.0))
+    loss_accounting.book(env, "gain_growth", fg_id,
+                         new_tonnes.astype(np.float64).sum())
     total_loss = -np.minimum(0.0, biomass_delta)
     actual_starve_loss = np.minimum(total_loss, fg.biomass)
     env.loss_starvation[fg_id] = (
@@ -383,8 +397,10 @@ def _apply_decision_maker_population_change(env, fg_id, fg):
         # graduation into the adults (internal to B).
         j = env.global_fg_order.index(fg_id)
         share = stages.growth_share(env, j, fg.biomass, juvenile)
-        juvenile = (juvenile * reduction
-                    + np.maximum(biomass_delta, np.float32(0.0)) * share)
+        to_juvenile = new_tonnes * share
+        loss_accounting.book(env, "gain_growth_juvenile", fg_id,
+                             to_juvenile.astype(np.float64).sum())
+        juvenile = juvenile * reduction + to_juvenile
         juvenile = juvenile * np.float32(env.stage_keep[j])
     fg.energy_reserve = (fg.energy_reserve * reduction).astype(
         env.dtype, copy=False)
@@ -467,6 +483,7 @@ def apply_extinction_threshold(env):
         env.loss_starvation[fg_id] = (
             float(env.loss_starvation.get(fg_id, 0.0)) + lost
         )
+        loss_accounting.book(env, "loss_swept", fg_id, lost)   # section 370
         env._extinction_events[fg_id] = (
             int(env._extinction_events.get(fg_id, 0))
             + int(dead_mask.sum())
@@ -517,6 +534,9 @@ def apply_ndm_grazing(env):
                 prey.energy_reserve + np.float32(share) * intake
             ).astype(env.dtype, copy=False)
         total = float(intake.sum())
+        # Section 370: the grazer's new tonnes.
+        loss_accounting.book(env, "gain_growth", entry["grazer"],
+                             float(np.float32(entry["gge"]) * intake.astype(np.float64).sum()))
         key = (entry["grazer"], entry["prey"])
         env._tick_ndm_intake[key] = env._tick_ndm_intake.get(key, 0.0) + total
         env.loss_predation[entry["prey"]] = (
@@ -546,6 +566,14 @@ def apply_layer_exchange(env):
                    ).astype(env.dtype, copy=False)
     deep.biomass = (ex["b_dm"][t] * b + ex["b_dd"][t] * bd
                     ).astype(env.dtype, copy=False)
+    # Section 370: each layer's change per cell, gain and loss (direct form).
+    b64, bd64 = b.astype(np.float64), bd.astype(np.float64)
+    for fid, change in (
+            (ex["mixed"], (float(ex["b_mm"][t]) - 1.0) * b64 + float(ex["b_md"][t]) * bd64),
+            (ex["subsurface"], float(ex["b_dm"][t]) * b64 + (float(ex["b_dd"][t]) - 1.0) * bd64)):
+        gain, loss = loss_accounting.split_term(change, -np.inf, np.inf)
+        loss_accounting.book(env, "gain_layer", fid, gain)
+        loss_accounting.book(env, "loss_layer", fid, loss)
 
 
 def apply_population_change(env, clip_nonviable=True):

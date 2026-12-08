@@ -31,6 +31,7 @@ project with seeding gives a different (equally valid) world.
 import numpy as np
 import torch
 
+from lib.environments.ecosystem_env.loss_accounting import FLOW_BOOKS
 from lib.gpu.device import default_execution, device_event
 from lib.gpu.ecosystem import TensorEcosystem
 from lib.gpu.policy import PolicyBank
@@ -361,6 +362,7 @@ class GpuStepper:
         imports = r.import_book.cpu().numpy()
         diet = r.diet_book.cpu().numpy()
         gametes = r.gamete_book.cpu().numpy()
+        flows = r.flow_book.cpu().numpy()
         spawners = [d for d in range(m.D) if bool(m.spawning_on)
                     and bool(self.envs[0].dm_spawning[d])]
         actions = r.action_sum.cpu().numpy()
@@ -371,6 +373,8 @@ class GpuStepper:
                 setattr(env, "loss_" + name,
                         {fid: float(losses[k, row, g]) for g, fid in enumerate(ids)})
             env.gain_exchange = {fid: float(imports[k, g]) for g, fid in enumerate(ids)}
+            for row, (_name, attr) in enumerate(FLOW_BOOKS):         # section 370
+                setattr(env, attr, {fid: float(flows[k, row, g]) for g, fid in enumerate(ids)})
             if spawners:
                 env.gamete_energy_shed = {env.dm_ids[d]: float(gametes[k, d])
                                           for d in spawners}

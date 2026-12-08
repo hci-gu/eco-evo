@@ -132,29 +132,56 @@ def prey_side(record, diets, library, density, progress):
     return failures
 
 
+def _digest_record(path):
+    """(record, config) from an inference digest (section 371): its
+    ``diets`` and ``year_biomass`` are the probe's blocks; the library is
+    the project's."""
+    from lib.config.config_loader import load_config, resolve_library_path
+    digest = json.loads(Path(path).read_text())
+    project = digest.get('run', {}).get('project')
+    if not project:
+        sys.exit(f"{path}: the digest names no project")
+    record = {'diets': digest.get('diets') or [], 'year_biomass': digest.get('year_biomass') or [],
+              'evaluation': 'digest', 'step': digest.get('ticks_run')}
+    config = {'project': project,
+              'library': resolve_library_path(load_config(project), project)}
+    return record, config
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('run', type=Path, help='results/<run-name>')
+    parser.add_argument('run', type=Path, nargs='?', default=None, help='results/<run-name>')
     parser.add_argument('--evaluation', type=int, default=None,
                         help='probe number (default: the latest)')
+    parser.add_argument('--digest', type=Path, default=None,
+                        help="an inference rollout's digest.json (section 371) instead of a "
+                             "probe; its whole years are compared")
     args = parser.parse_args(argv)
-    progress = args.run / 'progress'
-    records = [json.loads(line) for line in (progress / 'probe.jsonl').read_text().splitlines()
-               if line.strip()]
-    if not records:
-        sys.exit(f"{progress / 'probe.jsonl'}: no probes")
-    if args.evaluation is None:
-        record = records[-1]
+    if args.digest is not None:
+        record, config = _digest_record(args.digest)
+        progress = args.digest.parent
+        args.run = args.digest.parent.parent      # <run>/inference/digest.json
     else:
-        match = [r for r in records if r.get('evaluation') == args.evaluation]
-        if not match:
-            sys.exit(f"no probe {args.evaluation} in {progress / 'probe.jsonl'}")
-        record = match[0]
+        if args.run is None:
+            parser.error("give results/<run-name> or --digest PATH")
+        progress = args.run / 'progress'
+        records = [json.loads(line) for line in (progress / 'probe.jsonl').read_text().splitlines()
+                   if line.strip()]
+        if not records:
+            sys.exit(f"{progress / 'probe.jsonl'}: no probes")
+        if args.evaluation is None:
+            record = records[-1]
+        else:
+            match = [r for r in records if r.get('evaluation') == args.evaluation]
+            if not match:
+                sys.exit(f"no probe {args.evaluation} in {progress / 'probe.jsonl'}")
+            record = match[0]
     diets = record.get('diets')
     if not diets:
         sys.exit(f"probe {record.get('evaluation')} (update {record.get('step')}) has no diets "
                  f"(recorded before section 248, or shorter than a year)")
-    config = json.loads((progress / 'config.json').read_text())
+    if args.digest is None:
+        config = json.loads((progress / 'config.json').read_text())
     with open(config['project'], encoding='utf-8-sig') as fh:
         density = start_densities(yaml.safe_load(fh))
     with open(config['library'], encoding='utf-8') as fh:

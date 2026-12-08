@@ -8,6 +8,7 @@ from lib.environments.ecosystem_env import (
     grid_masks,
     impacts as impact_module,
     interactions as interaction_module,
+    loss_accounting,
     movement,
     observations,
     policies as policy_module,
@@ -128,6 +129,8 @@ class EcosystemEnvironment:
         # import its own book (tonnes, >= 0).
         self.loss_exchange = {fid: 0.0 for fid in self.fgs}
         self.gain_exchange = {fid: 0.0 for fid in self.fgs}
+        # Section 370: growth, recruits and the other budget books.
+        loss_accounting.reset_flow_books(self)
         # Exposure-weighted M1 split per FG: visual / tactile / other
         # (section 139); only FGs with exposure weighting get a row.
         self.loss_natural_parts = {}

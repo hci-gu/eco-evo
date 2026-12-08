@@ -37,7 +37,8 @@ def test_translations_keep_the_fields_of_their_template(lang):
 def test_every_catalog_key_is_a_string_the_code_uses():
     """A key that no source string matches is a typo: never shown."""
     source = "".join((ROOT / p).read_text(encoding="utf-8") for p in (
-        "lib/viz/pygame_viz.py", "lib/runners/training_progress.py"))
+        "lib/viz/pygame_viz.py", "lib/runners/training_progress.py",
+        "lib/viz/analysis_panel.py"))
     for lang in i18n.CATALOG:
         for key in i18n.CATALOG[lang]:
             assert f'"{key}"' in source, (lang, key)

@@ -2,6 +2,7 @@
 
 import torch
 
+from lib.environments.ecosystem_env.loss_accounting import FLOW_BOOKS
 from lib.environments.ecosystem_env.source_tracking import LocalRewardConfig
 from lib.gpu.random import fold_in, uniform
 from lib.gpu import orientation as orientation_module
@@ -136,6 +137,9 @@ class RolloutRunner:
             buffer("diet_book", (self.E, model.G, model.G), model.wide)
             # Section 279: gamete energy shed per world and DM (MJ).
             buffer("gamete_book", (self.E, model.D), model.wide)
+            # Section 370: growth, recruits and the rest of the budget
+            # (loss_accounting.FLOW_BOOKS, one row each).
+            buffer("flow_book", (self.E, len(FLOW_BOOKS), model.G), model.wide)
         self.local_min_energy = (
             model.local_min_energy(self.local_reward.min_energy_factor)
             if self.local_reward is not None else None)
@@ -241,6 +245,7 @@ class RolloutRunner:
             self.import_book.zero_()
             self.diet_book.zero_()
             self.gamete_book.zero_()
+            self.flow_book.zero_()
         if hidden is not None:
             self.hidden.copy_(hidden)
         self.b0.copy_(biomass[:, self.model.dm_index].sum(-1).to(self.wide))
@@ -420,6 +425,9 @@ class RolloutRunner:
                 self.loss_book[:, k].add_(rows[name].to(self.wide))
         if "gamete" in record:
             self.gamete_book.add_(record["gamete"].to(self.wide))
+        for k, (name, _attr) in enumerate(FLOW_BOOKS):
+            if name in record:
+                self.flow_book[:, k].add_(record[name].to(self.wide))
 
     def _accumulate_local_reward(self, start, tracked, frac_in):
         """Aggregate this tick's per-cell ratios into ``local_sum``.

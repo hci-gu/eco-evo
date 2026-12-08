@@ -24,6 +24,8 @@ research_notes/"Refugium och utbyte i bentos" (Swedish letters).
 """
 import numpy as np
 
+from lib.environments.ecosystem_env.loss_accounting import split_term
+
 
 def settings(fg):
     """``(phi, k)`` for a refuge group, else None."""
@@ -56,7 +58,11 @@ def accessible_rows(env, prey_biomass):
 
 def grow(fg, rate, capacity, seed_delta, dtype):
     """The exchange, then logistic growth per compartment. Updates
-    ``fg.biomass`` and ``fg.energy_reserve`` (A) in place."""
+    ``fg.biomass`` and ``fg.energy_reserve`` (A) in place. Returns
+    (growth, loss above K) tonnes (section 370; the caller books the loss
+    as natural mortality): the positive and the
+    negative parts of each compartment's change after the exchange, which
+    moves tonnes between A and R only."""
     phi, k = settings(fg)
     b = fg.biomass
     a = np.clip(fg.energy_reserve, 0.0, b)
@@ -64,10 +70,15 @@ def grow(fg, rate, capacity, seed_delta, dtype):
     r = b - a
     cap_a = phi * capacity + 1e-9
     cap_r = (1.0 - phi) * capacity + 1e-9
-    a_new = a + rate * a * (1.0 - a / cap_a) + phi * seed_delta
-    r_new = r + rate * r * (1.0 - r / cap_r) + (1.0 - phi) * seed_delta
+    term_a = rate * a * (1.0 - a / cap_a) + phi * seed_delta
+    term_r = rate * r * (1.0 - r / cap_r) + (1.0 - phi) * seed_delta
+    a_new = a + term_a
+    r_new = r + term_r
     a_new = np.clip(a_new, 0.0, phi * capacity)
     r_new = np.clip(r_new, 0.0, (1.0 - phi) * capacity)
     b_new = a_new + r_new
     fg.biomass = b_new.astype(dtype, copy=False)
     fg.energy_reserve = np.clip(a_new, 0.0, b_new).astype(dtype, copy=False)
+    gain_a, loss_a = split_term(term_a, -a, phi * capacity - a)
+    gain_r, loss_r = split_term(term_r, -r, (1.0 - phi) * capacity - r)
+    return gain_a + gain_r, loss_a + loss_r
