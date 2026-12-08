@@ -14,12 +14,50 @@ sys.path.insert(0, os.path.join(_ROOT, "fgconfig"))
 
 pytest.importorskip("ruamel.yaml")
 fgconfig = pytest.importorskip("fgconfig")
+from lib.config import site_parameters  # noqa: E402
+from lib.config.config_loader import load_config  # noqa: E402
 from lib.world.growth_budget import growth_budget  # noqa: E402
 
 DMS = ["zooplankton", "planktivorous_fish", "predatory_fish", "mackerel",
        "benthivorous_fish", "whiting"]
 NDMS = ["phytoplankton", "krill", "mobile_epifauna"]
 PREDS = ("planktivorous_fish", "predatory_fish", "mackerel", "benthivorous_fish", "whiting")
+# Section 375: the site values sit on mareld2.yaml's group entries.
+_ENTRIES = site_parameters.project_entries(load_config(os.path.join(_ROOT, "mareld2.yaml")))
+
+
+def _entry(gid):
+    return copy.deepcopy({k: v for k, v in _ENTRIES[gid].items()
+                          if k == "group_id" or k in site_parameters.SITE_KEYS
+                          or k in (site_parameters.STAGE_BLOCK, site_parameters.START_KEY)})
+
+
+class _View:
+    """A group as the editor and the loader see it: the library's biology
+    with the project entry's site values over it, read afresh each time."""
+
+    def __init__(self, app, gid):
+        self.app, self.gid = app, gid
+
+    def spec(self):
+        return site_parameters.merge_species(
+            self.app.global_library["species_definitions"][self.gid],
+            self.app._project_fg_entry(self.gid), self.gid)
+
+    def snapshot(self):
+        return copy.deepcopy(dict(self.spec()))
+
+    def __getitem__(self, key):
+        return self.spec()[key]
+
+    def __contains__(self, key):
+        return key in self.spec()
+
+    def get(self, key, default=None):
+        return self.spec().get(key, default)
+
+    def in_library(self, key):
+        return key in self.app.global_library["species_definitions"][self.gid]
 
 
 @pytest.fixture
@@ -38,8 +76,8 @@ def app(monkeypatch):
         monkeypatch.setattr(fgconfig.messagebox, name,
                             lambda title, msg, *x, **k: shown.append((title, msg)))
     monkeypatch.setattr(fgconfig.messagebox, "askokcancel", lambda *x, **k: True)
-    a.project_data["decision_makers"] = [{"group_id": g} for g in DMS]
-    a.project_data["non_decision_makers"] = [{"group_id": g} for g in NDMS]
+    a.project_data["decision_makers"] = [_entry(g) for g in DMS]
+    a.project_data["non_decision_makers"] = [_entry(g) for g in NDMS]
     species = a.global_library["species_definitions"]
     for gid in DMS + NDMS:
         a.current_fg_configs[gid] = species[gid]
@@ -79,8 +117,8 @@ def test_depth_access_cells_round_trip(app):
 
 
 def test_krill_fields_round_trip_and_rederive(app):
-    entry = app.global_library["species_definitions"]["krill"]
-    before = copy.deepcopy(entry)
+    entry = _View(app, "krill")
+    before = entry.snapshot()
     _select_krill(app)
     v = app.ndm_prop_vars
     assert float(v["outside_density"].get()) == pytest.approx(5.0)
@@ -91,14 +129,17 @@ def test_krill_fields_round_trip_and_rederive(app):
     for key in ("outside_density", "outside_exchange_rate", "outside_season",
                 "outside_depth_table", "r_max"):
         assert entry[key] == before[key], key
-    budget = growth_budget("krill", app.global_library["species_definitions"],
+    # Section 375: the site values stay on the project entry, out of the library.
+    assert not entry.in_library("outside_density") and not entry.in_library("outside_depth_table")
+    assert app._project_fg_entry("krill")["outside_density"] == 5.0
+    budget = growth_budget("krill", app._merged_species_defs(),
                            app.global_library["interaction_definitions"],
                            active_predators=DMS + NDMS)
     assert float(entry["growth_rate"]) == pytest.approx(budget.growth_rate, rel=1e-5)
 
 
 def test_bad_values_are_refused_and_closing_removes_the_pool(app):
-    entry = app.global_library["species_definitions"]["krill"]
+    entry = _View(app, "krill")
     _select_krill(app)
     v = app.ndm_prop_vars
     v["outside_exchange_rate"].set("0")
@@ -131,8 +172,8 @@ def _select_dm(app, fg_id):
 
 def test_migrating_mackerel_round_trips_and_closes(app):
     """Section 246: the DM panel shows, keeps and re-derives the migration."""
-    entry = app.global_library["species_definitions"]["mackerel"]
-    before = copy.deepcopy(entry)
+    entry = _View(app, "mackerel")
+    before = entry.snapshot()
     _select_dm(app, "mackerel")
     v = app.prop_vars
     assert v["outside_entry"].get() == "west, north:0-0.5"
@@ -144,7 +185,7 @@ def test_migrating_mackerel_round_trips_and_closes(app):
         assert entry[key] == before[key], key
     # Section 306: P replaces r_max and the feeding season.
     assert "r_max" not in entry and "feeding_season_months" not in entry
-    budget = growth_budget("mackerel", app.global_library["species_definitions"],
+    budget = growth_budget("mackerel", app._merged_species_defs(),
                            app.global_library["interaction_definitions"],
                            active_predators=DMS + NDMS)
     assert float(entry["growth_rate"]) == pytest.approx(budget.growth_rate, rel=1e-5)
@@ -167,7 +208,7 @@ def test_migrating_mackerel_round_trips_and_closes(app):
 
 def test_start_fill_round_trips_and_empties(app):
     """Section 247: the DM panel shows, keeps, refuses and removes start_fill."""
-    entry = app.global_library["species_definitions"]["planktivorous_fish"]
+    entry = _View(app, "planktivorous_fish")
     before = list(entry["start_fill"])
     _select_dm(app, "planktivorous_fish")
     v = app.prop_vars
@@ -207,8 +248,8 @@ def test_krill_seasons_round_trip_validate_and_empty(app):
     """Section 295: the krill's depth season and energy season are shown,
     round-tripped unchanged, refused when invalid, and removed when emptied
     or when the pool is closed."""
-    entry = app.global_library["species_definitions"]["krill"]
-    before = copy.deepcopy(entry)
+    entry = _View(app, "krill")
+    before = entry.snapshot()
     _select_krill(app)
     v = app.ndm_prop_vars
     assert v["outside_depth_season"].get().count("|") == 1
@@ -239,8 +280,8 @@ def test_krill_seasons_round_trip_validate_and_empty(app):
 
 def test_water_column_depth_entry_and_descend_mask_round_trip(app):
     """Section 349: the DM panel shows, keeps, refuses and removes the bed-depth entry and the descend mask."""
-    entry = app.global_library["species_definitions"]["predatory_fish"]
-    before = copy.deepcopy(entry)
+    entry = _View(app, "predatory_fish")
+    before = entry.snapshot()
     _select_dm(app, "predatory_fish")
     v = app.prop_vars
     assert v["outside_entry"].get() == ""
@@ -251,6 +292,9 @@ def test_water_column_depth_entry_and_descend_mask_round_trip(app):
     for key in ("outside_entry_depth_table", "descend_only_bed_depths", "spawn"):
         assert entry[key] == before[key], key
     assert "outside_entry" not in entry
+    # Section 375: the start pattern stays on the project entry.
+    assert not entry.in_library("spawn")
+    assert app._project_fg_entry("predatory_fish")["spawn"] == {"mode": "equilibrium"}
     _select_dm(app, "predatory_fish")
     v["descend_only_bed_depths"].set("150, 100")
     app.apply_fg_changes()
@@ -275,10 +319,10 @@ def test_water_column_depth_entry_and_descend_mask_round_trip(app):
 
 def test_porpoise_residents_entry_round_trips_and_validates(app):
     """Section 364: the arrivals-join-residents field shows, keeps, refuses and removes."""
-    entry = app.global_library["species_definitions"]["porpoises"]
-    before = copy.deepcopy(entry)
-    app.project_data["decision_makers"].append({"group_id": "porpoises"})
-    app.current_fg_configs["porpoises"] = entry
+    entry = _View(app, "porpoises")
+    app.project_data["decision_makers"].append(_entry("porpoises"))
+    app.current_fg_configs["porpoises"] = app.global_library["species_definitions"]["porpoises"]
+    before = entry.snapshot()
     app.update_fg_list()
     app.refresh_matrix()
     _select_dm(app, "porpoises")

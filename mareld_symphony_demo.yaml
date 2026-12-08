@@ -135,6 +135,99 @@ decision_makers:
     initial_biomass_min: 2750
     initial_biomass_max: 11000
     inference_initial_biomass: 5500
+    # Site values (section 375): this group in THIS box, moved from
+    # fgconfig/fg_library.yaml with their notes; the library keeps the biology.
+    # Section 279: spawning in the box (lib/world/spawning.py). One entry per
+    # member whose mature fish build gonads AND spawn here: share = member
+    # share x in-box x mature (NS-IBTS Q1 ogives on the box length mix);
+    # gametes leave the reserve while shed (energy only: SMS P is net of the
+    # spawning loss), and the spawners' deficit (fast, reserve-paid gametes)
+    # lowers the top of the room until each fish's spawning ends (refill at
+    # once, user 279). Cod spawn in the box (running fish Jan-May), plaice
+    # (Jan-Feb); haddock, long rough dab, dab, witch probable. Fasts: cod
+    # 0-0.25 of normal for 50-70 d [S/A], haddock [A, conflicting], plaice
+    # [F via thesis]; long rough dab weak. Day lengths at 58.15 N.
+    # research_notes/"Lek i rutan" summary.md (tables/species_inputs.csv).
+    spawning:
+      - name: cod
+        share: 0.1633
+        gamete_energy: 430
+        reserve_share: 0.5
+        fast_cut: 0.85
+        fast_loss: 20
+        spawning_days: 60
+        spawn_start: {day_length_h: 6.3, rising: true}
+        spawn_end: {day_length_h: 14.1, rising: true}
+      - name: haddock
+        share: 0.1027
+        gamete_energy: 270
+        reserve_share: 0.5
+        fast_cut: 0.9
+        fast_loss: 20
+        spawning_days: 40
+        spawn_start: {day_length_h: 10.2, rising: true}
+        spawn_end: {day_length_h: 17.4, rising: true}
+      - name: long rough dab
+        share: 0.0756
+        gamete_energy: 600
+        reserve_share: 0.5
+        fast_cut: 0.5
+        fast_loss: 15
+        spawning_days: 60
+        spawn_start: {day_length_h: 10.2, rising: true}
+        spawn_end: {day_length_h: 15.4, rising: true}
+      - name: dab
+        share: 0.027
+        gamete_energy: 640
+        reserve_share: 0.35
+        fast_cut: 0.0
+        fast_loss: 15
+        spawn_start: {day_length_h: 8.0, rising: true}
+        spawn_end: {day_length_h: 15.4, rising: true}
+      - name: plaice
+        share: 0.0251
+        gamete_energy: 750
+        reserve_share: 0.5
+        fast_cut: 0.83
+        fast_loss: 15
+        spawning_days: 80
+        spawn_start: {day_length_h: 6.2, rising: true}
+        spawn_end: {day_length_h: 12.9, rising: true}
+      - name: witch
+        share: 0.0073
+        gamete_energy: 250
+        reserve_share: 0.2
+        fast_cut: 0.0
+        fast_loss: 15
+        spawn_start: {day_length_h: 15.4, rising: true}
+        spawn_end: {day_length_h: 13.6, rising: false}
+    juvenile_stage:
+      # Section 250: SMS stock recruits x the box's survey share: haddock age 0 Q3 190-323, cod age 1
+      # Q1 336-469 t/yr: 526-792 t/yr, midpoint / 3600 km2 (0.183; one scale since 321, below).
+      # Emigration [e_J, e_A] /yr (WP2 survey cohorts, upper bounds); juveniles ~90-95 % haddock;
+      # adults cod 0.3, haddock 0.1, flatfish 0. research_notes/"Oppen population" (O-umlaut) summary.md.
+      # Section 321: the import on ONE scale. The 250 value divided SMS recruit tonnes x the
+      # survey share by the GOV-q1 box tonnes (two absolute scales; haddock's box tonnes are
+      # 2.2-3.2x the Q3 survey share x the SMS stock). Scale-free I/B = k (R/B)_SMS, k = box
+      # share of recruits / box share of biomass (q cancels within a species): haddock 2.43 x
+      # 0.129 = 0.314, cod 2.09 x 0.083 = 0.174; group (haddock 0.386, cod 0.314, flatfish none)
+      # 0.176 B/yr x 1.53 t/km2 = 0.269 (range 0.18-0.40 from the k ranges). Was 0.183.
+      # research_notes/"Bottenfiskens budgetslutning" (Swedish letters) 3.3.
+      recruit_import: 0.269
+      # Section 270: bed-depth shape of the recruit import (equal-cell mean 1 on the depth
+      # map; ones without one): NS-IBTS GOV 2000-25 in the box, haddock age 0 in Q3 (0.39 of
+      # the import tonnes) and cod age 1 in Q1 (0.61), Walker q; 95 % year-bootstrap
+      # 2.42-2.93 / 0.85-1.17 / 0.12-0.32 / 0.03-0.09; >= 250 m from the wider window (GOV
+      # standard stations stop at 250 m). Only the arrival: J then moves with B.
+      # research_notes/"Rekryternas bottendjup" summary.md.
+      recruit_depth_table:
+        - {depth_m: 99.9, weight: 2.71}
+        - {depth_m: 100.0, weight: 1.00}
+        - {depth_m: 149.9, weight: 1.00}
+        - {depth_m: 150.0, weight: 0.21}
+        - {depth_m: 249.9, weight: 0.21}
+        - {depth_m: 250.0, weight: 0.05}
+      emigration: [1.1, 0.17]
   # Section 223.26 (predator split G1): the 1.20 t/km2 predator level
   # split by the long-run biomass shares: water column (predatory_fish)
   # 0.754, whiting 0.446 t/km2; since section 228 the water column is
@@ -143,24 +236,220 @@ decision_makers:
     initial_biomass_min: 1110
     initial_biomass_max: 4440
     inference_initial_biomass: 2220
+    # Site values (section 375): this group in THIS box, moved from
+    # fgconfig/fg_library.yaml with their notes; the library keeps the biology.
+    # Section 279: spawning in the box (lib/world/spawning.py). Saithe build
+    # gonads here but spawn at the shelf edge (not an entry); spurdog pup
+    # Sep-Dec (half the mature in the box [J]), hake spawn Jul-Aug (running
+    # fish in Aug). Both feed through it. research_notes/"Lek i rutan".
+    spawning:
+      - name: spurdog
+        share: 0.0243
+        gamete_energy: 150
+        reserve_share: 0.5
+        fast_cut: 0.0
+        fast_loss: 10
+        spawn_start: {day_length_h: 13.6, rising: false}
+        spawn_end: {day_length_h: 6.2, rising: false}
+      - name: hake
+        share: 0.0336
+        gamete_energy: 450
+        reserve_share: 0.2
+        fast_cut: 0.0
+        fast_loss: 20
+        spawn_start: {day_length_h: 17.8, rising: false}
+        spawn_end: {day_length_h: 13.7, rising: false}
+    # Section 250: a window on mobile stocks (no juveniles in the box). The group
+    # migrates (open_pool.migrate): outside_density = the annual mean 0.617 t/km2
+    # [J: the NS-IBTS long-run start read as the annual mean], season = the WP2
+    # monthly presence (saithe 0.05-0.10 in winter; fraction of August) / its
+    # mean 0.556, exchange 12 /yr [J: ~1 month residence], arrivals at fill 0.71
+    # on the west and north edges (the Norwegian Trench) [J]. Bestandsreglering
+    # migration.md section 4.
+    outside_density: 0.617
+    outside_exchange_rate: 0.0082192
+    outside_season: [0.2159, 0.1619, 0.2339, 0.5217, 0.9715, 1.4933, 1.7991, 
+          1.7991, 1.7811, 1.5292, 0.9715, 0.5217]
+    outside_fill: [0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 
+          0.71, 0.71]
+    # Section 349 (provisional, user): the window's arrivals by BED DEPTH instead of the W / N edges: the saithe GOV
+    # bed shares in the box (field_diet.FIELD_BED_SHARES 0.043 / 0.127 / 0.782 / 0.048) / the 60x60 cell share of each
+    # class (open_pool: outside_entry_depth_table, rows {depth_m, weight}, equal-cell mean 1 at load). Was
+    # outside_entry [{edge: west}, {edge: north}]. research_notes/"Motestakt ur magar" (o-umlaut) rule349/.
+    outside_entry_depth_table:
+      - {depth_m: 0.0, weight: 0.1856}
+      - {depth_m: 99.99, weight: 0.1856}
+      - {depth_m: 100.0, weight: 0.4245}
+      - {depth_m: 149.99, weight: 0.4245}
+      - {depth_m: 150.0, weight: 2.4165}
+      - {depth_m: 249.99, weight: 2.4165}
+      - {depth_m: 250.0, weight: 0.3298}
+      - {depth_m: 999.99, weight: 0.3298}
+    # Section 349 (provisional, user): one-way bed-depth mask - a move into a SHALLOWER bed class (edges 100 / 150 /
+    # 250 m) is masked (habitat.descend_move_mask, both engines); level and deeper stay free.
+    descend_only_bed_depths: [100.0, 150.0, 250.0]
+    # Section 349 (provisional): start on the import's bed-depth shape (habitat._dm_bed_maps: the
+    # outside_entry_depth_table weights). Was perlin (scale 12, octaves 4). Section 375: on the
+    # project entry with the entry table it reads (the library holds no start pattern for it).
+    spawn:
+      mode: equilibrium
   - group_id: mackerel
     initial_biomass_min: 1530
     initial_biomass_max: 6120
     inference_initial_biomass: 3060
+    # Site values (section 375): this group in THIS box, moved from
+    # fgconfig/fg_library.yaml with their notes; the library keeps the biology.
+    # Section 246: a MIGRATING decision maker (ecosystem_env/open_pool.py
+    # migrate, on the group total): the box total relaxes towards 0.85
+    # t/km2 x the season, emigrants leave pro rata with their reserve,
+    # immigrants enter on the west and north-west edges (the Trench slope;
+    # not from the Swedish coast) at the month's fill. The reward runs on a
+    # ledger that takes the migration out (lib/runners/energy_ledger.py).
+    # Annual mean 0.85 t/km2 (section 228; mackerel 0.80 + horse mackerel
+    # 0.05).
+    outside_density: 0.85
+    # 0.10 /d (0.05-0.3): the box lags the target by 8-9 days; a fish
+    # crosses the box in 2-5 days at 0.4-1.2 BL/s (Ono et al. 2022).
+    outside_exchange_rate: 0.025
+    # Mackerel 0.80 x the central presence profile ("Makrillens tathet" 2.5:
+    # Dec-Mar 0.05 of July, 10 / 90 % points days 143 / 284; Danish
+    # landings 1987-2008 give arrival 12 June, departure 14 October) + horse
+    # mackerel 0.05 x its profile (Aug-Nov, peak October), / 0.85, mean 1.
+    outside_season: [0.124, 0.111, 0.105, 0.315, 1.050, 2.103, 2.118, 2.193, 
+          1.849, 1.238, 0.570, 0.224]
+    # Reserve fill of the arriving fish by month, (fat - 0.01) x 39 500 /
+    # 6980, clipped: lean after spawning in May (juveniles ~3 % fat), at the
+    # cap from September.
+    # Section 247: also the start reserve centre (no start_fill key): the
+    # box composite's fat by month is the resident fill as well.
+    outside_fill: [0.70, 0.58, 0.45, 0.37, 0.13, 0.51, 0.57, 0.91, 1.00, 1.00, 
+          0.94, 0.85]
+    outside_entry:
+      - {edge: west}
+      - {edge: north, from: 0.0, to: 0.5}
   - group_id: whiting
     initial_biomass_min: 800
     initial_biomass_max: 3210
     inference_initial_biomass: 1605
+    # Site values (section 375): this group in THIS box, moved from
+    # fgconfig/fg_library.yaml with their notes; the library keeps the biology.
+    # Section 279: spawning in the box (lib/world/spawning.py; see the
+    # benthivores). 0.8 of the mature whiting (0.43, Q1 ogive) spawn here
+    # (running fish Jan-Feb); fast = the cod proxy halved [J], no whiting data.
+    # research_notes/"Lek i rutan" summary.md.
+    spawning:
+      - name: whiting
+        share: 0.344
+        gamete_energy: 800
+        reserve_share: 0.6
+        fast_cut: 0.5
+        fast_loss: 20
+        spawning_days: 40
+        spawn_start: {day_length_h: 8.0, rising: true}
+        spawn_end: {day_length_h: 17.8, rising: false}
+    juvenile_stage:
+      # Section 250: SMS stock recruits x the box's survey share: whiting age 1 Q1 435-801 t/yr,
+      # midpoint / 3600 km2 (0.172, split by stage in 305, below).
+      # Emigration [e_J, e_A] /yr (WP2 survey cohorts, upper bounds).
+      # research_notes/"Oppen population" (O-umlaut) summary.md.
+      # Section 305: the 250 import (0.172, SMS age-1 Q1 x the box's survey
+      # share) split by stage. Into J: the box's own age-1 Q1 biomass, GOV
+      # 2001-25 q-corrected share 0.122 of B x 0.446 t/km2 = 0.0545
+      # (Arsungarnas andel, A-ring, juvenile_share_by_group.csv; the stage
+      # box model's R0 0.104 B/yr agrees). The rest arrives as older fish
+      # into A (cohort 1 -> 2 net ~0 in the box: 1-groups still arriving;
+      # Bestandsreglering, a-ring, migration.md 2.5); total unchanged.
+      recruit_import: 0.0545
+      adult_import: 0.1175
+      emigration: [0.2, 0.3]
   - group_id: planktivorous_fish
     # Section 243.3: Norway pout re-booked 0.25 -> 1.64 t/km2 (GOV q), pool
     # 4.72 t/km2 = 17 000 t (was 12 000).
     initial_biomass_min: 8500
     initial_biomass_max: 34000
     inference_initial_biomass: 17000
+    # Site values (section 375): this group in THIS box, moved from
+    # fgconfig/fg_library.yaml with their notes; the library keeps the biology.
+    # Section 279: spawning in the box (lib/world/spawning.py). The box's
+    # herring are immature or spawn outside (not an entry); half of the
+    # mature Norway pout spawn here [J], sprat in or near the box. Both feed
+    # through it. Subtracted from the set point above. research_notes/"Lek i
+    # rutan" summary.md.
+    spawning:
+      - name: Norway pout
+        share: 0.035
+        gamete_energy: 800
+        reserve_share: 0.4
+        fast_cut: 0.0
+        fast_loss: 0
+        spawn_start: {day_length_h: 9.1, rising: true}
+        spawn_end: {day_length_h: 14.1, rising: true}
+      - name: sprat
+        share: 0.0076
+        gamete_energy: 800
+        reserve_share: 0.2
+        fast_cut: 0.0
+        fast_loss: 0
+        spawn_start: {day_length_h: 15.4, rising: true}
+        spawn_end: {day_length_h: 16.1, rising: false}
+    # Section 250: a window on mobile stocks. The ADULTS migrate (open_pool.migrate
+    # on a staged DM): their box biomass relaxes to the stock's presence,
+    # outside_density = the adults' annual mean = the summer HERAS-level adults
+    # 4.72 x (1 - J/B 0.407 in July) = 2.80 t/km2 x the mean presence 0.754 [J:
+    # the start density read as the summer peak]; season = the WP2 monthly
+    # presence (fraction of August) / its mean; exchange 36.5 /yr (the box's
+    # physical exchange 4-18 d, ~10 d); arrivals at the start_fill of the month,
+    # on the west and north edges [J]. Bestandsreglering migration.md section 4.
+    outside_density: 2.111
+    outside_exchange_rate: 0.025
+    outside_season: [0.7956, 0.7956, 0.8088, 0.8884, 1.074, 1.2597, 1.3259, 
+          1.3259, 1.1403, 0.9547, 0.8221, 0.8088]
+    outside_fill: [0.50, 0.36, 0.26, 0.20, 0.32, 0.81, 0.94, 0.96, 0.88, 0.88, 
+          0.76, 0.68]
+    outside_entry:
+      - {edge: west}
+      - {edge: north}
+    juvenile_stage:
+      # Section 250: SMS stock recruits x the box's survey share: herring 430-773, Norway pout
+      # 266-560, sprat 238-1527 t/yr at age 1 Q1: 934-2860 t/yr, midpoint / 3600 km2.
+      # Emigration [e_J, e_A] /yr (WP2 survey cohorts, upper bounds); e_A 0: the adults are the
+      # window of the migration. research_notes/"Oppen population" (O-umlaut) summary.md.
+      recruit_import: 0.527
+      emigration: [0.1, 0.0]
   - group_id: porpoises
     initial_biomass_min: 6
     initial_biomass_max: 18
     inference_initial_biomass: 12
+    # Site values (section 375): this group in THIS box, moved from
+    # fgconfig/fg_library.yaml with their notes; the library keeps the biology.
+    # Section 364 (user, option b of research_notes/"Tumlarnas utbyte" design.md): the box is an open window
+    # on the North Sea population (~340 000 animals; the box ~0.55 %): the group total relaxes towards the
+    # SCANS-IV NS-L density, 0.519 /km2 x 45 kg = 0.023355 t/km2 (84.08 t in the box, the manifest start;
+    # section 264.11), open_pool.migrate. Without it the group grew at r_max (+8 %/yr, 2.15x in 10 years of
+    # frozen fix129, ration flat) against a flat field level. r_max 0 since 364.1 (it moved the level < 1 % at
+    # this k; the open-pool convention of section 245). The exchange is booked and taken out of the reward ledger; the edge moves are masked (266.16).
+    outside_density: 0.023355
+    # 40 /yr per 1460 ticks: the steady deficit under an in-box difference sustained over a season to a
+    # year (k_int 35-47 /yr; 78-93 for pulses of days-weeks; 30-90 the range): a random walk built from
+    # Stalder et al. 2020 movement modes and checked against the Skagen-tagged tracks, research_notes/
+    # "Tumlarnas utbyte" evidence.md, scripts/exchange_rate.py. A tagged animal leaves a 60 km square in ~4 d.
+    outside_exchange_rate: 0.027397
+    # Waggitt et al. 2020 monthly maps, Skagerrak 57.5-59 N, 8-11 E, fitted / mean: present all year
+    # (research_notes/"Tumlarnas vinter" tables/waggitt_box_stdout.txt).
+    outside_season: [0.97, 0.97, 0.97, 0.97, 0.98, 1.00, 1.03, 1.05, 1.05, 1.03, 1.00, 0.98]
+    # The arrivals' fill = the start_fill judgement (section 323) [J]; the exchange is a net flow, so it
+    # matters little.
+    outside_fill: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7]
+    # The arrivals join the residents, pro rata with the cells holding at least one animal (the mirror of
+    # the export; section 364): spread over the entry cells, the import (~0.2 t per tick at a 10 % deficit,
+    # < 1 kg per edge cell) would sit below the sweep's 5 kg and be removed at the first tick without one.
+    # The four edges are the fallback when no cell holds an animal.
+    outside_entry_residents: true
+    outside_entry:
+      - {edge: north}
+      - {edge: south}
+      - {edge: west}
+      - {edge: east}
   - group_id: seabirds
     initial_biomass_min: 12
     initial_biomass_max: 50
@@ -209,6 +498,49 @@ non_decision_makers:
     initial_biomass_min: 9000
     initial_biomass_max: 36000
     inference_initial_biomass: 18000
+    # Site values (section 375): this group in THIS box, moved from
+    # fgconfig/fg_library.yaml with their notes; the library keeps the biology.
+    # 5 t WW/km2 annual mean (2-12; floor ~1): in-box winter-night IKMT
+    # catches 1987-91 (Bohle & Moksness 1991, Table 1), 1.7-4.8 t/km2 in
+    # 5-65 m, / layer share 0.4 / net efficiency 0.6 = a winter column of
+    # 7-9 t/km2; the Norwegian Trench spring trawls (IMR NSEC 2023/25) a
+    # floor. The equal-cell box mean of the outside population.
+    outside_density: 5.0
+    # k = 20 /yr / 1460 (5-50 /yr): Rodhe 1987's section at the box's
+    # latitude, 5-15 cm/s along the slope at the krill depths -> ~18 d
+    # residence in the 60 km box; diel migration retains krill only in the
+    # offshore half (x 0.5-1 of the water). exchange/summary.md.
+    outside_exchange_rate: 0.01369863
+    # Quarterly factors Q1-Q4 1.0 / 0.6 / 1.1 / 1.3 of the annual mean
+    # (post-spawning low in Q2, lipid-rich adults and recruits in Q4;
+    # Buchholz & Prado-Fiedler 1987), interpolated between mid-months. A
+    # boundary forcing of the outside density, like the reservoir nitrate.
+    outside_season: [1.0, 1.0, 1.0, 0.6, 0.6, 0.6, 1.1, 1.1, 1.1, 1.3, 1.3, 1.3]
+    # Shape over bed depth (little krill over beds shallower than the day
+    # layer), renormalised by the loader to an equal-cell mean of 1.
+    outside_depth_table:
+      # Section 262: annual presence by bed class (research_notes/"Krill over grunda
+      # bottnar", o-umlaut): < 50 m 0.02 and 50-99 m 0.30 of beds >= 250 m (Sep-Apr 0.43,
+      # May-Aug 0.05). A step at 100 m, the classes the evidence is read in.
+      - {depth_m: 49.9, weight: 0.025}
+      - {depth_m: 50.0, weight: 0.38}
+      - {depth_m: 99.9, weight: 0.38}
+      - {depth_m: 100.0, weight: 0.8}
+      - {depth_m: 150.0, weight: 1.0}
+      - {depth_m: 250.0, weight: 1.2}
+      - {depth_m: 530.0, weight: 1.4}
+    # Section 295: the layout by month. Over beds < 100 m the krill are
+    # present Sep-Apr (0.43 of the >= 250 m level, winter-night IKMT, Bohle &
+    # Moksness 1991) and nearly absent May-Aug (0.05: 0 of 14 near-bed HERAS
+    # day tows in Jun-Jul); the table above holds the annual 0.303, so the
+    # factors are 0.43 / 0.303 and 0.05 / 0.303 (annual mean 1). Each month's
+    # map is renormalised to the box mean: the krill move to deeper beds, the
+    # stock stays the season's. research_notes/"Krillens sasong" (a-umlaut).
+    outside_depth_season:
+      - {depth_m: 99.9, season: [1.41758, 1.41758, 1.41758, 1.41758, 0.164835, 
+              0.164835, 0.164835, 0.164835, 1.41758, 1.41758, 1.41758, 1.41758]}
+      - {depth_m: 100.0, season: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 
+              1.0, 1.0, 1.0]}
   - group_id: microzooplankton
     initial_biomass_min: 700
     initial_biomass_max: 7200

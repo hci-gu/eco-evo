@@ -1,12 +1,14 @@
 """Host-side configuration boundary, shared by training and benchmarks."""
 
+import os
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
 
+from lib.config import site_parameters
 from lib.config.config_loader import (
-    _resolve_initial_biomass_range, load_config, load_impact_spawn_specs,
+    MARELD_SITE_PROJECT, _resolve_initial_biomass_range, load_config, load_impact_spawn_specs,
     load_project_config, resolve_library_path, setup_full_mareld_mvp,
 )
 from lib.environments.ecosystem import EcosystemEnvironment
@@ -102,6 +104,10 @@ class ProjectSpec:
         self.builder = builder
         library = load_config(builder.library_path)
         project = load_config(builder.project_path) if builder.project_path else None
+        if project is None and os.path.isfile(MARELD_SITE_PROJECT):
+            # Section 375: the library-only world takes the Mareld manifest's
+            # site values and start patterns, as setup_full_mareld_mvp does.
+            library = site_parameters.merge_library(library, load_config(MARELD_SITE_PROJECT))
         if window is None and getattr(builder, "crop", None):
             if project is None:
                 raise ValueError("--crop needs a project (the box is its reference grid)")

@@ -136,7 +136,8 @@ def test_stage_growth_moves_the_growth():
 # ---------------------------------------------------------------- library
 def test_library_sets_the_package_on_benthivores_and_whiting():
     import yaml
-    lib = yaml.safe_load(open(Path(__file__).resolve().parents[1] / "fgconfig" / "fg_library.yaml"))
+    from lib.config.config_loader import load_project_library  # section 375: with the site values
+    lib = load_project_library(str(Path(__file__).resolve().parents[1] / "mareld2.yaml"))
     spec = lib["species_definitions"]
     for gid, m1 in (("benthivorous_fish", [0.643, 0.303]), ("whiting", [0.626, 0.227])):
         js = spec[gid]["juvenile_stage"]

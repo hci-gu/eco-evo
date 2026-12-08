@@ -21,6 +21,7 @@ if _ROOT not in sys.path:
 from lib.config.config_loader import (  # noqa: E402
     load_config,
     load_project_config,
+    load_project_library,
     setup_full_mareld_mvp,
 )
 from lib.world.growth_budget import (  # noqa: E402
@@ -170,7 +171,7 @@ def _expected(fid, spec, S, I, active, include_m1=True):
 
 
 def test_every_library_fg_has_a_literature_budget():
-    lib = load_config(LIBRARY)
+    lib = load_project_library(PROJECT)   # section 375: with the site values
     for fid, spec in lib["species_definitions"].items():
         if fid in HAND_SET:
             assert "r_max" not in spec, fid
@@ -194,7 +195,7 @@ def test_every_library_fg_has_a_literature_budget():
 
 def test_stored_growth_rate_is_the_derived_one_for_the_project():
     """The number in fg_library.yaml must not drift from its budget."""
-    lib = load_config(LIBRARY)
+    lib = load_project_library(PROJECT)   # section 375: with the site values
     active = _active_in_project()
     S, I = lib["species_definitions"], lib["interaction_definitions"]
     for fid, spec in S.items():
@@ -203,7 +204,7 @@ def test_stored_growth_rate_is_the_derived_one_for_the_project():
 
 
 def test_loader_derives_growth_from_the_active_predators():
-    lib = load_config(LIBRARY)
+    lib = load_project_library(PROJECT)   # section 375: with the site values
     S, I = lib["species_definitions"], lib["interaction_definitions"]
     fgs, *_ = load_project_config(PROJECT, library_path=LIBRARY,
                                   grid_size=(6, 6), seed=0)
@@ -220,7 +221,7 @@ def test_loader_derives_growth_from_the_active_predators():
 
 
 def test_loader_leaves_m1_out_when_mortality_is_off():
-    lib = load_config(LIBRARY)
+    lib = load_project_library(PROJECT)   # section 375: with the site values
     S, I = lib["species_definitions"], lib["interaction_definitions"]
     active = _active_in_project()
     off, *_ = load_project_config(PROJECT, library_path=LIBRARY,

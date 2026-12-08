@@ -104,7 +104,9 @@ def test_malformed_block_is_refused(bad):
 
 
 def _library():
-    lib = yaml.safe_load(open(ROOT / "fgconfig" / "fg_library.yaml"))
+    # Section 375: the spawning lists are site values on mareld2.yaml's entries.
+    from lib.config.config_loader import load_project_library
+    lib = load_project_library(str(ROOT / "mareld2.yaml"))
     return lib["species_definitions"], lib["interaction_definitions"]
 
 
@@ -181,7 +183,8 @@ def test_fg_editor_apply_keeps_the_list_and_the_growth_rate(tmp_path):
     live = (ROOT / "fgconfig" / "fg_library.yaml").read_text()
     target = tmp_path / "lib.yaml"
     target.write_text(live)
-    library = yaml.safe_load(live)["species_definitions"]["benthivorous_fish"]
+    library = _library()[0]["benthivorous_fish"]
+    manifest = tmp_path / "manifest.yaml"
     try:
         with mock.patch.object(fgconfig.messagebox, "showinfo"), \
                 mock.patch.object(fgconfig.messagebox, "askyesno", return_value=True):
@@ -195,15 +198,20 @@ def test_fg_editor_apply_keeps_the_list_and_the_growth_rate(tmp_path):
             assert app.spawning_text.get("1.0", "end").strip().startswith("cod |")
             app.apply_fg_changes()
             written = yaml.safe_load(target.read_text())["species_definitions"]["benthivorous_fish"]
-            assert written[spawning.KEY] == library[spawning.KEY]
+            # Section 375: the list stays on the project entry, out of the library.
+            assert spawning.KEY not in written
+            entry = app._project_fg_entry("benthivorous_fish")
+            assert entry[spawning.KEY] == library[spawning.KEY]
             assert float(written["growth_rate"]) == pytest.approx(
                 float(library["growth_rate"]), rel=1e-6)
-            assert "Section 279: spawning in the box" in target.read_text()
+            app.project_path = str(manifest)
+            app.add_to_recent = lambda path: None
+            assert app.save_project() is not False
+            assert "Section 279: spawning in the box" in manifest.read_text(encoding="utf-8-sig")
             text = app.spawning_text.get("1.0", "end").replace("| 430 |", "| 400 |", 1)
             app.spawning_text.delete("1.0", "end")
             app.spawning_text.insert("1.0", text)
             app.apply_fg_changes()
     finally:
         root.destroy()
-    written = yaml.safe_load(target.read_text())["species_definitions"]["benthivorous_fish"]
-    assert written[spawning.KEY][0]["gamete_energy"] == 400.0
+    assert entry[spawning.KEY][0]["gamete_energy"] == 400.0

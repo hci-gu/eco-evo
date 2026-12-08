@@ -68,7 +68,8 @@ def test_design_density_reads_the_library_targets():
     # group without a season keeps its start density.
     import yaml
     from lib.diagnostics.field_diet import design_density
-    lib = yaml.safe_load(open(os.path.join(ROOT, 'fgconfig', 'fg_library.yaml')))['species_definitions']
+    from lib.config.config_loader import load_project_library   # section 375
+    lib = load_project_library(os.path.join(ROOT, 'mareld2.yaml'))['species_definitions']
     assert design_density(lib['planktivorous_fish'], 4.7222, month=6) == pytest.approx(4.72, abs=0.01)
     assert design_density(lib['planktivorous_fish'], 4.7222) == pytest.approx(3.62, abs=0.01)
     assert design_density(lib['predatory_fish'], 0.6167) == pytest.approx(0.617, rel=1e-3)

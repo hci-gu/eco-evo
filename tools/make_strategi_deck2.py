@@ -713,7 +713,9 @@ def _yaml(rel):
 
 
 def library():
-    return _yaml(os.path.join("fgconfig", "fg_library.yaml"))
+    # Section 375: the biology with mareld2.yaml's site values over it.
+    from lib.config.config_loader import load_project_library
+    return load_project_library("mareld2.yaml")
 
 
 def manifest():

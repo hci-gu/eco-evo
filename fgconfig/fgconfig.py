@@ -32,6 +32,7 @@ from lib.viz.i18n import FG_NAMES  # noqa: E402
 from lib.world.daylight import (  # noqa: E402
     DEFAULT_THRESHOLD_DEG as DAYLIGHT_DEFAULT_THRESHOLD_DEG,
     parse_settings as parse_daylight_settings)
+from lib.config import site_parameters  # noqa: E402
 from lib.world.growth_budget import (  # noqa: E402
     PREYS_ON,
     TICKS_PER_YEAR,
@@ -915,17 +916,17 @@ class FGConfigApp:
             ("  Growth cost (J per J deposited; 0 = none)", "growth_cost", "entry", 0.0, 5.0),
             # Section 246: a migrating decision maker (the box total
             # relaxes towards an outside density; ecosystem_env/open_pool.py).
-            ("Outside Density (t/km2, box annual mean; migrating group; 0 = resident)", "outside_density", "entry", 0.0, 100000.0),
-            ("  Outside Exchange Rate k (1/{tick})", "outside_exchange_rate", "entry", 0.0, 10.0),
-            ("  Outside Season (12 monthly factors Jan..Dec, mean ~1; empty = flat)", "outside_season", "entry", 0.0, 10.0),
-            ("  Arrival Fill (12 monthly reserve fills of the arriving fish, 0-1)", "outside_fill", "entry", 0.0, 1.0),
-            ("  Entry Edges (e.g. west, north:0-0.5)", "outside_entry", "entry", 0.0, 0.0),
+            ("Outside Density (t/km2, box annual mean; migrating group; 0 = resident) [project]", "outside_density", "entry", 0.0, 100000.0),
+            ("  Outside Exchange Rate k (1/{tick}) [project]", "outside_exchange_rate", "entry", 0.0, 10.0),
+            ("  Outside Season (12 monthly factors Jan..Dec, mean ~1; empty = flat) [project]", "outside_season", "entry", 0.0, 10.0),
+            ("  Arrival Fill (12 monthly reserve fills of the arriving fish, 0-1) [project]", "outside_fill", "entry", 0.0, 1.0),
+            ("  Entry Edges (e.g. west, north:0-0.5) [project]", "outside_entry", "entry", 0.0, 0.0),
             # Section 349: arrivals by bed depth instead of edges (open_pool.ENTRY_DEPTH_KEY).
-            ("  Entry by bed depth (depth m: weight, ...; replaces Entry Edges; empty = edges)", "outside_entry_depth_table", "entry", 0.0, 0.0),
+            ("  Entry by bed depth (depth m: weight, ...; replaces Entry Edges; empty = edges) [project]", "outside_entry_depth_table", "entry", 0.0, 0.0),
             # Section 364: arrivals join the cells holding a unit (open_pool.RESIDENT_KEY).
-            ("  Arrivals join the residents (true; empty = the entry cells, which stay the fallback)", "outside_entry_residents", "entry", 0.0, 0.0),
+            ("  Arrivals join the residents (true; empty = the entry cells, which stay the fallback) [project]", "outside_entry_residents", "entry", 0.0, 0.0),
             # Section 349: moves into a shallower bed class are masked (habitat.descend_move_mask).
-            ("Descend-only bed classes (class edges in m, e.g. 100, 150, 250; empty = off)", "descend_only_bed_depths", "entry", 0.0, 0.0),
+            ("Descend-only bed classes (class edges in m, e.g. 100, 150, 250; empty = off) [project]", "descend_only_bed_depths", "entry", 0.0, 0.0),
             ("Max Net Growth r_max (1/yr, literature, net of the field predation; 0 with no Gross production = set Max Growth by hand)", "r_max", "entry", 0.0, 100.0),
             # Sections 250, 306: g pays the measured gross production
             # (an open population's somatic production, or any group's).
@@ -1039,12 +1040,12 @@ class FGConfigApp:
             ("  Start share J/B (1 or 12 monthly values, 0-1)", "juvenile_start_share", "entry", 0.0, 1.0),
             ("  Fishing selectivity (impact = s_J, ...; unset = 1)", "juvenile_fishing_selectivity", "entry", 0.0, 100.0),
             # Section 250: the open population (stages.exchange).
-            ("  Recruit import (t/km2/yr into J; empty = own recruitment)", "juvenile_recruit_import", "entry", 0.0, 1000.0),
+            ("  Recruit import (t/km2/yr into J; empty = own recruitment) [project]", "juvenile_recruit_import", "entry", 0.0, 1000.0),
             # Section 305: older immigrants into A.
-            ("  Adult import (t/km2/yr into A; empty = none)", "juvenile_adult_import", "entry", 0.0, 1000.0),
-            ("  Emigration e_J, e_A (1/yr; empty = none)", "juvenile_emigration", "entry", 0.0, 100.0),
+            ("  Adult import (t/km2/yr into A; empty = none) [project]", "juvenile_adult_import", "entry", 0.0, 1000.0),
+            ("  Emigration e_J, e_A (1/yr; empty = none) [project]", "juvenile_emigration", "entry", 0.0, 100.0),
             # Section 270: the recruit import's shape by bed depth.
-            ("  Recruit depth shape (depth m: weight, ...; empty = uniform)", "juvenile_recruit_depth_table", "entry", 0.0, 1000.0),
+            ("  Recruit depth shape (depth m: weight, ...; empty = uniform) [project]", "juvenile_recruit_depth_table", "entry", 0.0, 1000.0),
             # Section 321: the stage package (stages.py).
             ("  Stage M1 M1_J, M1_A (1/yr; empty = the flat Natural Mortality)", "juvenile_natural_mortality", "entry", 0.0, 100.0),
         ]
@@ -1102,10 +1103,10 @@ class FGConfigApp:
             row=grow, column=0, columnspan=2, sticky="ew", padx=4, pady=(0, 2))
         grow += 1
         # Spawning in the box (section 279, lib/world/spawning.py): the
-        # library's ``spawning`` list, one line per entry. Empty = none.
+        # project's ``spawning`` list (section 375), one line per entry. Empty = none.
         self._make_prop_label(
             self.editor_frame,
-            "Spawning (one line per member:\n name | share | gamete MJ/t/yr | "
+            "Spawning [project] (one line per member:\n name | share | gamete MJ/t/yr | "
             "reserve share |\n fast cut | fast loss MJ/t/d | days | start | end)",
             help_key="spawning").grid(row=grow, column=0, sticky="nw", padx=5, pady=2)
         self.spawning_text = tk.Text(self.editor_frame, width=40, height=5, wrap="none")
@@ -1156,11 +1157,11 @@ class FGConfigApp:
             ("Exposed Share phi (refuge: accessible part, 0-1; 0 = no refuge)", "exposed_share", "entry", 0.0, 1.0),
             ("Refuge Exchange Rate k (1/{tick}; relaxes the accessible part to phi B)", "refuge_exchange_rate", "entry", 0.0, 10.0),
             # Open pool (section 245): density set outside the box.
-            ("Outside Density (t/km2, box mean; open pool; 0 = closed)", "outside_density", "entry", 0.0, 100000.0),
-            ("Outside Exchange Rate k (1/{tick}; relaxes B to the outside density)", "outside_exchange_rate", "entry", 0.0, 10.0),
-            ("Outside Season (12 monthly factors Jan..Dec, mean ~1; empty = flat)", "outside_season", "entry", 0.0, 10.0),
+            ("Outside Density (t/km2, box mean; open pool; 0 = closed) [project]", "outside_density", "entry", 0.0, 100000.0),
+            ("Outside Exchange Rate k (1/{tick}; relaxes B to the outside density) [project]", "outside_exchange_rate", "entry", 0.0, 10.0),
+            ("Outside Season (12 monthly factors Jan..Dec, mean ~1; empty = flat) [project]", "outside_season", "entry", 0.0, 10.0),
             # Section 295: the layout by month over bed depth and the energy by month.
-            ("  Outside Depth Season (depth m: 12 factors Jan..Dec | ...; open pool; empty = none)", "outside_depth_season", "entry", 0.0, 0.0),
+            ("  Outside Depth Season (depth m: 12 factors Jan..Dec | ...; open pool; empty = none) [project]", "outside_depth_season", "entry", 0.0, 0.0),
             ("Energy Season (12 monthly factors on the energy as prey, mean ~1; empty = constant)", "energy_season", "entry", 0.0, 10.0),
             # Light-limited growth on the daylight calendar (section 138).
             ("Light Saturation I_k (umol photons/m2/s; 1 or 12 monthly values; 0 = off)", "light_saturation", "entry", 0.0, 5000.0),
@@ -1254,7 +1255,7 @@ class FGConfigApp:
         # shape of an open pool's outside density over the cells' depth,
         # renormalised to an equal-cell mean of 1 on the depth map.
         out_lbl = ttk.Label(self.ndm_editor_frame,
-                            text="Outside Density by Depth (depth m -> weight; open pool; empty = flat)")
+                            text="Outside Density by Depth [project] (depth m -> weight; open pool; empty = flat)")
         out_lbl.grid(row=grow, column=0, columnspan=2, sticky="w", padx=5, pady=(4, 0))
         attach_help(out_lbl, "outside_depth_table")
         grow += 1
@@ -2112,7 +2113,7 @@ class FGConfigApp:
         predation pairs of the active project groups."""
         from lib.world import habitat
         fid = self._spawn_owner_fg(vars_store)
-        species = (self.global_library or {}).get("species_definitions") or {}
+        species = self._merged_species_defs()    # section 375: with the site values
         if not fid or fid not in species:
             return None
         spec = dict(species[fid])
@@ -4319,9 +4320,10 @@ class FGConfigApp:
         # Section 245: a pair's attack rate by the cell's bed depth
         # (depth_access_table). Columns: the open pools and any prey a pair
         # already carries a table on.
+        merged_defs = self._merged_species_defs()
         depth_cols = [fid for fid in fgs
-                      if isinstance(species_defs.get(fid), dict)
-                      and species_defs[fid].get("outside_density") not in (None, "")]
+                      if isinstance(merged_defs.get(fid), dict)
+                      and merged_defs[fid].get("outside_density") not in (None, "")]
         depth_cols += [fid for fid in fgs if fid not in depth_cols and any(
             isinstance(d, dict) and d.get("depth_access_table") not in (None, "", [])
             and k.endswith("_preys_on_" + fid) for k, d in inter_defs.items())]
@@ -4544,6 +4546,40 @@ class FGConfigApp:
         return [fid for fid in self._all_fg_ids()
                 if not self._is_fg_id_muted(fid)]
 
+    # Section 375: the site values (outside exchange, recruit import,
+    # spawning in the box, ...) live on the project's group entry, the
+    # biology in the library (lib/config/site_parameters.py). The panels,
+    # the checks and the growth budgets read the two laid together, as the
+    # loader does; Apply writes each half back to its own file.
+    def _project_fg_entry(self, fg_id):
+        """The project manifest's entry of ``fg_id`` (muted too), or None."""
+        return site_parameters.project_entries(
+            getattr(self, "project_data", None) or {}).get(fg_id)
+
+    def _merged_spec(self, fg_id):
+        """``fg_id``'s library spec with the project's site values over it."""
+        spec = self.current_fg_configs.get(fg_id)
+        if not isinstance(spec, dict):
+            spec = (self.global_library.get("species_definitions", {}) or {}).get(fg_id)
+        entry = self._project_fg_entry(fg_id)
+        if not isinstance(spec, dict) and not site_parameters.site_values(entry):
+            return spec
+        try:
+            return site_parameters.merge_species(spec or {}, entry, fg_id)
+        except ValueError:
+            return spec
+
+    def _merged_species_defs(self):
+        """Every library spec with the project's site values over it."""
+        library = {"species_definitions":
+                   self.global_library.get("species_definitions", {}) or {}}
+        try:
+            merged = site_parameters.merge_library(
+                library, getattr(self, "project_data", None) or {})
+        except ValueError:
+            merged = library
+        return merged["species_definitions"]
+
     def _live_interactions(self):
         """Library interactions overlaid with the matrix's current state.
 
@@ -4582,11 +4618,11 @@ class FGConfigApp:
         return out
 
     def _budget_for(self, fg_id, interactions=None, species=None):
-        species_defs = self.global_library.get("species_definitions", {}) or {}
+        species_defs = self._merged_species_defs()
         if interactions is None:
             interactions = self._live_interactions()
         if species is None:
-            species = self.current_fg_configs.get(fg_id) or species_defs.get(fg_id)
+            species = self._merged_spec(fg_id) or species_defs.get(fg_id)
         return growth_budget(fg_id, species_defs, interactions,
                              active_predators=self._active_project_fg_ids(),
                              species=species, latitude_deg=self._site_latitude())
@@ -4752,7 +4788,7 @@ class FGConfigApp:
             return
         fg_entry = fgs[sel[0]]
         fg_id = fg_entry.get("group_id")
-        spec = dict(self.current_fg_configs.get(fg_id) or {})
+        spec = dict(self._merged_spec(fg_id) or {})
         spec["is_decision_maker"] = is_dm
         for k in self.GROWTH_BUDGET_KEYS:
             if k in prop_vars:
@@ -4790,13 +4826,14 @@ class FGConfigApp:
     def _sync_derived_growth_rates(self):
         """Write every derived growth_rate into the library (on apply)."""
         species_defs = self.global_library.get("species_definitions", {}) or {}
+        merged_defs = self._merged_species_defs()
         interactions = self.global_library.get("interaction_definitions", {}) or {}
         changed = []
         for fid in self._all_fg_ids():
             spec = species_defs.get(fid)
-            if not has_budget(spec):
+            if not has_budget(merged_defs.get(fid)):    # an open pool's density is a site value
                 continue
-            budget = growth_budget(fid, species_defs, interactions,
+            budget = growth_budget(fid, merged_defs, interactions,
                                    active_predators=self._active_project_fg_ids(),
                                    latitude_deg=self._site_latitude())
             if budget is None or budget.error:
@@ -5379,7 +5416,8 @@ class FGConfigApp:
             return
         fg_entry = fgs[idx]
         fg_id = fg_entry['group_id']
-        config = self.current_fg_configs.get(fg_id, {})
+        # Section 375: the library's biology with the project's site values.
+        config = self._merged_spec(fg_id) or {}
         is_muted = self._is_fg_muted(fg_entry)
 
         # initial_biomass range is a per-project FG override (not a library field).
@@ -5866,6 +5904,10 @@ class FGConfigApp:
         if not display_name:
             display_name = self.global_library.get("species_definitions", {}).get(fg_id, {}).get("display_name", fg_id)
         is_dm = (category == "decision_makers")
+        # Section 375: the checks below see the library's biology with the
+        # project's site values over it, as the loader does; the split back
+        # to the two files is made after the merge.
+        existing = self._merged_spec(fg_id) or existing
         # Start from existing config so we preserve fields not shown in the active editor.
         config = dict(existing) if isinstance(existing, dict) else {}
         config["display_name"] = display_name
@@ -6300,7 +6342,7 @@ class FGConfigApp:
             config.pop("r_max", None)
         else:
             budget = growth_budget(
-                fg_id, self.global_library.get("species_definitions", {}) or {},
+                fg_id, self._merged_species_defs(),
                 self.global_library.get("interaction_definitions", {}) or {},
                 active_predators=self._active_project_fg_ids(), species=config,
                 latitude_deg=self._site_latitude())
@@ -6604,6 +6646,10 @@ class FGConfigApp:
             target = {}
             species_defs[fg_id] = target
         original_keys = set(existing.keys()) if isinstance(existing, dict) else set()
+        # Section 375: the library's own start pattern, kept when the
+        # project entry holds the group's pattern (written back there).
+        had_library_pattern = "spawn" in target
+        library_pattern = target.get("spawn")
         self._merge_species_entry(target, config, original_keys, is_dm)
         # The merge only adds and updates; an emptied Capacity by Depth
         # table has to leave the library entry too.
@@ -6648,6 +6694,22 @@ class FGConfigApp:
                 # Replaced only when changed, so an Apply that edits nothing
                 # here keeps the library's list and its comments.
                 target["spawning"] = spawning_block
+        # Section 375: the site values leave the library entry for the
+        # project's group entry (written with Save Project); an unchanged
+        # value keeps its object there, and with it its comments.
+        site = site_parameters.pop_site_values(target)
+        site_parameters.store_site_values(fg_entry, site)
+        if site_parameters.start_pattern(fg_entry) is not None:
+            # The project's start pattern was shown and edited: it goes back
+            # to the project entry, the library's is left as it was.
+            pattern = config.get("spawn") or {"mode": "uniform"}
+            if fg_entry["spawn"] != pattern:
+                fg_entry["spawn"] = pattern
+            if had_library_pattern:
+                if target.get("spawn") is not library_pattern:
+                    target["spawn"] = library_pattern
+            else:
+                target.pop("spawn", None)
         self.current_fg_configs[fg_id] = target
 
         # ``energy_gain`` är legacy och varken läses av runtime
@@ -6681,7 +6743,7 @@ class FGConfigApp:
         if removed_legacy:
             messagebox.showinfo(
                 "Success",
-                f"Updated {fg_id}. Library updated; initial biomass range "
+                f"Updated {fg_id}. Library updated; initial biomass range and site values "
                 f"saved on project entry (remember to Save Project).\n\n"
                 f"Removed {removed_legacy} legacy 'energy_gain' field(s) "
                 f"from interaction_definitions (runtime now reads prey "
@@ -6690,7 +6752,7 @@ class FGConfigApp:
         else:
             messagebox.showinfo(
                 "Success",
-                f"Updated {fg_id}. Library updated; initial biomass range "
+                f"Updated {fg_id}. Library updated; initial biomass range and site values "
                 f"saved on project entry (remember to Save Project).",
             )
 

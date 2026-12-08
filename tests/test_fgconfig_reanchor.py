@@ -37,8 +37,17 @@ def app(monkeypatch):
                             lambda title, msg, *x, **k: shown.append((title, msg)))
     monkeypatch.setattr(fgconfig.messagebox, "askokcancel", lambda *x, **k: True)
     monkeypatch.setattr(fgconfig.messagebox, "askyesno", lambda *x, **k: True)
-    a.project_data["decision_makers"] = [{"group_id": g} for g in DMS]
-    a.project_data["non_decision_makers"] = [{"group_id": g} for g in NDMS]
+    # Section 375: each entry carries mareld2.yaml's site values (the open
+    # pools' and migrating groups' outside density among them).
+    from lib.config import site_parameters
+    from lib.config.config_loader import load_config
+    entries = site_parameters.project_entries(load_config(os.path.join(_ROOT, "mareld2.yaml")))
+
+    def entry(g):
+        return dict({"group_id": g}, **copy.deepcopy(site_parameters.site_values(entries[g])))
+
+    a.project_data["decision_makers"] = [entry(g) for g in DMS]
+    a.project_data["non_decision_makers"] = [entry(g) for g in NDMS]
     a.project_data["simulation_settings"] = {"warmup": {"reanchor": ["porpoises", "seals"]}}
     species = a.global_library["species_definitions"]
     for gid in DMS + NDMS:

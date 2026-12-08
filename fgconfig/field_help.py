@@ -891,6 +891,10 @@ FIELD_HELP = {
         "ticks; infauna 2.5 /yr (0.0017 per tick), section 223.12."
     ),
     "outside_density": (
+        "[project] A site value (section 375): saved on the group's entry in "
+        "the project file, not in the library, as every field marked "
+        "[project] - the outside exchange, recruit import, emigration, "
+        "spawning in the box.\n\n"
         "Outside Density (t/km2; 0 / empty = a closed group).\n\n"
         "A decision maker with it MIGRATES (section 246): its box total "
         "relaxes towards this annual mean x the Outside Season, on the group "
@@ -903,7 +907,7 @@ FIELD_HELP = {
         "is set by the population around it, which the water renews "
         "(krill: a 60 km window on the Skagerrak population). The value is "
         "the outside population's annual mean over the box (equal-cell "
-        "mean); the library's outside_season (12 monthly factors) and "
+        "mean); the group's outside_season (12 monthly factors) and "
         "outside_depth_table (shape by cell depth, renormalised to mean 1) "
         "shape it in time and space. No carrying capacity applies: each "
         "tick B <- T + (B (1 + g) - T) exp(-k) after M1, with g derived "

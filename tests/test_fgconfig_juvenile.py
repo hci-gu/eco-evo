@@ -150,12 +150,19 @@ def test_editor_keeps_the_recruit_depth_table(tmp_path):
         app = App(root)
         app.library_path = str(tmp_path / "lib.yaml")
         app.save_yaml = lambda data, path: None
-        app.project_data["decision_makers"] = [{"group_id": "benthivorous_fish"}]
+        # Section 375: the import and its shape sit on the project's entry.
+        import copy
+        from lib.config import site_parameters
+        from lib.config.config_loader import load_config
+        entry = copy.deepcopy(site_parameters.project_entries(
+            load_config(str(ROOT / "mareld2.yaml")))["benthivorous_fish"])
+        app.project_data["decision_makers"] = [entry]
         app.project_data["non_decision_makers"] = []
         species = app.global_library["species_definitions"]
         app.current_fg_configs["benthivorous_fish"] = species["benthivorous_fish"]
-        before = [dict(r) for r in species["benthivorous_fish"]["juvenile_stage"]["recruit_depth_table"]]
+        before = [dict(r) for r in entry["juvenile_stage"]["recruit_depth_table"]]
         assert before
+        stage_biology = dict(species["benthivorous_fish"]["juvenile_stage"])
         app.update_fg_list()
         app.fg_listbox.selection_clear(0, "end")
         app.fg_listbox.selection_set(0)
@@ -164,7 +171,10 @@ def test_editor_keeps_the_recruit_depth_table(tmp_path):
         fgconfig.messagebox.showinfo = lambda *a, **k: None
         fgconfig.messagebox.showwarning = lambda *a, **k: None
         app.apply_fg_changes()
-        after = [dict(r) for r in species["benthivorous_fish"]["juvenile_stage"]["recruit_depth_table"]]
+        after = [dict(r) for r in entry["juvenile_stage"]["recruit_depth_table"]]
         assert after == before
+        assert entry["juvenile_stage"]["recruit_import"] == pytest.approx(0.269)
+        # The library keeps the stage biology and gets no site value back.
+        assert dict(species["benthivorous_fish"]["juvenile_stage"]) == stage_biology
     finally:
         root.destroy()

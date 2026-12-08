@@ -74,7 +74,8 @@ def test_day_lengths_outside_the_site_are_refused():
 def test_library_block_and_growth_budget():
     """The planktivores' block parses; s* drops from 1 to the annual mean
     target with the site's latitude and stays 1 without it."""
-    lib = yaml.safe_load(open(ROOT / "fgconfig" / "fg_library.yaml"))
+    from lib.config.config_loader import load_project_library  # section 375: with the site values
+    lib = load_project_library(str(ROOT / "mareld2.yaml"))
     species, inter = lib["species_definitions"], lib["interaction_definitions"]
     plank = species["planktivorous_fish"]
     assert set_point.settings(plank)["member_share"] == pytest.approx(0.554)
@@ -162,14 +163,17 @@ def test_fg_editor_apply_keeps_the_block_and_its_comments(tmp_path):
             app.on_fg_select("decision_makers")
             assert app.set_point_vars["set_point_depth"].get() == "0.5"
             app.apply_fg_changes()
+            entry = app._project_fg_entry("planktivorous_fish")
     finally:
         root.destroy()
     text = target.read_text()
     block = text[text.index("    reserve_set_point:"):]
-    assert "      observed: true\n    # Section 279" in block
-    # Section 279: the spawning list after it is kept as well.
-    assert yaml.safe_load(text)["species_definitions"]["planktivorous_fish"][
-        spawning.KEY] == yaml.safe_load(open(ROOT / "fgconfig" / "fg_library.yaml"))[
+    assert "      observed: true\n" in block
+    # Section 279: the spawning list is kept as well - on the project entry
+    # since section 375, out of the library.
+    from lib.config.config_loader import load_project_library
+    assert spawning.KEY not in yaml.safe_load(text)["species_definitions"]["planktivorous_fish"]
+    assert entry[spawning.KEY] == load_project_library(str(ROOT / "mareld2.yaml"))[
         "species_definitions"]["planktivorous_fish"][spawning.KEY]
     written = yaml.safe_load(text)["species_definitions"]["planktivorous_fish"]
     assert written[set_point.KEY] == dict(BLOCK, observed=True)

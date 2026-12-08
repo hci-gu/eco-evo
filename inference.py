@@ -1728,9 +1728,8 @@ def main():
     digest_library = None
     if args.digest and args.project:
         try:
-            from lib.config.config_loader import resolve_library_path
-            digest_library = load_config(resolve_library_path(load_config(args.project),
-                                                              args.project))
+            from lib.config.config_loader import load_project_library
+            digest_library = load_project_library(args.project)
         except Exception as e:
             print(f"[digest] could not read the library: {e!r}", file=sys.stderr)
     env = build_env(args.project, args.grid, seed=args.seed,

@@ -11,6 +11,7 @@ from lib.spawn import StrategySpec, distribute_with_floor, make_weights
 from lib.world import habitat
 from lib.world import depth_observation
 from lib.environments.ecosystem_env import encounter, open_pool
+from lib.config import site_parameters
 
 def load_config(path):
     # The editor writes UTF-8 with a BOM. Using the host encoding on Windows
@@ -21,6 +22,9 @@ def load_config(path):
 
 
 DEFAULT_LIBRARY_PATH = 'fgconfig/fg_library.yaml'
+# Section 375: the manifest whose site values the library-only world reads.
+MARELD_SITE_PROJECT = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mareld2.yaml'))
 _REPO_LIBRARY = os.path.normpath(os.path.join(
     os.path.dirname(os.path.abspath(__file__)), '..', '..', 'fgconfig', 'fg_library.yaml'))
 
@@ -42,6 +46,18 @@ def resolve_library_path(project, project_path=None, library_path=None):
         base = os.path.dirname(os.path.abspath(project_path)) if project_path else os.getcwd()
         return os.path.normpath(os.path.join(base, stored))
     return library_path or DEFAULT_LIBRARY_PATH
+
+
+def load_project_library(project, project_path=None, library_path=None):
+    """The library a project's run reads, with the project's site values
+    laid over it (section 375, ``lib.config.site_parameters``): what the
+    loader builds the groups from. ``project`` is the manifest dict or its
+    path."""
+    if isinstance(project, str):
+        project_path = project_path or project
+        project = load_config(project)
+    library = load_config(resolve_library_path(project, project_path, library_path))
+    return site_parameters.merge_library(library, project)
 
 
 def _resolve_initial_biomass_range(*sources):
@@ -309,8 +325,17 @@ def _with_relocation_tau(sid, params, tick_hours):
 def setup_full_mareld_mvp(library_path='fgconfig/fg_library.yaml', grid_size=(60, 60), seed=None, spawn_seed=None,
                           allowed_mask=None, library_config=None,
                           tick_hours=LIBRARY_TICK_HOURS,
-                          apply_natural_mortality=True):
+                          apply_natural_mortality=True, site_project=MARELD_SITE_PROJECT):
+    """Every library group, without a project's start biomasses or impacts.
+
+    Section 375: the library holds biology only, so the groups take their
+    site values (outside exchange, recruit import, spawning in the box, ...)
+    from ``site_project``, by default the repository's Mareld manifest - the
+    box this world has always been; ``None`` builds them without any (closed
+    groups, no spawning in a box)."""
     lib = library_config if library_config is not None else load_config(library_path)
+    if site_project and os.path.isfile(site_project):
+        lib = site_parameters.merge_library(lib, load_config(site_project))
     spec_defs = lib['species_definitions']
     inter_defs = lib['interaction_definitions']
 
@@ -671,6 +696,9 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
     if library_config is None:
         library_path = resolve_library_path(project, project_path, library_path)
     lib = library_config if library_config is not None else load_config(library_path)
+    # Section 375: the project's site values (outside exchange, recruit
+    # import, spawning in the box, ...) laid over the library's biology.
+    lib = site_parameters.merge_library(lib, project)
     spec_defs = lib['species_definitions']
     inter_defs = lib['interaction_definitions']
 

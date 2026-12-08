@@ -177,7 +177,9 @@ def test_mareld2_krill():
     import yaml
     from lib.config.config_loader import load_config, load_project_config
     root = Path(__file__).resolve().parents[1]
-    lib = load_config(str(root / "fgconfig" / "fg_library.yaml"))
+    from lib.config.config_loader import load_project_library
+    # Section 375: the box values sit on the manifest's entries.
+    lib = load_project_library(str(root / "mareld2.yaml"))
     spec, inter = lib["species_definitions"]["krill"], lib["interaction_definitions"]
     assert spec["outside_density"] == 5.0
     assert spec["outside_exchange_rate"] == pytest.approx(20.0 / 1460, rel=1e-6)

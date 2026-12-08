@@ -143,7 +143,8 @@ def test_gpu_spawner_centre_matches_the_cpu_value():
 
 def test_mareld2_fish_values():
     import yaml
-    sd = yaml.safe_load(open(ROOT / "fgconfig" / "fg_library.yaml"))["species_definitions"]
+    from lib.config.config_loader import load_project_library  # section 375: with the site values
+    sd = load_project_library(str(ROOT / "mareld2.yaml"))["species_definitions"]
     expected = {"planktivorous_fish": (0.079, 0.0675), "benthivorous_fish": (0.078, 0.0791),
                 "whiting": (0.070, 0.0866), "predatory_fish": (0.070, 0.0681),
                 "mackerel": (0.057, 0.0942)}

@@ -118,7 +118,8 @@ def test_ideal_reserve_reserve_room():
 
 
 def test_library_appetite_and_benthivore_budget():
-    lib = yaml.safe_load(open(ROOT / "fgconfig" / "fg_library.yaml"))
+    from lib.config.config_loader import load_project_library  # section 375: with the site values
+    lib = load_project_library(str(ROOT / "mareld2.yaml"))
     sd, inter = lib["species_definitions"], lib["interaction_definitions"]
     forms = {fid: energy_balance.appetite_form(spec)
              for fid, spec in sd.items() if spec.get("is_decision_maker")}

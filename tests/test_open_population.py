@@ -174,7 +174,10 @@ def test_somatic_production_sets_g():
 
 
 def _library():
-    return yaml.safe_load(open(ROOT / "fgconfig" / "fg_library.yaml"))
+    # Section 375: the box values (import, emigration, migration) sit on
+    # mareld2.yaml's entries; the run reads them laid over the library.
+    from lib.config.config_loader import load_project_library
+    return load_project_library(str(ROOT / "mareld2.yaml"))
 
 
 def test_loader_refuses_a_broken_open_population(tmp_path):
@@ -323,7 +326,7 @@ def test_mareld2_benthivores_import_on_shallow_beds():
     if habitat.depth_map_path(project, str(project_path)) is None or not Path(
             habitat.depth_map_path(project, str(project_path))).exists():
         pytest.skip("maps/ is untracked")
-    library = yaml.safe_load(open(ROOT / "fgconfig" / "fg_library.yaml", encoding="utf-8-sig"))
+    library = _library()
     ids = [g["group_id"] for key in ("decision_makers", "non_decision_makers")
            for g in project[key] if not g.get("muted")]
     depth, maps = habitat.build(project, str(project_path), library, (60, 60), ids)

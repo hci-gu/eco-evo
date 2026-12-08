@@ -193,7 +193,8 @@ def test_mareld2_mackerel_migrates():
     """Section 246 in the library and the loaded world."""
     from lib.config.config_loader import load_config, load_project_config
     root = Path(__file__).resolve().parents[1]
-    spec = load_config(str(root / "fgconfig" / "fg_library.yaml"))["species_definitions"]["mackerel"]
+    from lib.config.config_loader import load_project_library
+    spec = load_project_library(str(root / "mareld2.yaml"))["species_definitions"]["mackerel"]
     assert spec["outside_density"] == 0.85
     assert spec["outside_exchange_rate"] == pytest.approx(0.025)
     assert np.mean(spec["outside_season"]) == pytest.approx(1.0, abs=2e-3)
@@ -283,7 +284,8 @@ def test_mareld2_porpoises_are_an_open_window():
     """Section 364 in the library and the loaded world."""
     from lib.config.config_loader import load_config, load_project_config
     root = Path(__file__).resolve().parents[1]
-    spec = load_config(str(root / "fgconfig" / "fg_library.yaml"))["species_definitions"]["porpoises"]
+    from lib.config.config_loader import load_project_library
+    spec = load_project_library(str(root / "mareld2.yaml"))["species_definitions"]["porpoises"]
     assert spec["outside_density"] == pytest.approx(0.519 * 0.045)
     assert spec["outside_exchange_rate"] * 1460 == pytest.approx(40.0, rel=1e-4)
     assert np.mean(spec["outside_season"]) == pytest.approx(1.0, abs=2e-3)

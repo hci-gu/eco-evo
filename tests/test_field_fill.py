@@ -18,7 +18,8 @@ LAT = 58.15
 
 @pytest.fixture(scope="module")
 def library():
-    lib = yaml.safe_load(open(ROOT / "fgconfig" / "fg_library.yaml"))
+    from lib.config.config_loader import load_project_library  # section 375: with the site values
+    lib = load_project_library(str(ROOT / "mareld2.yaml"))
     species, inter = lib["species_definitions"], lib["interaction_definitions"]
     active = [f for f, s in species.items() if isinstance(s, dict)]
     return species, inter, active

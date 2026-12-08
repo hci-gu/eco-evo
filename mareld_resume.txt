@@ -30443,3 +30443,72 @@ remain open exactly as described in 71.9 / 71.11.
       instance by soname), pygame.scrap as the fallback; checked from another process (tkinter
       clipboard_get) while the window lived, Swedish letters and newlines kept. The window owns the
       clipboard while open (X11).
+
+375 Site values on the project, biology in the library (step 1)
+375.0 The convention from the start: static biology in fgconfig/fg_library.yaml, everything specific to a
+      project in its manifest. Since the open population (245-250) and the spawning term (279) the library
+      also held values that describe a group IN ONE BOX, and the manifest's group entry could carry only
+      the start biomass, the spawn block and muted - a second box (the Poseidon project, planned) could
+      only be made with a whole library copy (232.5), which copies the biology too. Step 1 (user) moves the
+      site values to the manifest; step 2 (not done) would move the box calibrations (below).
+375.1 The site values (lib/config/site_parameters.py SITE_KEYS / SITE_STAGE_KEYS): outside_density,
+      outside_exchange_rate, outside_season, outside_fill, outside_entry, outside_entry_depth_table,
+      outside_entry_residents, outside_depth_table, outside_depth_season, descend_only_bed_depths,
+      spawning; inside juvenile_stage recruit_import, recruit_depth_table, adult_import, emigration (the
+      rest of the block - growth ratio, graduation, recruitment months, stage growth, stage M1, start
+      share, selectivity - stays biology in the library). Groups: krill, planktivores, benthivores, water
+      column, whiting, mackerel, porpoises. They sit on the group's entry in decision_makers /
+      non_decision_makers, beside initial_biomass_*, with their provenance notes moved with them.
+375.2 site_parameters.merge_library(library, project) lays the entry's values over each library spec
+      (a project value wins; a value only in the library is kept, so an older library variant still
+      works; juvenile_stage merged key by key; the inputs are never changed). It refuses a manifest
+      juvenile_stage key that is not a site key (stage biology belongs in the library) and stage site
+      values on a group without a library juvenile_stage. Readers: load_project_config (right after the
+      library is read, so habitat, open_pool, stages, spawning, the growth budget and both engines see the
+      merged specs), config_loader.load_project_library (new; inference.py's digest library), the FG
+      editor. setup_full_mareld_mvp (the library-only world, no project) reads the site values of the
+      repository's mareld2.yaml (site_project=, the box it has always been; None = closed groups): without
+      them the library alone is no consistent world (the water column's equilibrium spawn needs its
+      outside_entry_depth_table).
+375.3 Migration: the 39 key blocks (and the import / emigration derivation notes of the three staged
+      groups) cut from fg_library.yaml and inserted into mareld2.yaml and mareld_symphony_demo.yaml.
+      Check: merge_library(new library, each manifest) == the old library (every species dict equal), and
+      load_project_config(mareld2.yaml) at 60x60, train and inference mode, seed 3: every attribute and
+      array of all 15 groups identical to the pre-375 commit. No checkpoint, probe or calibration changes.
+375.4 FG editor: the panels, the checks and the growth budgets (_budget_for, the derived-growth sync,
+      Apply's budget check, the spawn preview, the depth-access columns) read the merged view
+      (_merged_spec, _merged_species_defs). Apply writes the biology into the library entry as before, then
+      takes the site values out of it in place (pop_site_values) and writes them on the project entry
+      (store_site_values: an unchanged value keeps its object and its comments; empty removes the key);
+      they are saved with Save Project. The fields are labelled "[project]" (16 rows, the Spawning box,
+      the Outside Density by Depth table); the Outside Density help says so.
+375.5 Still in the library and calibrated to the Mareld box (step 2, if wanted: a per-project calibration
+      overlay written by copy P / budget_gate): the booked M2 (SMS and stomach values scaled to the box),
+      the copy-P a's (design densities and field bed-depth spread of the box), the benthos K scalings that
+      keep the equilibrium starts, the GOV bed shares and design densities in lib/diagnostics/field_diet.py
+      (code), and the fishing tables (F at the box's mean effort 3.0142). Borderline, left: start_share
+      (the box's J/B at the start), the group compositions (biomass-weighted box member shares).
+375.6 Tests: tests/test_site_parameters.py (the library holds no site value, the manifest the box values,
+      the loader builds with them, precedence and fallback, refusals, the in-place move); tests that read
+      box values from the library now read load_project_library(mareld2.yaml) or the manifest entries
+      (test_open_pool, test_open_dm, test_open_population, test_descend_mask, test_krill_season,
+      test_spawning, test_fgconfig_open_pool, test_fgconfig_juvenile).
+375.7 The water column's start pattern moved to the project too (user, 2026-12-08). Its library
+      `spawn: {mode: equilibrium}` (section 349) reads the bed-depth arrival table
+      outside_entry_depth_table, a site value: with it in the library a project without site values was
+      refused (habitat.build: "capacity_depth_table and the equilibrium spawn are for non decision
+      makers"), so the library was no consistent world on its own. Now the pattern sits on the
+      predatory_fish entry of mareld2.yaml and mareld_symphony_demo.yaml with its note, and the library
+      holds none for the group (it falls back to uniform). site_parameters.START_KEY: a project entry's
+      own `spawn` (which always won as the loader's override) is laid over the merged spec too, so
+      every reader sees the pattern the run starts from; it is not a site key. The FG editor writes a
+      pattern shown from the project entry back there and leaves the library's as it was (a group
+      without one on its entry keeps writing the library's). The GPU spawner of a library-only world
+      (lib/gpu/config.py ProjectSpec, no project) merges MARELD_SITE_PROJECT as
+      setup_full_mareld_mvp does. Checks: the 30 loader builds (60x60, train / inference) and the
+      library-only world identical to HEAD; the editor round trip over every unmuted group of
+      mareld2.yaml (Apply unchanged, Save Project) gives the same merged library, no site value in the
+      library, the comments kept; a copy of mareld2.yaml with every site value and spawn stripped now
+      LOADS (the open groups are then closed: krill no open pool, the water column no window, the
+      porpoises no exchange) - tests/test_site_parameters.py.
+      tools/make_strategi_deck2.py reads load_project_library("mareld2.yaml").

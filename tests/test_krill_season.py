@@ -149,7 +149,8 @@ def test_both_terms_match_reference(device):
 
 
 def test_library_krill():
-    lib = yaml.safe_load(open(ROOT / "fgconfig" / "fg_library.yaml", encoding="utf-8"))
+    from lib.config.config_loader import load_project_library
+    lib = load_project_library(str(ROOT / "mareld2.yaml"))   # section 375
     krill = lib["species_definitions"]["krill"]
     assert np.mean(krill["energy_season"]) == pytest.approx(1.0, abs=1e-3)
     table = open_pool.parse_depth_season(krill, "krill")
