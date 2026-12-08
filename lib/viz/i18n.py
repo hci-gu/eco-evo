@@ -172,6 +172,62 @@ CATALOG = {
         "norm: fixed [n]": "norm: fast [n]",
         "y: lin [r]": "y: lin [r]",
         "y: log [r]": "y: log [r]",
+        # Ecosystem score panel (section 369).
+        "Ecosystem score vs year 1": "Ekosystempoäng mot år 1",
+        "EQR (worst group)": "EQR (sämsta gruppen)",
+        "Year 1 is the reference: scores from year 2": "År 1 är referensen: poäng från år 2",
+        "Year {n}": "År {n}",
+        "Year {n} (reference)": "År {n} (referens)",
+        "Year {n}: {days} d so far, against the same days of year 1":
+            "År {n}: {days} d hittills, mot samma dagar år 1",
+        "MSA = {v}": "MSA = {v}",
+        "LPI = {v}": "LPI = {v}",
+        "EQR = {v} ({cls}), worst: {name}": "EQR = {v} ({cls}), sämst: {name}",
+        "Lowest groups (year mean / year 1):": "Lägsta grupperna (årsmedel / år 1):",
+        "high": "hög",
+        "good": "god",
+        "moderate": "måttlig",
+        "poor": "otillfredsställande",
+        "bad": "dålig",
+        "MSA: Mean Species Abundance (GLOBIO; akin to the Biodiversity Intactness Index)":
+            "MSA: Mean Species Abundance, genomsnittlig artförekomst (GLOBIO; "
+            "släkt med Biodiversity Intactness Index)",
+        "Mean over the groups of min(1, r), r = the year's mean biomass / year 1's.":
+            "Medelvärdet över grupperna av min(1, r), där r = årets medelbiomassa / år 1:s.",
+        "Captures how intact the ecosystem is: only losses count, so a group that "
+        "grows cannot hide another's loss.":
+            "Fångar hur intakt ekosystemet är: bara förluster räknas, så en grupp som "
+            "växer kan inte dölja en annan grupps förlust.",
+        "1 = every group at least at its year-1 level.":
+            "1 = alla grupper ligger minst på sin nivå från år 1.",
+        "LPI: Living Planet Index (WWF / ZSL)": "LPI: Living Planet Index (WWF / ZSL)",
+        "Geometric mean of r over the groups, r = the year's mean biomass / year 1's.":
+            "Geometriskt medelvärde av r över grupperna, där r = årets medelbiomassa / år 1:s.",
+        "Captures the average trend: gains and losses offset each other, so a "
+        "booming group can mask a collapsing one.":
+            "Fångar den genomsnittliga trenden: ökningar och minskningar tar ut varandra, "
+            "så en grupp som ökar kraftigt kan dölja en som kollapsar.",
+        "An extinct group counts as 0.01. 1 = no net change; above 1 = net growth.":
+            "En utdöd grupp räknas som 0,01. 1 = ingen nettoförändring; över 1 = nettotillväxt.",
+        "EQR: Ecological Quality Ratio (the EU Water Framework Directive)":
+            "EQR: Ecological Quality Ratio, ekologisk kvalitetskvot (EU:s ramdirektiv för vatten)",
+        "min(1, r) of the worst group, r = the year's mean biomass / year 1's: "
+        "one out, all out.":
+            "min(1, r) för den sämsta gruppen, där r = årets medelbiomassa / år 1:s: "
+            "en brister, alla brister.",
+        "Captures the weakest link: a single group's decline sets the status of "
+        "the whole ecosystem.":
+            "Fångar den svagaste länken: en enda grupps nedgång sätter hela ekosystemets status.",
+        "Classes (the coloured bands): high >= 0.8, good >= 0.6, moderate >= 0.4, "
+        "poor >= 0.2, bad below.":
+            "Klasser (de färgade banden): hög >= 0,8, god >= 0,6, måttlig >= 0,4, "
+            "otillfredsställande >= 0,2, dålig därunder.",
+        "Generic equidistant limits on the year-1 reference, not the official "
+        "limits of a real quality element.":
+            "Generiska, jämnt fördelade gränser med år 1 som referens, inte de officiella "
+            "gränsvärdena för någon verklig kvalitetsfaktor.",
+        "Every group weighs the same; year 1 is the reference.":
+            "Alla grupper väger lika; år 1 är referensen.",
         "Probe ticks{marker} = {value}": "Probe-ticks{marker} = {value}",
         "Perturbation ticks{marker} = {value}":
             "Perturbationsticks{marker} = {value}",
@@ -338,6 +394,64 @@ CATALOG = {
         "norm: fixed [n]": "norm: fissa [n]",
         "y: lin [r]": "y: lin [r]",
         "y: log [r]": "y: log [r]",
+        # Ecosystem score panel (section 369).
+        "Ecosystem score vs year 1": "Punteggio dell'ecosistema rispetto all'anno 1",
+        "EQR (worst group)": "EQR (gruppo peggiore)",
+        "Year 1 is the reference: scores from year 2": "L'anno 1 è il riferimento: punteggi dall'anno 2",
+        "Year {n}": "Anno {n}",
+        "Year {n} (reference)": "Anno {n} (riferimento)",
+        "Year {n}: {days} d so far, against the same days of year 1":
+            "Anno {n}: {days} g finora, rispetto agli stessi giorni dell'anno 1",
+        "MSA = {v}": "MSA = {v}",
+        "LPI = {v}": "LPI = {v}",
+        "EQR = {v} ({cls}), worst: {name}": "EQR = {v} ({cls}), peggiore: {name}",
+        "Lowest groups (year mean / year 1):": "Gruppi più bassi (media annua / anno 1):",
+        "high": "elevato",
+        "good": "buono",
+        "moderate": "sufficiente",
+        "poor": "scarso",
+        "bad": "cattivo",
+        "MSA: Mean Species Abundance (GLOBIO; akin to the Biodiversity Intactness Index)":
+            "MSA: Mean Species Abundance, abbondanza media delle specie (GLOBIO; "
+            "affine al Biodiversity Intactness Index)",
+        "Mean over the groups of min(1, r), r = the year's mean biomass / year 1's.":
+            "Media sui gruppi di min(1, r), con r = biomassa media dell'anno / quella dell'anno 1.",
+        "Captures how intact the ecosystem is: only losses count, so a group that "
+        "grows cannot hide another's loss.":
+            "Misura quanto l'ecosistema è integro: contano solo le perdite, quindi un "
+            "gruppo che cresce non può nascondere la perdita di un altro.",
+        "1 = every group at least at its year-1 level.":
+            "1 = ogni gruppo almeno al livello dell'anno 1.",
+        "LPI: Living Planet Index (WWF / ZSL)": "LPI: Living Planet Index (WWF / ZSL)",
+        "Geometric mean of r over the groups, r = the year's mean biomass / year 1's.":
+            "Media geometrica di r sui gruppi, con r = biomassa media dell'anno / quella dell'anno 1.",
+        "Captures the average trend: gains and losses offset each other, so a "
+        "booming group can mask a collapsing one.":
+            "Misura la tendenza media: aumenti e diminuzioni si compensano, quindi un "
+            "gruppo in forte crescita può mascherarne uno che crolla.",
+        "An extinct group counts as 0.01. 1 = no net change; above 1 = net growth.":
+            "Un gruppo estinto conta 0,01. 1 = nessuna variazione netta; sopra 1 = crescita netta.",
+        "EQR: Ecological Quality Ratio (the EU Water Framework Directive)":
+            "EQR: Ecological Quality Ratio, rapporto di qualità ecologica (direttiva quadro "
+            "UE sulle acque)",
+        "min(1, r) of the worst group, r = the year's mean biomass / year 1's: "
+        "one out, all out.":
+            "min(1, r) del gruppo peggiore, con r = biomassa media dell'anno / quella "
+            "dell'anno 1: one out, all out.",
+        "Captures the weakest link: a single group's decline sets the status of "
+        "the whole ecosystem.":
+            "Misura l'anello più debole: il declino di un solo gruppo determina lo stato "
+            "dell'intero ecosistema.",
+        "Classes (the coloured bands): high >= 0.8, good >= 0.6, moderate >= 0.4, "
+        "poor >= 0.2, bad below.":
+            "Classi (le fasce colorate): elevato >= 0,8, buono >= 0,6, sufficiente >= 0,4, "
+            "scarso >= 0,2, cattivo al di sotto.",
+        "Generic equidistant limits on the year-1 reference, not the official "
+        "limits of a real quality element.":
+            "Limiti generici equidistanti rispetto all'anno 1, non i limiti ufficiali di "
+            "un elemento di qualità reale.",
+        "Every group weighs the same; year 1 is the reference.":
+            "Tutti i gruppi pesano uguale; l'anno 1 è il riferimento.",
         "Probe ticks{marker} = {value}": "Tick sonda{marker} = {value}",
         "Perturbation ticks{marker} = {value}":
             "Tick perturbazione{marker} = {value}",

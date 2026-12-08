@@ -67,29 +67,34 @@ def train(monkeypatch):
 
 # ---- the axis helpers ------------------------------------------------------
 
-def test_the_floor_is_the_smallest_value_or_a_decade_under_it_with_a_zero():
-    assert pv._log_axis_range(np.array([50.0, 200.0])) == (50.0, 200.0)
-    lo, hi = pv._log_axis_range(np.array([0.0, 50.0, 200.0]))
-    assert (lo, hi) == pytest.approx((5.0, 200.0))
-    # Never under 0.01 % of start, whatever the data.
-    lo, _hi = pv._log_axis_range(np.array([1e-6, 100.0]))
-    assert lo == pytest.approx(pv._LOG_FLOOR_PCT)
-    lo, _hi = pv._log_axis_range(np.array([0.0, 0.015, 100.0]))
-    assert lo == pytest.approx(pv._LOG_FLOOR_PCT)
-    assert pv._log_axis_range(np.array([np.nan])) is None
+def test_the_axis_is_static_from_the_floor_to_a_whole_decade():
+    # Section 368: the floor is fixed, the top a whole decade, at least
+    # _LOG_MIN_TOP_PCT, whatever the data inside it.
+    for run_max in (0.0, 50.0, 200.0, 999.0, 1000.0, np.nan):
+        assert pv._log_axis_range(run_max) == pytest.approx(
+            (pv._LOG_FLOOR_PCT, pv._LOG_MIN_TOP_PCT))
+    assert pv._log_axis_range(1000.5) == pytest.approx((pv._LOG_FLOOR_PCT, 1e4))
+    assert pv._log_axis_range(23000.0) == pytest.approx((pv._LOG_FLOOR_PCT, 1e5))
+    assert pv._log_ticks(*pv._log_axis_range(300.0)) == pytest.approx(
+        [1.0, 10.0, 100.0, 1000.0])
+
+
+def test_zero_lies_on_the_zero_row_under_the_floor():
+    ymin, ymax = 1.0, 3.0                       # 10 % .. 1000 %
+    y = pv._log_plot_y(np.array([1000.0, 10.0, 1e-3, 0.0, -1.0]),
+                       ymin, ymax, 100.0, 200.0)
+    floor = 100.0 + 200.0 - pv._LOG_ZERO_ROW_PX
+    assert y[0] == pytest.approx(100.0)          # top
+    assert y[1] == pytest.approx(floor)          # floor
+    assert y[2] == pytest.approx(floor)          # under the floor: on it
+    assert y[3] == pytest.approx(300.0)          # zero: the 0 row
+    assert y[4] == pytest.approx(300.0)
 
 
 def test_the_pinned_display_max_is_the_top():
-    assert pv._log_axis_range(np.array([50.0, 200.0]), 300.0) == (50.0, 300.0)
-    lo, hi = pv._log_axis_range(np.array([50.0, 200.0]), 10.0)
-    assert hi == 10.0 and lo < hi
-
-
-def test_a_flat_window_still_gets_a_few_labels():
-    lo, hi = pv._log_axis_range(np.array([100.0, 100.0]))
-    assert np.log10(hi) - np.log10(lo) == pytest.approx(pv._LOG_MIN_SPAN)
-    assert lo < 100.0 < hi
-    assert len(pv._log_ticks(lo, hi)) >= 3
+    assert pv._log_axis_range(200.0, 300.0) == (pv._LOG_FLOOR_PCT, 300.0)
+    lo, hi = pv._log_axis_range(5000.0, 10.0)
+    assert hi == 10.0 and lo == pv._LOG_FLOOR_PCT
 
 
 def test_gridlines_at_decades_then_2_and_5():
@@ -106,9 +111,9 @@ def test_a_window_inside_one_step_gets_round_linear_labels():
         [120.0, 140.0, 160.0, 180.0])
     assert [pv._log_label(v) for v in pv._log_ticks(0.012, 0.019)] \
         == ["0.012", "0.014", "0.016", "0.018"]
-    # Every window the axis can have (at least _LOG_MIN_SPAN decades).
+    # Any window of at least 0.3 decades.
     for lo in np.geomspace(0.01, 5000.0, 157):
-        hi = lo * 10.0 ** pv._LOG_MIN_SPAN
+        hi = lo * 10.0 ** 0.3
         assert len(pv._log_ticks(lo, hi)) >= 3, lo
 
 
@@ -184,22 +189,34 @@ def _capture_axis(monkeypatch):
     return got
 
 
-def test_an_extinct_group_lies_on_the_floor_a_decade_under_the_rest(infer, monkeypatch):
+def test_the_rendered_axis_stays_put(infer, monkeypatch):
     for step in range(20):
         infer.update_series("biomass", FGS[0], max(0.0, 100.0 - 10.0 * step), step)
-        infer.update_series("biomass", FGS[1], 100.0 + 10.0 * step, step)
+        infer.update_series("biomass", FGS[1], 100.0 + 40.0 * step, step)
         infer.update_series("biomass", FGS[2], 50.0, step)
     infer._active_tab = infer._tabs.index("biomass")
     infer._log_plot = True
     got = _capture_axis(monkeypatch)
     infer._render_full()
-    lo, hi = got[-1]
-    assert lo == pytest.approx(1.0)      # smallest positive 10 %, / 10
-    assert hi == pytest.approx(290.0)
+    # The planktivores' 860 % peak: floor 0.01 %, top 1000 %.
+    assert got[-1] == pytest.approx((pv._LOG_FLOOR_PCT, 1000.0))
+    # Neither a hidden group nor the scroll window moves it.
+    infer._plot_enabled[FGS[1]] = False
+    infer._render_full()
+    assert got[-1] == pytest.approx((pv._LOG_FLOOR_PCT, 1000.0))
+    infer._plot_enabled[FGS[1]] = True
+    infer._plot_window_width = 5
+    infer._plot_scroll_offset = 0.0
+    infer._render_full()
+    assert got[-1] == pytest.approx((pv._LOG_FLOOR_PCT, 1000.0))
+    # A new decade reached: one step up.
+    infer.update_series("biomass", FGS[1], 1500.0, 20)
+    infer._render_full()
+    assert got[-1] == pytest.approx((pv._LOG_FLOOR_PCT, 1e4))
     # The pinned display max is the top.
     infer._set_biomass_display_scale(5.0)
     infer._render_full()
-    assert got[-1][1] == pytest.approx(500.0)
+    assert got[-1] == pytest.approx((pv._LOG_FLOOR_PCT, 500.0))
     # Linear again: no log axis drawn.
     infer._log_plot = False
     n = len(got)
@@ -238,3 +255,34 @@ def test_the_inference_page_has_the_switch_and_the_training_page_not():
     train = _build("train", y_log=True)
     assert "#ylog" not in train and "log_capable" not in train
     assert train == _build("train")
+
+
+class _FontSpy:
+    """Records every text the plot renders, delegating to the real font."""
+
+    def __init__(self, font):
+        self.font = font
+        self.texts = []
+
+    def render(self, text, *a, **k):
+        self.texts.append(text)
+        return self.font.render(text, *a, **k)
+
+    def __getattr__(self, name):
+        return getattr(self.font, name)
+
+
+@pytest.mark.parametrize("values", [(50.0, 200.0), (0.0, 100.0), (100.0, 100.0)])
+def test_the_log_axis_always_shows_zero(infer, values):
+    for step in range(5):
+        for fid, value in zip(FGS, values):
+            infer.update_series("biomass", fid, value, step)
+    infer._active_tab = infer._tabs.index("biomass")
+    infer._log_plot = True
+    spy = _FontSpy(infer._font)
+    infer._font = spy
+    try:
+        infer._render_full()
+    finally:
+        infer._font = spy.font
+    assert "0" in spy.texts

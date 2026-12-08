@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 from typing import Dict, List, Tuple
@@ -439,9 +440,13 @@ def _viability_metric(probes: List[dict],
 
 # Inference tabs with the lin/log y switch (section 365; the live
 # inference viewer's ``_INFER_LOG_TABS``). Their values are ratios to the
-# start; the log floor is 0.01 % of it, as in the viewer.
+# start. The log axis is the viewer's static one (section 368): labelled
+# in % of start, floor 1 % with a "0" row half a decade under it, top the
+# whole decade at or above the tab's largest value, at least 1000 %.
 _INFER_LOG_TABS = ("biomass", "energy")
-_LOG_FLOOR_RATIO = 1e-4
+_LOG_FLOOR_RATIO = 0.01
+_LOG_MIN_TOP_RATIO = 10.0
+_LOG_ZERO_DECADES = 0.5
 
 # Page fragments of the inference lin/log switch. Train mode gets none of
 # them, so plots.html stays as it was.
@@ -470,19 +475,22 @@ logBtn.id = "ylog";
 logBtn.addEventListener("click", () => { logOn = !logOn; render(activeIdx); });
 tabsEl.appendChild(logBtn);
 
-function logFloor(traces) {
-  let low = Infinity, under = false;
-  traces.forEach(t => {
-    if (t.visible === "legendonly") return;
-    t.y.forEach(v => {
-      if (v === null || !isFinite(v)) return;
-      if (v > 0 && v < low) low = v;
-      if (v < FLOOR) under = true;
-    });
-  });
-  let lo = Math.max(isFinite(low) ? low : FLOOR, FLOOR);
-  if (under && lo > FLOOR) lo = Math.max(lo / 10, FLOOR);
-  return lo;
+// The static axis (section 368): every trace of the tab counts, shown or
+// hidden, so the labels stay put; the top steps a decade only when a group
+// first passes one.
+function logAxis(traces) {
+  let high = 0;
+  traces.forEach(t => t.y.forEach(v => {
+    if (v !== null && isFinite(v) && v > high) high = v;
+  }));
+  const top = Math.pow(10, Math.ceil(Math.log10(Math.max(high, MIN_TOP)) - 1e-9));
+  const zero = FLOOR / Math.pow(10, ZERO_DECADES);
+  const vals = [zero], text = ["0"];
+  for (let v = FLOOR; v <= top * (1 + 1e-9); v *= 10) {
+    vals.push(v);
+    text.push(String(Math.round(v * 100 * 1e6) / 1e6));
+  }
+  return { top, zero, vals, text };
 }
 
 function logTraces(metric) {
@@ -490,13 +498,15 @@ function logTraces(metric) {
   logBtn.style.display = metric.log_capable ? "" : "none";
   logBtn.textContent = logOn ? "y: log" : "y: lin";
   logBtn.classList.toggle("on", logOn);
-  if (!useLog) return [metric.traces, false];
-  const lo = logFloor(metric.traces);
+  if (!useLog) return [metric.traces, null];
+  const ax = logAxis(metric.traces);
+  // Zero (extinct) on the 0 row, under the floor on the floor; the hover
+  // reads the raw value in % of start.
   return [metric.traces.map(t => Object.assign({}, t, {
-    y: t.y.map(v => (v === null ? null : Math.max(v, lo))),
-    customdata: t.y,
-    hovertemplate: t.hovertemplate.replace("%{y}", "%{customdata:.4~g}"),
-  })), true];
+    y: t.y.map(v => (v === null ? null : v <= 0 ? ax.zero : Math.max(v, FLOOR))),
+    customdata: t.y.map(v => (v === null ? null : 100 * v)),
+    hovertemplate: t.hovertemplate.replace("%{y}", "%{customdata:.4~g} %"),
+  })), ax];
 }
 
 // The log axis plots copies of the traces: a legend click hides the copy,
@@ -511,24 +521,171 @@ function syncVisible() {
 
 """
 
+# The ecosystem score under the inference plot (section 369): the viewer's
+# yearly points (lib.diagnostics.ecosystem_score.YearlyScore.points()),
+# drawn as in its panel - one step per year, a running year dashed, over
+# the EQR status-class bands, y from 0 to 1 (raised in 0.25 steps only
+# past an LPI of 1.02). x is the main plot's (record index = step + 1),
+# zoomed together with it.
+_SCORE_LINES = (("lpi", "LPI", "#ebaf50", 1.5),
+                ("msa", "MSA", "#6ec8ff", 1.5),
+                ("eqr", "EQR (worst group)", "#f5f5f5", 3.0))
+_SCORE_BANDS = (("bad", 0.0, 0.2, "#3e1c1c"), ("poor", 0.2, 0.4, "#3c2a1a"),
+                ("moderate", 0.4, 0.6, "#36341a"), ("good", 0.6, 0.8, "#1c3422"),
+                ("high", 0.8, 1.0, "#1c2842"))
+_SCORE_TOP_STEP = 0.25
+_SCORE_TOP_SLACK = 0.02
+
+
+def _score_text(p: dict) -> str:
+    sc = p["score"]
+    if p["year"] == 1:
+        head = f"Year {p['year']} (reference)"
+    elif p["complete"]:
+        head = f"Year {p['year']}"
+    else:
+        head = f"Year {p['year']}, {p['ticks']} ticks so far (vs the same ticks of year 1)"
+    low = sorted(p.get("ratios", {}).items(), key=lambda kv: kv[1])[:3]
+    lines = [f"<b>{head}</b>", f"MSA {sc['msa']:.3f}", f"LPI {sc['lpi']:.3f}",
+             f"EQR {sc['eqr']:.3f} ({sc['eqr_class']}), worst: {sc['worst']}"]
+    if low:
+        lines.append("lowest: " + ", ".join(f"{f} {r:.2f}" for f, r in low))
+    return "<br>".join(lines)
+
+
+def _score_figure(points) -> dict | None:
+    """Plotly traces, bands and y top of the score panel; None without a
+    scored year."""
+    pts = [p for p in (points or ()) if p.get("score")]
+    if not pts:
+        return None
+    top = 1.0
+    for p in pts:
+        lpi = float(p["score"]["lpi"])
+        if lpi > top + _SCORE_TOP_SLACK:
+            top = math.ceil(lpi / _SCORE_TOP_STEP) * _SCORE_TOP_STEP
+    texts = [_score_text(p) for p in pts]
+    traces = []
+    for key, name, colour, width in _SCORE_LINES:
+        done = [(p, t) for p, t in zip(pts, texts) if p["complete"]]
+        xs, ys, tx = [], [], []
+        for p, t in done:
+            xs += [p["first_step"] + 1, p["last_step"] + 2]
+            ys += [p["score"][key]] * 2
+            tx += [t, t]
+        traces.append({"x": xs, "y": ys, "text": tx, "name": name,
+                       "legendgroup": key, "type": "scatter", "mode": "lines",
+                       "line": {"color": colour, "width": width},
+                       "hovertemplate": "%{text}<extra></extra>"})
+        run = [(p, t) for p, t in zip(pts, texts) if not p["complete"]]
+        if run:
+            p, t = run[-1]
+            prev = done[-1][0]["score"][key] if done else p["score"][key]
+            traces.append({
+                "x": [p["first_step"] + 1, p["first_step"] + 1, p["last_step"] + 1],
+                "y": [prev, p["score"][key], p["score"][key]], "text": [t, t, t],
+                "name": name + " (running year)", "legendgroup": key,
+                "showlegend": False, "type": "scatter", "mode": "lines",
+                "line": {"color": colour, "width": width, "dash": "dash"},
+                "hovertemplate": "%{text}<extra></extra>"})
+    shapes = [{"type": "rect", "xref": "paper", "x0": 0, "x1": 1, "y0": lo, "y1": hi,
+               "fillcolor": col, "line": {"width": 0}, "layer": "below"}
+              for _c, lo, hi, col in _SCORE_BANDS]
+    shapes.append({"type": "line", "xref": "paper", "x0": 0, "x1": 1, "y0": 1, "y1": 1,
+                   "line": {"color": "#6e6e82", "width": 1}})
+    step = 0.2 if top <= 1.0 + 1e-9 else 0.25
+    ticks = [round(i * step, 6) for i in range(int(math.floor(top / step + 1e-9)) + 1)]
+    return {"traces": traces, "shapes": shapes, "top": top, "ticks": ticks}
+
+
+_SCORE_CSS = """
+  #plot { height: calc(70vh - 80px); }
+  #score { width: 100%; height: 30vh; }"""
+
+_SCORE_JS = """
+// The ecosystem score under the plot (section 369): its x follows the
+// main plot's zoom and the other way round.
+const scoreEl = document.getElementById("score");
+let syncing = false;
+function renderScore() {
+  const sc = DATA.score;
+  Plotly.react(scoreEl, sc.traces, {
+    paper_bgcolor: "#1a1a22", plot_bgcolor: "#24242e",
+    font: { color: "#e6e6ef" },
+    margin: { l: 60, r: 20, t: 30, b: 40 },
+    title: { text: "Ecosystem score vs year 1 (year mean / year-1 mean; EQR classes: generic equidistant)",
+             font: { size: 13 } },
+    xaxis: { title: "tick", gridcolor: "#3a3a48",
+             range: (plotEl.layout && plotEl.layout.xaxis) ? plotEl.layout.xaxis.range : undefined },
+    yaxis: { range: [0, sc.top], tickvals: sc.ticks, gridcolor: "#3a3a48",
+             fixedrange: true, zeroline: false },
+    shapes: sc.shapes, showlegend: true,
+    legend: { bgcolor: "rgba(0,0,0,0)" }, hovermode: "closest",
+  }, { responsive: true, displaylogo: false });
+}
+function follow(src, dst) {
+  src.on("plotly_relayout", ev => {
+    if (syncing) return;
+    let upd;
+    if (ev["xaxis.range[0]"] !== undefined) {
+      upd = { "xaxis.range": [ev["xaxis.range[0]"], ev["xaxis.range[1]"]] };
+    } else if (ev["xaxis.range"]) {
+      upd = { "xaxis.range": ev["xaxis.range"] };
+    } else if (ev["xaxis.autorange"]) {
+      // A double-click resets both to the main plot's full range.
+      upd = src === plotEl ? { "xaxis.range": plotEl.layout.xaxis.range.slice() }
+                           : { "xaxis.autorange": true };
+    } else return;
+    syncing = true;
+    Promise.resolve(Plotly.relayout(dst, upd)).then(() => {
+      if (dst === plotEl && upd["xaxis.autorange"]) {
+        return Plotly.relayout(scoreEl, { "xaxis.range": plotEl.layout.xaxis.range.slice() });
+      }
+    }).then(() => { syncing = false; });
+  });
+}
+function syncScore() {
+  if (!DATA.score) return;
+  renderScore();
+  if (!scoreEl.followHooked) {
+    follow(plotEl, scoreEl);
+    follow(scoreEl, plotEl);
+    scoreEl.followHooked = true;
+  }
+}
+"""
+
 _TRAIN_REACT = """  Plotly.react(plotEl, metric.traces, layoutFor(metric),
                { responsive: true, displaylogo: false });"""
 
-_INFER_REACT = """  const [traces, useLog] = logTraces(metric);
+_INFER_REACT = """  const [traces, ax] = logTraces(metric);
   const layout = layoutFor(metric);
-  if (useLog) layout.yaxis.type = "log";
+  if (ax) {
+    Object.assign(layout.yaxis, {
+      type: "log", title: "% of start",
+      range: [Math.log10(ax.zero) - 0.08, Math.log10(ax.top) + 0.02],
+      tickvals: ax.vals, ticktext: ax.text,
+    });
+    // The 0 row and the start level, drawn like zero lines.
+    layout.shapes = (layout.shapes || []).concat([ax.zero, 1].map(y => ({
+      type: "line", xref: "paper", x0: 0, x1: 1, y0: y, y1: y,
+      line: { color: "#5a5a6e", width: 1 },
+    })));
+  }
   Plotly.react(plotEl, traces, layout,
                { responsive: true, displaylogo: false });
   if (!plotEl.logHooked) {
     plotEl.on("plotly_restyle", syncVisible);
     plotEl.logHooked = true;
-  }"""
+  }
+  if (typeof syncScore === "function") syncScore();"""
 
 
 def _build_html(run_dir: str, records: List[dict],
                 mode: str = "train",
                 meta: dict | None = None,
-                y_log: bool = False) -> str:
+                y_log: bool = False,
+                score_points=None) -> str:
     """Bygg standalone HTML-plot.
 
     ``mode`` styr flik-titlar, sidhuvud och x-axel-etikett:
@@ -545,6 +702,10 @@ def _build_html(run_dir: str, records: List[dict],
     ``y_log`` (inference only, section 365): the biomass and energy tabs
     get a lin/log y switch, starting in log when True. Train mode ignores
     it and its page is unchanged.
+
+    ``score_points`` (inference only, section 369): the viewer's yearly
+    ecosystem score points; with a scored year the page gets the score
+    panel under the plot.
     """
     is_infer = str(mode).lower().startswith("infer")
     # Build a stable global FG-id -> colour index, shared across all
@@ -654,8 +815,10 @@ def _build_html(run_dir: str, records: List[dict],
             for (k, l, fg, tr) in metric_blocks
         ] + ([viability] if viability else []),
     }
+    score = _score_figure(score_points) if is_infer else None
     if is_infer:
         payload["y_log"] = bool(y_log)
+        payload["score"] = score
         for m in payload["metrics"]:
             m["log_capable"] = m["key"] in _INFER_LOG_TABS
     # ``ensure_ascii=False`` gör att unicode-tecken (α, β, γ, Δ, · osv.
@@ -822,9 +985,16 @@ window.addEventListener("resize", () => Plotly.Plots.resize(plotEl));
         html = html.replace("\n</style>", _LOG_CSS + "\n</style>", 1)
         html = html.replace("\nrender(0);",
                             f"\nconst FLOOR = {_LOG_FLOOR_RATIO!r};\n"
+                            f"const MIN_TOP = {_LOG_MIN_TOP_RATIO!r};\n"
+                            f"const ZERO_DECADES = {_LOG_ZERO_DECADES!r};\n"
                             + _LOG_JS + "render(0);", 1)
         assert _TRAIN_REACT in html
         html = html.replace(_TRAIN_REACT, _INFER_REACT, 1)
+        if score is not None:
+            html = html.replace("\n</style>", _SCORE_CSS + "\n</style>", 1)
+            html = html.replace('<div id="plot"></div>',
+                                '<div id="plot"></div>\n<div id="score"></div>', 1)
+            html = html.replace("\nrender(0);", "\n" + _SCORE_JS + "render(0);", 1)
     return html
 
 

@@ -1135,6 +1135,15 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
 
     history = {fid: [] for fid in env.fgs}
     energy_history = {fid: [] for fid in env.fgs}
+    # Ecosystem score per simulated year for the viewer's score panel
+    # (section 369): every group's year mean against year 1 of this
+    # rollout, every group.
+    scorer = None
+    if viz is not None and getattr(viz, '_score_on', False):
+        from lib.diagnostics.ecosystem_score import YearlyScore
+        from lib.world.tick_time import ticks_per_year as _ticks_per_year
+        scorer = YearlyScore(_ticks_per_year(getattr(viz, 'tick_hours', None)),
+                             list(env.fgs))
     rnd_history = {fid: [] for fid in rnd_env_for_fid}
     rnd_energy_history = {fid: [] for fid in rnd_env_for_fid}
     # Snapshots för att omvandla env:s kumulativa ackumulatorer till
@@ -1197,6 +1206,8 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
             history[fid].append(float(fg.biomass.sum()))
             er = getattr(fg, 'energy_reserve', None)
             energy_history[fid].append(float(er.sum()) if er is not None else 0.0)
+        if scorer is not None:
+            scorer.add(t, {fid: h[-1] for fid, h in history.items()})
         for fid, _re in rnd_env_for_fid.items():
             fg = _re.fgs[fid]
             rnd_history[fid].append(float(fg.biomass.sum()))
@@ -1265,6 +1276,8 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                 for fid in history.keys():
                     viz.update_series("biomass", fid, pct_bio[fid], step=t)
                     viz.update_series("energy", fid, pct_eng[fid], step=t)
+                if scorer is not None:
+                    viz.update_score(scorer.points())
                 _push_action_fracs(viz, env, step=t, prev=_prev_act)
                 # Per-FG biomass-loss breakdown for the current tick.
                 # We diff the cumulative starvation/predation/impact
@@ -1737,6 +1750,8 @@ def main():
             except Exception as _e:
                 print(f"[viz] could not set outside density sliders: {_e!r}",
                       file=sys.stderr)
+            # The ecosystem score panel under the plot (section 369).
+            viz.set_score_panel(True)
             # Impact maps on the Impacts heatmap tab, with an intensity
             # slider each (section 224).
             try:

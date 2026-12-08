@@ -59,6 +59,7 @@ from typing import Dict, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
+from lib.diagnostics.ecosystem_score import EQR_CLASSES as es_EQR_CLASSES
 from lib.viz import i18n
 from lib.world import daylight
 from lib.world.tick_time import (
@@ -152,14 +153,59 @@ _VIABILITY_AXIS = (-1.0, 1.0)
 _LINEAR_TABS = ("biomass", "viability")
 # The inference viewer's log axis (section 365): a true log10 axis in %
 # of start on the ratio tabs only; the share tabs (0-100 % of a tick)
-# stay linear. Labelled in real units, floored at _LOG_FLOOR_PCT, at
-# least _LOG_MIN_SPAN decades tall. The choice is kept in the viewer
-# settings under _LOG_SETTING (inference viewers only).
+# stay linear. Labelled in real units, static since section 368: from
+# _LOG_FLOOR_PCT to a whole decade, at least _LOG_MIN_TOP_PCT. The choice
+# is kept in the viewer settings under _LOG_SETTING (inference viewers
+# only).
 _INFER_LOG_TABS = ("biomass", "energy")
-_LOG_FLOOR_PCT = 0.01
-_LOG_MIN_SPAN = 0.3
+_LOG_FLOOR_PCT = 1.0
+_LOG_MIN_TOP_PCT = 1000.0
 _LOG_REF_PCT = 100.0
 _LOG_SETTING = "inference_plot_log"
+# Section 368: the log axis always carries a "0" row this many pixels
+# under its floor (an axis break); a zero value (an extinct group) is
+# drawn on it, a positive value under the floor on the floor.
+_LOG_ZERO_ROW_PX = 16
+# Section 369: the ecosystem score panel under the inference plot. Its
+# share of the plot height (within the px bounds), title row, y top step
+# above 1, the status-class bands (lib.diagnostics.ecosystem_score
+# EQR_CLASSES; dimmed WFD colours: blue, green, yellow, orange, red) and
+# the three lines.
+_SCORE_SHARE = 0.30
+_SCORE_MIN_PX = 70
+_SCORE_MAX_PX = 160
+_SCORE_TITLE_PX = 16
+_SCORE_TOP_STEP = 0.25
+_SCORE_TOP_SLACK = 0.02
+_SCORE_BANDS = {"high": (28, 40, 66), "good": (28, 52, 34),
+                "moderate": (54, 52, 26), "poor": (60, 42, 26),
+                "bad": (62, 28, 28)}
+_SCORE_CLASS_TEXT = {"high": (120, 170, 255), "good": (120, 210, 130),
+                     "moderate": (230, 220, 110), "poor": (240, 160, 90),
+                     "bad": (240, 110, 110)}
+_SCORE_COLOURS = {"msa": (110, 200, 255), "lpi": (235, 175, 80),
+                  "eqr": (245, 245, 245)}
+# Hover help over each index's key in the panel's title row: the name the
+# abbreviation stands for, its formula, what it captures and how to read
+# it, one paragraph per entry (English templates, translated whole by
+# i18n and wrapped at draw time). The common last paragraph is shared.
+_SCORE_HELP = {
+    "msa": ("MSA: Mean Species Abundance (GLOBIO; akin to the Biodiversity Intactness Index)",
+            "Mean over the groups of min(1, r), r = the year's mean biomass / year 1's.",
+            "Captures how intact the ecosystem is: only losses count, so a group that grows cannot hide another's loss.",
+            "1 = every group at least at its year-1 level."),
+    "lpi": ("LPI: Living Planet Index (WWF / ZSL)",
+            "Geometric mean of r over the groups, r = the year's mean biomass / year 1's.",
+            "Captures the average trend: gains and losses offset each other, so a booming group can mask a collapsing one.",
+            "An extinct group counts as 0.01. 1 = no net change; above 1 = net growth."),
+    "eqr": ("EQR: Ecological Quality Ratio (the EU Water Framework Directive)",
+            "min(1, r) of the worst group, r = the year's mean biomass / year 1's: one out, all out.",
+            "Captures the weakest link: a single group's decline sets the status of the whole ecosystem.",
+            "Classes (the coloured bands): high >= 0.8, good >= 0.6, moderate >= 0.4, poor >= 0.2, bad below.",
+            "Generic equidistant limits on the year-1 reference, not the official limits of a real quality element."),
+}
+_SCORE_HELP_W = 440
+_SCORE_HELP_COMMON = "Every group weighs the same; year 1 is the reference."
 
 _CAL_ROW_H = 14
 _CAL_BAND_H = 2 * _CAL_ROW_H + 3
@@ -496,40 +542,39 @@ def _axis_labels(values: Sequence[float], step: float) -> list:
     return [t.lstrip("-") if float(t) == 0.0 else t for t in out]
 
 
-def _log_axis_range(values: np.ndarray, ceiling: Optional[float] = None
-                    ) -> Optional[Tuple[float, float]]:
+def _log_axis_range(run_max: float, ceiling: Optional[float] = None
+                    ) -> Tuple[float, float]:
     """(floor, top) of the inference plot's log axis, in % of start.
 
-    The top is the largest visible value, or ``ceiling`` (the pinned
-    display max). The floor is the smallest visible positive value, never
-    below _LOG_FLOOR_PCT; a decade lower when a visible value is zero or
-    under that floor, so a group going extinct draws along the axis
-    bottom, under the rest. None when nothing is finite.
+    Static labels (section 368): the floor is always _LOG_FLOOR_PCT; the
+    top is ``ceiling`` (the pinned display max) or the whole decade at or
+    above the run's largest value, never under _LOG_MIN_TOP_PCT - so the
+    axis moves only when a group crosses a decade it never reached before,
+    not with the scroll window, a hidden series or the season.
+    """
+    lo = _LOG_FLOOR_PCT
+    if ceiling is not None:
+        return lo, max(float(ceiling), lo * 10.0)
+    top = float(run_max) if np.isfinite(run_max) else 0.0
+    top = max(top, _LOG_MIN_TOP_PCT)
+    return lo, float(10.0 ** np.ceil(np.log10(top) - 1e-9))
+
+
+def _log_plot_y(values, ymin: float, ymax: float, py0: float, ph: float):
+    """Pixel y of values on the inference plot's log axis (section 368).
+
+    ``ymin``/``ymax`` are log10 of the axis ends. The decades fill the
+    plot down to _LOG_ZERO_ROW_PX above its bottom; a positive value
+    under the floor lies on the floor, zero (and below) on the "0" row at
+    the bottom, ``py0 + ph``.
     """
     v = np.asarray(values, dtype=np.float64)
-    v = v[np.isfinite(v)]
-    if v.size == 0:
-        return None
-    pos = v[v > 0.0]
-    low = float(pos.min()) if pos.size else _LOG_FLOOR_PCT
-    lo = max(low, _LOG_FLOOR_PCT)
-    if bool(np.any(v < _LOG_FLOOR_PCT)) and lo > _LOG_FLOOR_PCT:
-        lo = max(lo / 10.0, _LOG_FLOOR_PCT)
-    if ceiling is not None:
-        hi = float(ceiling)
-        if hi <= lo:
-            lo = max(hi / 10.0, _LOG_FLOOR_PCT * 1e-3)
-    else:
-        hi = max(float(pos.max()) if pos.size else lo, lo)
-    # A flat window (every group at 100 % at the start) still gets an
-    # axis a few labels tall: at least _LOG_MIN_SPAN decades.
-    span = np.log10(hi) - np.log10(lo)
-    if span < _LOG_MIN_SPAN:
-        pad = 10.0 ** ((_LOG_MIN_SPAN - span) / 2.0)
-        if ceiling is None:
-            hi *= pad
-        lo /= pad if ceiling is None else pad * pad
-    return lo, hi
+    ph_log = max(1.0, float(ph) - _LOG_ZERO_ROW_PX)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        lv = np.log10(np.maximum(v, 10.0 ** ymin))
+    span = max(float(ymax - ymin), 1e-12)
+    y = py0 + (ymax - lv) / span * ph_log
+    return np.where(v > 0.0, y, py0 + float(ph))
 
 
 def _log_ticks(lo: float, hi: float) -> list:
@@ -648,6 +693,8 @@ class _NullViz:
     def consume_impact_change(self, *a, **kw): return False
     def consume_impact_live_change(self, *a, **kw): return False
     def set_outside_defaults(self, *a, **kw): pass
+    def set_score_panel(self, *a, **kw): pass
+    def update_score(self, *a, **kw): pass
     def get_outside_scales(self, *a, **kw): return {}
     def consume_outside_change(self, *a, **kw): return False
     def consume_outside_live_change(self, *a, **kw): return False
@@ -1062,6 +1109,19 @@ class LiveVisualizer:
         # (``_outside_dirty``); unticked, the running world takes the new
         # target (``_outside_live_dirty``). The b0 slider always restarts.
         self._outside_info: Dict[str, dict] = {}
+        # Ecosystem score panel under the plot (section 369): on only in a
+        # viewer given ``set_score_panel`` (inference.py); the points are
+        # lib.diagnostics.ecosystem_score.YearlyScore.points(), pushed by
+        # ``update_score``. ``_score_top`` is the panel's y top: 1, or the
+        # next 0.25 above the largest LPI of the rollout once that passes
+        # 1 + _SCORE_TOP_SLACK (never down).
+        self._score_on: bool = False
+        self._score_points: list = []
+        self._score_top: float = 1.0
+        self._score_rect: Optional[tuple] = None
+        # (rect, index key) of the MSA / LPI / EQR keys in the title row,
+        # each with its hover help (_SCORE_HELP).
+        self._score_key_rects: list = []
         self._outside_scales: Dict[str, float] = {}
         self._outside_dirty: bool = False
         self._outside_live_dirty: bool = False
@@ -1668,6 +1728,29 @@ class LiveVisualizer:
         # ``reward`` in train mode and ``biomass`` in inference mode).
         self.update_series(self._tabs[0] if self.enabled else "reward",
                            fg_id, value, step)
+
+    def set_score_panel(self, enabled: bool = True) -> None:
+        """Show the ecosystem score panel under the plot (section 369).
+        Its height is reserved from the next frame on, points or not."""
+        if not self.enabled:
+            return
+        self._score_on = bool(enabled)
+        self._dirty = True
+
+    def update_score(self, points: Sequence[dict]) -> None:
+        """The score points of the running rollout, one per year reached
+        (``YearlyScore.points()``; the last may be a running year)."""
+        if not self.enabled or not self._score_on:
+            return
+        self._score_points = list(points or ())
+        for pt in self._score_points:
+            sc = pt.get("score") or {}
+            lpi = float(sc.get("lpi", 0.0) or 0.0)
+            # An LPI just over 1 lies on the top edge (the hover box has
+            # the value); the axis grows only past the slack.
+            if np.isfinite(lpi) and lpi > self._score_top + _SCORE_TOP_SLACK:
+                self._score_top = float(np.ceil(lpi / _SCORE_TOP_STEP) * _SCORE_TOP_STEP)
+        self._dirty = True
 
     def update_series(self, tab: str, fg_id: str, value: float, step: int) -> None:
         """Append ``(step, value)`` to the named tab's buffer for ``fg_id``.
@@ -2371,6 +2454,9 @@ class LiveVisualizer:
             except Exception as e:
                 self._log_once(
                     f"begin_rollout_recording series-reset failed: {e!r}")
+            # A new rollout scores from its own year 1 (section 369).
+            self._score_points = []
+            self._score_top = 1.0
             # Nollställ plot-scroll så nya rolloutens fönster startar i
             # auto-läge (följer senaste data) tills användaren själv drar.
             self._plot_scroll_offset = None
@@ -2670,7 +2756,11 @@ class LiveVisualizer:
                     interacted = True
                 elif event.type == pg.MOUSEMOTION:
                     # Reached only when no drag claimed the motion.
-                    inside = self._hit_rect(self._plot_area_rect, event.pos)
+                    # The score panel's year box too (section 369).
+                    inside = (self._hit_rect(self._plot_area_rect, event.pos)
+                              or self._hit_rect(self._score_rect, event.pos)
+                              or any(self._hit_rect(r, event.pos)
+                                     for r, _k in self._score_key_rects))
                     if inside or self._plot_hover:
                         hover = True
                     self._plot_hover = bool(inside)
@@ -5560,6 +5650,8 @@ class LiveVisualizer:
         self._save_plot_button_rect = None
         self._plot_scroll_track_rect = None
         self._plot_scroll_thumb_rect = None
+        self._score_rect = None
+        self._score_key_rects = []
         self._plot_hover = False
 
     def _set_cursor(self, resize: bool) -> None:
@@ -6536,8 +6628,11 @@ class LiveVisualizer:
         # från train-lägets "mean … per DM" / "sample index" till
         # per-tick-semantik ("… per-tick", "tick") som matchar live-vizen.
         # The page starts on the viewer's y scale (section 365).
+        # The score panel's yearly points too, when it is on (section 369).
         html = mod._build_html(run_dir, records, mode="inference",
-                               y_log=bool(self._log_plot))
+                               y_log=bool(self._log_plot),
+                               score_points=(self._score_points if self._score_on
+                                             else None))
         with open(out_path, "w") as f:
             f.write(html)
         import time as _t
@@ -6738,6 +6833,16 @@ class LiveVisualizer:
             + (save_btn_h + 4 if save_btn_h else 0)
         if probe_tab:
             plot_pad_b = 40
+        # The ecosystem score panel (section 369) between the calendar band
+        # and the scrollbar, its height reserved whether or not a year has
+        # been scored, so nothing moves when the first point arrives.
+        score_block = 0
+        if self._score_on and inference and not probe_tab:
+            avail = h - plot_pad_t - plot_pad_b
+            sh = int(min(_SCORE_MAX_PX, max(_SCORE_MIN_PX, _SCORE_SHARE * avail)))
+            if avail - sh >= 120:
+                score_block = sh
+                plot_pad_b += score_block
         px0 = x + plot_pad_l
         py0 = y + plot_pad_t
         pw = w - plot_pad_l - plot_pad_r
@@ -6818,16 +6923,22 @@ class LiveVisualizer:
                 if arr.size == 0:
                     have_data = False
                 elif true_log:
-                    # log10 of the axis ends; the pinned display max is
-                    # the top (section 365).
+                    # log10 of the axis ends; static (section 368): read
+                    # from every series of the tab over the whole run, so
+                    # neither the scroll window nor a hidden group moves
+                    # it. The pinned display max is the top (365).
                     ceiling = (max(1.0, 100.0 * float(self._biomass_display_scale))
                                if biomass_fixed_axis else None)
-                    rng = _log_axis_range(arr, ceiling)
-                    if rng is None:
-                        have_data = False
-                    else:
-                        ymin = float(np.log10(rng[0]))
-                        ymax = float(np.log10(rng[1]))
+                    run_max = 0.0
+                    if ceiling is None:
+                        for fid in active_ids:
+                            _st, all_vals, _s = _series_arrays(buffers[fid])
+                            fin = all_vals[np.isfinite(all_vals)]
+                            if fin.size:
+                                run_max = max(run_max, float(fin.max()))
+                    lo_pct, hi_pct = _log_axis_range(run_max, ceiling)
+                    ymin = float(np.log10(lo_pct))
+                    ymax = float(np.log10(hi_pct))
                 else:
                     if use_log_plot:
                         arr = np.sign(arr) * np.log10(np.abs(arr) + 1e-12)
@@ -6846,11 +6957,13 @@ class LiveVisualizer:
             if true_log:
                 # Gridlines at decades (and 2, 5 on a narrow axis),
                 # labelled in % of start (section 365).
-                ticks = _log_ticks(10.0 ** ymin, 10.0 ** ymax)
-                fracs = tuple((ymax - float(np.log10(t))) / (ymax - ymin)
+                # The "0" row under the floor is always there (368).
+                ticks = _log_ticks(10.0 ** ymin, 10.0 ** ymax) + [0.0]
+                fracs = tuple(float(_log_plot_y(t, ymin, ymax, 0.0, ph)) / ph
                               for t in ticks)
                 labels = [_log_label(t) for t in ticks]
-                # Never two labels closer than a text line.
+                # Never two labels closer than a text line; the 0 row
+                # (16 px under the floor) always keeps its label.
                 keep, last = [], None
                 for i, f in enumerate(fracs):
                     if last is None or abs(f - last) * ph >= 13:
@@ -6877,9 +6990,21 @@ class LiveVisualizer:
             # Zero line if in range; the start level (100 %) on a log axis.
             ref = float(np.log10(_LOG_REF_PCT)) if true_log else 0.0
             if ymin < ref < ymax:
-                yy = int(py0 + (ymax - ref) / (ymax - ymin) * ph)
+                yy = (int(_log_plot_y(_LOG_REF_PCT, ymin, ymax, py0, ph))
+                      if true_log
+                      else int(py0 + (ymax - ref) / (ymax - ymin) * ph))
                 pg.draw.line(self._screen, (90, 90, 110),
                              (px0, yy), (px0 + pw, yy), 1)
+            if true_log:
+                # The 0 row, drawn like the zero line, and an axis break
+                # between it and the floor (section 368).
+                yy = int(py0 + ph)
+                pg.draw.line(self._screen, (90, 90, 110),
+                             (px0, yy), (px0 + pw, yy), 1)
+                mid = int(py0 + ph - _LOG_ZERO_ROW_PX / 2)
+                for dx in (-2, 2):
+                    pg.draw.line(self._screen, (160, 160, 170),
+                                 (px0 + dx - 3, mid + 3), (px0 + dx + 3, mid - 3), 1)
 
             # Before the series, so its month guides lie under them.
             if cal_cfg:
@@ -6920,11 +7045,14 @@ class LiveVisualizer:
                 v = vals[start_i:end_i + 1]
                 if use_log_plot:
                     v = np.sign(v) * np.log10(np.abs(v) + 1e-12)
-                elif true_log:
-                    # Below the floor (zero, extinct) along the axis bottom.
-                    v = np.log10(np.maximum(v, 10.0 ** ymin))
                 fx = (steps[start_i:end_i + 1] - xmin) / (xmax - xmin)
-                fy = (ymax - v) / (ymax - ymin)
+                if true_log:
+                    # Under the floor on the floor; zero (extinct) on
+                    # the 0 row at the bottom (section 368).
+                    fy = (_log_plot_y(v, ymin, ymax, 0.0, ph) / ph
+                          if ph > 0 else np.zeros_like(v))
+                else:
+                    fy = (ymax - v) / (ymax - ymin)
                 # Klipp x till plot-arean så linjer inte spiller över.
                 # Klipp även y: annars kan padding-grannar (som ligger
                 # utanför synligt x-fönster men vars värden är utanför
@@ -7002,8 +7130,14 @@ class LiveVisualizer:
         # Spara plot-arean för MOUSEWHEEL hit-test.
         self._plot_area_rect = (int(px0), int(py0), int(pw), int(ph))
         self._live_button_rect = None
+        self._score_rect = None
+        self._score_key_rects = []
+        if score_block:
+            self._draw_score_panel(px0, py0 + ph + 4 + band_h, pw, score_block - 4,
+                                   xmin, xmax, have_data, label_x=x + 2,
+                                   right=x + w)
         if scroll_bar_h > 0 and pw > 4:
-            sb_y = py0 + ph + 4 + band_h
+            sb_y = py0 + ph + 4 + band_h + score_block
             sb_h = scroll_bar_h
             # Reservera plats till höger för "Live"-knappen så den ligger
             # bredvid scrollbaren (bara när scroll faktiskt är aktiv och
@@ -7066,7 +7200,7 @@ class LiveVisualizer:
         # Tk-fildialog med default-filnamn ``inferenceplot.html``.
         self._save_plot_button_rect = None
         if save_btn_h > 0 and pw > 4:
-            btn_y = py0 + ph + 4 + band_h \
+            btn_y = py0 + ph + 4 + band_h + score_block \
                 + (scroll_bar_h + 4 if scroll_bar_h else 0)
             btn_w = min(180, pw)
             btn_x = px0
@@ -7164,6 +7298,193 @@ class LiveVisualizer:
                     px0=px, py0=py, pw=pwv, ph=phv,
                     plot_rect=(x, y, w, h),
                 )
+        if self._score_rect is not None:
+            try:
+                mx, my = pg.mouse.get_pos()
+            except Exception:
+                mx = my = -1
+            sx, sy, sw, shh = self._score_rect
+            key = next((k for r, k in self._score_key_rects
+                        if self._hit_rect(r, (mx, my))), None)
+            if key is not None:
+                self._draw_score_help(key, mx, my, plot_rect=(x, y, w, h))
+            elif sx <= mx <= sx + sw and sy <= my <= sy + shh:
+                self._draw_score_tooltip(mx, my, xmin, xmax,
+                                         plot_rect=(x, y, w, h))
+
+    # ---- Ecosystem score panel (section 369) ------------------------------
+
+    def _score_x(self, step: float, xmin: float, xmax: float,
+                 x0: int, w: int) -> float:
+        return x0 + (float(step) - xmin) / max(1e-9, xmax - xmin) * w
+
+    def _draw_score_panel(self, x0: int, y0: int, w: int, hh: int,
+                          xmin: float, xmax: float, have_data: bool, *,
+                          label_x: int, right: int) -> None:
+        """Yearly MSA, LPI and EQR (lib.diagnostics.ecosystem_score) on the
+        main plot's x window, over the EQR status-class bands; y fixed
+        from 0 to ``_score_top``."""
+        pg = self._pg
+        font = self._font
+        # Title and line key on one row: the keys right-aligned in the
+        # panel, always whole (each has a hover help); the title cut short
+        # in front of them when the panel is narrow.
+        for eqr_name in (self._t("EQR (worst group)"), "EQR"):
+            keys = [(key, font.render(name, True, _SCORE_COLOURS[key]))
+                    for key, name in (("msa", "MSA"), ("lpi", "LPI"), ("eqr", eqr_name))]
+            keys_w = sum(15 + lab.get_width() for _k, lab in keys) + 10 * (len(keys) - 1)
+            if keys_w <= w:
+                break
+        # Right-aligned in the plot; in a plot too narrow for them they run
+        # on into the legend column, never past the panel's edge.
+        kx = max(x0, min(x0 + w, right) - keys_w) if keys_w <= w else x0
+        clip = self._screen.get_clip()
+        self._screen.set_clip(pg.Rect(x0, y0, max(1, kx - 10 - x0), _SCORE_TITLE_PX))
+        title = font.render(self._t("Ecosystem score vs year 1"),
+                            True, (200, 200, 210))
+        self._screen.blit(title, (x0, y0))
+        self._screen.set_clip(clip)
+        self._score_key_rects = []
+        for key, lab in keys:
+            pg.draw.line(self._screen, _SCORE_COLOURS[key], (kx, y0 + 8), (kx + 12, y0 + 8),
+                         2 if key == "eqr" else 1)
+            self._screen.blit(lab, (kx + 15, y0))
+            self._score_key_rects.append(
+                ((int(kx), int(y0), int(15 + lab.get_width()), _SCORE_TITLE_PX), key))
+            kx += 15 + lab.get_width() + 10
+        sy0 = y0 + _SCORE_TITLE_PX
+        sh = hh - _SCORE_TITLE_PX
+        if sh < 20 or w <= 4:
+            return
+        top = max(1.0, float(self._score_top))
+
+        def yv(v: float) -> int:
+            v = min(max(float(v), 0.0), top)
+            return int(round(sy0 + (1.0 - v / top) * sh))
+
+        # Status-class bands of the EQR (0..1).
+        bounds = [b for b, _c in reversed(es_EQR_CLASSES)] + [1.0]
+        names = [c for _b, c in reversed(es_EQR_CLASSES)]
+        for lo, hi, name in zip(bounds[:-1], bounds[1:], names):
+            ya, yb = yv(hi), yv(lo)
+            pg.draw.rect(self._screen, _SCORE_BANDS[name], (x0, ya, w, max(1, yb - ya)))
+        pg.draw.rect(self._screen, (60, 60, 70), (x0, sy0, w, sh), 1)
+        # Static labels: the finest of 0.2, 0.5, 1 a text line apart
+        # (0 and 1 always among them); the 1 line drawn like a zero line.
+        step = next((d for d in (0.2, 0.25, 0.5, 1.0) if d / top * sh >= 13), 1.0)
+        for i in range(int(np.floor(top / step + 1e-9)) + 1):
+            t = round(i * step, 6)
+            yy = yv(t)
+            if t == 1.0:
+                pg.draw.line(self._screen, (110, 110, 130), (x0, yy), (x0 + w, yy), 1)
+            lab = font.render(f"{t:g}", True, (160, 160, 170))
+            self._screen.blit(lab, (label_x, yy - 7))
+        self._score_rect = (int(x0), int(sy0), int(w), int(sh))
+        pts = [p for p in self._score_points if p.get("score")]
+        if not have_data or not pts:
+            return
+        if len(pts) == 1:
+            note = font.render(self._t("Year 1 is the reference: scores from year 2"),
+                               True, (150, 150, 165))
+            self._screen.blit(note, (x0 + 6, sy0 + sh - 16))
+        clip = self._screen.get_clip()
+        self._screen.set_clip(pg.Rect(x0, sy0, w + 1, sh + 1))
+        try:
+            prev = {}
+            for p in pts:
+                xa = self._score_x(p["first_step"], xmin, xmax, x0, w)
+                xb = self._score_x(p["last_step"] + (1 if p["complete"] else 0),
+                                   xmin, xmax, x0, w)
+                if xb < x0 - 1 or xa > x0 + w + 1:
+                    prev = {}
+                    continue
+                # Year boundary.
+                pg.draw.line(self._screen, (70, 70, 82), (int(xa), sy0), (int(xa), sy0 + sh), 1)
+                for key in ("lpi", "msa", "eqr"):
+                    col = _SCORE_COLOURS[key]
+                    width = 2 if key == "eqr" else 1
+                    yy = yv(p["score"][key])
+                    a, b = int(max(xa, x0)), int(min(xb, x0 + w))
+                    if key in prev:
+                        pg.draw.line(self._screen, col, (int(xa), prev[key]),
+                                     (int(xa), yy), width)
+                    if p["complete"]:
+                        pg.draw.line(self._screen, col, (a, yy), (b, yy), width)
+                    else:
+                        # A running year: dashed.
+                        for d in range(a, b, 6):
+                            pg.draw.line(self._screen, col, (d, yy),
+                                         (min(d + 3, b), yy), width)
+                    prev[key] = yy
+        finally:
+            self._screen.set_clip(clip)
+
+    def _draw_score_help(self, key: str, mx: int, my: int, *,
+                         plot_rect: tuple) -> None:
+        """What the index under the pointer stands for and captures."""
+        # Wrapped to the plot panel: a translation may be longer than the
+        # English line and the box must stay inside what a repaint covers.
+        room = max(120, min(_SCORE_HELP_W, int(plot_rect[2]) - 16))
+
+        def wrap(text: str) -> list:
+            out, cur = [], ""
+            for word in text.split():
+                cand = word if not cur else cur + " " + word
+                if cur and self._font.size(cand)[0] > room:
+                    out.append(cur)
+                    cur = word
+                else:
+                    cur = cand
+            return out + ([cur] if cur else [])
+
+        lines = [(t, _SCORE_COLOURS[key]) for t in wrap(self._t(_SCORE_HELP[key][0]))]
+        for text in _SCORE_HELP[key][1:]:
+            lines.append(None)
+            lines += [(t, (220, 220, 230)) for t in wrap(self._t(text))]
+        lines.append(None)
+        lines += [(t, (170, 170, 185)) for t in wrap(self._t(_SCORE_HELP_COMMON))]
+        self._draw_tooltip_box(lines, mx, my, flip_rect=plot_rect,
+                               clamp_rect=plot_rect)
+
+    def _draw_score_tooltip(self, mx: int, my: int, xmin: float, xmax: float, *,
+                            plot_rect: tuple) -> None:
+        """The year under the pointer: its three indices and the lowest
+        groups."""
+        x0, sy0, w, sh = self._score_rect
+        step = xmin + (mx - x0) / max(1.0, float(w)) * (xmax - xmin)
+        point = None
+        for p in self._score_points:
+            if p.get("score") and p["first_step"] <= step <= p["last_step"] + 1:
+                point = p
+        if point is None:
+            return
+        sc = point["score"]
+        if point["year"] == 1:
+            head = self._t("Year {n} (reference)", n=point["year"])
+        elif point["complete"]:
+            head = self._t("Year {n}", n=point["year"])
+        else:
+            days = point["ticks"] * float(self.tick_hours) / 24.0
+            head = self._t("Year {n}: {days} d so far, against the same days of year 1",
+                           n=point["year"], days=f"{days:.0f}")
+        cls = sc["eqr_class"]
+        lines = [(head, (220, 220, 230)),
+                 (self._t("MSA = {v}", v=f"{sc['msa']:.2f}"), _SCORE_COLOURS["msa"]),
+                 (self._t("LPI = {v}", v=f"{sc['lpi']:.2f}"), _SCORE_COLOURS["lpi"]),
+                 (self._t("EQR = {v} ({cls}), worst: {name}", v=f"{sc['eqr']:.2f}",
+                          cls=self._t(cls), name=self._display_name(sc["worst"])),
+                  _SCORE_CLASS_TEXT[cls])]
+        low = sorted(point["ratios"].items(), key=lambda kv: kv[1])[:3]
+        if low:
+            lines.append(None)
+            lines.append((self._t("Lowest groups (year mean / year 1):"), (200, 200, 210)))
+            for fid, r in low:
+                lines.append((f"{self._display_name(fid)}: {r:.2f}",
+                              self._fg_colour.get(fid, (200, 200, 210))))
+        pg = self._pg
+        pg.draw.line(self._screen, (140, 140, 160), (mx, sy0), (mx, sy0 + sh), 1)
+        self._draw_tooltip_box(lines, mx, my, flip_rect=plot_rect,
+                               clamp_rect=plot_rect)
 
     def _draw_calendar_band(self, cfg: Mapping, xmin: float, xmax: float,
                             px0: int, py0: int, pw: int, ph: int,
@@ -7349,12 +7670,12 @@ class LiveVisualizer:
             scale = self._plot_scale(self._tabs[self._active_tab])
             if scale == "symlog":
                 v_plot = float(np.sign(v_plot) * np.log10(abs(v_plot) + 1e-12))
-            elif scale == "log":
-                v_plot = float(np.log10(max(v_plot, 10.0 ** ymin)))
             if ymax - ymin < 1e-12:
                 continue
-            fy = (ymax - v_plot) / (ymax - ymin)
-            yi = int(py0 + fy * ph)
+            if scale == "log":
+                yi = int(_log_plot_y(v_plot, ymin, ymax, py0, ph))
+            else:
+                yi = int(py0 + (ymax - v_plot) / (ymax - ymin) * ph)
             if py0 <= yi <= py0 + ph:
                 try:
                     pg.draw.circle(self._screen, col, (mx, yi), 3)

@@ -30194,3 +30194,106 @@ remain open exactly as described in 71.9 / 71.11.
       direction; a frozen probe cannot tell whether retrained policies would respond otherwise. An
       --outside-mix training flag is not urgent on this evidence. The finding of weight is the krill
       density's leverage on whiting (and the benthivores). Nothing changed in code or library.
+
+368 Static log axis with a zero row in the inference viewer (user, 2026-12-07: "I inferensviz med logskala
+      paslaget vill jag att 0 alltid visas pa y-axeln." / "Y-axeln ar rorlig. Effekten jag ville at ar att
+      procentangivelserna pa axeln skall vara statiska." / "0.1 och 0.01 behovs inte. 0 skall vara kvar.")
+368.1 Static range: with the log axis on (biomass and energy tabs, section 365) `_log_axis_range(run_max,
+      ceiling)` gives floor `_LOG_FLOOR_PCT` (1 %; was 0.01 % in 365) always and top = the pinned display max, else the whole
+      decade at or above the largest value of ANY series of the tab over the whole run, at least
+      `_LOG_MIN_TOP_PCT` (1000 %). Gridlines at 0, 1, 10, 100, 1000: the labels stay put through the scroll
+      window, a hidden or soloed group and the season; the top steps one decade only when a group first
+      crosses one. Replaces 365.1's data-driven floor / top and `_LOG_MIN_SPAN`.
+368.2 Zero row: the axis always carries a "0" row at the plot's bottom, `_LOG_ZERO_ROW_PX` (16 px) under the
+      floor, drawn like the zero line, with an axis break mark (//) between them. `_log_plot_y` is the one
+      mapping (gridlines, 100 % line, series, hover markers): a positive value under the floor lies on the
+      floor, zero (an extinct group) on the 0 row.
+368.3 The plots.html log switch (365.3) got the same axis in 369.8.
+368.4 tests/test_viz_log_axis.py: the static range, the pinned top, the mapping, the "0" label on every log
+      axis, the rendered axis unmoved by a hidden group and the scroll window and one decade up at 1500 %.
+      Viewer / inference subset 349 passed.
+
+369 Ecosystem score panel under the inference plot (user, 2026-12-08: "ytterligare en graf under huvudgrafen i
+      inferensviz som plottar ekosystemets 'poang' over tid ... en utvardering per, sag, ar"; "Kan du fa med EQR
+      ocksa?")
+369.1 Indices (lib/diagnostics/ecosystem_score.py, pure): per group r = its mean biomass over a simulated year
+      / its mean over year 1 of the same rollout (the inference start is today's state). MSA (GLOBIO Mean
+      Species Abundance / Biodiversity Intactness style) = mean of min(1, r): only losses count. LPI (Living
+      Planet Index style) = geometric mean of r, an extinct group at LPI_FLOOR 0.01 (the LPI's zero rule).
+      EQR (Water Framework Directive Ecological Quality Ratio) = min(1, r) aggregated one-out-all-out: the
+      worst group decides; classes on the GENERIC equidistant normalised scale 0.8 / 0.6 / 0.4 / 0.2 (high,
+      good, moderate, poor, bad) on the year-1 reference - not intercalibrated limits of any real quality
+      element. Every group weighs the same; every group present in year 1 is scored (369.7), a group
+      absent from year 1 is skipped. A running year is compared with the same days of year 1 (its partial mean against
+      year 1's mean over as many ticks), so the season does not swing it. YearlyScore: running sums closed
+      at each year's end, year 1's cumulative sums; O(groups) per tick; the year length is
+      tick_time.ticks_per_year at the viewer's tick length.
+369.2 inference.py: main() calls viz.set_score_panel(True) (only inference.py; the training viewer and the
+      other inference scripts have no panel); run_inference keeps a YearlyScore over the tonnes it already
+      records and pushes points() each tick (viz.update_score); a live continuation (unticked restart box)
+      keeps scoring the same run, a restart starts from its own year 1 (begin_rollout_recording clears it).
+369.3 Viewer: the panel sits between the calendar band and the scrollbar on every tab, 30 % of the plot
+      height within 70-160 px, reserved from the first frame (no jump when a year closes); x is the main
+      plot's window (scroll, zoom, calendar). A title row with the line key; the five class bands (dimmed
+      blue/green/yellow/orange/red); y fixed 0 to 1, raised in 0.25 steps only when an LPI passes 1.02
+      (never down within a rollout); labels 0.2/0.25/0.5/1 apart by height. One step line per year (MSA
+      blue, LPI orange, EQR white and thick), dashed for the running year, a note while only year 1 exists
+      (year 1 = 1 by construction: the default 1460-tick rollout shows nothing else). Hover: the year (and
+      for a running year its days and the same-days comparison), the three values, the EQR class and its
+      worst group and the three lowest groups. Translated (sv: hog, god,
+      mattlig, otillfredsstallande, dalig - the Swedish WFD class names; it). plots.html: 369.8.
+369.4 Check, fix130 seed 12, 800 days, GPU: year 2 MSA 0.987, LPI 1.008, EQR 0.951 (high; worst benthivores);
+      year 3 so far MSA 0.959, EQR 0.833 (phytoplankton's spring against the same days of year 1) - with
+      the outside-density groups left out (the first build). The planktivores fell to 0.82 / 0.68 of
+      year 1 in years 2-3 meanwhile; see 369.7 for the score with every group.
+369.5 tests/test_ecosystem_score.py (17): the indices on one gain and one loss (LPI ~1, MSA < 1, EQR =
+      the loss), the LPI zero rule, the classes, years vs year 1 and the running year vs the same days,
+      absent groups skipped; no panel in the training viewer or without
+      set_score_panel; the panel reserved before the first point with the plot, score, Live and save
+      rects unmoved after it; the y top; run_inference feeding the points (closed years, ratios from the
+      recorded tonnes, every group incl. the open ones); pointer motion over the panel repaints its box (the MOUSEMOTION hover gate reads the
+      score rect too; the end-of-run wait loop repaints every 50 ms anyway). Checked on DISPLAY :1
+      (synthetic) and with fix130 (dummy driver, hover box). Full suite 2309 passed, 12 skipped (also the
+      first full run over 368); train.py one generation.
+369.6 Cost: fix130 --visual, GPU at 83-84 C, panel off 15.2-15.6 ms/tick, on 15.6-15.9 (~+2 %, near noise).
+      For the record (user asked why inference got slower; nothing changed): 60x60 headless 480 ticks,
+      hot GPU - code of 277 (17 Nov) 7.9-8.3 s, today with fix130's --frame-average 8 9.8-11.2 s, today
+      forced to 1 frame 7.7-8.0 s: the ~30 % is the frame averaging (part of the policy, kept in
+      inference); --visual adds ~nothing and does not grow with run length.
+369.7 Every group scored (user, 2026-12-08: "Det blir svart att motivera varfor krill, makrill och tumlare inte
+      rakas in?"). The first build left the groups with an outside density out (their level is drawn
+      towards a value set outside the box). Dropped: the score describes the state of the box, not the
+      cause of a change (attribution is for scenario comparisons); the outside density is itself a
+      scenario lever (366), which a score blind to those groups would miss; LPI and MSA have no rule for
+      leaving tracked populations out; and the box does move them (fix130 planktivores 0.82 / 0.68).
+      YearlyScore has no outside argument any more; the hover's outside block and its i18n key are gone.
+      fix130 seed 12, 800 days: year 2 MSA 0.977, LPI 0.990, EQR 0.817 (high, worst planktivores 0.82);
+      year 3 so far MSA 0.946, LPI 0.967, EQR 0.68 (good, planktivores 0.68; phytoplankton 0.83,
+      benthivores 0.88).
+369.8 plots.html (user, 2026-12-08: "Ja" to the open question): the inference page's log switch takes the
+      viewer's static axis (368): labelled in % of start (0, 1, 10, 100, 1000; ticktext over ratio tickvals),
+      floor 1 %, a 0 row half a decade under it (zero / extinct drawn there, under the floor on the floor;
+      the hover reads the raw value in %), top the whole decade at or above the tab's largest value over
+      every trace, shown or hidden, at least 1000 %; the 0 row and 100 % drawn as lines (logFloor replaced
+      by logAxis). The viewer's "Save plot as HTML..." passes its score points (_build_html(...,
+      score_points=), panel on only); with a scored year the page gets a score panel under the plot
+      (_score_figure: one step per year at x = step + 1, the running year dashed, the class bands, y 0 to
+      the viewer's top rule, hover with the three values, class, worst and lowest groups), #plot 70 % /
+      #score 30 % of the height, x zoom and pan followed both ways, a double-click resets both. Training
+      pages byte-identical. Checked in headless Chromium (snap, a probe script: main->score and
+      score->main zoom, the reset, the log click with its tick text and the 0-row value, a tab change
+      keeping the panel); tests/test_ecosystem_score.py +3 (page with and without points, the figure, the
+      static-axis constants, the viewer's save button writing the panel).
+369.9 Hover help on the index keys (user, 2026-12-08: "Skriv hover-over hjalptexter till poangvarianterna, i
+      inferensviz, som beskriver vad poangsystemet fangar och vad forkortningen star for"): the MSA, LPI and
+      EQR keys in the panel's title row (now right-aligned in the plot, always whole; the title cut short in
+      front of them, EQR's "(worst group)" dropped when the plot is too narrow) each open a box
+      (_SCORE_HELP, _draw_score_help): the full name and its source (MSA: Mean Species Abundance, GLOBIO,
+      akin to the Biodiversity Intactness Index; LPI: Living Planet Index, WWF / ZSL; EQR: Ecological
+      Quality Ratio, EU Water Framework Directive), the formula, what it captures (MSA: intactness, only
+      losses count; LPI: the average trend, gains offset losses; EQR: the weakest link, one out all out),
+      how to read it (EQR: the classes and that the limits are generic, not official), and the shared
+      "every group weighs the same; year 1 is the reference". One paragraph per entry, translated whole
+      (sv, it) and word-wrapped at draw time to min(440 px, the plot panel). The pointer over a key
+      repaints (the hover gate). tests/test_ecosystem_score.py: every key has its box in en / sv / it,
+      the keys side by side from the plot's edge, the wrap, the hover gate. Viewer only (not plots.html).
