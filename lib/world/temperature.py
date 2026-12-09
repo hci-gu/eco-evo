@@ -53,6 +53,15 @@ keeps the library rate (``starve_rate``, or the unscaled growth_rate
 when it is 0). ``growth_rate`` (derived at s*, section 160) is the
 annual mean.
 
+Shift (section 376)
+-------------------
+``env.temperature_shift`` (deg C, the inference viewer's water temperature
+slider and ``inference.py --temperature-shift``) raises every layer in
+every month. The ``annual_mean`` normalisers stay at the site's climate
+(anchored), so every Q10 term moves by q10**(shift/10); the fixed
+``t_ref`` terms (herring metabolism, the grazing NDMs) move the same way.
+Inference only: nothing in the library or the growth budget reads it.
+
 The calendar
 ------------
 The term needs the daylight calendar (``simulation_settings.daylight``)
@@ -90,6 +99,9 @@ from lib.world import daylight
 from lib.world.tick_time import HOURS_PER_DAY, resolve_tick_hours
 
 ANNUAL_MEAN = "annual_mean"
+# Section 376: the largest temperature shift (deg C, either sign) the
+# viewer's slider and --temperature-shift take.
+SHIFT_LIMIT = 5.0
 
 
 def _monthly(values, what):
@@ -199,23 +211,33 @@ def growth_q10(params):
     return _annual_mean_q10(params, "growth_q10")
 
 
-def tick_temperatures(monthly_c, tick_hours):
-    """T per year tick (deg C) at each tick's mid-point."""
+def tick_temperatures(monthly_c, tick_hours, shift=0.0):
+    """T per year tick (deg C) at each tick's mid-point, raised by
+    ``shift`` deg C (section 376; 0 = the site's climate)."""
     hours = resolve_tick_hours(tick_hours)
     n_ticks = daylight.ticks_per_year(hours)
     day = (np.arange(n_ticks) * hours + 0.5 * hours) / HOURS_PER_DAY
-    return daylight.monthly_value(monthly_c, day)
+    temps = daylight.monthly_value(monthly_c, day)
+    shift = float(shift or 0.0)
+    return temps + shift if shift else temps
 
 
-def metabolism_multiplier(monthly_c, tick_hours, q10, t_ref):
+def metabolism_multiplier(monthly_c, tick_hours, q10, t_ref, shift=0.0):
     """m(t) per year tick, shape (ticks_per_year,).
 
-    With ``t_ref`` = ``ANNUAL_MEAN`` the annual mean is exactly 1.
+    With ``t_ref`` = ``ANNUAL_MEAN`` the annual mean is exactly 1 in the
+    site's climate. ``shift`` (deg C, section 376) raises every temperature
+    and keeps that normaliser ANCHORED at the unshifted climate, so the
+    multiplier moves by q10**(shift/10): a warmer sea costs more and feeds
+    faster. Normalised on the shifted table instead, a uniform shift would
+    cancel exactly.
     """
-    temps = tick_temperatures(monthly_c, tick_hours)
+    base = tick_temperatures(monthly_c, tick_hours)
+    temps = base + float(shift) if shift else base
     if t_ref == ANNUAL_MEAN:
         raw = np.power(float(q10), temps / 10.0)
-        return raw / float(raw.mean())
+        norm = raw if temps is base else np.power(float(q10), base / 10.0)
+        return raw / float(norm.mean())
     return np.power(float(q10), (temps - float(t_ref)) / 10.0)
 
 

@@ -663,6 +663,27 @@ class TensorEcosystem:
         self.n_obs_imp = len(self.observed_impacts)
         self._build_indices(env)
 
+    def refresh_temperature(self, env):
+        """Section 376: copy ``env``'s Q10 tables (after
+        ``interactions.set_temperature_shift``) into the model's tensors in
+        place - metabolism, ingestion and growth of the decision makers and
+        the grazing NDMs' - so a running rollout and its captured CUDA
+        graphs take the new water temperature from the next tick."""
+        with torch.no_grad():
+            if self.metabolism_temp is not None:
+                self.metabolism_temp.copy_(self.tensor(env.metabolism_temp_table))
+            if self.ingestion_temp is not None:
+                self.ingestion_temp.copy_(self.tensor(env.ingestion_temp_table))
+            if self.growth_temp is not None:
+                table = np.ones((self.light_period, self.G), dtype=np.float32)
+                for i, fid in enumerate(env.dm_ids):
+                    table[:, self.ids.index(fid)] = env.growth_temp_table[:, i]
+                self.growth_temp.copy_(self.tensor(table)[:, :, None])
+            for mine, entry in zip(self.ndm_grazers, getattr(env, "ndm_grazers", [])):
+                if mine["temperature"] is not None and entry["temperature"] is not None:
+                    mine["temperature"].copy_(self.tensor(
+                        np.asarray(entry["temperature"], dtype=np.float32))[:, None])
+
     def refresh_open_targets(self, env):
         """Section 366: copy ``env``'s open-pool targets and migrating
         totals (after ``open_pool.set_outside_scale``) into the model's

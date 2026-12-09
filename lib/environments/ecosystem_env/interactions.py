@@ -352,15 +352,7 @@ def build_ndm_grazing(env):
             # pair scaling are; the loader refuses an enabled temperature
             # block without the grazer's layer.
             calendar = getattr(env, "daylight", None)
-            temp = None
-            q10 = grazer.params.get("grazing_q10")
-            cfg = grazer.params.get("temperature")
-            if q10 not in (None, "", 0, 0.0, 1, 1.0) and cfg and calendar:
-                t_ref = float(grazer.params.get("grazing_t_ref", 10.0))
-                temps = temperature.tick_temperatures(
-                    cfg["monthly_c"], env.daylight["tick_hours"])
-                temp = np.power(float(q10), (temps - t_ref) / 10.0).astype(
-                    env.dtype)
+            temp = _grazer_temperature(env, grazer)
             scale = (mixed_layer_scale(env, pair, pid)
                      if calendar and calendar.get("light_climate") else None)
             threshold = float(pair.get("food_threshold", 0.0) or 0.0)
@@ -377,6 +369,37 @@ def build_ndm_grazing(env):
                 "temperature": temp,
                 "scale": None if scale is None else scale.astype(env.dtype)})
     env._has_ndm_grazing = bool(env.ndm_grazers)
+
+
+def _grazer_temperature(env, grazer):
+    """A grazing NDM's Q10 multiplier per year tick (section 177) at
+    ``env.temperature_shift`` (section 376), or None when inert."""
+    calendar = getattr(env, "daylight", None)
+    q10 = grazer.params.get("grazing_q10")
+    cfg = grazer.params.get("temperature")
+    if q10 in (None, "", 0, 0.0, 1, 1.0) or not cfg or not calendar:
+        return None
+    t_ref = float(grazer.params.get("grazing_t_ref", 10.0))
+    temps = temperature.tick_temperatures(
+        cfg["monthly_c"], env.daylight["tick_hours"],
+        float(getattr(env, "temperature_shift", 0.0) or 0.0))
+    return np.power(float(q10), (temps - t_ref) / 10.0).astype(env.dtype)
+
+
+def set_temperature_shift(env, shift):
+    """Section 376: raise every temperature layer by ``shift`` deg C
+    (anchored normalisers, ``temperature.metabolism_multiplier``) and
+    rebuild every Q10 table of ``env`` in place - the decision makers'
+    metabolism, ingestion and growth tables and the grazing NDMs' - so a
+    running world takes it from the next tick. Inert without temperature."""
+    shift = float(shift or 0.0)
+    if not np.isfinite(shift) or abs(shift) > temperature.SHIFT_LIMIT + 1e-9:
+        raise ValueError(f"temperature shift must be within "
+                         f"+-{temperature.SHIFT_LIMIT:g} C, got {shift}")
+    env.temperature_shift = shift
+    build_temperature_tables(env)
+    for entry in getattr(env, "ndm_grazers", []):
+        entry["temperature"] = _grazer_temperature(env, env.fgs[entry["grazer"]])
 
 
 def _edibility(env, pair_id, pair, prey_id):
@@ -590,6 +613,8 @@ def build_temperature_tables(env):
             "temperature-dependent metabolism needs the daylight calendar "
             f"(groups {configured}); section 143")
     tick_hours = int(env.daylight["tick_hours"])
+    # Section 376: the inference viewer's shift, anchored normalisers.
+    shift = float(getattr(env, "temperature_shift", 0.0) or 0.0)
     table = np.ones((env.light_period, env.N_dm), dtype=env.dtype)
     for i, fid in enumerate(env.dm_ids):
         fg = env.fgs[fid]
@@ -599,7 +624,7 @@ def build_temperature_tables(env):
             continue
         q10, t_ref = settings
         table[:, i] = temperature.metabolism_multiplier(
-            cfg["monthly_c"], tick_hours, q10, t_ref)
+            cfg["monthly_c"], tick_hours, q10, t_ref, shift)
         env._has_temperature = True
     if env._has_temperature:
         env.metabolism_temp_table = table
@@ -612,7 +637,7 @@ def build_temperature_tables(env):
         if not cfg or q10 is None:
             continue
         intake[:, i] = temperature.metabolism_multiplier(
-            cfg["monthly_c"], tick_hours, q10, temperature.ANNUAL_MEAN)
+            cfg["monthly_c"], tick_hours, q10, temperature.ANNUAL_MEAN, shift)
         env._has_ingestion_temperature = True
     if env._has_ingestion_temperature:
         env.ingestion_temp_table = intake
@@ -625,7 +650,7 @@ def build_temperature_tables(env):
         if not cfg or q10 is None:
             continue
         growth[:, i] = temperature.metabolism_multiplier(
-            cfg["monthly_c"], tick_hours, q10, temperature.ANNUAL_MEAN)
+            cfg["monthly_c"], tick_hours, q10, temperature.ANNUAL_MEAN, shift)
         env._has_growth_temperature = True
     if env._has_growth_temperature:
         env.growth_temp_table = growth

@@ -30512,3 +30512,51 @@ remain open exactly as described in 71.9 / 71.11.
       LOADS (the open groups are then closed: krill no open pool, the water column no window, the
       porpoises no exchange) - tests/test_site_parameters.py.
       tools/make_strategi_deck2.py reads load_project_library("mareld2.yaml").
+
+376 Water temperature slider in the inference viewer (user, 2026-12-09)
+376.0 Question: would a +-[0, 5] C shift of every water layer move a rollout's end state? Read from the
+      code first: every Q10 with an annual_mean normaliser (ingestion_q10, growth_q10, metabolism_q10 with
+      metabolism_t_ref annual_mean) re-normalised on a shifted table cancels a uniform shift exactly; only
+      the two fixed-t_ref terms feel it (planktivore metabolism, t_ref 14 C; microzooplankton grazing_q10
+      2.6, t_ref 10 C). Measured on frozen fix130 (policies of 2026-12-08 23:20), fished inference, 3 yr,
+      seeds 1-2, a scratch wrapper patching lib/world/temperature.py: with today's normalisation +5 C
+      still flipped the plankton chain through the microzooplankton alone (zooplankton 0.14, micro x10.7,
+      phytoplankton 0.30, planktivores 0.81, whiting 0.65 and falling, benthivores 0.83 of the baseline's
+      year 3); -5 C: whiting 1.12-1.14, micro 0.31.
+376.1 Anchored normaliser (the user's choice): the annual_mean normaliser stays at the site's climate, so
+      every Q10 term moves by q10**(dT/10). Year 3 / baseline, both seeds within 0.01 below |dT| 5:
+        dT          -5    -3    -2    -1    +1    +2    +3    +5
+        phyto     1.27  1.25  1.24  1.27  0.56  0.55  0.54  0.35-0.38
+        micro     x16   x7.4  x3.8  x2.0  0.68  0.73  1.0-1.3  x5-6
+        zoo       0.56  0.71  0.79  0.91  0.91  0.87  0.82  0.35-0.43
+        plankt    0.95  1.00  1.01  1.01  1.01  1.00  1.00  0.94
+        whiting   0.94  1.01  1.03  1.03  0.98  0.94  0.88  0.60-0.63
+        benth     0.90  0.96  0.99  1.00  1.00  1.00  0.97  0.86
+      Mammals, mackerel (their migration targets) and the water column ~1. The phytoplankton annual mean
+      is the May bloom: 51 000 t at 0, 34 800 / 19 200 / 12 100 at +0.25 / +0.5 / +1, 60 300 / 66 000 /
+      70 500 at -0.25 / -0.5 / -1 - continuous, the baseline on the steep flank of a race between algal
+      growth and the spring grazers; the zooplankton's spring quarter halves at +-1 C either way. Whiting
+      was still falling after 3 yr at +3 and +5 (+5: 0.97 / 0.79 / 0.60). The fish's own terms at +5:
+      cost / intake ceiling benthivores x1.50 / x1.26 (the only fish that loses on its own Q10s), whiting
+      and the water column x1.52 / x1.50, mackerel x1.41 / x1.48, planktivores x1.22 / x1.48 (fixed
+      t_ref 14). The policies have no temperature input and never saw another climate.
+376.2 Built: temperature.tick_temperatures(..., shift) and metabolism_multiplier(..., shift) (anchored;
+      shift 0 is bit-identical to before), temperature.SHIFT_LIMIT 5; interactions.set_temperature_shift
+      (env, dT) sets env.temperature_shift and rebuilds the DM metabolism / ingestion / growth tables and
+      the grazing NDMs' tables in place (build_temperature_tables and _grazer_temperature read the
+      attribute; refused beyond +-5). Tensor engine: TensorEcosystem.refresh_temperature(env) copies them
+      into the model's tensors in place (CUDA graphs keep their storage), GpuStepper.refresh_temperature.
+      inference.py: --temperature-shift DEG (-5..5, default 0; the slider starts there),
+      apply_temperature_shift on the world and the random-baseline worlds before the warm-up, live
+      changes as an impact slider's (restart flag / live flag, _wait_to_continue, the run loop), the
+      digest's run record carries temperature_shift. Viewer (lib/viz/pygame_viz.py): a "Water
+      temperature" panel on the Impacts tab after the impact maps (the tab also shows with no impact
+      map): the shift and each used layer's annual mean, a "Restart on change" box (kept in
+      impact_restart under water_temperature), the slider [-5, 5] C in tenths, snapping to the 0 mark,
+      and in the map's place each layer's 12 monthly means (today dashed, shifted solid, fixed axis
+      covering +-5) with the groups that read it; tooltip; sv / it strings. Nothing in the library, the
+      growth budget, training or the probes reads the shift.
+376.3 Checks: tests/test_temperature_shift.py (zero shift exact, anchored factor, env tables and grazers
+      follow and return bit-identically, refusal, tensor refresh in place = a fresh model, the viewer's
+      tab / range / snap / restart / live flags, panel order); a headless --temperature-shift 2 run of
+      frozen fix130 is identical to the scratch wrapper's +2 run (every group, every tick, year 1).

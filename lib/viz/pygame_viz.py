@@ -140,6 +140,17 @@ _IMPACT_SCALE_MAX = 10.0
 # slider's range), and the rows they and their "Restart on change" box add
 # above every heatmap.
 _OUTSIDE_KEY = "outside:"
+# The water temperature slider of the inference viewer (section 376): one
+# panel on the Impacts tab (id ``_TEMP_PANEL``, after the impact maps) whose
+# slider shifts every temperature layer by [-_TEMP_SHIFT_MAX, +_TEMP_SHIFT_MAX]
+# deg C (lib/world/temperature.SHIFT_LIMIT), the tick mark at 0. Its
+# "Restart on change" box is kept with the impact maps' (``_impact_restart``).
+_TEMP_KEY = "temperature:shift"
+_TEMP_PANEL = "water_temperature"
+_TEMP_SHIFT_MAX = 5.0
+# Display names of the manifest's temperature layers (others: their id).
+_TEMP_LAYER_NAMES = {"mean_0_50m": "0-50 m", "at_50m": "At 50 m",
+                     "bottom": "Bottom", "annual_mean": "Annual mean"}
 _OUTSIDE_SCALE_MAX = 4.0
 _OUTSIDE_ROWS_H = 36
 # A slider knob within this many pixels of the tick mark (the default b0,
@@ -695,6 +706,10 @@ class _NullViz:
     def get_impact_scales(self, *a, **kw): return {}
     def consume_impact_change(self, *a, **kw): return False
     def consume_impact_live_change(self, *a, **kw): return False
+    def set_temperature_layers(self, *a, **kw): pass
+    def get_temperature_shift(self, *a, **kw): return 0.0
+    def consume_temperature_change(self, *a, **kw): return False
+    def consume_temperature_live_change(self, *a, **kw): return False
     def set_outside_defaults(self, *a, **kw): pass
     def set_score_panel(self, *a, **kw): pass
     def update_score(self, *a, **kw): pass
@@ -744,7 +759,8 @@ class LiveVisualizer:
     # gives the loop back to inference.py as soon as one is released.
     _RESTART_FLAGS = ("_b0_dirty", "_ticks_dirty", "_spawn_dirty",
                       "_impact_dirty", "_impact_live_dirty",
-                      "_outside_dirty", "_outside_live_dirty")
+                      "_outside_dirty", "_outside_live_dirty",
+                      "_temperature_dirty", "_temperature_live_dirty")
     # Below this scrub-slider width the playback bar switches its frame
     # indicator to the compact texts (section 191).
     _MIN_SCRUB_W = 120
@@ -1111,6 +1127,14 @@ class LiveVisualizer:
                                          else ())}
         self._impact_live_dirty: bool = False
         self._impact_restart_rects: list = []
+        # The water temperature slider (section 376, inference.py only): the
+        # layers' monthly tables and the groups that read each
+        # (``_temp_layers``, empty = no panel), the shift (deg C) and its
+        # flags, as an impact map's (restart / live).
+        self._temp_layers: Dict[str, dict] = {}
+        self._temp_shift: float = 0.0
+        self._temperature_dirty: bool = False
+        self._temperature_live_dirty: bool = False
         # Outside density sliders (section 366, inference.py only): per
         # group with an outside density its library density and box total
         # (``_outside_info``), the user's multiplier (absent = 1) and its own
@@ -2094,7 +2118,7 @@ class LiveVisualizer:
             if m is not None and np.asarray(m).shape == (self.grid_h, self.grid_w)
             and float(np.max(m)) > 0.0}
         self._impact_units = {str(k): str(v) for k, v in dict(units or {}).items()}
-        if not self._impact_maps:
+        if not self._impact_panels():
             self._hm_tab = "groups"
         else:
             saved = _load_settings().get("heatmap_tab")
@@ -2130,6 +2154,63 @@ class LiveVisualizer:
         dirty = bool(self._impact_dirty)
         self._impact_dirty = False
         return dirty
+
+    # ---- water temperature slider (section 376) -------------------------
+    def set_temperature_layers(self, layers: Mapping[str, Mapping],
+                               shift: float = 0.0) -> None:
+        """Show the water temperature panel on the Impacts tab: ``layers``
+        ({layer: {"monthly_c": 12 means, "groups": [fid, ...]}}) drawn as
+        12-month curves, its slider at ``shift`` deg C. An empty dict hides
+        it (no temperature in the project)."""
+        if not self.enabled:
+            return
+        self._temp_layers = {
+            str(k): {"monthly_c": [float(x) for x in v.get("monthly_c", ())],
+                     "groups": [str(g) for g in v.get("groups", ())]}
+            for k, v in dict(layers or {}).items()
+            if len(v.get("monthly_c", ())) == 12}
+        self._temp_shift = max(-_TEMP_SHIFT_MAX,
+                               min(_TEMP_SHIFT_MAX, float(shift or 0.0)))
+        if self._temp_layers:
+            saved = _load_settings().get("heatmap_tab")
+            if saved in ("groups", "impacts"):
+                self._hm_tab = saved
+        elif not self._impact_maps:
+            self._hm_tab = "groups"
+        self._compute_layout()
+
+    def temperature_restarts(self) -> bool:
+        """Whether releasing the water temperature slider restarts the
+        rollout ("Restart on change" ticked, the default)."""
+        return self.impact_restarts(_TEMP_PANEL)
+
+    def get_temperature_shift(self) -> float:
+        """The water temperature shift (deg C, 0 = today's climate)."""
+        return float(self._temp_shift) if self._temp_layers else 0.0
+
+    def consume_temperature_change(self) -> bool:
+        """True (and clears the flag) if the water temperature slider was
+        released with "Restart on change" ticked since the last call."""
+        if not self.enabled:
+            return False
+        dirty = bool(self._temperature_dirty)
+        self._temperature_dirty = False
+        return dirty
+
+    def consume_temperature_live_change(self) -> bool:
+        """True (and clears the flag) if the water temperature slider was
+        released with "Restart on change" unticked since the last call:
+        inference.py gives the running world the new shift."""
+        if not self.enabled:
+            return False
+        dirty = bool(self._temperature_live_dirty)
+        self._temperature_live_dirty = False
+        return dirty
+
+    def _impact_panels(self) -> list:
+        """The Impacts tab's panels: the impact maps, then the water
+        temperature panel when set (section 376)."""
+        return list(self._impact_maps) + ([_TEMP_PANEL] if self._temp_layers else [])
 
     # ---- outside density sliders (section 366) --------------------------
     def set_outside_defaults(self, info: Mapping[str, Mapping[str, float]]) -> None:
@@ -3246,7 +3327,11 @@ class LiveVisualizer:
 
         Returnerar None om FG saknar default (slidern är disabled).
         """
-        if fid.startswith(_IMPACT_KEY):
+        v_min = 0.0
+        if fid == _TEMP_KEY:
+            # The water temperature slider (section 376): deg C, 0 marked.
+            v_min, v_max, v_tick = -_TEMP_SHIFT_MAX, _TEMP_SHIFT_MAX, 0.0
+        elif fid.startswith(_IMPACT_KEY):
             # An intensity slider: the multiplier, linear over the track.
             v_max = _IMPACT_SCALE_MAX
             v_tick = 1.0
@@ -3271,17 +3356,24 @@ class LiveVisualizer:
             track_x = rx + 2
             track_w = rw - 4
             # Near the tick mark the knob snaps onto it.
-            if abs(mx - (track_x + track_w * v_tick / v_max)) <= _SLIDER_SNAP_PX:
+            if abs(mx - (track_x + track_w * (v_tick - v_min) / (v_max - v_min))
+                   ) <= _SLIDER_SNAP_PX:
                 return v_tick
             frac = (mx - track_x) / max(1.0, float(track_w))
             frac = max(0.0, min(1.0, frac))
-            return frac * v_max
+            value = v_min + frac * (v_max - v_min)
+            if fid == _TEMP_KEY:
+                # Tenths of a degree: the label shows what the world gets.
+                value = round(value, 1)
+            return value
         return None
 
     def _slider_set(self, key: str, value: float) -> None:
         """Set the value of the slider ``key`` while it is dragged: a b0
         slider's start biomass, or an impact map's intensity."""
-        if key.startswith(_IMPACT_KEY):
+        if key == _TEMP_KEY:
+            self._temp_shift = float(value)
+        elif key.startswith(_IMPACT_KEY):
             self._impact_scales[key[len(_IMPACT_KEY):]] = float(value)
         elif key.startswith(_OUTSIDE_KEY):
             self._outside_scales[key[len(_OUTSIDE_KEY):]] = float(value)
@@ -3292,7 +3384,12 @@ class LiveVisualizer:
         """End a slider drag; the slider's dirty flag starts a new rollout."""
         key = self._dragging_slider
         self._dragging_slider = None
-        if key is not None and key.startswith(_IMPACT_KEY):
+        if key == _TEMP_KEY:
+            if self.temperature_restarts():
+                self._temperature_dirty = True
+            else:
+                self._temperature_live_dirty = True
+        elif key is not None and key.startswith(_IMPACT_KEY):
             if self.impact_restarts(key[len(_IMPACT_KEY):]):
                 self._impact_dirty = True
             else:
@@ -5061,7 +5158,7 @@ class LiveVisualizer:
         self._impact_restart_rects = []
         self._outside_restart_rects = []
         self._draw_hm_tab_strip()
-        impacts = self._hm_tab == "impacts" and bool(self._impact_maps)
+        impacts = self._hm_tab == "impacts" and bool(self._impact_panels())
         view = self._pg.Rect(vx, vy, vw, vh)
         # Everything a panel draws is clipped to the viewport, so a panel
         # scrolled half out of view cannot paint over the status bar or
@@ -5247,7 +5344,7 @@ class LiveVisualizer:
 
     def _hm_tabs(self) -> list:
         """The heatmap tabs: the groups, and the impact maps when set."""
-        return ["groups", "impacts"] if self._impact_maps else ["groups"]
+        return ["groups", "impacts"] if self._impact_panels() else ["groups"]
 
     def _hm_tab_strip_h(self) -> int:
         return self._HM_TAB_H if len(self._hm_tabs()) > 1 else 0
@@ -5255,8 +5352,8 @@ class LiveVisualizer:
     def _active_hm_groups(self) -> list:
         """``[(title, ids)]`` of the heatmap tab on screen: the FG groups,
         or the impact maps as one untitled group."""
-        if self._hm_tab == "impacts" and self._impact_maps:
-            return [(None, list(self._impact_maps))]
+        if self._hm_tab == "impacts" and self._impact_panels():
+            return [(None, self._impact_panels())]
         return self._hm_groups
 
     def _set_hm_tab(self, tab: str) -> None:
@@ -6369,6 +6466,9 @@ class LiveVisualizer:
         name, intensity and effort, the intensity slider (``[0, 10]x``,
         the loaded map at the tick mark) and the field at that intensity,
         laid out as an FG panel so the two tabs line up."""
+        if iid == _TEMP_PANEL:
+            self._draw_temperature_panel(px, py)
+            return
         pg = self._pg
         pad = 4
         title_h = self._title_h
@@ -6456,6 +6556,136 @@ class LiveVisualizer:
             f"{self._fmt_compact(raw_vmax)} {unit}".strip(), True, lbl_col)
         self._screen.blit(max_lbl, (hm_x + cbar_w - max_lbl.get_width(),
                                     cbar_y + cbar_strip_h + 1))
+
+    _TEMP_COLOURS = ((90, 170, 230), (110, 200, 140), (230, 170, 90),
+                     (200, 120, 200))
+
+    def _temp_layer_name(self, layer: str) -> str:
+        return self._t(_TEMP_LAYER_NAMES.get(layer, layer))
+
+    def _fit_text(self, text: str, width: int) -> str:
+        """``text``, cut with an ellipsis to fit ``width`` pixels."""
+        if self._font.size(text)[0] <= width:
+            return text
+        while text and self._font.size(text + "...")[0] > width:
+            text = text[:-1]
+        return text + "..."
+
+    def _draw_temperature_panel(self, px: int, py: int) -> None:
+        """The water temperature panel on the Impacts tab (section 376):
+        the shift and each layer's annual mean, the "Restart on change" box,
+        the slider ([-5, 5] deg C, the tick mark at 0) where an impact map
+        has its intensity slider, and in the map's place each layer's 12
+        monthly means, today's dashed and the shifted solid, with the
+        groups that read it."""
+        pg = self._pg
+        pad = 4
+        shift = float(self._temp_shift)
+        pg.draw.rect(self._screen, (28, 28, 34),
+                     (px, py, self._panel_w, self._panel_h))
+        txt_col = (210, 210, 220)
+        line_h = self._font.get_height() + 2
+        self._screen.blit(self._font.render(self._t("Water temperature"), True,
+                                            (235, 235, 245)), (px + pad, py + 1))
+        lines = [self._t("Shift = {value} °C", value=f"{shift:+.1f}")]
+        for layer, info in self._temp_layers.items():
+            mean = float(np.mean(info["monthly_c"])) + shift
+            lines.append(self._t("{layer}: {value} °C annual mean",
+                                 layer=self._temp_layer_name(layer),
+                                 value=f"{mean:.1f}"))
+        for i, text in enumerate(lines):
+            self._screen.blit(self._font.render(
+                self._fit_text(text, self._panel_w - 2 * pad), True, txt_col),
+                (px + pad, py + 1 + (i + 1) * line_h))
+        box_y = py + 1 + (len(lines) + 1) * line_h
+        self._impact_restart_rects.append(
+            (self._draw_restart_box(px + pad, box_y, self.temperature_restarts(),
+                                    txt_col), _TEMP_PANEL))
+        # The slider: blue below today's climate, red above, from the mark.
+        slider_h = int(getattr(self, '_slider_h', 16))
+        slider_y = py + self._TITLE_H - slider_h - 4
+        slider_x = px + pad
+        slider_w = self.grid_w * self.cell_px
+        track_y = slider_y + slider_h // 2 - 2
+        track_h = 4
+        span = 2.0 * _TEMP_SHIFT_MAX
+        frac = max(0.0, min(1.0, (shift + _TEMP_SHIFT_MAX) / span))
+        zero_x = int(slider_x + slider_w * _TEMP_SHIFT_MAX / span)
+        knob_x = int(slider_x + slider_w * frac)
+        colour = (230, 110, 80) if shift > 0 else (
+            (90, 150, 230) if shift < 0 else (200, 200, 210))
+        pg.draw.rect(self._screen, (60, 60, 80),
+                     (slider_x, track_y, slider_w, track_h))
+        lo, hi = sorted((zero_x, knob_x))
+        if hi > lo:
+            pg.draw.rect(self._screen, tuple(int(c * 0.7) for c in colour),
+                         (lo, track_y, hi - lo, track_h))
+        pg.draw.circle(self._screen, colour, (knob_x, track_y + track_h // 2),
+                       max(4, slider_h // 2))
+        pg.draw.line(self._screen, (220, 220, 230),
+                     (zero_x, track_y - 3), (zero_x, track_y + track_h + 3), 1)
+        self._slider_rects.append(((slider_x - 2, slider_y - 2,
+                                    slider_w + 4, slider_h + 4), _TEMP_KEY))
+        # The curves, on a fixed axis that holds every layer at +-5 C, so
+        # the slider visibly moves them.
+        x0, y0 = px + pad, py + self._title_h
+        w, h = self.grid_w * self.cell_px, self.grid_h * self.cell_px
+        pg.draw.rect(self._screen, (20, 20, 26), (x0, y0, w, h))
+        pg.draw.rect(self._screen, (60, 60, 70), (x0, y0, w, h), 1)
+        if not self._temp_layers:
+            return
+        lo_c = min(min(v["monthly_c"]) for v in self._temp_layers.values())
+        hi_c = max(max(v["monthly_c"]) for v in self._temp_layers.values())
+        t_min = float(np.floor(lo_c - _TEMP_SHIFT_MAX))
+        t_max = float(np.ceil(hi_c + _TEMP_SHIFT_MAX))
+        lbl_col = (150, 150, 165)
+        fh = self._font.get_height()
+        legend_h = len(self._temp_layers) * (fh + 1) + 2
+        left = x0 + self._font.size("-00")[0] + 6
+        top, bottom = y0 + 4, y0 + h - fh - 4 - legend_h
+        right = x0 + w - 4
+        if bottom - top < 20 or right - left < 40:
+            return
+
+        def ty(t):
+            return int(bottom - (t - t_min) / max(1e-9, t_max - t_min) * (bottom - top))
+
+        def mx(m):
+            return int(left + (m + 0.5) / 12.0 * (right - left))
+
+        step = 5.0 if t_max - t_min > 12 else 2.0
+        t = np.ceil(t_min / step) * step
+        while t <= t_max:
+            y = ty(t)
+            pg.draw.line(self._screen, (45, 45, 55), (left, y), (right, y), 1)
+            lbl = self._font.render(f"{t:.0f}", True, lbl_col)
+            self._screen.blit(lbl, (left - lbl.get_width() - 3, y - fh // 2))
+            t += step
+        months = i18n.MONTHS.get(self._lang, i18n.MONTHS[i18n.DEFAULT])
+        for m in range(12):
+            lbl = self._font.render(months[m][0].upper(), True, lbl_col)
+            self._screen.blit(lbl, (mx(m) - lbl.get_width() // 2, bottom + 2))
+        for k, (layer, info) in enumerate(self._temp_layers.items()):
+            col = self._TEMP_COLOURS[k % len(self._TEMP_COLOURS)]
+            dim = tuple(int(c * 0.55) for c in col)
+            base = [(mx(m), ty(v)) for m, v in enumerate(info["monthly_c"])]
+            for (xa, ya), (xb, yb) in zip(base, base[1:]):
+                # Today's climate, dashed: every other segment half drawn.
+                pg.draw.line(self._screen, dim, (xa, ya),
+                             ((xa + xb) // 2, (ya + yb) // 2), 1)
+            if shift:
+                pg.draw.lines(self._screen, col, False,
+                              [(x, ty(v + shift)) for (x, _y), v
+                               in zip(base, info["monthly_c"])], 2)
+            else:
+                pg.draw.lines(self._screen, col, False, base, 2)
+            ly = bottom + fh + 4 + k * (fh + 1)
+            pg.draw.line(self._screen, col, (x0 + 4, ly + fh // 2),
+                         (x0 + 14, ly + fh // 2), 2)
+            groups = ", ".join(self._display_name(g) for g in info["groups"])
+            text = f"{self._temp_layer_name(layer)}: {groups}"
+            self._screen.blit(self._font.render(
+                self._fit_text(text, w - 22), True, lbl_col), (x0 + 18, ly))
 
     _REWARD_TITLE_PREFIX = "ARS reward per FG"
 
@@ -7835,6 +8065,12 @@ class LiveVisualizer:
                     self._t("Releasing it changes the running world from the next tick"),
                     note)
 
+        if key == _TEMP_KEY:
+            return [(self._t("Water temperature"), head),
+                    (self._t("Shift = {value} °C", value=f"{self._temp_shift:+.1f}"), body),
+                    (self._t("Every layer, every month"), body),
+                    (self._t("Q10 rates normalised to today's climate"), note),
+                    release(self.temperature_restarts())]
         if key.startswith(_IMPACT_KEY):
             iid = key[len(_IMPACT_KEY):]
             k = float(self._impact_scales.get(iid, 1.0))

@@ -256,6 +256,17 @@ CATALOG = {
         "Impacts": "Påverkan",
         "Intensity = {value}x": "Intensitet = {value}x",
         "Restart on change": "Omstart vid ändring",
+        # The water temperature slider (section 376).
+        "Water temperature": "Vattentemperatur",
+        "Shift = {value} °C": "Förskjutning = {value} °C",
+        "{layer}: {value} °C annual mean": "{layer}: {value} °C årsmedel",
+        "Every layer, every month": "Alla lager, alla månader",
+        "Q10 rates normalised to today's climate":
+            "Q10-hastigheterna normerade mot dagens klimat",
+        "0-50 m": "0-50 m",
+        "At 50 m": "Vid 50 m",
+        "Bottom": "Botten",
+        "Annual mean": "Årsmedel",
         "Start biomass": "Startbiomassa",
         "{value} t at the start (project: {default} t)":
             "{value} t vid start (projektet: {default} t)",
@@ -516,6 +527,17 @@ CATALOG = {
         "Impacts": "Impatti",
         "Intensity = {value}x": "Intensità = {value}x",
         "Restart on change": "Riavvia alla modifica",
+        # The water temperature slider (section 376).
+        "Water temperature": "Temperatura dell'acqua",
+        "Shift = {value} °C": "Variazione = {value} °C",
+        "{layer}: {value} °C annual mean": "{layer}: {value} °C media annua",
+        "Every layer, every month": "Ogni strato, ogni mese",
+        "Q10 rates normalised to today's climate":
+            "Tassi Q10 normalizzati sul clima attuale",
+        "0-50 m": "0-50 m",
+        "At 50 m": "A 50 m",
+        "Bottom": "Fondo",
+        "Annual mean": "Media annua",
         "Start biomass": "Biomassa iniziale",
         "{value} t at the start (project: {default} t)":
             "{value} t all'inizio (progetto: {default} t)",

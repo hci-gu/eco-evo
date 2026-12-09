@@ -255,6 +255,21 @@ def inference_impact_units(project_path):
     return units
 
 
+def _temperature_layers(env):
+    """Section 376: the water temperature slider's panel data, {layer:
+    {"monthly_c": 12 means, "groups": [fid, ...]}} for every layer some
+    group of ``env`` reads ({} without temperature)."""
+    layers = {}
+    for fid in env.global_fg_order:
+        cfg = env.fgs[fid].params.get("temperature")
+        if not cfg:
+            continue
+        entry = layers.setdefault(cfg["layer"], {
+            "monthly_c": [float(v) for v in cfg["monthly_c"]], "groups": []})
+        entry["groups"].append(fid)
+    return layers
+
+
 def apply_impact_scales(env, base_maps, scales):
     """Set each impact map of ``env`` to ``scale x`` its loaded field
     (``base_maps``, never the env's own map, so a scale is never applied
@@ -989,12 +1004,38 @@ def _install_rnd_policies(env, rnd_env, policies, random_fids):
     rnd_env._batched_ready = False
 
 
+def apply_temperature_shift(env, shift):
+    """Section 376: the viewer's water temperature slider (and
+    --temperature-shift): every temperature layer of ``env`` raised by
+    ``shift`` deg C, the Q10 normalisers anchored at today's climate
+    (``interactions.set_temperature_shift``). Returns the shift applied."""
+    from lib.environments.ecosystem_env import interactions as _interactions
+    shift = float(shift or 0.0)
+    if shift or getattr(env, "temperature_shift", 0.0):
+        _interactions.set_temperature_shift(env, shift)
+    return shift
+
+
+def apply_live_temperature_change(viz, envs, verbose=True):
+    """Give the running worlds ``envs`` the water temperature shift when its
+    slider was released with "Restart on change" unticked (section 376),
+    from the next tick on. Returns True when there was such a change."""
+    if not viz.consume_temperature_live_change():
+        return False
+    shift = viz.get_temperature_shift()
+    for e in envs:
+        apply_temperature_shift(e, shift)
+    if verbose:
+        print(f"    [live] water temperature: {shift:+.2f} C")
+    return True
+
+
 def _restart_requested(viz):
     """A released control that starts a new rollout: a b0 or length
     slider, a spawn dropdown, or an impact slider with "Restart on change" ticked."""
     return any(getattr(viz, flag, False) for flag in
                ('_b0_dirty', '_ticks_dirty', '_spawn_dirty', '_impact_dirty',
-                '_outside_dirty'))
+                '_outside_dirty', '_temperature_dirty'))
 
 
 def _wait_to_continue(viz, envs, base_impact_maps, t, verbose,
@@ -1010,7 +1051,8 @@ def _wait_to_continue(viz, envs, base_impact_maps, t, verbose,
     try:
         viz.wait_for_close(
             banner=f"inference at tick {t} — drag a slider to re-run, "
-                   "an impact or outside density slider with 'Restart on change' "
+                   "an impact, outside density or water temperature slider "
+                   "with 'Restart on change' "
                    "unticked to go on, "
                    "or close window to exit (Q/ESC)")
     except KeyboardInterrupt:
@@ -1020,7 +1062,8 @@ def _wait_to_continue(viz, envs, base_impact_maps, t, verbose,
         return None
     impact = apply_live_impact_change(viz, envs, base_impact_maps, verbose=verbose)
     outside = apply_live_outside_change(viz, envs, verbose=verbose)
-    if impact or outside:
+    temp = apply_live_temperature_change(viz, envs, verbose=verbose)
+    if impact or outside or temp:
         if on_impact_change is not None:
             on_impact_change()
         viz.resume_rollout_recording()
@@ -1224,7 +1267,8 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
             more = _wait_to_continue(
                 viz, live_envs, base_impact_maps, t, verbose,
                 on_impact_change=((lambda: (stepper.refresh_impacts(),
-                                            stepper.refresh_open_targets()))
+                                            stepper.refresh_open_targets(),
+                                            stepper.refresh_temperature()))
                                   if stepper is not None else None))
             if not more:
                 break
@@ -1459,6 +1503,12 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                                                       verbose=verbose)
                                 and stepper is not None):
                             stepper.refresh_open_targets()
+                    # The water temperature slider likewise (section 376).
+                    if getattr(viz, '_temperature_live_dirty', False):
+                        if (apply_live_temperature_change(viz, live_envs,
+                                                          verbose=verbose)
+                                and stepper is not None):
+                            stepper.refresh_temperature()
                 else:
                     if verbose:
                         reasons = []
@@ -1472,6 +1522,8 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                             reasons.append("impact intensity")
                         if getattr(viz, '_outside_dirty', False):
                             reasons.append("outside density")
+                        if getattr(viz, '_temperature_dirty', False):
+                            reasons.append("water temperature")
                         print(f"    [change] {'/'.join(reasons)} changed "
                               f"mid-rollout at tick {t+1}/{n_ticks} — "
                               f"aborting probe to restart.")
@@ -1604,9 +1656,21 @@ def main():
                              "rollout's budget per group and year (section 371). "
                              "Headless --engine gpu never writes one (its books "
                              "are off).")
+    parser.add_argument("--temperature-shift", "--temperature_shift",
+                        dest="temperature_shift", type=float, default=0.0,
+                        metavar="DEG",
+                        help="Raise every water temperature layer by DEG C "
+                             "(-5..5; section 376). The Q10 terms stay "
+                             "normalised to today's climate, so a warmer sea "
+                             "costs more and feeds faster. With --visual the "
+                             "Impacts tab's water temperature slider starts "
+                             "here.")
     add_current_arguments(parser)
     add_tick_length_argument(parser)
     args = parser.parse_args()
+    from lib.world.temperature import SHIFT_LIMIT as _SHIFT_LIMIT
+    if not abs(float(args.temperature_shift)) <= _SHIFT_LIMIT:
+        parser.error(f"--temperature-shift must be within +-{_SHIFT_LIMIT:g} C")
     if args.engine is None:
         # Default gpu, on a machine that has one (section 238).
         args.engine = "gpu" if gpu_available() else "cpu"
@@ -1827,6 +1891,13 @@ def main():
             except Exception as _e:
                 print(f"[viz] could not show impact maps: {_e!r}",
                       file=sys.stderr)
+            # The water temperature slider on the same tab (section 376).
+            try:
+                viz.set_temperature_layers(_temperature_layers(env),
+                                           shift=args.temperature_shift)
+            except Exception as _e:
+                print(f"[viz] could not show the water temperature slider: {_e!r}",
+                      file=sys.stderr)
         except Exception as e:
             print(f"[viz] failed to start visualiser: {e!r}", file=sys.stderr)
             viz = None
@@ -1869,6 +1940,8 @@ def main():
                 viz.consume_impact_live_change()
                 viz.consume_outside_change()
                 viz.consume_outside_live_change()
+                viz.consume_temperature_change()
+                viz.consume_temperature_live_change()
             # Apply visualizer b0 overrides before the first environment
             # transition, preserving each FG's spatial biomass distribution.
             b0_overrides = (viz.get_b0_overrides() if viz is not None else {})
@@ -1912,6 +1985,13 @@ def main():
                           + ", ".join(f"{k}={v:.2f}x" for k, v in
                                        impact_scales.items()))
 
+            # Section 376: the water temperature shift (slider, else the CLI).
+            temperature_shift = (viz.get_temperature_shift() if viz is not None
+                                 else float(args.temperature_shift))
+            apply_temperature_shift(env, temperature_shift)
+            if temperature_shift and verbose:
+                print(f"    [water temperature] Applied: {temperature_shift:+.2f} C")
+
             def _baseline_env(k=1, n=1):
                 """A fresh world with ``env``'s spawn, b0 and spawn overrides
                 (the k-th of n baseline worlds, for the status row)."""
@@ -1929,6 +2009,7 @@ def main():
                                           spawn_tpls_now, seed=args.seed)
                 apply_outside_scales(e, outside_scales)
                 apply_impact_scales(e, base_impact_maps, impact_scales)
+                apply_temperature_shift(e, temperature_shift)
                 # The same warm-up as the trained world (same seed, the
                 # trained policies), then its random DMs take over.
                 settle(e, warm_ticks, seed=args.seed, policies=policies, obs=(mean, var),
@@ -1999,6 +2080,7 @@ def main():
                     "spawn_overrides": dict(spawn_overrides or {}),
                     "impact_scales": dict(impact_scales or {}),
                     "outside_scales": dict(outside_scales or {}),
+                    "temperature_shift": float(temperature_shift),
                     "rnd_baseline": args.rnd_baseline,
                 }
             history = run_inference(env, policies, mean, var, ticks_this_run,
@@ -2026,7 +2108,8 @@ def main():
                 or getattr(viz, '_ticks_dirty', False)
                 or getattr(viz, '_spawn_dirty', False)
                 or getattr(viz, '_impact_dirty', False)
-                or getattr(viz, '_outside_dirty', False))
+                or getattr(viz, '_outside_dirty', False)
+                or getattr(viz, '_temperature_dirty', False))
             if not _mid_flight_change:
                 # wait_for_close returnerar tidigt om användaren dragit i en
                 # slider (musen släpps -> dirty=True). Vid stängning av
@@ -2035,8 +2118,8 @@ def main():
                 try:
                     viz.wait_for_close(
                         banner="inference finished — drag a slider (b0, "
-                               "rollout ticks, impact intensity or outside "
-                               "density) to "
+                               "rollout ticks, impact intensity, outside "
+                               "density or water temperature) to "
                                f"{rerun_verb}, or close "
                                "window to exit (Q/ESC)")
                 except KeyboardInterrupt:
@@ -2051,8 +2134,10 @@ def main():
             # of a run that returned here): the change starts a new rollout.
             outside_changed = (viz.consume_outside_change()
                                | viz.consume_outside_live_change())
+            temperature_changed = (viz.consume_temperature_change()
+                                   | viz.consume_temperature_live_change())
             if not (b0_changed or ticks_changed or spawn_changed
-                    or impact_changed or outside_changed):
+                    or impact_changed or outside_changed or temperature_changed):
                 # Inget ändrades — användaren stängde fönstret.
                 break
             if verbose:
@@ -2067,6 +2152,8 @@ def main():
                     reasons.append("impact intensity")
                 if outside_changed:
                     reasons.append("outside density")
+                if temperature_changed:
+                    reasons.append("water temperature")
                 print(f"\n[change] {'/'.join(reasons)} changed — "
                       f"{rerun_ing} rollout…")
     except KeyboardInterrupt:

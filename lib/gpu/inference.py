@@ -350,6 +350,11 @@ class GpuStepper:
         if "impact_obs" in extra:
             self.runner.impact_obs.copy_(extra["impact_obs"])
 
+    def refresh_temperature(self):
+        """Upload the envs' Q10 tables again (a live water temperature
+        change, section 376; every world has the same shift)."""
+        self.model.refresh_temperature(self.envs[0])
+
     def refresh_open_targets(self):
         """Upload the envs' outside density targets again (a live outside
         density change, section 366; every world has the same scales)."""
