@@ -1491,6 +1491,7 @@ class LiveVisualizer:
         # seconds (ease-out) with a captured image of the plot in the
         # widening/narrowing plot area. 0 = one step (tests).
         self._fold_anim_s = 0.25
+        self._resize_restored = False   # the last resize un-maximised
         self._plot_anim_img = None
         self._sdl_window = None
         # Set when the user resizes the folded window (section 195):
@@ -5734,12 +5735,15 @@ class LiveVisualizer:
             w = int(round(w0 + (w1 - w0) * e))
             if w != self._win_w:
                 t_step = time.monotonic()
+                self._resize_restored = False
                 self._set_window_width(w)
-                slow = time.monotonic() - t_step
-                if slow > 0.04 and f < 0.5:
-                    # A slow step (un-maximising) is not part of the
-                    # roll: do not let it eat the glide.
-                    t0 += slow
+                if self._resize_restored:
+                    # Un-maximising is not part of the roll: do not let
+                    # it eat the glide. Only that step: an ordinary step
+                    # the window manager makes slow (GNOME Shell) must
+                    # cost frames, not time - discounting every slow step
+                    # moved the edge one pixel per step, a minute long.
+                    t0 += time.monotonic() - t_step
             self._pg.event.pump()
             if f >= 1.0:
                 return
@@ -5773,6 +5777,7 @@ class LiveVisualizer:
                 # same breath, at the same origin, so the restored size
                 # never shows (measured on X11: no intermediate geometry).
                 pos = win.position
+                self._resize_restored = True
                 win.restore()
                 win.position = pos
                 win.size = (width, height)

@@ -30690,3 +30690,15 @@ remain open exactly as described in 71.9 / 71.11.
 379.2 Read with care: a group mean hides its spread (10 % of the biomass at an empty reserve can sit
       under a mean of 0.7); the planktivores' room ends at the light-entrained set point (271), so their
       fill falls in autumn and winter whatever they eat.
+
+380 Plot fold roll on a slow window manager (user, 2026-12-10)
+      The plot fold / unfold button rolled very slowly and in jerks in the inference viewer. Cause:
+      _roll_window (194) took every resize step slower than 40 ms in the first half out of the
+      glide's clock, meant for the one un-maximising step. Under GNOME Shell an ordinary step is
+      that slow, so the clock barely ran and the edge moved one pixel per step: with 50 ms added to
+      each step on Xvfb a fold took 58 s over 833 steps (Xvfb alone: 20 ms steps, 0.29 s, 14
+      steps). Now _set_window_width marks the step that un-maximised (_resize_restored) and only
+      that step is taken out of the clock; a slow step costs frames, not time: 0.42 s in 6 steps
+      at +50 ms, 0.48 s in 4 at +100 ms. tests/test_viz_heatmap_scroll.py: a fold with 60 ms
+      steps ends within 1 s in 2-6 steps (fails on the old code). The group fold (_fold_anim_s
+      on the heatmap groups) never discounted time and is unchanged.

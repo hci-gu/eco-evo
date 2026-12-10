@@ -540,3 +540,31 @@ def test_one_kind_only_keeps_the_untitled_grid(monkeypatch):
             assert (x, y) == ((i % cols) * pw, (i // cols) * ph)
     finally:
         viewer.close()
+
+
+def test_a_slow_window_manager_costs_frames_not_time(monkeypatch):
+    """Every resize step slow (GNOME Shell answers in ~50-100 ms): the
+    roll still ends in about its own time, skipping widths, instead of
+    creeping one pixel per step for a minute. Only an un-maximising step
+    is taken out of the glide's clock."""
+    import time
+    viewer = make_viewer(monkeypatch, 2)
+    try:
+        viewer._render_full()
+        viewer._fold_anim_s = 0.12
+        original = viewer._set_window_width
+        steps = []
+
+        def slow(w, render=True):
+            original(w, render)
+            time.sleep(0.06)
+            steps.append(w)
+        monkeypatch.setattr(viewer, "_set_window_width", slow)
+        for _ in range(2):
+            t0 = time.monotonic()
+            click_toggle(viewer)
+            assert time.monotonic() - t0 < 1.0
+            assert 2 <= len(steps) <= 6
+            steps.clear()
+    finally:
+        viewer.close()
