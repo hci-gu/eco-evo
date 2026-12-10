@@ -124,6 +124,13 @@ def test_labels_are_plain_decimals_in_real_units():
         == ["1500", "0.0312", "0", "12.3"]
 
 
+def test_the_inference_log_axis_reads_as_multiples_of_the_start():
+    # Section 378: % of start -> x0.1, x1, x10; zero (extinct) is x0.
+    assert pv._factor_labels([1.0, 10.0, 100.0, 1000.0, 0.0]) \
+        == ["x0.01", "x0.1", "x1", "x10", "x0"]
+    assert pv._factor_labels([150.0, 0.03125, 1234.0]) == ["x1.5", "x0.000313", "x12.3"]
+
+
 # ---- the training viewer is unchanged --------------------------------------
 
 def test_the_training_viewer_has_no_button_and_keeps_its_r(train):

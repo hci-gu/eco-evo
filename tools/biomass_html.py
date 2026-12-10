@@ -441,7 +441,7 @@ def _viability_metric(probes: List[dict],
 # Inference tabs with the lin/log y switch (section 365; the live
 # inference viewer's ``_INFER_LOG_TABS``). Their values are ratios to the
 # start. The log axis is the viewer's static one (section 368): labelled
-# in % of start, floor 1 % with a "0" row half a decade under it, top the
+# as multiples of the start, x0.01 .. x10 (section 378), floor 1 % with a "0" row half a decade under it, top the
 # whole decade at or above the tab's largest value, at least 1000 %.
 _INFER_LOG_TABS = ("biomass", "energy")
 _LOG_FLOOR_RATIO = 0.01
@@ -485,10 +485,10 @@ function logAxis(traces) {
   }));
   const top = Math.pow(10, Math.ceil(Math.log10(Math.max(high, MIN_TOP)) - 1e-9));
   const zero = FLOOR / Math.pow(10, ZERO_DECADES);
-  const vals = [zero], text = ["0"];
+  const vals = [zero], text = ["x0"];
   for (let v = FLOOR; v <= top * (1 + 1e-9); v *= 10) {
     vals.push(v);
-    text.push(String(Math.round(v * 100 * 1e6) / 1e6));
+    text.push("x" + String(Math.round(v * 1e8) / 1e8));
   }
   return { top, zero, vals, text };
 }
@@ -501,11 +501,11 @@ function logTraces(metric) {
   if (!useLog) return [metric.traces, null];
   const ax = logAxis(metric.traces);
   // Zero (extinct) on the 0 row, under the floor on the floor; the hover
-  // reads the raw value in % of start.
+  // reads the raw value as a multiple of the start (section 378).
   return [metric.traces.map(t => Object.assign({}, t, {
     y: t.y.map(v => (v === null ? null : v <= 0 ? ax.zero : Math.max(v, FLOOR))),
-    customdata: t.y.map(v => (v === null ? null : 100 * v)),
-    hovertemplate: t.hovertemplate.replace("%{y}", "%{customdata:.4~g} %"),
+    customdata: t.y.map(v => (v === null ? null : v)),
+    hovertemplate: t.hovertemplate.replace("%{y}", "x%{customdata:.3~g}"),
   })), ax];
 }
 
@@ -662,7 +662,7 @@ _INFER_REACT = """  const [traces, ax] = logTraces(metric);
   const layout = layoutFor(metric);
   if (ax) {
     Object.assign(layout.yaxis, {
-      type: "log", title: "% of start",
+      type: "log", title: "multiple of start",
       range: [Math.log10(ax.zero) - 0.08, Math.log10(ax.top) + 0.02],
       tickvals: ax.vals, ticktext: ax.text,
     });

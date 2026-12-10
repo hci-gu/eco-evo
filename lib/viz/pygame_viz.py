@@ -629,6 +629,13 @@ def _log_label(value: float) -> str:
     return _log_value_labels([v])[0]
 
 
+def _factor_labels(values_pct: Sequence[float]) -> list:
+    """Section 378 (user): the inference log axis and its hover values read
+    as multiples of the start, x0.1, x1, x10 (from % of start; three
+    significant digits, so 0.03 % is x0.0003); zero (extinct) is x0."""
+    return ["x" + t for t in _log_value_labels([float(v) / 100.0 for v in values_pct])]
+
+
 def _log_value_labels(values: Sequence[float]) -> list:
     """Hover values on a log axis: three significant digits each, so a
     group at 0.03 % reads as such next to one at 1500 %."""
@@ -7040,6 +7047,11 @@ class LiveVisualizer:
                 pct=f"{100.0 * float(self._biomass_display_scale):.0f}")
         elif active == "reward" and use_log_plot:
             ylabel = self._t("reward (log10 ratio)")
+        elif true_log and active == "biomass":
+            # Section 378: the log axis is labelled x0.1, x1, x10.
+            ylabel = self._t("biomass (multiple of start)")
+        elif true_log and active == "energy":
+            ylabel = self._t("energy (multiple of start)")
         elif progress and use_log_plot:
             # R toggles a log axis on the probe too (section 223.12): the
             # plankton's seasonal peaks span three decades.
@@ -7257,12 +7269,12 @@ class LiveVisualizer:
             # plot (px0/pw are not used before this point).
             if true_log:
                 # Gridlines at decades (and 2, 5 on a narrow axis),
-                # labelled in % of start (section 365).
+                # labelled as multiples of the start, x1 = 100 % (378).
                 # The "0" row under the floor is always there (368).
                 ticks = _log_ticks(10.0 ** ymin, 10.0 ** ymax) + [0.0]
                 fracs = tuple(float(_log_plot_y(t, ymin, ymax, 0.0, ph)) / ph
                               for t in ticks)
-                labels = [_log_label(t) for t in ticks]
+                labels = _factor_labels(ticks)
                 # Never two labels closer than a text line; the 0 row
                 # (16 px under the floor) always keeps its label.
                 keep, last = [], None
@@ -8018,7 +8030,7 @@ class LiveVisualizer:
         texts = _axis_labels([e[2] for e in entries_sorted], step)
         if scale == "log":
             # Each value its own three significant digits (section 365).
-            texts = _log_value_labels([e[2] for e in entries_sorted])
+            texts = _factor_labels([e[2] for e in entries_sorted])
         if viability:
             # Margins read to two decimals; the axis clips below -1.
             texts = ["<= -1" if e[2] <= _VIABILITY_AXIS[0] else f"{e[2]:+.2f}"

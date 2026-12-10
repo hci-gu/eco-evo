@@ -30638,3 +30638,12 @@ remain open exactly as described in 71.9 / 71.11.
       Analyse / Compare writes new ones). Real claude -p on fix130 seed 12, porpoises' outside level 1 vs
       2 (sv, 198 s): no M2 / M1 left, each rate with its quotient, one code name (`outside_scales`)
       after its plain description.
+
+378 Inference log axis as multiples of the start (user, 2026-12-10)
+378.0 The inference viewer's log axis (sections 365, 368) is labelled x0.01, x0.1, x1, x10 instead of
+      the % of start (1, 10, 100, 1000); the "0" row is x0, the hover values are multiples too (three
+      significant digits, pygame_viz._factor_labels), and the plot title on the log axis reads "biomass
+      (multiple of start)" / "energy (multiple of start)" (sv "gaanger start", it "multiplo
+      dell'inizio"). The linear axis keeps its % of start. The HTML export of the plot
+      (tools/biomass_html.py, inference mode) follows: tick text x0 .. x10, hover x%{customdata:.3~g},
+      axis title "multiple of start". tests/test_viz_log_axis.py.

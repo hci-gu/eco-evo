@@ -322,6 +322,8 @@ CATALOG = {
         "update {n}": "uppdatering {n}",
         # Plot titles.
         "biomass (% of start)": "biomassa (% av start)",
+        "biomass (multiple of start)": "biomassa (gånger start)",
+        "energy (multiple of start)": "energi (gånger start)",
         "energy (% of start)": "energi (% av start)",
         "avg move action (%)": "medel flytt-handling (%)",
         "avg rest action (%)": "medel vila-handling (%)",
@@ -614,6 +616,8 @@ CATALOG = {
         "update {n}": "aggiornamento {n}",
         # Plot titles.
         "biomass (% of start)": "biomassa (% dell'inizio)",
+        "biomass (multiple of start)": "biomassa (multiplo dell'inizio)",
+        "energy (multiple of start)": "energia (multiplo dell'inizio)",
         "energy (% of start)": "energia (% dell'inizio)",
         "avg move action (%)": "azione movimento media (%)",
         "avg rest action (%)": "azione riposo media (%)",
