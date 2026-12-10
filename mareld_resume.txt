@@ -30650,6 +30650,13 @@ remain open exactly as described in 71.9 / 71.11.
       reported as not compared, never as small. PROMPT_VERSION 5 -> 6 (texts cached before are not
       shown).
 
+377.8 Bookkeeping only when it fails, user (2026-12-10): the analyses and comparisons spent a line or a
+      section on books that closed ("no residual above 0.001; the largest is krill's 0.84 t of
+      18 000 t"). Rule 3 of the analysis prompt and rule 5 of the comparison now add: below
+      RESIDUAL_TOL the books close, so say nothing about the bookkeeping at all. A residual above it is
+      still reported (drivers_text marks it RESIDUAL). PROMPT_VERSION 6 -> 7 (texts cached before are
+      not shown).
+
 378 Inference log axis as multiples of the start (user, 2026-12-10)
 378.0 The inference viewer's log axis (sections 365, 368) is labelled x0.01, x0.1, x1, x10 instead of
       the % of start (1, 10, 100, 1000); the "0" row is x0, the hover values are multiples too (three

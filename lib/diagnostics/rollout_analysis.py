@@ -28,8 +28,9 @@ LANG_NAMES = {"en": "English", "sv": "Swedish", "it": "Italian"}
 READ_ONLY_TOOLS = "Read,Grep,Glob"
 # Part of the cached text's name: a text written by an older prompt (372:
 # plain text; 374: Markdown) is not shown for the same digest.
-PROMPT_VERSION = 6          # 3: groups by display name only (374.4); 4: units (374.5);
-                            # 5: plain words, each ratio explained (377.6); 6: synopsis (377.7)
+PROMPT_VERSION = 7          # 3: groups by display name only (374.4); 4: units (374.5);
+                            # 5: plain words, each ratio explained (377.6); 6: synopsis (377.7);
+                            # 7: the bookkeeping named only when a residual is above the limit (377.8)
 
 # Section 377.6 (user): the reader is not a modeller. Terms of the trade
 # become plain words, and every ratio says once what it divides by what.
@@ -167,7 +168,8 @@ Rules:
 2. Keep two parts apart: "Accounting" (what the digest shows: which flows carried each group's change)
    and "Interpretation" (why, marked as interpretation; name the mechanism in the model).
 3. A budget residual above {RESIDUAL_TOL:g} of a group's mean biomass is a bookkeeping problem: report it,
-   do not explain it biologically.
+   do not explain it biologically. Below that the books close: then say nothing about the bookkeeping at
+   all (no "the books close", no largest residual, no section on it).
 4. Never suggest tuning a parameter to this outcome (the model's parameters come from biology, not fit).
    You may name realised-vs-booked gaps worth checking against field data.
 5. A partial period (cut short, or the last weeks of the rollout) carries its season: do not compare it
@@ -631,7 +633,8 @@ Rules:
    every difference is draw noise, and with equal settings all of it is. Mark small differences (a few
    per cent) as possibly noise unless the flows show a consistent cause.
 5. A budget residual above {RESIDUAL_TOL:g} of a group's mean biomass is a bookkeeping problem: report it,
-   do not explain it biologically.
+   do not explain it biologically. Below that the books close: then say nothing about the bookkeeping at
+   all (no "the books close", no largest residual, no section on it).
 6. Never suggest tuning a parameter to this outcome (the model's parameters come from biology, not fit).
 7. Begin with a synopsis: a first section headed with the {language} word for "Synopsis", two to four
    short sentences or bullets with the most striking conclusions of the comparison, each with its key

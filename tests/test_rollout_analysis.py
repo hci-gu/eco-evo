@@ -608,3 +608,11 @@ def test_both_prompts_open_with_a_synopsis_and_the_comparison_sizes_its_differen
     same = [s for s in rollout_analysis.compare_text(digest, copy.deepcopy(digest))
             if s.startswith("Size of")]
     assert same and "0 of " in same[0]
+
+
+def test_both_prompts_name_the_bookkeeping_only_when_a_residual_is_above_the_limit(digest):
+    # Section 377.8 (user): books that close are not worth a sentence.
+    analysis = rollout_analysis._prompt(digest, "d.json", "sv")
+    compare = rollout_analysis._compare_prompt(digest, _variant(digest), "a.json", "b.json", "sv")
+    for text in (analysis, compare):
+        assert "say nothing about the bookkeeping" in text
