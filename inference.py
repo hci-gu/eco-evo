@@ -1804,6 +1804,16 @@ def main():
                     migration=(args.migration == "on"), currents=currents)
     if verbose:
         print(f"Loading policies for DMs: {[fid for fid in env.fgs if env.fgs[fid].is_decision_maker]}")
+    # The policy files carry no update number, so their newest modification
+    # time identifies them in the digest (section 371). Read once, at the
+    # load: every rollout of this process runs these policies even when a
+    # training run rewrites the files meanwhile (section 377).
+    import glob as _glob
+    import datetime as _dt
+    _mtimes = [os.path.getmtime(f) for f in
+               _glob.glob(os.path.join(args.checkpoints, "policy_*.pth"))]
+    policies_saved = (_dt.datetime.fromtimestamp(max(_mtimes)).isoformat(timespec="seconds")
+                      if _mtimes else None)
     try:
         policies, mean, var = load_policies_and_stats(env, args.checkpoints, verbose=verbose)
     except PolicyCheckpointMismatchError as e:
@@ -2056,16 +2066,10 @@ def main():
             if args.digest:
                 digest_path = os.path.join(args.checkpoints, "inference", "digest.json")
                 # The run's name only (no absolute path: the digest may be
-                # handed to a text model). The policy files carry no update
-                # number, so their newest modification time identifies them.
-                import glob as _glob
-                import datetime as _dt
-                _mtimes = [os.path.getmtime(f) for f in
-                           _glob.glob(os.path.join(args.checkpoints, "policy_*.pth"))]
+                # handed to a text model).
                 digest_run = {
                     "run": os.path.basename(os.path.normpath(args.checkpoints)),
-                    "policies_saved": (_dt.datetime.fromtimestamp(max(_mtimes)).isoformat(
-                        timespec="seconds") if _mtimes else None),
+                    "policies_saved": policies_saved,
                     "project": args.project, "engine": args.engine, "seed": args.seed,
                     "tick_hours": int(args.tick_length), "grid": list(args.grid),
                     "warmup_days": float(args.warmup_days or 0.0),

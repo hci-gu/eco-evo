@@ -187,3 +187,21 @@ def test_finish_leaves_the_recorder_unchanged():
             assert [(p["start_tick"], p["end_tick"]) for p in digest.finish(3)["periods"]] == [(0, 3)]
     d = digest.finish(7)
     assert [(p["start_tick"], p["end_tick"]) for p in d["periods"]] == [(0, 5), (5, 7)]
+
+
+def test_a_live_temperature_change_splits_the_period_too():
+    """Section 377: the water temperature slider's live change (376) is a
+    regime of its own, so a scenario comparison sees it."""
+    from lib.diagnostics import rollout_analysis
+    env = _world()
+    digest = RolloutDigest(env, TPY, run={})
+    for t in range(5):
+        if t == 2:
+            env.temperature_shift = 1.5
+        _step(env)
+        digest.add_tick(t)
+    d = digest.finish(5)
+    assert [(p["start_tick"], p["end_tick"]) for p in d["periods"]] == [(0, 2), (2, 5)]
+    event = d["events"][0]
+    assert event["kind"] == "temperature" and event["temperature_shift"] == pytest.approx(1.5)
+    assert any("water temperature +1.50 C" in s for s in rollout_analysis.drivers_text(d))

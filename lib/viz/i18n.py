@@ -350,7 +350,6 @@ CATALOG = {
         "budget": "budget",
         "analysis": "analys",
         "budget per period (t/yr), white = net": "budget per period (t/år), vitt = netto",
-        "analysis of the rollout": "analys av körningen",
         "The budget appears at the first year's end (or the rollout's end).":
             "Budgeten visas vid första årets slut (eller körningens slut).",
         "t/yr": "t/år",
@@ -382,6 +381,28 @@ CATALOG = {
             "Analysen översatt från {language} på {s} s (claude -p)",
         "Click Analyse to have claude -p write an analysis of this rollout.":
             "Klicka Analysera så skriver claude -p en analys av körningen.",
+        # Scenarios (section 377).
+        "analysis of the rollout and comparison of scenarios":
+            "analys av körningen och jämförelse av scenarier",
+        "Scenarios": "Scenarier",
+        "Compare": "Jämför",
+        "+ adds the finished rollout. Tick two to compare them.":
+            "+ lägger till den färdiga körningen. Kryssa i två för att jämföra dem.",
+        "Add this rollout to the scenarios.": "Lägg till körningen bland scenarierna.",
+        "This rollout is in the list.": "Körningen finns redan i listan.",
+        "Available when the rollout has finished.": "Går att använda när körningen är klar.",
+        "Tick two scenarios to compare them.": "Kryssa i två scenarier för att jämföra dem.",
+        "Remove from the list (Del).": "Ta bort ur listan (Del).",
+        "Click the marked name to rename it (F2).": "Klicka på det markerade namnet för att byta namn (F2).",
+        "Comparing A and B with claude -p ... {s} s": "Jämför A och B med claude -p ... {s} s",
+        "The comparison failed: {error}": "Jämförelsen misslyckades: {error}",
+        "Comparison (saved earlier for these two scenarios)":
+            "Jämförelse (sparad tidigare för de här två scenarierna)",
+        "Comparison written in {s} s (claude -p)": "Jämförelsen skrevs på {s} s (claude -p)",
+        "Comparison translated from {language} in {s} s (claude -p)":
+            "Jämförelsen översatt från {language} på {s} s (claude -p)",
+        "Translating the comparison from {language} with claude -p ... {s} s":
+            "Översätter jämförelsen från {language} med claude -p ... {s} s",
         "all": "alla",
         "Long run of the current policies (biomass, % of start)":
             "Långkörning med de aktuella policyerna (biomassa, % av start)",
@@ -621,7 +642,6 @@ CATALOG = {
         "budget": "bilancio",
         "analysis": "analisi",
         "budget per period (t/yr), white = net": "bilancio per periodo (t/anno), bianco = netto",
-        "analysis of the rollout": "analisi della simulazione",
         "The budget appears at the first year's end (or the rollout's end).":
             "Il bilancio appare alla fine del primo anno (o della simulazione).",
         "t/yr": "t/anno",
@@ -653,6 +673,28 @@ CATALOG = {
             "Analisi tradotta (da: {language}) in {s} s (claude -p)",
         "Click Analyse to have claude -p write an analysis of this rollout.":
             "Clicca Analizza perché claude -p scriva un'analisi di questa simulazione.",
+        # Scenarios (section 377).
+        "analysis of the rollout and comparison of scenarios":
+            "analisi della simulazione e confronto degli scenari",
+        "Scenarios": "Scenari",
+        "Compare": "Confronta",
+        "+ adds the finished rollout. Tick two to compare them.":
+            "+ aggiunge la simulazione conclusa. Selezionane due per confrontarli.",
+        "Add this rollout to the scenarios.": "Aggiungi questa simulazione agli scenari.",
+        "This rollout is in the list.": "Questa simulazione è già nell'elenco.",
+        "Available when the rollout has finished.": "Disponibile quando la simulazione è conclusa.",
+        "Tick two scenarios to compare them.": "Seleziona due scenari per confrontarli.",
+        "Remove from the list (Del).": "Rimuovi dall'elenco (Canc).",
+        "Click the marked name to rename it (F2).": "Clicca il nome selezionato per rinominarlo (F2).",
+        "Comparing A and B with claude -p ... {s} s": "Confronto di A e B con claude -p ... {s} s",
+        "The comparison failed: {error}": "Il confronto non è riuscito: {error}",
+        "Comparison (saved earlier for these two scenarios)":
+            "Confronto (salvato in precedenza per questi due scenari)",
+        "Comparison written in {s} s (claude -p)": "Confronto scritto in {s} s (claude -p)",
+        "Comparison translated from {language} in {s} s (claude -p)":
+            "Confronto tradotto (da: {language}) in {s} s (claude -p)",
+        "Translating the comparison from {language} with claude -p ... {s} s":
+            "Traduzione del confronto (da: {language}) con claude -p ... {s} s",
         "all": "tutti",
         "Long run of the current policies (biomass, % of start)":
             "Lungo periodo delle politiche attuali (biomassa, % dell'inizio)",

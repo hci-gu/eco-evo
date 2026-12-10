@@ -57,15 +57,17 @@ def _actions_copy(env):
 
 
 def _fingerprint(env, impact_ids):
-    """The live-changeable settings: each impact map's mean and the outside
-    density scales."""
+    """The live-changeable settings: each impact map's mean, the outside
+    density scales and the water temperature shift (section 377: a live
+    temperature change splits the period too)."""
     impacts = {}
     for iid in impact_ids:
         field = env.grid.get_map(iid)
         if field is not None:
             impacts[iid] = float(np.asarray(field, dtype=np.float64).mean())
     outside = {str(k): float(v) for k, v in (getattr(env, "outside_scale", None) or {}).items()}
-    return {"impact_mean": impacts, "outside_scale": outside}
+    return {"impact_mean": impacts, "outside_scale": outside,
+            "temperature_shift": float(getattr(env, "temperature_shift", 0.0) or 0.0)}
 
 
 class RolloutDigest:
@@ -147,7 +149,8 @@ class RolloutDigest:
             m0 = self._fp0["impact_mean"].get(iid, 0.0)
             k0 = float(start.get(iid, 1.0))
             impact[iid] = k0 * mean / m0 if m0 > 0 else None
-        return {"impact_scales": impact, "outside_scales": dict(fp["outside_scale"])}
+        return {"impact_scales": impact, "outside_scales": dict(fp["outside_scale"]),
+                "temperature_shift": fp.get("temperature_shift", 0.0)}
 
     def _close(self, state, tick):
         period = self._period(state, tick)
@@ -221,6 +224,8 @@ def _event_kind(old, new):
         kinds.append("impact")
     if old["outside_scale"] != new["outside_scale"]:
         kinds.append("outside")
+    if old.get("temperature_shift", 0.0) != new.get("temperature_shift", 0.0):
+        kinds.append("temperature")
     return "+".join(kinds) or "unknown"
 
 

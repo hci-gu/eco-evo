@@ -30560,3 +30560,81 @@ remain open exactly as described in 71.9 / 71.11.
       follow and return bit-identically, refusal, tensor refresh in place = a fresh model, the viewer's
       tab / range / snap / restart / live flags, panel order); a headless --temperature-shift 2 run of
       frozen fix130 is identical to the scratch wrapper's +2 run (every group, every tick, year 1).
+
+377 Scenarios in the inference viewer's analysis tab (user, 2026-12-09)
+377.0 Wish: keep finished rollouts for the session as a list of scenarios (a "+" adds the rollout that has
+      just finished, the names editable by marking a row and clicking it again, any number of them) and
+      have two of them compared the way the Analyse button analyses one: what differs in their outcomes.
+      Placed in the analysis tab (the comparison is the same kind of text, from the same digests).
+377.1 Built (lib/viz/analysis_panel.py): a column at the right of the analysis tab (at least 190 px, at
+      most a third of the panel) with a fixed header - "Scenarios", "+" and "Compare" - so the buttons
+      stay put however long the list grows, then the rows (wheel scrolls a long list). "+" is live when
+      the rollout's digest is written (path set) and its hash is not in the list; a scenario keeps a deep
+      copy of the digest (digest.json is overwritten by the next rollout), its hash, the digest's folder
+      and a default name "S<n>: " + rollout_analysis.scenario_summary (seed, impact and outside scales
+      off 1, temperature shift, start biomass and spawn overrides, live changes, length). The list lives
+      in memory only: set_digest(None) at a new rollout clears the digest, not the list; it is gone when
+      the viewer closes. A click marks a row, a click on the marked name (or F2) renames it in place
+      (TEXTINPUT for the characters, so a-ring / umlauts work; Backspace, Delete, arrows, Home / End;
+      Enter keeps, Esc drops, a click outside keeps); while renaming every key is the field's (TAB, Esc,
+      Q and the other hotkeys never reach the viewer). The box ticks a row for the comparison, at most two
+      (a third tick drops the oldest); A is the upper ticked row, B the lower (letters in the boxes). The
+      marked row's x (or Del) removes it. Hover: the scenario's settings, one per line.
+377.2 Compare: rollout_analysis.CompareJob (an AnalysisJob with its own cache file and prompt; the job's
+      folder is the first scenario's) writes both digests' snapshots (digest_<hash>.json) and runs
+      claude -p with the same read-only tools; cached as compare_<lang>_p<v>c<v>_<keyA>_<keyB>.md beside
+      them (A against B is another file: the signs turn), translated at a language switch as an analysis
+      (374.7). The prompt carries, computed here: settings_diff (the two run blocks flattened, an absent
+      impact / outside scale = 1, length, cut short, live changes; the policies' identity noted when it
+      differs) and compare_text (per period with the same ticks in both: each group's B end A | B and
+      B/A, net rates, the four largest differences among growth / import / predation / impact / natural /
+      starvation / exchange and M2 per predator, fill; groups ordered by |log B/A|, those equal within
+      0.1 % listed on one line; periods of one rollout only are named, not compared). Rules as the
+      analysis (numbers cited, accounting apart from interpretation, residuals, no tuning, partial
+      periods, Markdown, display names, units) plus: the scenarios are called A and B only (the panel
+      shows their current names above the text, so a rename never leaves a stale cached text), and draw
+      noise (encounter and unit draws hashed per seed) is named as part of any difference between seeds.
+      Analyse switches the text area back to the rollout's own analysis (cached = instant).
+377.3 Digest (lib/diagnostics/rollout_digest.py): a live water temperature change (376's slider with
+      "Restart on change" unticked) was not in the fingerprint, so it neither split the period nor
+      appeared as an event; the fingerprint now carries env.temperature_shift (event kind "temperature",
+      temperature_shift in the event; drivers_text prints it). Before this a comparison would have
+      missed such a change. inference.py: the run block's policies_saved (the newest policy file's
+      mtime) is read once, when the policies are loaded, not at each rollout: a training run rewriting
+      the files during a viewer session had made every later scenario look like other policies. The
+      settings diff takes an absent temperature_shift (digests before 376) as 0. While a comparison is
+      on screen a new rollout's set_digest leaves its scroll and selection alone.
+377.4 Checks: tests/test_rollout_analysis.py (settings and outcome diff per shared period, unmatched
+      periods, the default name, CompareJob reads both snapshots once and caches per order, the viewer's
+      +, the list kept across set_digest(None), ticks / Compare / cache / Analyse back, removal, renaming
+      through posted events that never reach TAB or Q, Esc drops), tests/test_rollout_digest.py (a live
+      temperature change splits the period); sv / it strings (test_viz_i18n). Screenshots of the tab
+      with a comparison and a row being renamed checked by eye (dummy display).
+377.5 Renaming, user (2026-12-10): a held Backspace deleted one character only, and typing felt slow.
+      (a) The viewer has no key repeat, and pygame 2.6.1's own (key.set_repeat) fired nothing here, not
+      even for a posted KEYDOWN (checked on a private Xvfb with XTest key events): the field repeats a
+      held Backspace, Delete, Left or Right itself (AnalysisPanel.held / poll_held, 0.40 s delay, then
+      every 35 ms) until its KEYUP, or until pygame.key.get_pressed says the key is up (a KEYUP lost to
+      a focus change); poll_held runs at the start of every _render_full. (b) The waiting loops
+      (pump_events' pause loop, wait_for_close) slept 50 ms between redraws: LiveVisualizer._idle wakes
+      at once when a key, button or text event is queued, and in time for a held key's next repeat;
+      pointer motion does not wake it. A redraw of the analysis tab costs ~5-8 ms (15 groups, 60x60).
+      (c) The edit starts with the whole name selected (an "anchor"): the first key typed replaces it,
+      Backspace / Delete remove the selection, Left / Right / Home / End end it (Left at its start,
+      Right at its end), and a click in the field puts the cursor at the nearest character. The cursor
+      stays lit for half a second after each key. Xvfb check: a 1 s hold deleted 19 characters and
+      stopped on release; a typed character appeared after ~3 ms. tests/test_rollout_analysis.py
+      (selection, arrows, click, the repeat, its stop on KEYUP and on the keyboard state, _idle).
+377.6 Plain words, user (2026-12-10): "seal starvation in year 5 is 1.6" left the reader guessing (it is
+      the starvation loss / the year's mean biomass: 11.90 t / 7.39 t; 65 % of the start biomass, as the
+      crash came early in the year). Both prompts (the rollout analysis and the comparison) now carry
+      rollout_analysis.PLAIN_WORDS: plain words for the digest's terms (M2 -> predation from the
+      predator, booked M2 -> the predation the model was designed for, M1 -> other natural mortality,
+      P -> production, fill -> reserve fill, ration -> food eaten, import / export / exchange ->
+      immigration / emigration / exchange with the surroundings, swept -> cleared below one individual,
+      residual -> bookkeeping gap, F -> fishing), every ratio explained in a parenthesis at its first
+      use (e.g. "(starvation loss / mean biomass)"), mechanisms described in words with a code name only
+      after the description. PROMPT_VERSION 4 -> 5, so texts cached before are not shown (a click on
+      Analyse / Compare writes new ones). Real claude -p on fix130 seed 12, porpoises' outside level 1 vs
+      2 (sv, 198 s): no M2 / M1 left, each rate with its quotient, one code name (`outside_scales`)
+      after its plain description.

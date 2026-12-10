@@ -901,7 +901,7 @@ class LiveVisualizer:
                 "impacts": "impact share of tick loss (%)",
                 "natural": "natural mortality (M1) share of tick loss (%)",
                 "budget": "budget per period (t/yr), white = net",
-                "analysis": "analysis of the rollout",
+                "analysis": "analysis of the rollout and comparison of scenarios",
             }
         self._active_tab = 0
         # Section 372: the budget and analysis tabs (inference only).
@@ -3022,11 +3022,35 @@ class LiveVisualizer:
                             self._playback_mode = "paused"
                 self._last_frame_ts = 0.0
                 self._render_full()
-                pg.time.wait(50)
+                self._idle(50)
             return not self._quit
         except Exception as e:
             self._log_once(f"pump_events failed: {e!r}")
             return True
+
+    def _idle(self, ms: int) -> None:
+        """Sleep up to ``ms`` between two redraws of a waiting loop, but
+        wake as soon as a key or click is queued: typing (a scenario name,
+        section 377) and clicks answer at once instead of after the rest
+        of the 50 ms, and a held key repeats on time. Pointer motion does
+        not wake it."""
+        pg = self._pg
+        kinds = [pg.KEYDOWN, pg.KEYUP, pg.MOUSEBUTTONDOWN, pg.MOUSEBUTTONUP]
+        if hasattr(pg, "TEXTINPUT"):
+            kinds.append(pg.TEXTINPUT)
+        wait = ms / 1000.0
+        due = self._analysis_panel.repeat_due()
+        if due is not None:
+            wait = min(wait, due)
+        deadline = time.monotonic() + wait
+        while True:
+            pg.event.pump()
+            if pg.event.peek(kinds):
+                return
+            left = deadline - time.monotonic()
+            if left <= 0:
+                return
+            pg.time.wait(max(1, min(5, int(left * 1000))))
 
     def wait_for_close(self, banner: Optional[str] = None) -> None:
         """Block until the user closes the window (or presses Q/ESC).
@@ -3181,7 +3205,7 @@ class LiveVisualizer:
                     self._render_full()
                 except Exception:
                     pass
-                pg.time.wait(50)
+                self._idle(50)
         except KeyboardInterrupt:
             # Ctrl+C: let it propagate after we mark the window for closing.
             self._quit = True
@@ -4359,6 +4383,8 @@ class LiveVisualizer:
     # ---- Rendering ---------------------------------------------------
     def _render_full(self) -> None:
         self._dirty = False
+        # A key held while renaming a scenario repeats (section 377).
+        self._analysis_panel.poll_held()
         screen = self._screen
         screen.fill((18, 18, 22))
         replaying = (not self._film_locked
@@ -5803,8 +5829,10 @@ class LiveVisualizer:
         loop, ``wait_for_close``).
         """
         pg = self._pg
-        # Section 374.8: selecting and copying the analysis text.
-        if (event.type in (pg.MOUSEBUTTONDOWN, pg.MOUSEMOTION, pg.MOUSEBUTTONUP, pg.KEYDOWN)
+        # Section 374.8: selecting and copying the analysis text; section
+        # 377: renaming a scenario (typed text arrives as TEXTINPUT).
+        if (event.type in (pg.MOUSEBUTTONDOWN, pg.MOUSEMOTION, pg.MOUSEBUTTONUP, pg.KEYDOWN,
+                           pg.KEYUP, getattr(pg, "TEXTINPUT", pg.KEYDOWN))
                 and self._analysis_panel.handle_event(event, self._tabs[self._active_tab])):
             return True
         if event.type in (pg.VIDEORESIZE,
