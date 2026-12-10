@@ -62,7 +62,7 @@ def test_an_idle_pump_does_not_repaint(viz, monkeypatch):
 
 @pytest.mark.parametrize("update", [
     lambda v: v.update_reward(FGS[0], 9.0, step=5),
-    lambda v: v.update_series("energy", FGS[0], 50.0, step=5),
+    lambda v: v.update_series("fill", FGS[0], 0.5, step=5),
     lambda v: v.update_status(gen=3, iter=2, T=1.0),
     lambda v: v.update_loss_breakdown({FGS[0]: {"predation": 1.0}}),
     lambda v: v.update_diet_breakdown({FGS[0]: {FGS[1]: 1.0}}),

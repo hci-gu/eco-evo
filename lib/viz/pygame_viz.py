@@ -164,14 +164,18 @@ _IMPACT_NAMES = {"bottom_trawling": "Bottom trawling",
 # construction; anything below -1 (and an extinct group) is drawn at -1.
 _VIABILITY_AXIS = (-1.0, 1.0)
 # Tabs the R key's log axis never applies to (training viewer).
-_LINEAR_TABS = ("biomass", "viability")
+_LINEAR_TABS = ("biomass", "viability", "fill")
 # The inference viewer's log axis (section 365): a true log10 axis in %
 # of start on the ratio tabs only; the share tabs (0-100 % of a tick)
 # stay linear. Labelled in real units, static since section 368: from
 # _LOG_FLOOR_PCT to a whole decade, at least _LOG_MIN_TOP_PCT. The choice
 # is kept in the viewer settings under _LOG_SETTING (inference viewers
 # only).
-_INFER_LOG_TABS = ("biomass", "energy")
+_INFER_LOG_TABS = ("biomass",)
+# Section 379: the fill tab (was the energy tab, the reserve total in % of
+# start, i.e. biomass x fill): each decision maker's reserve fill, sum R /
+# (sum B ME), on a fixed 0-1 axis; the hover names the starvation line.
+_FILL_AXIS = (0.0, 1.0)
 _LOG_FLOOR_PCT = 1.0
 _LOG_MIN_TOP_PCT = 1000.0
 _LOG_REF_PCT = 100.0
@@ -696,6 +700,7 @@ class _NullViz:
     def update_biomass(self, *a, **kw): pass
     def update_reward(self, *a, **kw): pass
     def update_series(self, *a, **kw): pass
+    def set_starvation_lines(self, *a, **kw): pass
     def set_training_progress(self, *a, **kw): pass
     def set_progress_message(self, *a, **kw): pass
     def update_loss_breakdown(self, *a, **kw): pass
@@ -871,11 +876,11 @@ class LiveVisualizer:
         #   inference -> biomass%, energy%
         # Each tab has its own per-FG rolling buffer of (step, value).
         if self.mode == "train":
-            self._tabs = ["reward", "biomass", "energy", "move", "rest", "eat",
+            self._tabs = ["reward", "biomass", "fill", "move", "rest", "eat",
                           "predation", "starvation", "impacts", "natural",
                           "progress", "viability"]
         else:
-            self._tabs = ["biomass", "energy", "move", "rest", "eat",
+            self._tabs = ["biomass", "fill", "move", "rest", "eat",
                           "predation", "starvation", "impacts", "natural",
                           "budget", "analysis"]
         # Inference receives per-tick values. Training uses final biomass
@@ -884,7 +889,7 @@ class LiveVisualizer:
             self._tab_labels = {
                 "reward": "reward",
                 "biomass": "biomass (% of start)",
-                "energy": "energy (% of start)",
+                "fill": "mean reserve fill over the probe (reserve / maximum reserve)",
                 "move": "avg move action (%)",
                 "rest": "avg rest action (%)",
                 "eat": "avg eat action (%)",
@@ -899,7 +904,7 @@ class LiveVisualizer:
             self._tab_labels = {
                 "reward": "reward",
                 "biomass": "biomass (% of start)",
-                "energy": "energy (% of start)",
+                "fill": "reserve fill (reserve / maximum reserve)",
                 "move": "move action (%)",
                 "rest": "rest action (%)",
                 "eat": "eat action (%)",
@@ -1799,6 +1804,11 @@ class LiveVisualizer:
             if np.isfinite(lpi) and lpi > self._score_top + _SCORE_TOP_SLACK:
                 self._score_top = float(np.ceil(lpi / _SCORE_TOP_STEP) * _SCORE_TOP_STEP)
         self._dirty = True
+
+    def set_starvation_lines(self, lines: Dict[str, float]) -> None:
+        """Section 379: each decision maker's starvation line u (the fill
+        under which a tonne starves), named in the fill tab's hover."""
+        self._starvation_lines = {str(k): float(v) for k, v in (lines or {}).items()}
 
     def update_series(self, tab: str, fg_id: str, value: float, step: int) -> None:
         """Append ``(step, value)`` to the named tab's buffer for ``fg_id``.
@@ -6794,8 +6804,9 @@ class LiveVisualizer:
         filnamnet ``inferenceplot.html``.
 
         Enhetskonvertering (viz-serier -> jsonl-schema):
-          * ``biomass`` / ``energy``: viz lagrar 100·ratio (procent);
-            skrivs som ``ratio`` / ``energy_ratio`` i 0..1.
+          * ``biomass``: viz lagrar 100·ratio (procent); skrivs som
+            ``ratio`` i 0..1. ``fill`` (section 379): reserve fill 0..1,
+            skrivs som ``fill``.
           * ``move`` / ``rest`` / ``eat``: viz lagrar procent; skrivs
             direkt som ``move_frac`` / ``rest_frac`` / ``eat_frac`` i %.
           * ``predation`` / ``starvation`` / ``impacts``: viz stores %;
@@ -6806,7 +6817,7 @@ class LiveVisualizer:
         # någon serie. Varje record motsvarar en tick.
         series = self._series
         all_steps: set = set()
-        for tab in ("biomass", "energy", "move", "rest", "eat",
+        for tab in ("biomass", "fill", "move", "rest", "eat",
                     "predation", "starvation", "impacts", "natural"):
             if tab not in series:
                 continue
@@ -6833,7 +6844,7 @@ class LiveVisualizer:
             return out
 
         bio = _index("biomass")
-        eng = _index("energy")
+        fil = _index("fill")
         mv = _index("move")
         rs = _index("rest")
         et = _index("eat")
@@ -6846,7 +6857,7 @@ class LiveVisualizer:
         for step in steps_sorted:
             rec: dict = {"iter": int(step)}
             ratio: Dict[str, float] = {}
-            energy_ratio: Dict[str, float] = {}
+            fill: Dict[str, float] = {}
             move_frac: Dict[str, float] = {}
             rest_frac: Dict[str, float] = {}
             eat_frac: Dict[str, float] = {}
@@ -6854,9 +6865,9 @@ class LiveVisualizer:
             for fid, d in bio.items():
                 if step in d:
                     ratio[fid] = d[step] / 100.0
-            for fid, d in eng.items():
+            for fid, d in fil.items():
                 if step in d:
-                    energy_ratio[fid] = d[step] / 100.0
+                    fill[fid] = d[step]
             for fid, d in mv.items():
                 if step in d:
                     move_frac[fid] = d[step]
@@ -6887,8 +6898,8 @@ class LiveVisualizer:
                 # ingen reward-signal, så reward-fliken ska inte dyka
                 # upp i den sparade HTML:en. FG-ordning härleds istället
                 # från ``ratio`` (``_build_html`` fallback:ar dit).
-            if energy_ratio:
-                rec["energy_ratio"] = energy_ratio
+            if fill:
+                rec["fill"] = fill
             if move_frac:
                 rec["move_frac"] = move_frac
             if rest_frac:
@@ -7050,8 +7061,6 @@ class LiveVisualizer:
         elif true_log and active == "biomass":
             # Section 378: the log axis is labelled x0.1, x1, x10.
             ylabel = self._t("biomass (multiple of start)")
-        elif true_log and active == "energy":
-            ylabel = self._t("energy (multiple of start)")
         elif progress and use_log_plot:
             # R toggles a log axis on the probe too (section 223.12): the
             # plankton's seasonal peaks span three decades.
@@ -7215,6 +7224,8 @@ class LiveVisualizer:
             elif viability:
                 # Fixed (section 223.20): the bound stays where it is.
                 ymin, ymax = _VIABILITY_AXIS
+            elif active == "fill":
+                ymin, ymax = _FILL_AXIS
             else:
                 # Y-range: bara från punkter inom det synliga x-intervallet så
                 # skalan följer det som faktiskt syns i fönstret.
@@ -8031,6 +8042,15 @@ class LiveVisualizer:
         if scale == "log":
             # Each value its own three significant digits (section 365).
             texts = _factor_labels([e[2] for e in entries_sorted])
+        if self._tabs[self._active_tab] == "fill":
+            # Section 379: the fill to two decimals and the starvation line.
+            lines_u = getattr(self, "_starvation_lines", {})
+            texts = []
+            for fid, _col, v in entries_sorted:
+                u = lines_u.get(fid[:-4] if fid.endswith("_rnd") else fid)
+                note = ("" if u is None else
+                        " (" + self._t("starves below {u}", u=f"{u:.2f}") + ")")
+                texts.append(f"{v:.2f}{note}")
         if viability:
             # Margins read to two decimals; the axis clips below -1.
             texts = ["<= -1" if e[2] <= _VIABILITY_AXIS[0] else f"{e[2]:+.2f}"

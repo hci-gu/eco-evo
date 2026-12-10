@@ -14,7 +14,7 @@ plot panel:
   * Tabs (sub-plots) for the metrics actually present in the file,
     matching the live pygame visualiser's tab strip exactly (train
     mode): ``reward`` (= log10_ratio), ``biomass`` (= ratio %),
-    ``energy``, ``move``, ``rest``, ``eat``, ``predation``,
+    ``fill`` (reserve fill 0..1, section 379), ``move``, ``rest``, ``eat``, ``predation``,
     ``starvation``. The loss tabs read the nested
     ``loss_breakdown[fid][<cause>]`` field and plot it as a percentage
     of total biomass loss per FG.
@@ -45,7 +45,7 @@ from typing import Dict, List, Tuple
 
 # Metrics we know how to plot, in the order they should appear as tabs.
 # Order mirrors the live pygame visualiser's tab strip (train mode) 1:1:
-#   reward (= log10_ratio), biomass (= ratio %), energy, move, rest,
+#   reward (= log10_ratio), biomass (= ratio %), fill, move, rest,
 #   eat, predation, starvation.
 # The fourth tuple element points at the matching random-action
 # baseline series inside the optional ``rnd`` sub-dict of each JSONL
@@ -53,7 +53,7 @@ from typing import Dict, List, Tuple
 _METRICS: Tuple[Tuple[str, str, str, str], ...] = (
     # (tab key, top-level JSONL field, plot title,        rnd sub-field)
     # Mirrors the live visualizer tab order in train mode: reward,
-    # biomass, energy, move, rest, eat, predation, starvation. ``bh``/``b0``
+    # biomass, fill, move, rest, eat, predation, starvation. ``bh``/``b0``
     # are omitted because they are not live-viz tabs. Loss tabs read nested
     # ``loss_breakdown[fid][<cause>]`` fractions and scale them to percent.
     # OBS: titlarna nedan är TRAIN-lägets titlar (probe-medelvärden per
@@ -68,7 +68,7 @@ _METRICS: Tuple[Tuple[str, str, str, str], ...] = (
     # headern (reward-formel) om den finns.
     ("reward",     "reward",                 "ARS reward per FG",                  ""),
     ("biomass",    "ratio",                  "bh / b0 per FG — biomass tab",       "ratio"),
-    ("energy",     "energy_ratio",           "eh / e0 per FG — energy tab",        "energy_ratio"),
+    ("fill",       "fill",                   "mean reserve fill over the probe (reserve / maximum reserve) per DM",  "fill"),
     ("move",       "move_frac",              "mean move-action % per DM",          "move_frac"),
     ("rest",       "rest_frac",              "mean rest-action % per DM",          "rest_frac"),
     ("eat",        "eat_frac",               "mean eat-action % per DM",           "eat_frac"),
@@ -86,7 +86,7 @@ _METRICS: Tuple[Tuple[str, str, str, str], ...] = (
 _INFER_TITLES: Dict[str, str] = {
     "reward":     "log10(bh / b0) per FG — reward tab",
     "biomass":    "bh / b0 per FG — biomass tab (per-tick)",
-    "energy":     "eh / e0 per FG — energy tab (per-tick)",
+    "fill":       "reserve fill (reserve / maximum reserve) per DM (per-tick)",
     "move":       "move-action % per DM (per-tick)",
     "rest":       "rest-action % per DM (per-tick)",
     "eat":        "eat-action % per DM (per-tick)",
@@ -443,7 +443,7 @@ def _viability_metric(probes: List[dict],
 # start. The log axis is the viewer's static one (section 368): labelled
 # as multiples of the start, x0.01 .. x10 (section 378), floor 1 % with a "0" row half a decade under it, top the
 # whole decade at or above the tab's largest value, at least 1000 %.
-_INFER_LOG_TABS = ("biomass", "energy")
+_INFER_LOG_TABS = ("biomass",)
 _LOG_FLOOR_RATIO = 0.01
 _LOG_MIN_TOP_RATIO = 10.0
 _LOG_ZERO_DECADES = 0.5
@@ -699,8 +699,8 @@ def _build_html(run_dir: str, records: List[dict],
         ``_INFER_TITLES`` (t.ex. "move-action % per DM (per-tick)",
         "predation share of tick loss (%)"). X-axel = "tick".
 
-    ``y_log`` (inference only, section 365): the biomass and energy tabs
-    get a lin/log y switch, starting in log when True. Train mode ignores
+    ``y_log`` (inference only, section 365): the biomass tab
+    gets a lin/log y switch, starting in log when True. Train mode ignores
     it and its page is unchanged.
 
     ``score_points`` (inference only, section 369): the viewer's yearly
@@ -753,7 +753,7 @@ def _build_html(run_dir: str, records: List[dict],
             if not has_reward:
                 eff_field = "log10_ratio"
         fg_ids = _collect_keys(records, eff_field, rnd_field=rnd_field)
-        # ``energy``-fliken ska bara visa DMs — NDMs (t.ex. phytoplankton)
+        # ``fill``-fliken (section 379; was ``energy``) ska bara visa DMs — NDMs (t.ex. phytoplankton)
         # har ett ``energy_reserve`` som sätts vid init men aldrig
         # uppdateras i tick-loopen (ingen policy, inga action-kostnader,
         # ingen predator-intag-bokföring), så deras ``eh/e0``-linje är i
@@ -764,7 +764,7 @@ def _build_html(run_dir: str, records: List[dict],
         # läses från ``__meta__``-headern (skriven av train.py vid fresh
         # start); saknas den (gamla jsonl-filer utan dm_ids-fält) behålls
         # det gamla beteendet.
-        if tab_key == "energy" and meta:
+        if tab_key == "fill" and meta:
             _ndm_ids = meta.get("ndm_ids") if isinstance(meta, dict) else None
             if isinstance(_ndm_ids, list) and _ndm_ids:
                 _ndm_set = set(_ndm_ids)
@@ -793,7 +793,7 @@ def _build_html(run_dir: str, records: List[dict],
     if not metric_blocks:
         raise SystemExit("No known metric fields found in biomass.jsonl "
                          "(expected one of: ratio, log10_ratio, "
-                         "energy_ratio, move_frac, rest_frac, eat_frac, "
+                         "fill, move_frac, rest_frac, eat_frac, "
                          "loss_breakdown).")
 
     # Summary line for the page header.
@@ -811,7 +811,9 @@ def _build_html(run_dir: str, records: List[dict],
         "gen_range": gen_range,
         "iter_range": iter_range,
         "metrics": [
-            {"key": k, "label": l, "fg_ids": fg, "traces": tr}
+            dict({"key": k, "label": l, "fg_ids": fg, "traces": tr},
+                 # The fill tab's fixed 0..1 axis, as in the viewer (379).
+                 **({"yaxis_range": [0, 1]} if k == "fill" else {}))
             for (k, l, fg, tr) in metric_blocks
         ] + ([viability] if viability else []),
     }

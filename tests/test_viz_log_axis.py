@@ -140,7 +140,8 @@ def test_the_training_viewer_has_no_button_and_keeps_its_r(train):
     assert train._log_plot
     assert train._plot_scale("biomass") == "linear"
     assert train._plot_scale("viability") == "linear"
-    assert train._plot_scale("energy") == "symlog"
+    assert train._plot_scale("fill") == "linear"      # section 379
+    assert train._plot_scale("move") == "symlog"
     assert train._plot_scale("reward") == "symlog"
     train._render_full()
     assert train._log_button_rect is None
@@ -167,8 +168,7 @@ def test_the_button_toggles_the_ratio_tabs_and_is_remembered(infer, monkeypatch)
     assert infer._log_plot
     assert saved()[pv._LOG_SETTING] is True
     assert infer._plot_scale("biomass") == "log"
-    assert infer._plot_scale("energy") == "log"
-    for tab in ("move", "rest", "eat", "predation", "starvation", "impacts",
+    for tab in ("fill", "move", "rest", "eat", "predation", "starvation", "impacts",
                 "natural"):
         assert infer._plot_scale(tab) == "linear"
     # Calm: the toggle moves no control.
@@ -249,7 +249,7 @@ def _build(mode, **kw):
         "_bh_log", ROOT / "tools" / "biomass_html.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    recs = [{"iter": i, "ratio": {"a": 1.0 - 0.1 * i}, "energy_ratio": {"a": 0.9},
+    recs = [{"iter": i, "ratio": {"a": 1.0 - 0.1 * i}, "fill": {"a": 0.9},
              "move_frac": {"a": 10.0}} for i in range(11)]
     return mod._build_html("/tmp/run", recs, mode=mode, **kw)
 

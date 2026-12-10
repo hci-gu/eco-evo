@@ -22,6 +22,7 @@ import torch
 from lib.config.config_loader import setup_full_mareld_mvp
 from lib.environments.ecosystem import EcosystemEnvironment
 from lib.viz.pygame_viz import LiveVisualizer
+from lib.diagnostics.reserve_fill import group_fill
 
 
 GRID_SIZE = (10, 10)
@@ -145,11 +146,10 @@ def update_visualization(viz, env, tick, start_biomass, start_energy,
     viz.update_biomass(env.fgs, tick=tick)
     for fid, fg in env.fgs.items():
         biomass_pct = 100.0 * float(fg.biomass.sum()) / start_biomass[fid]
-        energy = getattr(fg, "energy_reserve", None)
-        energy_total = float(energy.sum()) if energy is not None else 0.0
-        energy_pct = 100.0 * energy_total / start_energy[fid]
         viz.update_series("biomass", fid, biomass_pct, step=tick)
-        viz.update_series("energy", fid, energy_pct, step=tick)
+        fill = group_fill(fg)          # the fill tab (section 379)
+        if fill is not None:
+            viz.update_series("fill", fid, fill, step=tick)
     update_action_fractions(viz, env, tick, previous_actions)
     viz.update_status(tick=tick, player=CONTROLLED_FG, action=last_action)
 

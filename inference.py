@@ -1220,7 +1220,13 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                   for e in unique_rnd_envs}
 
     history = {fid: [] for fid in env.fgs}
-    energy_history = {fid: [] for fid in env.fgs}
+    # Section 379: each decision maker's reserve fill per tick (the fill
+    # tab; replaced the reserve total in % of start).
+    from lib.diagnostics.reserve_fill import group_fill, starvation_lines
+    fill_now = {}
+    rnd_fill_now = {}
+    if viz is not None and hasattr(viz, 'set_starvation_lines'):
+        viz.set_starvation_lines(starvation_lines(env.fgs))
     # Ecosystem score per simulated year for the viewer's score panel
     # (section 369): every group's year mean against year 1 of this
     # rollout, every group.
@@ -1231,7 +1237,6 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
         scorer = YearlyScore(_ticks_per_year(getattr(viz, 'tick_hours', None)),
                              list(env.fgs))
     rnd_history = {fid: [] for fid in rnd_env_for_fid}
-    rnd_energy_history = {fid: [] for fid in rnd_env_for_fid}
     # Snapshots för att omvandla env:s kumulativa ackumulatorer till
     # per-tick ögonblicksvärden i viz (headertexter + grafer). Nycklarna
     # matchar de env-attribut vi läser nedan.
@@ -1294,8 +1299,7 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
             break
         for fid, fg in env.fgs.items():
             history[fid].append(float(fg.biomass.sum()))
-            er = getattr(fg, 'energy_reserve', None)
-            energy_history[fid].append(float(er.sum()) if er is not None else 0.0)
+            fill_now[fid] = group_fill(fg)
         if scorer is not None:
             scorer.add(t, {fid: h[-1] for fid, h in history.items()})
         if digest is not None:
@@ -1308,9 +1312,7 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
         for fid, _re in rnd_env_for_fid.items():
             fg = _re.fgs[fid]
             rnd_history[fid].append(float(fg.biomass.sum()))
-            er = getattr(fg, 'energy_reserve', None)
-            rnd_energy_history[fid].append(
-                float(er.sum()) if er is not None else 0.0)
+            rnd_fill_now[fid] = group_fill(fg)
         # Stop visualization once all tracked biomass has collapsed. Use an
         # absolute epsilon instead of exact zero because repeated float32
         # decay can leave subnormal values with no biological meaning.
@@ -1342,18 +1344,12 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
         # graferna heatmap-headerns momentana ``b = …`` istället för att
         # visa löpande medelvärden.
         pct_bio = {}
-        pct_eng = {}
         for fid in history.keys():
             b0 = history[fid][0] if history[fid] else 0.0
             if b0 > 0.0 and history[fid]:
                 pct_bio[fid] = 100.0 * history[fid][-1] / b0
             else:
                 pct_bio[fid] = 0.0
-            e0 = energy_history[fid][0] if energy_history[fid] else 0.0
-            if e0 > 0.0 and energy_history[fid]:
-                pct_eng[fid] = 100.0 * energy_history[fid][-1] / e0
-            else:
-                pct_eng[fid] = 0.0
         # The last tick is always printed, also when the rollout stops
         # early because every world has collapsed.
         print_now = (progress_due(t, n_ticks, diagnostics_interval)
@@ -1372,7 +1368,8 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                 viz.update_biomass(env.fgs, tick=t + 1)
                 for fid in history.keys():
                     viz.update_series("biomass", fid, pct_bio[fid], step=t)
-                    viz.update_series("energy", fid, pct_eng[fid], step=t)
+                    if fill_now.get(fid) is not None:
+                        viz.update_series("fill", fid, fill_now[fid], step=t)
                 if scorer is not None:
                     viz.update_score(scorer.points())
                 _push_action_fracs(viz, env, step=t, prev=_prev_act)
@@ -1455,19 +1452,15 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                 if rnd_env_for_fid:
                     for fid in rnd_history.keys():
                         b0 = rnd_history[fid][0] if rnd_history[fid] else 0.0
-                        e0 = rnd_energy_history[fid][0] if rnd_energy_history[fid] else 0.0
-                        # Ögonblick: senaste tickens biomass/energy
-                        # relativt initialvärdet, inte löpande medel.
+                        # Ögonblick: senaste tickens biomass relativt
+                        # initialvärdet, och fyllnaden (379).
                         if b0 > 0.0 and rnd_history[fid]:
                             pb = 100.0 * rnd_history[fid][-1] / b0
                         else:
                             pb = 0.0
-                        if e0 > 0.0 and rnd_energy_history[fid]:
-                            pe = 100.0 * rnd_energy_history[fid][-1] / e0
-                        else:
-                            pe = 0.0
                         viz.update_series("biomass", fid + "_rnd", pb, step=t)
-                        viz.update_series("energy", fid + "_rnd", pe, step=t)
+                        if rnd_fill_now.get(fid) is not None:
+                            viz.update_series("fill", fid + "_rnd", rnd_fill_now[fid], step=t)
                 if not viz.pump_events():
                     if verbose:
                         print("    [viz] window closed; stopping early.")

@@ -30647,3 +30647,28 @@ remain open exactly as described in 71.9 / 71.11.
       dell'inizio"). The linear axis keeps its % of start. The HTML export of the plot
       (tools/biomass_html.py, inference mode) follows: tick text x0 .. x10, hover x%{customdata:.3~g},
       axis title "multiple of start". tests/test_viz_log_axis.py.
+
+379 The viewers' fill tab replaces the energy tab (user, 2026-12-10)
+379.0 Why: the energy tab showed each group's reserve total in % of start, sum R / sum R0 = (B / B0) x
+      (s / s0), biomass times fill, and the biomass tab already shows B: a fall to 50 % could be half the
+      biomass, half the fill or both. The fill alone is the group's condition on an absolute scale that
+      reads against the model's own levels (starvation line u, start fill, field fill), and is the
+      number the digest and the analysis texts already use (seals in a porpoise comparison: fill 0.90,
+      0.67, 0.49, then starvation 1.61 /yr).
+379.1 Built: lib/diagnostics/reserve_fill.py: group_fill(fg) = sum R / (sum B x max_energy_reserve),
+      the biomass-weighted mean fill, decision makers only (a non decision maker's reserve slot holds
+      the refuge's exposed part or a producer's nutrient pool), None without biomass;
+      starvation_lines(fgs) = each DM's maintenance_level u. Tab id `fill` in both viewers (train:
+      "mean reserve fill over the probe (reserve / maximum reserve)", inference: "reserve fill (reserve /
+      maximum reserve)"; sv "fyllnad", it "riempimento"), a fixed 0-1 linear axis (_FILL_AXIS; the
+      training R key and the inference log switch leave it linear, _INFER_LOG_TABS is biomass only),
+      the hover "0.49 (starves below 0.10)" (LiveVisualizer.set_starvation_lines). inference.py pushes
+      every tick's fill (and the random baselines'); train.py's probe (both trainers' viewers) pushes
+      the mean over the probe's ticks with biomass, records `fill` (and rnd `fill`) in biomass.jsonl
+      beside the kept energy_ratio fields, and _hydrate_viz_history reads it back on a resume (records
+      before 379 have none). The HTML export and plots.html (tools/biomass_html.py): a `fill` metric on a
+      fixed 0-1 axis instead of energy_ratio. simple_inference.py and manual_play.py push it too.
+      tests/test_reserve_fill.py, test_rnd_baseline.py, test_viz_log_axis.py, test_viz_dirty_repaint.py.
+379.2 Read with care: a group mean hides its spread (10 % of the biomass at an empty reserve can sit
+      under a mean of 0.7); the planktivores' room ends at the light-entrained set point (271), so their
+      fill falls in autumn and winter whatever they eat.

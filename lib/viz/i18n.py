@@ -306,7 +306,7 @@ CATALOG = {
         # Plot tabs.
         "reward": "belöning",
         "biomass": "biomassa",
-        "energy": "energi",
+        "fill": "fyllnad",
         "move": "flytt",
         "rest": "vila",
         "eat": "äta",
@@ -323,8 +323,10 @@ CATALOG = {
         # Plot titles.
         "biomass (% of start)": "biomassa (% av start)",
         "biomass (multiple of start)": "biomassa (gånger start)",
-        "energy (multiple of start)": "energi (gånger start)",
-        "energy (% of start)": "energi (% av start)",
+        "reserve fill (reserve / maximum reserve)": "fyllnad (reserv / maxreserv)",
+        "mean reserve fill over the probe (reserve / maximum reserve)":
+            "medelfyllnad över proben (reserv / maxreserv)",
+        "starves below {u}": "svälter under {u}",
         "avg move action (%)": "medel flytt-handling (%)",
         "avg rest action (%)": "medel vila-handling (%)",
         "avg eat action (%)": "medel ät-handling (%)",
@@ -600,7 +602,7 @@ CATALOG = {
         # Plot tabs.
         "reward": "premio",
         "biomass": "biomassa",
-        "energy": "energia",
+        "fill": "riempimento",
         "move": "moto",
         "rest": "riposo",
         "eat": "pasto",
@@ -617,8 +619,10 @@ CATALOG = {
         # Plot titles.
         "biomass (% of start)": "biomassa (% dell'inizio)",
         "biomass (multiple of start)": "biomassa (multiplo dell'inizio)",
-        "energy (multiple of start)": "energia (multiplo dell'inizio)",
-        "energy (% of start)": "energia (% dell'inizio)",
+        "reserve fill (reserve / maximum reserve)": "riempimento (riserva / riserva massima)",
+        "mean reserve fill over the probe (reserve / maximum reserve)":
+            "riempimento medio nella sonda (riserva / riserva massima)",
+        "starves below {u}": "muore di fame sotto {u}",
         "avg move action (%)": "azione movimento media (%)",
         "avg rest action (%)": "azione riposo media (%)",
         "avg eat action (%)": "azione alimentazione media (%)",

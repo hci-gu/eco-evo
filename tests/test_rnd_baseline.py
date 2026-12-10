@@ -94,6 +94,11 @@ def test_solo_worlds_randomise_exactly_one_dm_and_report_only_it():
         b0 = viz.series["biomass"][fid + "_rnd"]
         assert len(b0) == 3
         assert b0[0] > 0.0
+    # Section 379: the fill tab, decision makers only, each fill in 0..1.
+    assert set(viz.series["fill"]) == set(env.dm_ids) | {f + "_rnd" for f in env.dm_ids}
+    assert all(len(v) == 3 and all(0.0 <= x <= 1.0 for x in v)
+               for v in viz.series["fill"].values())
+    assert "energy" not in viz.series
     moved = {key for key in viz.series.get("move", {}) if key.endswith("_rnd")}
     assert moved <= {fid + "_rnd" for fid in env.dm_ids}
     assert set(history) == set(env.fgs)

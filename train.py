@@ -624,7 +624,9 @@ def _hydrate_viz_history(viz, probe_jsonl_path, iter_per_gen, step_offset=0):
                 # vilket matchar heatmap-headern och ar oberoende
                 # av --n_eval_ticks.
                 _push("biomass", _rec.get('ratio'), _scale=100.0)
-                _push("energy",  _rec.get('energy_ratio'), _scale=100.0)
+                # Section 379: the probe's mean reserve fill (0..1); records
+                # written before it have none.
+                _push("fill", _rec.get('fill'))
                 # Action-fraktioner (redan i procent, 0..100).
                 _push("move", _rec.get('move_frac'))
                 _push("rest", _rec.get('rest_frac'))
@@ -670,7 +672,7 @@ def _hydrate_viz_history(viz, probe_jsonl_path, iter_per_gen, step_offset=0):
                             except Exception:
                                 pass
                     _push_rnd("biomass", _rnd.get('ratio'), _scale=100.0)
-                    _push_rnd("energy",  _rnd.get('energy_ratio'), _scale=100.0)
+                    _push_rnd("fill", _rnd.get('fill'))
                     _push_rnd("move", _rnd.get('move_frac'))
                     _push_rnd("rest", _rnd.get('rest_frac'))
                     _push_rnd("eat",  _rnd.get('eat_frac'))
@@ -982,6 +984,17 @@ def _probe_biomass(trainer, probe_builder, n_ticks, gen, it, jsonl_path,
     e_sum = {fid: 0.0 for fid in fg_ids}
     rnd_b_sum = {fid: 0.0 for fid in rnd_env_for_fid}
     rnd_e_sum = {fid: 0.0 for fid in rnd_env_for_fid}
+    # Section 379: each decision maker's reserve fill, summed over the ticks
+    # it had biomass; the fill tab shows the probe's mean.
+    from lib.diagnostics.reserve_fill import group_fill, starvation_lines
+    fill_sum = {fid: [0.0, 0] for fid in fg_ids}
+    rnd_fill_sum = {fid: [0.0, 0] for fid in rnd_env_for_fid}
+
+    def _add_fill(acc, fid, fg):
+        value = group_fill(fg)
+        if value is not None:
+            acc[fid][0] += value
+            acc[fid][1] += 1
     # Per-tick ackumulerad log((E_total+eps)/(E0+eps)) för rnd-reward,
     # identiskt med trainer._evaluate (integral_reward-pathen).
     rnd_log_e_sum = {fid: 0.0 for fid in rnd_env_for_fid}
@@ -1027,6 +1040,7 @@ def _probe_biomass(trainer, probe_builder, n_ticks, gen, it, jsonl_path,
             er = getattr(env.fgs[fid], 'energy_reserve', None)
             if er is not None:
                 e_sum[fid] += float(er.sum())
+            _add_fill(fill_sum, fid, env.fgs[fid])
         if unique_rnd_envs:
             try:
                 # Step each distinct rnd env once per tick. In 'all' mode
@@ -1044,6 +1058,7 @@ def _probe_biomass(trainer, probe_builder, n_ticks, gen, it, jsonl_path,
                 for fid, _re in rnd_env_for_fid.items():
                     b_cur = float(_re.fgs[fid].biomass.sum())
                     rnd_b_sum[fid] += b_cur
+                    _add_fill(rnd_fill_sum, fid, _re.fgs[fid])
                     er = getattr(_re.fgs[fid], 'energy_reserve', None)
                     r_cur = float(er.sum()) if er is not None else 0.0
                     if er is not None:
@@ -1225,6 +1240,8 @@ def _probe_biomass(trainer, probe_builder, n_ticks, gen, it, jsonl_path,
         return out_move, out_rest, out_eat
 
     move_frac, rest_frac, eat_frac = _collect_action_fracs(env)
+    fill = {fid: acc[0] / acc[1] for fid, acc in fill_sum.items() if acc[1] > 0}
+    rnd_fill = {fid: acc[0] / acc[1] for fid, acc in rnd_fill_sum.items() if acc[1] > 0}
 
     # Optional parallel random-action baseline (same keys with ``_rnd``
     # suffix in the live viz). Persist the same way for offline parity.
@@ -1275,8 +1292,10 @@ def _probe_biomass(trainer, probe_builder, n_ticks, gen, it, jsonl_path,
                 # avg-over-rollout, som skalar med rollout-langden).
                 viz.update_series("biomass", fid, ratio[fid] * 100.0,
                                   step=int(viz_step))
-                viz.update_series("energy", fid, energy_ratio[fid] * 100.0,
-                                  step=int(viz_step))
+                if fid in fill:
+                    viz.update_series("fill", fid, fill[fid], step=int(viz_step))
+            if hasattr(viz, 'set_starvation_lines'):
+                viz.set_starvation_lines(starvation_lines(env.fgs))
             # Push end-of-probe-medel av move/rest/eat till plot-flikarna
             # med global ARS-step (``viz_step``), så att x-skalan matchar
             # biomass/energy-flikarna (en punkt per probe, monotont
@@ -1331,11 +1350,11 @@ def _probe_biomass(trainer, probe_builder, n_ticks, gen, it, jsonl_path,
                     # semantik som huvud-policyns biomass/energy-tabbar,
                     # dvs. bh/b0 i procent (matchar heatmap-headern).
                     pb = 100.0 * float(rnd_ratio.get(fid, 0.0))
-                    pe = 100.0 * float(rnd_energy_ratio.get(fid, 0.0))
                     viz.update_series("biomass", fid + "_rnd", pb,
                                       step=int(viz_step))
-                    viz.update_series("energy", fid + "_rnd", pe,
-                                      step=int(viz_step))
+                    if fid in rnd_fill:
+                        viz.update_series("fill", fid + "_rnd", rnd_fill[fid],
+                                          step=int(viz_step))
                     # Reward för random-action-baselinen på ``reward``-
                     # tabben, IDENTISK formel som huvudpolicyn i
                     # ``ARSTrainer._evaluate``. Formeln styrs av
@@ -1513,6 +1532,7 @@ def _probe_biomass(trainer, probe_builder, n_ticks, gen, it, jsonl_path,
         # New: persist the same series the live viz shows in its tabs,
         # so an offline HTML plot can reproduce them 1:1.
         'energy_ratio': energy_ratio,   # eh / e0 per FG
+        'fill': fill,                   # mean reserve fill per DM (379)
         'move_frac': move_frac,         # mean move-action % per DM
         'rest_frac': rest_frac,         # mean rest-action % per DM
         'eat_frac':  eat_frac,          # mean eat-action  % per DM
@@ -1538,6 +1558,7 @@ def _probe_biomass(trainer, probe_builder, n_ticks, gen, it, jsonl_path,
         record['rnd'] = {
             'ratio': rnd_ratio,
             'energy_ratio': rnd_energy_ratio,
+            'fill': rnd_fill,
             'avg_ratio': rnd_avg_ratio,
             'avg_energy_ratio': rnd_avg_energy_ratio,
             'move_frac': rnd_move,
