@@ -28,8 +28,8 @@ LANG_NAMES = {"en": "English", "sv": "Swedish", "it": "Italian"}
 READ_ONLY_TOOLS = "Read,Grep,Glob"
 # Part of the cached text's name: a text written by an older prompt (372:
 # plain text; 374: Markdown) is not shown for the same digest.
-PROMPT_VERSION = 5          # 3: groups by display name only (374.4); 4: units (374.5);
-                            # 5: plain words, each ratio explained (377.6)
+PROMPT_VERSION = 6          # 3: groups by display name only (374.4); 4: units (374.5);
+                            # 5: plain words, each ratio explained (377.6); 6: synopsis (377.7)
 
 # Section 377.6 (user): the reader is not a modeller. Terms of the trade
 # become plain words, and every ratio says once what it divides by what.
@@ -172,7 +172,9 @@ Rules:
    You may name realised-vs-booked gaps worth checking against field data.
 5. A partial period (cut short, or the last weeks of the rollout) carries its season: do not compare it
    with a whole year.
-6. Lead with the three to five largest changes in the system; at most about 600 words.
+6. Begin with a synopsis: a first section headed with the {language} word for "Synopsis", two to four
+   short sentences or bullets with the most striking conclusions of the whole analysis, each with its
+   key number. Then lead with the three to five largest changes in the system; at most about 650 words.
 7. Format: Markdown, as the viewer renders it - `#` / `##` / `###` headings, short paragraphs, `-` bullet
    lists (nested by two spaces), **bold** for the key numbers, *italic* to mark interpretation, `code` for
    the code names that rule 10 allows, and a `|` table with a `---` header row where a comparison of
@@ -375,6 +377,7 @@ _SETTING_DEFAULT = {"impact_scales": 1.0, "outside_scales": 1.0}
 _PLAIN_DEFAULT = {"temperature_shift": 0.0}
 _RATE_KEYS = ("growth", "import", "predation", "impact", "natural", "starvation", "exchange")
 SAME_TOL = 1e-3              # relative: closer B ends count as equal
+SMALL_EFFECT = 0.05          # 377.7: a group whose end biomass moved less (B/A within 5 %)
 
 
 def compare_key(key_a, key_b):
@@ -524,6 +527,8 @@ def compare_text(digest_a, digest_b, name=None):
         lines.append("Periods only in B (not compared): " + "; ".join(only_b))
     if not shared:
         lines.append("No period has the same ticks in both rollouts: nothing is compared.")
+    else:
+        lines.extend(_effect_size(shared[-1], periods_b[_span(shared[-1])], name))
     for pa in shared:
         pb = periods_b[_span(pa)]
         lines.append("")
@@ -569,6 +574,31 @@ def compare_text(digest_a, digest_b, name=None):
     return lines
 
 
+def _effect_size(pa, pb, name):
+    """Section 377.7: the size of the difference at the end of the last
+    shared period, so the synopsis can say when a setting changed little."""
+    ratios = []
+    for fid, ga in pa["groups"].items():
+        gb = pb["groups"].get(fid)
+        if gb is None:
+            continue
+        ea, eb = ga["budget"]["b_end"], gb["budget"]["b_end"]
+        if ea > 0 and eb > 0:
+            ratios.append((abs(math.log(eb / ea)), fid, eb / ea))
+        elif ea != eb:
+            ratios.append((math.inf, fid, None))
+    if not ratios:
+        return []
+    ratios.sort(key=lambda r: -r[0])
+    moved = [r for r in ratios if r[0] >= math.log1p(SMALL_EFFECT)]
+    _size, fid, ratio = ratios[0]
+    largest = (f"{name(fid)} B/A {ratio:.3f}" if ratio is not None
+               else f"{name(fid)} (gone in one of them)")
+    return [f"Size of the difference at the end of {period_label(pa)} (the last shared period): "
+            f"largest end-biomass difference {largest}; {len(moved)} of {len(ratios)} groups "
+            f"differ by more than {SMALL_EFFECT:.0%}."]
+
+
 def _compare_prompt(digest_a, digest_b, ref_a, ref_b, lang, names=None):
     language = LANG_NAMES.get(lang, "English")
     names = dict(names or {})
@@ -603,7 +633,15 @@ Rules:
 5. A budget residual above {RESIDUAL_TOL:g} of a group's mean biomass is a bookkeeping problem: report it,
    do not explain it biologically.
 6. Never suggest tuning a parameter to this outcome (the model's parameters come from biology, not fit).
-7. Lead with the three to five largest differences; at most about 700 words.
+7. Begin with a synopsis: a first section headed with the {language} word for "Synopsis", two to four
+   short sentences or bullets with the most striking conclusions of the comparison, each with its key
+   numbers. If the difference in settings had little effect on the outcome (see "Size of the
+   difference" below: every group within a few per cent, nothing beyond what draw noise could give, no
+   consistent cause in the flows), say so plainly as the synopsis's first sentence, naming the setting
+   and the largest difference it made. Only the shared periods count: a setting that acts only in
+   periods one rollout lacks (a longer run, a live change after the shared ticks) was not compared, so
+   say that instead of calling its effect small. Then lead with the three to five largest differences; at most
+   about 750 words.
 8. Call the scenarios A and B only (the viewer shows their names).
 9. Format: Markdown, as the viewer renders it - `#` / `##` / `###` headings, short paragraphs, `-` bullet
    lists (nested by two spaces), **bold** for the key numbers, *italic* to mark interpretation, `code` for

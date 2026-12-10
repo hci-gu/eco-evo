@@ -30639,6 +30639,17 @@ remain open exactly as described in 71.9 / 71.11.
       2 (sv, 198 s): no M2 / M1 left, each rate with its quotient, one code name (`outside_scales`)
       after its plain description.
 
+377.7 Synopsis, user (2026-12-10): every analysis opens with a synopsis (a section headed with the
+      language's word for it, two to four sentences or bullets, the most striking conclusions with their
+      key numbers); a comparison whose settings changed little says so as its first sentence, naming the
+      setting and the largest difference it made. To ground that, compare_text adds a line computed in
+      code after the settings: "Size of the difference at the end of <the last shared period>: largest
+      end-biomass difference <group> B/A x; n of m groups differ by more than 5 %" (SMALL_EFFECT, the
+      "few per cent" the draw-noise rule names). Only shared periods count: a setting that acts only
+      where one rollout has no partner period (a longer run, a live change after the shared ticks) is
+      reported as not compared, never as small. PROMPT_VERSION 5 -> 6 (texts cached before are not
+      shown).
+
 378 Inference log axis as multiples of the start (user, 2026-12-10)
 378.0 The inference viewer's log axis (sections 365, 368) is labelled x0.01, x0.1, x1, x10 instead of
       the % of start (1, 10, 100, 1000); the "0" row is x0, the hover values are multiples too (three

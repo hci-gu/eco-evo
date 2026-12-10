@@ -593,3 +593,18 @@ def test_both_prompts_ask_for_plain_words_and_explained_ratios(digest):
         assert "Plain language" in prompt and "Swedish equivalents" in prompt
         assert "predation from porpoises" in prompt
         assert "(starvation loss /\n     mean biomass)" in prompt
+
+
+def test_both_prompts_open_with_a_synopsis_and_the_comparison_sizes_its_difference(digest):
+    analysis = rollout_analysis._prompt(digest, "d.json", "sv")
+    assert 'the Swedish word for "Synopsis"' in analysis
+    other = _variant(digest)
+    compare = rollout_analysis._compare_prompt(digest, other, "a.json", "b.json", "sv")
+    assert 'the Swedish word for "Synopsis"' in compare and "had little effect" in compare
+    assert "Only the shared periods count" in compare
+    size = [s for s in rollout_analysis.compare_text(digest, other) if s.startswith("Size of")]
+    assert len(size) == 1 and "B/A" in size[0] and "groups differ by more than 5%" in size[0]
+    # Two equal rollouts: no group moved.
+    same = [s for s in rollout_analysis.compare_text(digest, copy.deepcopy(digest))
+            if s.startswith("Size of")]
+    assert same and "0 of " in same[0]
