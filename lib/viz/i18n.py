@@ -172,6 +172,10 @@ CATALOG = {
         "norm: fixed [n]": "norm: fast [n]",
         "y: lin [r]": "y: lin [r]",
         "y: log [r]": "y: log [r]",
+        # Heatmap header statistics per tick or as rollout means (section 383).
+        "stats: tick [m]": "stat: tick [m]",
+        "stats: mean [m]": "stat: medel [m]",
+        "B0{marker} = {b0}  mean B = {b}": "B0{marker} = {b0}  medel-B = {b}",
         # Ecosystem score panel (section 369).
         "Ecosystem score vs year 1": "Ekosystempoäng mot år 1",
         "EQR (worst group)": "EQR (sämsta gruppen)",
@@ -315,8 +319,8 @@ CATALOG = {
         "impacts": "påverkan",
         "natural": "naturlig",
         "viability": "viabilitet",
-        "Viability margin per probe (0 = bound, 1 = spawn level / no drift)":
-            "Viabilitetsmarginal per prob (0 = gräns, 1 = startnivå / ingen drift)",
+        "Viability margin per probe (0 = bound, 1 = year-1 level / no drift)":
+            "Viabilitetsmarginal per prob (0 = gräns, 1 = år 1:s nivå / ingen drift)",
         "Training update": "Träningsuppdatering",
         "bound": "gräns",
         "update {n}": "uppdatering {n}",
@@ -466,6 +470,9 @@ CATALOG = {
         "norm: fixed [n]": "norm: fissa [n]",
         "y: lin [r]": "y: lin [r]",
         "y: log [r]": "y: log [r]",
+        "stats: tick [m]": "stat: tick [m]",
+        "stats: mean [m]": "stat: media [m]",
+        "B0{marker} = {b0}  mean B = {b}": "B0{marker} = {b0}  B medio = {b}",
         # Ecosystem score panel (section 369).
         "Ecosystem score vs year 1": "Punteggio dell'ecosistema rispetto all'anno 1",
         "EQR (worst group)": "EQR (gruppo peggiore)",
@@ -611,8 +618,8 @@ CATALOG = {
         "impacts": "impatti",
         "natural": "naturale",
         "viability": "vitalità",
-        "Viability margin per probe (0 = bound, 1 = spawn level / no drift)":
-            "Margine di vitalità per sonda (0 = soglia, 1 = livello iniziale / nessuna deriva)",
+        "Viability margin per probe (0 = bound, 1 = year-1 level / no drift)":
+            "Margine di vitalità per sonda (0 = soglia, 1 = livello del 1° anno / nessuna deriva)",
         "Training update": "Aggiornamento dell'addestramento",
         "bound": "soglia",
         "update {n}": "aggiornamento {n}",

@@ -60,8 +60,8 @@ def test_check_refuses_without_depth_map_or_non_dm():
 
 
 def test_layout_and_values_cpu():
-    """Five more inputs LAST: own depth, then N, E, S, W; 0 off the grid;
-    the layout before them is unchanged."""
+    """Five more inputs LAST: own depth, then N, E, S, W; off the grid the
+    edge cell's own depth (section 384); the layout before them is unchanged."""
     env = make_env(min_split=0.0, extinction_factor=0.0)
     before = env.per_dm_in_dim.copy()
     obs0 = env.get_observation().features.copy()
@@ -76,10 +76,10 @@ def test_layout_and_values_cpu():
     H, W = env.H, env.W
     got = feats[i, :, n0:n0 + 5].reshape(H, W, 5)
     np.testing.assert_allclose(got[..., 0], field)
-    north = np.zeros_like(field); north[1:] = field[:-1]
-    east = np.zeros_like(field); east[:, :-1] = field[:, 1:]
-    south = np.zeros_like(field); south[:-1] = field[1:]
-    west = np.zeros_like(field); west[:, 1:] = field[:, :-1]
+    north = field.copy(); north[1:] = field[:-1]
+    east = field.copy(); east[:, :-1] = field[:, 1:]
+    south = field.copy(); south[:-1] = field[1:]
+    west = field.copy(); west[:, 1:] = field[:, :-1]
     for k, expected in enumerate((north, east, south, west), start=1):
         np.testing.assert_allclose(got[..., k], expected)
 
@@ -179,3 +179,17 @@ def test_depth_slots_rotate_with_the_frame(device):
     for d in range(model.D):
         n = model.in_dims[d]
         assert [n - 4, n - 3, n - 2, n - 1] in list(slots[d].values())
+
+
+def test_off_the_grid_a_neighbour_reads_the_edge_cells_own_depth():
+    """Section 384: 0 m is the shallowest bed there is, so the wall read
+    as a coast; off the grid the edge cell's own depth instead."""
+    field = np.arange(12, dtype=np.float32).reshape(3, 4) + 1.0
+    own, north, east, south, west = dobs.neighbour_fields(field)
+    np.testing.assert_array_equal(own, field)
+    np.testing.assert_array_equal(north[0], field[0])
+    np.testing.assert_array_equal(north[1:], field[:-1])
+    np.testing.assert_array_equal(south[-1], field[-1])
+    np.testing.assert_array_equal(east[:, -1], field[:, -1])
+    np.testing.assert_array_equal(west[:, 0], field[:, 0])
+    assert min(float(a.min()) for a in (north, east, south, west)) >= 1.0

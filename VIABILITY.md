@@ -397,7 +397,12 @@ training_progress.py`, `probe_viability`) scores this criterion on
 trained policies every probe, with the stationarity test on whole-year
 means (year 3 vs year 2) - cycle-tolerant for the annual cycle, not for
 a multi-year predator-prey cycle. One seed and a three-year horizon, so
-it tracks training; it does not decide.
+it tracks training; it does not decide. Since section 382 its levels are
+read over the mean of probe year 1, not the start-day total (a point on
+the season: fix130's day-306 start put the zooplankton at 1/40 of its
+annual mean); floor and ceiling then bind only on a large change after
+year 1, so in practice the probe's V is a drift score, and the level
+against the start is kept per group as `year1_over_start`.
 
 Not built yet: the policy arm as a deciding arm, with several seeds and
 the cycle-tolerant stationarity test of section 1. Until then a verdict

@@ -255,17 +255,35 @@ def test_a_seasonal_cycle_passes_and_a_slide_fails_on_drift():
     assert "absent" not in v["groups"]
 
 
-def test_margins_are_distances_to_the_bounds_not_to_the_start():
-    v = probe_viability({"low": yearly(0.3, 0.3, 0.3), "high": yearly(20, 20, 20),
-                         "settled": yearly(0.5, 0.25, 0.23)}, 1, YEAR)
+def test_margins_are_distances_to_the_bounds_not_to_year_one():
+    # Section 382: levels over the year-1 mean, which is not scored.
+    v = probe_viability({"low": yearly(1, 0.3, 0.3), "high": yearly(1, 20, 20),
+                         "settled": yearly(1, 0.25, 0.23)}, 1, YEAR)
     low, high, settled = (v["groups"][f] for f in ("low", "high", "settled"))
-    # 0.3x spawn: log10(3) of the one decade to the floor.
+    assert v["reference"] == "year 1"
+    # 0.3x year 1: log10(3) of the one decade to the floor.
     assert low["viable"] and low["binding"] == "floor"
     assert low["margin"] == pytest.approx(math.log10(3))
     assert not high["viable"] and high["binding"] == "ceiling"
     # A slow decline above the floor passes, with an indicative horizon.
     assert settled["viable"]
     assert settled["years_to_floor"] == pytest.approx(math.log(2.3) / math.log(0.25 / 0.23))
+
+
+def test_the_start_day_does_not_move_the_verdict():
+    # Section 382: the same stationary seasonal group started at its
+    # winter low and at its summer high; the start was 1/40 of the annual
+    # mean in fix130's day-306 probe and the old ceiling failed it.
+    season = lambda d: 0.05 + 1.9 * d / (YEAR - 1)  # mean 1
+    winter = {"zoo": [0.05 / 0.05] + [season(d) / 0.05 for d in range(YEAR)] * 3}
+    summer = {"zoo": [1.0] + [season(d) / 1.95 for d in range(YEAR)] * 3}
+    a = probe_viability(winter, 1, YEAR)["groups"]["zoo"]
+    b = probe_viability(summer, 1, YEAR)["groups"]["zoo"]
+    assert a["viable"] and b["viable"]
+    assert a["margin"] == pytest.approx(b["margin"]) == pytest.approx(1.0)
+    assert a["annual_mean"] == pytest.approx(b["annual_mean"])
+    assert a["year1_over_start"] == pytest.approx(20.0)
+    assert b["year1_over_start"] == pytest.approx(1 / 1.95)
 
 
 def test_extinction_anywhere_fails_and_has_no_margin():
@@ -277,25 +295,54 @@ def test_extinction_anywhere_fails_and_has_no_margin():
     assert v["worst"] == "gone" and v["score"] is None
     json.dumps(v, allow_nan=False)  # the jsonl writer refuses NaN / inf
     assert "worst: gone extinct" in format_viability(v)[0]
-    ok = probe_viability({"a": yearly(0.3, 0.3, 0.3)}, 1, YEAR)
+    ok = probe_viability({"a": yearly(1, 0.3, 0.3)}, 1, YEAR)
     assert "worst: a +0.48 to floor" in format_viability(ok)[0]
 
 
 def test_table_columns_never_run_together():
     # '.3g' of a collapsing group is 8 wide (7.27e-07): seen in a smoke run.
-    v = probe_viability({"a": yearly(0.396, 0.00125, 7.27e-7)}, 1, YEAR)
+    v = probe_viability({"a": yearly(1, 0.00125, 7.27e-7)}, 1, YEAR)
     row = format_viability(v)[2]
-    assert "0.396 0.00125 7.27e-07" in " ".join(row.split())
+    assert "1 1 0.00125 7.27e-07" in " ".join(row.split())
 
 
 def test_only_complete_years_are_scored():
     assert probe_viability({"a": yearly(1)[:YEAR]}, 1, YEAR) is None
-    one = probe_viability({"a": yearly(1, 0.2)[:YEAR + 5]}, 1, YEAR)
-    assert one["years"] == [1] and one["groups"]["a"]["drift"] is None
+    # One complete year is the reference only: nothing to score (382).
+    assert probe_viability({"a": yearly(1, 0.2)[:YEAR + 5]}, 1, YEAR) is None
+    two = probe_viability({"a": yearly(1, 0.2)}, 1, YEAR)
+    assert two["years"] == [1, 2] and two["groups"]["a"]["drift"] == pytest.approx(5.0)
     # Daily samples of a 6 h tick: 365 per year, day 0 = the start.
     days = [1.0] + [1.0] * 365 + [2.0] * 365
     two = probe_viability({"a": days}, 4, 1460)
     assert two["groups"]["a"]["annual_mean"] == [1.0, 2.0]
+
+
+def test_a_record_from_before_382_is_rescored_from_its_annual_means():
+    # fix130 evaluation 60: zooplankton scored against its winter start.
+    from lib.diagnostics.probe_score import rescore
+    old = {"years": [2, 3], "floor": 0.1, "ceiling": 10.0, "max_drift": 2.0,
+           "present": 2, "viable": 1, "score": -0.64, "worst": "zoo",
+           "groups": {
+               "zoo": {"annual_mean": [42.45, 43.12, 43.55], "min": 1.0, "drift": 1.01,
+                       "margin": -0.64, "binding": "ceiling", "viable": False,
+                       "years_to_floor": None},
+               "gone": {"annual_mean": [1.0, None, None], "min": None, "drift": None,
+                        "margin": None, "binding": "extinct", "viable": False,
+                        "years_to_floor": None}}}
+    new = rescore(old)
+    zoo = new["groups"]["zoo"]
+    assert new["reference"] == "year 1" and zoo["viable"]
+    assert zoo["annual_mean"][0] == pytest.approx(1.0)
+    assert zoo["min"] == pytest.approx(1.0 / 42.45)
+    assert zoo["year1_over_start"] == pytest.approx(42.45)
+    assert new["groups"]["gone"]["binding"] == "extinct" and new["score"] is None
+    assert rescore(new) is new  # a year-1 block is kept as it is
+    # The same series scored directly gives the same verdict.
+    series = {"zoo": [1.0] + [42.45] * YEAR + [43.12] * YEAR + [43.55] * YEAR}
+    direct = probe_viability(series, 1, YEAR)["groups"]["zoo"]
+    assert zoo["margin"] == pytest.approx(direct["margin"])
+    assert zoo["binding"] == direct["binding"]
 
 
 class YearTrace:

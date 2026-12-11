@@ -2,7 +2,7 @@ import numpy as np
 
 from lib.environments.ecosystem_env import encounter, impacts, interactions, refuge
 from lib.environments.ecosystem_env.constants import DIRECTIONS
-from lib.world.depth_observation import SLOTS as DEPTH_SLOTS
+from lib.world.depth_observation import SLOTS as DEPTH_SLOTS, neighbour_fields
 
 
 def shift_field(field, direction):
@@ -109,10 +109,10 @@ def build_observation_batch(env):
                   or getattr(env, "_has_encounter", False)) else None)
 
     max_dim = int(env.max_in_dim)
-    # Section 311: the bed depth and its four neighbour shifts (static).
+    # Section 311: the bed depth and its four neighbours (static); off the
+    # grid the edge cell's own depth (section 384).
     depth_obs = getattr(env, "depth_obs_field", None)
-    depth_slots = ([depth_obs] + [shift_field(depth_obs, d) for d in DIRECTIONS]
-                   if depth_obs is not None else None)
+    depth_slots = (neighbour_fields(depth_obs) if depth_obs is not None else None)
     light = (interactions.light_level(env) if env._has_daylight
              else None)
     obs = np.zeros((env.N_dm, max_dim, H, W), dtype=env.dtype)
@@ -214,7 +214,8 @@ def build_observation_batch(env):
             obs[i, end - 1] = np.maximum(
                 np.float32(target) - own_energy, np.float32(0.0))
         if depth_n:
-            # Section 311: own bed depth, then N, E, S, W (0 off the grid).
+            # Section 311: own bed depth, then N, E, S, W (off the grid the
+            # edge cell's depth, section 384).
             for k, layer in enumerate(depth_slots):
                 obs[i, end + k] = layer
 

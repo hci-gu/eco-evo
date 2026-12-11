@@ -30711,3 +30711,91 @@ remain open exactly as described in 71.9 / 71.11.
       daylight_inference_start_day (fgconfig/field_help.py). The editor already kept a hand-written
       key on save (the block is copied); now it shows and edits it. Training worlds keep
       start_day_of_year; the recorded inference run starts on this day plus the warm-up.
+
+382 Probe viability against probe year 1 (user, 2026-12-11)
+382.0 Why: fix130's long-run probe score fell from +0.33 (15/15 viable) to -0.64 (13/15) at
+      evaluation 60 (update 572, the first probe after the resume). Cause: eea9642 set
+      inference_start_day_of_year 306, which also starts the long-run probe (232.6), so the probe
+      scored from the turn of the year (day 306 + 60 days of warm-up). Every group's annual mean
+      biomass was unchanged (zooplankton ~34 000 t/yr, planktivores 12 200-12 600 t in year 1);
+      only the start total that the ratios divide by moved: zooplankton 46 000 -> 801 t (year
+      means 0.76 -> 43x the start, over the ceiling 10), subsurface phytoplankton 0.66 -> 29x,
+      mackerel 6 473 -> 684 t (margin 0.68 -> 0.35); phytoplankton's margin rose 0.33 -> 0.97.
+      Training rewards had no break (training worlds start on a random day). A start-day total
+      is a point on the season, so the old reference was start-day dependent for every
+      seasonal group, before eea9642 as well.
+382.1 Built: lib/diagnostics/probe_score.py (pure Python): score_group, summarise, rescore.
+      training_progress.probe_viability reads every level over the mean of probe year 1 (a whole
+      year, the season cancels as in the scored years; year 1 holds the transient and was never
+      scored). Floor / ceiling: the last year at 0.1x / 10x year 1; drift unchanged. The block
+      carries reference "year 1"; each group's annual_mean and min are over year 1
+      (annual_mean[0] = 1) and year1_over_start keeps year 1's mean over the start. Fewer than
+      two complete years = no block (was: one year scored). format_viability prints a y1/start
+      column. The live viewer's viability tab and line and plots.html (tools/biomass_html.py)
+      re-score older records from their own annual means (exact; min scaled the same way), so a
+      run's history is on one scale: fix130 reads +0.80 to +0.85, 15/15, across evaluation 60
+      (whiting drift before, seals drift after). Labels "1 = year-1 level", hover "eq/year 1"
+      (sv, it in i18n).
+382.2 Not caught any more: a group that collapses inside year 1 and stays there (the floor now
+      reads year 1); an extinction anywhere still fails. Unchanged and still start-day
+      dependent: survival_ticks (the per-tick --biomass-bounds 0.3-3.0 around the start; fix130
+      zooplankton 235 -> 119 ticks at evaluation 60) and the trajectory tab (% of start). With year
+      1 as the reference the floor / ceiling bind only if a later year leaves 0.1x-10x of year 1, so
+      for any steady trend drift binds first: V is in practice a drift score, the level against the
+      start sits in year1_over_start. The running fix130 process keeps the old scoring in its probe
+      worker, terminal lines and viewer until it restarts; its plots.html takes the new scale at
+      the next checkpoint (train.py's _regenerate_biomass_html loads tools/biomass_html.py from
+      file each time). tests/test_training_progress.py (start-day invariance, rescore = direct
+      scoring).
+
+383 Inference viewer: header statistics per tick or as rollout means (user, 2026-12-11)
+383.0 A button left of the y button in the inference viewer's status row ("stats: tick [m]" /
+      "stats: mean [m]"; sv / it "stat: tick / medel / media", key M, remembered under inference_stats_mean in the viewer settings like
+      the plot axis; the training viewer has none) switches the lines above the heatmaps between
+      this tick's values (as before) and the rollout's means so far.
+383.1 The means are kept in the viewer (lib/viz/pygame_viz.py: _reset_rollout_stats, _accumulate,
+      _rollout_means, _header_stats), over the rollout's own ticks 1, 2, ... (never the warm-up
+      or the start field; reset by begin_rollout_recording and a tick-0 field): B the mean total
+      (label "mean B" / "medel-B" / "B medio", without the spaces around '=' where the panel is
+      narrow, U+27E8 B U+27E9 as the last resort); juvenile share J / B
+      of the sums; pr/st/im/nm(/ex) and the diet line the shares of the tonnes lost / eaten over
+      the rollout (inference.py now passes each tick's total loss and intake:
+      update_loss_breakdown(..., tonnes=), update_diet_breakdown(..., tonnes=); without tonnes a
+      call weighs one); the predation tooltip tonnes per tick by predator; mv/rs/et the mean of
+      the ticks' fractions. Each recorded frame keeps the means up to its tick, so a replay shows
+      them as they stood then. inference.py warms the next world up BEFORE
+      begin_rollout_recording, so the warm-up's start field (tick -warmup) already drops the last
+      rollout's sums and a warm-up on screen shows its live values; a world continued after an
+      impact change (resume_rollout_recording) keeps its sums. Weights: loss and diet by tonnes,
+      mv/rs/et by ticks. Every recorded frame carries the means too (small dicts, in tick mode as
+      well). sv / it labels in lib/viz/i18n.py. tests/test_viz_stats_mean.py.
+383.2 The status row: its fixed parts (mode, tick, time, month) were never dropped and in a folded
+      window (~690 px) already ran ~60 px under the y button; the stats button widened that. The
+      status text is now cut at the leftmost button instead of drawn under it.
+
+384 Bed depth off the grid reads the edge cell's depth (user, 2026-12-11)
+384.0 Why: frozen fix130 (u778) porpoises drifted into the SW and NE corners of the box over ten
+      years, fished and unfished (one seed, inference start day 306 + 60 d warm-up, currents on).
+      At equal depth (< 150 m) their density in the SW + NE corners (within 8 cells) against the
+      interior rose from 0.65 in year 0 to 3.7 (unfished) / 5.2 (fished) in years 7-10, along the
+      other edge cells (2 outermost) from 0.94 to 2.7 / 3.7. Their prey did not lead them there:
+      the planktivores', benthivores' and whiting's shares in those corners stayed at 2-3x the
+      area (whiting falling) while the porpoises' rose to ~5x. The depth observation (311) read
+      0 off the grid like every other neighbour reading, but 0 m is the shallowest bed there is:
+      a group that seeks shallow beds read the closed wall (266.16; the porpoises since 364) as
+      a coast. A counterfactual with only the porpoises' four off-grid depth slots opened (the
+      tensor engine's neighbour index is already clipped to the edge cell) cut years 7-10 to
+      3.0 / 2.2 (corner / edge, unfished).
+384.1 Built: lib/world/depth_observation.neighbour_fields(field) -> [own, N, E, S, W] with edge
+      padding; the CPU engine's observations use it; the tensor engine opens obs_valid on the
+      four depth neighbour slots (the clipped index is the edge cell). Every other neighbour
+      reading stays 0 off the grid. Same layout: checkpoints stay valid (the edge inputs mean
+      something new, so the edges want training; --resume / --init-from). tools/pad_depth_inputs.py
+      takes its statistics from the same fields. tests/test_depth_observation.py.
+384.2 Frozen fix130, unfished, ten years with 384 for every observing group (warm-up included):
+      porpoise corner / edge vs interior 2.72 / 2.01 in years 7-10 (3.73 / 2.69 before); the
+      porpoises' outer-ring share over its area 3.35 -> 1.95, whiting 2.01 -> 1.50, planktivores
+      1.72 -> 1.62, benthivores 1.32 -> 1.22, water column 0.52 unchanged; group biomasses
+      unchanged within 2 %. The rest of the porpoises' wall excess is not explained (the other
+      off-grid zeros, the masked edge moves); --edge-starts (308.6) includes the porpoises since
+      364 and was not used. Scratchpad scripts porpoise_wall.py, porpoise_prey10.py.

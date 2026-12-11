@@ -14,9 +14,14 @@ stand on other beds), which frame-averaged policies cannot use (section 312,
 
 needs ``simulation_settings.depth_map``. Each observing DM gets five more
 inputs at the END of its compact layout (after the light and set-point
-slots): the bed depth of its own cell and of its N, E, S, W neighbours (0
-outside the grid, as every other neighbour reading), in units of
-``DEPTH_UNIT_M`` metres. The field is static and exact (no encounter draw,
+slots): the bed depth of its own cell and of its N, E, S, W neighbours, in
+units of ``DEPTH_UNIT_M`` metres. Off the grid a neighbour reads the edge
+cell's own depth (section 384; ``neighbour_fields``): every other
+neighbour reading is 0 there, but a depth of 0 is the shallowest bed there
+is, so a group that seeks shallow water read the closed wall as a coast and
+stayed on it (frozen fix130 porpoises: at equal depth 3.7x denser in the
+corners than inland after ten unfished years, a fifth of it from this
+reading). The field is static and exact (no encounter draw,
 no hide floor). Turning it on changes the observation layout: checkpoints
 trained without it are refused by the policy loaders.
 """
@@ -56,6 +61,19 @@ def parse_settings(project):
 def observation_field(depth):
     """The observed field: bed depth in ``DEPTH_UNIT_M`` (float32)."""
     return (np.asarray(depth, dtype=np.float64) / DEPTH_UNIT_M).astype(np.float32)
+
+
+def neighbour_fields(field):
+    """[own, N, E, S, W] depth fields; off the grid the edge cell's own
+    depth (section 384), the tensor engine's clipped neighbour index."""
+    f = np.asarray(field)
+    padded = np.pad(f, 1, mode="edge")
+    H, W = f.shape
+    return [f,
+            padded[0:H, 1:W + 1],        # N: the row above
+            padded[1:H + 1, 2:W + 2],    # E: the column to the right
+            padded[2:H + 2, 1:W + 1],    # S: the row below
+            padded[1:H + 1, 0:W]]        # W: the column to the left
 
 
 def check(settings, depth_field, spec_defs, dm_ids):

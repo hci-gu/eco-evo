@@ -6,8 +6,8 @@ trained without them are refused. This tool writes a copy of a run's
 ``policy_<fg>.pth`` files with five ZERO first-layer columns appended, so the
 padded policies act exactly as before until training gives the depth a
 weight. The new features' observation statistics are the depth field's own
-(mean and variance over the training grid, the neighbour slots with their
-zeros off the grid). Start a run from them with
+(mean and variance over the training grid; off the grid a neighbour slot
+reads the edge cell's own depth, section 384). Start a run from them with
 ``train_gpu.py --init-from <DST>``; this is a choice of starting point, not of
 model.
 
@@ -29,15 +29,13 @@ if ROOT not in sys.path:
 def depth_feature_stats(project_path, grid):
     """(mean [5], var [5]) of the depth inputs on ``grid``: own, N, E, S, W."""
     from lib.config.config_loader import load_config
-    from lib.environments.ecosystem_env.constants import DIRECTIONS
-    from lib.environments.ecosystem_env.observations import shift_field
     from lib.world import depth_observation
     from lib.world.habitat import load_depth_map
     depth = load_depth_map(load_config(project_path), project_path, grid)
     if depth is None:
         raise SystemExit("the project has no simulation_settings.depth_map")
     field = depth_observation.observation_field(depth)
-    layers = [field] + [shift_field(field, d) for d in DIRECTIONS]
+    layers = depth_observation.neighbour_fields(field)
     mean = np.array([float(x.mean()) for x in layers])
     var = np.array([float(x.var()) for x in layers])
     return mean, np.maximum(var, 1e-6)

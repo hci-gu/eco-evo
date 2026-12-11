@@ -1380,6 +1380,7 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                 # Natural mortality (M1) is a cause of its own since
                 # section 132.
                 _lb = {}
+                _lt = {}  # tonnes behind each group's fractions (section 383)
                 for fid in env.fgs:
                     cur = {name: float((getattr(env, attr, None) or {}).get(fid, 0.0))
                            for name, attr in LOSS_CAUSES}
@@ -1387,9 +1388,10 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                     delta = {name: cur[name] - prev.get(name, 0.0) for name in cur}
                     _prev_loss[fid] = cur
                     _tot = sum(delta.values())
+                    _lt[fid] = _tot
                     _lb[fid] = {name: (v / _tot if _tot > 0.0 else 0.0)
                                 for name, v in delta.items()}
-                viz.update_loss_breakdown(_lb)
+                viz.update_loss_breakdown(_lb, tonnes=_lt)
                 # Push the same fractions (×100%) to the dedicated plot
                 # tabs ``predation``/``starvation``/``impacts`` per tick,
                 # mirroring how biomass/energy is fed in inference. The
@@ -1416,6 +1418,7 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                 # sedan förra tick, normaliserat per predator. Utan delta
                 # visar raden hela rolloutens diet-mix.
                 _diet = {}
+                _diet_t = {}  # each predator's intake this tick (section 383)
                 _ipp = getattr(env, 'intake_by_pred_prey', None) or {}
                 for pred_id, prey_map in _ipp.items():
                     prev_map = _prev_diet.get(pred_id, {})
@@ -1430,8 +1433,9 @@ def run_inference(env, policies, obs_mean, obs_var, n_ticks, verbose=True,
                     if _tot_d <= 0.0:
                         continue
                     _diet[pred_id] = {pid: dv / _tot_d for pid, dv in deltas.items()}
+                    _diet_t[pred_id] = _tot_d
                 if _diet:
-                    viz.update_diet_breakdown(_diet)
+                    viz.update_diet_breakdown(_diet, tonnes=_diet_t)
                 # Each prey's predation loss this tick by predator (the same
                 # deltas, the other way round, in tonnes; the viewer takes
                 # the shares), for the heatmap tooltip.

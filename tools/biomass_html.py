@@ -24,7 +24,8 @@ plot panel:
     probe rollout, so this corresponds 1:1 to live ``iter``).
   * A ``viability`` tab (section 223.20) when ``<run_dir>/progress/
     probe.jsonl`` holds scored probes: each group's viability margin per
-    probe (0 = the bound, 1 = spawn level / no drift), V (the worst group)
+    probe (0 = the bound, 1 = the year-1 level / no drift; section 382),
+    V (the worst group)
     as a thick line and extinct groups as crosses, x = training update -
     the live viewer's viability tab.
 
@@ -41,6 +42,10 @@ import math
 import os
 import sys
 from typing import Dict, List, Tuple
+
+# Repository root, for lib/diagnostics/probe_score.py (pure Python, no deps).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from lib.diagnostics.probe_score import rescore  # noqa: E402
 
 
 # Metrics we know how to plot, in the order they should appear as tabs.
@@ -345,7 +350,11 @@ def _load_probe_viability(path: str) -> List[dict]:
             except ValueError:
                 continue
             if isinstance(record.get("viability"), dict):
-                out.append(record)
+                # Section 382: a block from before the year-1 reference is
+                # re-scored from its own annual means, so the history is one scale.
+                record["viability"] = rescore(record["viability"])
+                if record["viability"]:
+                    out.append(record)
     return sorted(out, key=lambda r: r.get("step", 0))
 
 
@@ -391,7 +400,7 @@ def _viability_metric(probes: List[dict],
             "marker": {"size": 4},
             "hovertemplate": (f"<b>{fid}</b><br>update=%{{x}}<br>"
                               "margin=%{customdata[0]} (to %{customdata[1]})<br>"
-                              "eq/spawn=%{customdata[2]}<extra></extra>"),
+                              "eq/year 1=%{customdata[2]}<extra></extra>"),
         })
     worst = [r["viability"].get("worst") or "-" for r in probes]
     scores = [r["viability"].get("score") for r in probes]
@@ -424,7 +433,7 @@ def _viability_metric(probes: List[dict],
             "hovertemplate": "<b>%{text}</b> extinct<br>update=%{x}<extra></extra>",
         })
     last = probes[-1]["viability"]
-    label = ("Viability margin per probe (0 = bound, 1 = spawn level / no drift); "
+    label = ("Viability margin per probe (0 = bound, 1 = year-1 level / no drift); "
              f"latest: {last.get('viable')}/{last.get('present')} viable, worst "
              f"{last.get('worst')}")
     return {

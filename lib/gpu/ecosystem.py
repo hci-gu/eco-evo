@@ -801,13 +801,15 @@ class TensorEcosystem:
                 obs_valid[d, :, offset] = 1.0
                 offset += 1
             if d in self.depth_obs:
-                # Section 311: own bed depth, then N, E, S, W (0 off the grid).
+                # Section 311: own bed depth, then N, E, S, W. Off the grid
+                # the clipped index is the edge cell itself: it reads its own
+                # depth, not 0 (section 384, depth_observation.neighbour_fields).
                 obs_indices[d, :, offset] = depth_base * self.C + cells
                 obs_valid[d, :, offset] = 1.0
                 offset += 1
                 for direction in range(4):
                     obs_indices[d, :, offset] = depth_base * self.C + neighbors[direction]
-                    obs_valid[d, :, offset] = valid[direction]
+                    obs_valid[d, :, offset] = 1.0
                     offset += 1
             if offset != self.in_dims[d]:
                 raise AssertionError(f"{self.dm_ids[d]}: compact layout {offset} != in_dim {self.in_dims[d]}")

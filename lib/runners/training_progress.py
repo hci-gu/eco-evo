@@ -126,23 +126,30 @@ def probe_viability(series, every_ticks, ticks_per_year_, criterion=None):
 
     ``series`` is ``run_probe``'s daily trajectory (biomass / start, one
     sample per ``every_ticks``, index 0 = the start). The windows are
-    whole probe years, so the season cancels: ``eq`` is the mean of the
-    last complete year, ``prev`` that of the year before (with three
-    years, year 1 - the transient from the inference start - is out).
-    Survival is the whole series staying above zero. Floor, ceiling and
-    max_drift are the rig's (``ViabilityCriterion``).
+    whole probe years, so the season cancels. Since section 382 every
+    level is read against the mean of probe year 1, not the start
+    (``lib/diagnostics/probe_score.py``): a start-day total is a point on
+    the season (fix130's probe from day 306 put the zooplankton start at
+    1/40 of its annual mean). ``eq`` is the mean of the last complete year,
+    ``prev`` that of the year before, both over year 1, which itself (the
+    transient from the inference start) is not scored. Survival is the
+    whole series staying above zero. Floor, ceiling and max_drift are the
+    rig's (``ViabilityCriterion``).
 
     Each present group gets a margin to the nearest bound in log10,
-    normalised per condition to 1 at spawn level / no drift and 0 at the
-    bound (negative = fails); ``score`` is the smallest over the groups,
-    because the criterion holds for every group. A margin is not a
-    distance to the start: an equilibrium at 0.23x spawn is a calibration
-    fact (VIABILITY.md section 1). ``years_to_floor`` extrapolates a
-    declining group's year-on-year ratio to the floor - indicative only
-    (two annual means, one seed). A progress diagnostic, never a reward.
+    normalised per condition to 1 at the year-1 level / no drift and 0 at
+    the bound (negative = fails); ``score`` is the smallest over the
+    groups, because the criterion holds for every group. ``annual_mean``
+    and ``min`` are over year 1 (``annual_mean[0]`` = 1);
+    ``year1_over_start`` keeps year 1's mean over the start.
+    ``years_to_floor`` extrapolates a declining group's year-on-year ratio
+    to the floor - indicative only (two annual means, one seed). A
+    progress diagnostic, never a reward.
 
-    Returns None when the probe holds no complete year.
+    Returns None when the probe holds fewer than two complete years (the
+    reference year and one scored year).
     """
+    from lib.diagnostics.probe_score import extinct_group, score_group, summarise
     from lib.diagnostics.viability import ViabilityCriterion
     c = criterion or ViabilityCriterion()
     every, per_year = max(1, int(every_ticks)), max(1, int(ticks_per_year_))
@@ -158,7 +165,7 @@ def probe_viability(series, every_ticks, ticks_per_year_, criterion=None):
         end = k * per_year // every + 1
         years.append((start, end))
         k += 1
-    if not years:
+    if len(years) < 2:
         return None
     groups = {}
     for f, values in series.items():
@@ -166,37 +173,16 @@ def probe_viability(series, every_ticks, ticks_per_year_, criterion=None):
             continue  # absent at spawn: outside the criterion
         data = np.array([np.nan if v is None else v for v in values], dtype=np.float64)
         means = [float(np.mean(data[a:b])) for a, b in years]
-        eq = means[-1]
-        prev = means[-2] if len(means) > 1 else None
         low = float(np.min(data))
-        g = dict(annual_mean=[m if math.isfinite(m) else None for m in means],
-                 min=low if math.isfinite(low) else None,
-                 drift=None, margin=None, binding=None, viable=False,
-                 years_to_floor=None)
-        if not (np.isfinite(data).all() and low > 0 and eq > 0):
-            g["binding"] = "extinct"
-            groups[f] = g
+        ref = means[0]
+        if not (np.isfinite(data).all() and low > 0 and ref > 0 and means[-1] > 0):
+            groups[f] = extinct_group([m if math.isfinite(m) else None for m in means],
+                                      low if math.isfinite(low) else None)
             continue
-        margins = {"floor": math.log10(eq / c.floor) / math.log10(1.0 / c.floor),
-                   "ceiling": math.log10(c.ceiling / eq) / math.log10(c.ceiling)}
-        if prev is not None and prev > 0:
-            change = abs(math.log10(eq / prev))
-            g["drift"] = 10.0 ** change
-            margins["drift"] = (math.log10(c.max_drift) - change) / math.log10(c.max_drift)
-            if c.floor < eq < prev:
-                g["years_to_floor"] = math.log(eq / c.floor) / math.log(prev / eq)
-        binding = min(margins, key=margins.get)
-        g.update(margin=margins[binding], binding=binding,
-                 viable=margins[binding] >= 0.0)
+        g = score_group([m / ref for m in means], low / ref, c.floor, c.ceiling, c.max_drift)
+        g["year1_over_start"] = ref
         groups[f] = g
-    if not groups:
-        return None
-    worst = min(groups, key=lambda f: (-math.inf if groups[f]["margin"] is None
-                                       else groups[f]["margin"]))
-    return dict(years=[len(years) - 1, len(years)] if len(years) > 1 else [len(years)],
-                floor=c.floor, ceiling=c.ceiling, max_drift=c.max_drift,
-                present=len(groups), viable=sum(g["viable"] for g in groups.values()),
-                score=groups[worst]["margin"], worst=worst, groups=groups)
+    return summarise(groups, [len(years) - 1, len(years)], c.floor, c.ceiling, c.max_drift)
 
 
 # A floor horizon beyond this is not shown: two annual means a few per
@@ -215,7 +201,7 @@ def worst_label(viability):
 def format_viability(viability, step=None, number=None):
     """The probe's viability block as terminal lines (English)."""
     if not viability:
-        return ["[progress] viability: no complete probe year"]
+        return ["[progress] viability: fewer than two complete probe years"]
     v = viability
     score = "extinct" if v["score"] is None else f"{v['score']:+.2f}"
     yrs = "-".join(str(y) for y in v["years"])
@@ -225,11 +211,14 @@ def format_viability(viability, step=None, number=None):
     width = max(len(f) for f in v["groups"])
     n = max(len(g["annual_mean"]) for g in v["groups"].values())
     # A space before every column: '.3g' can be 8 wide (7.27e-07).
+    # Levels over year 1 (section 382); y1/start is year 1's mean over the start.
     head = "".join(f" {'y' + str(i + 1):>7}" for i in range(n))
-    lines.append(f"  {'fg':<{width}}{head}  drift     min  margin  bound    note")
+    lines.append(f"  {'fg':<{width}} y1/start{head}  drift     min  margin  bound    note")
 
     for f, g in v["groups"].items():
-        means = "".join(f" {'-' if m is None else format(m, '.3g'):>7}" for m in g["annual_mean"])
+        ref = g.get("year1_over_start")
+        means = f" {'-' if ref is None else format(ref, '.3g'):>8}" + "".join(
+            f" {'-' if m is None else format(m, '.3g'):>7}" for m in g["annual_mean"])
         note = "FAIL" if not g["viable"] else ""
         if g["years_to_floor"] is not None and g["years_to_floor"] <= FLOOR_NOTE_MAX_YEARS:
             note = (note + ", " if note else "") + f"floor in ~{g['years_to_floor']:.0f} yr"

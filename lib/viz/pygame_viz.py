@@ -52,6 +52,7 @@ them; the heatmaps grow with their share.
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 import time
@@ -60,6 +61,7 @@ from typing import Dict, Mapping, Optional, Sequence, Tuple
 import numpy as np
 
 from lib.diagnostics.ecosystem_score import EQR_CLASSES as es_EQR_CLASSES
+from lib.diagnostics.probe_score import rescore
 from lib.viz import i18n
 from lib.world import daylight
 from lib.world.tick_time import (
@@ -180,6 +182,10 @@ _LOG_FLOOR_PCT = 1.0
 _LOG_MIN_TOP_PCT = 1000.0
 _LOG_REF_PCT = 100.0
 _LOG_SETTING = "inference_plot_log"
+# Section 383: the inference viewer's heatmap header statistics as this
+# tick's values or as the rollout's means so far (a button beside the y
+# button, and M); kept in the viewer settings like the plot axis.
+_STATS_SETTING = "inference_stats_mean"
 # Section 368: the log axis always carries a "0" row this many pixels
 # under its floor (an axis break); a zero value (an extinct group) is
 # drawn on it, a positive value under the floor on the floor.
@@ -898,7 +904,7 @@ class LiveVisualizer:
                 "impacts": "impact share of total loss (%)",
                 "natural": "natural mortality (M1) share of total loss (%)",
                 "progress": "Long run of the current policies (biomass, % of start)",
-                "viability": "Viability margin per probe (0 = bound, 1 = spawn level / no drift)",
+                "viability": "Viability margin per probe (0 = bound, 1 = year-1 level / no drift)",
             }
         else:
             self._tab_labels = {
@@ -1312,6 +1318,14 @@ class LiveVisualizer:
         self._log_plot = (self._is_inference()
                           and _load_settings().get(_LOG_SETTING) is True)
         self._log_button_rect: Optional[tuple] = None
+        # Section 383: header statistics per tick (False) or as the
+        # rollout's means so far (True); inference viewer only.
+        self._stats_mean = (self._is_inference()
+                            and _load_settings().get(_STATS_SETTING) is True)
+        self._stats_button_rect: Optional[tuple] = None
+        self._reset_rollout_stats()
+        # The means stored with a replayed frame (None = the live ones).
+        self._frame_mean: Optional[dict] = None
         self._solo: Optional[str] = None
         self._quit = False
         self._last_frame_ts = 0.0
@@ -1666,6 +1680,17 @@ class LiveVisualizer:
                 clock = int(tick)
             self._tick = int(tick)
             self._calendar = self._calendar_from(fgs, clock)
+            # Section 383: the rollout's means run over its own ticks
+            # (1, 2, ...): never the warm-up, never the start field. A new
+            # world's first field resets them - inference.py warms up
+            # before begin_rollout_recording, so a warm-up's start field
+            # (tick -warmup) is the first sign of the next rollout.
+            stats = self._is_inference() and not self._warming
+            if self._is_inference() and new_rollout:
+                self._reset_rollout_stats()
+            accumulate = stats and int(tick) > 0
+            if accumulate:
+                self._acc_ticks += 1
             for fid in self.fg_ids:
                 if fid not in fgs:
                     continue
@@ -1706,10 +1731,18 @@ class LiveVisualizer:
                 b_all = float(np.asarray(obj.biomass, dtype=np.float64).sum()) \
                     if juv is not None else 0.0
                 if juv is not None and b_all > 0.0:
-                    self._juvenile_share[fid] = min(1.0, max(
-                        0.0, float(np.asarray(juv, dtype=np.float64).sum()) / b_all))
+                    j_all = float(np.asarray(juv, dtype=np.float64).sum())
+                    self._juvenile_share[fid] = min(1.0, max(0.0, j_all / b_all))
                 else:
+                    j_all = None
                     self._juvenile_share.pop(fid, None)
+                if accumulate:
+                    acc = self._acc_biomass
+                    acc[fid] = acc.get(fid, 0.0) + total
+                    if j_all is not None:
+                        jb = self._acc_juvenile.setdefault(fid, [0.0, 0.0])
+                        jb[0] += j_all
+                        jb[1] += b_all
                 if new_rollout or self._heatmap_vmax0.get(fid, 0.0) <= 0.0:
                     self._b0[fid] = total
                     try:
@@ -1870,7 +1903,7 @@ class LiveVisualizer:
         series = {fid: [] for fid in self._series["viability"]}
         self._viability_v, self._viability_extinct, self._viability_scores = [], [], {}
         for record in records or ():
-            v = record.get("viability")
+            v = rescore(record.get("viability"))  # section 382: one scale
             if not v:
                 continue
             step = int(record.get("step", 0))
@@ -1922,7 +1955,7 @@ class LiveVisualizer:
             self._series["progress"][fid] = [] if values is None else [
                 (day, 100.0 * float(v)) for day, v in enumerate(values)
                 if v is not None]
-        self._probe_viability = (records[-1].get("viability")
+        self._probe_viability = (rescore(records[-1].get("viability"))
                                  if records else None)
         missing = [self._display_name(fid) for fid in self.fg_ids
                    if fid not in self._ndm_ids and records
@@ -1942,6 +1975,7 @@ class LiveVisualizer:
     def update_loss_breakdown(
         self,
         breakdown: Mapping[str, Mapping[str, float]],
+        tonnes: Optional[Mapping[str, float]] = None,
     ) -> None:
         """Record per-FG biomass-loss fractions.
 
@@ -1950,6 +1984,10 @@ class LiveVisualizer:
         [0, 1] summing to 1.0 when there was any loss at all. Unknown keys
         are tolerated. Used to draw the ``pr/st/im/nm=...%`` line above
         each heatmap.
+
+        ``tonnes`` (fg_id -> the group's total loss behind the fractions)
+        weights the rollout means of section 383 by the tonnes lost; without
+        it every call weighs one.
         """
         if not self.enabled:
             return
@@ -1957,13 +1995,17 @@ class LiveVisualizer:
             for fid, lb in breakdown.items():
                 if not isinstance(lb, Mapping):
                     continue
-                self._loss_breakdown[fid] = {
+                row = {
                     'predation':  float(lb.get('predation', 0.0)),
                     'starvation': float(lb.get('starvation', 0.0)),
                     'impact':     float(lb.get('impact', 0.0)),
                     'natural':    float(lb.get('natural', 0.0)),
                     'exchange':   float(lb.get('exchange', 0.0)),
                 }
+                self._loss_breakdown[fid] = row
+                if self._collecting_stats():
+                    self._accumulate(self._acc_loss, fid, row,
+                                     None if tonnes is None else tonnes.get(fid))
             self._dirty = True
         except Exception as e:
             self._log_once(f"update_loss_breakdown failed: {e!r}")
@@ -1971,6 +2013,7 @@ class LiveVisualizer:
     def update_diet_breakdown(
         self,
         breakdown: Mapping[str, Mapping[str, float]],
+        tonnes: Optional[Mapping[str, float]] = None,
     ) -> None:
         """Record per-DM diet fractions (which prey FG was eaten how much).
 
@@ -1979,6 +2022,9 @@ class LiveVisualizer:
         in the rendered ``<abbr>/… = X/…%`` line sums to ~100% when any
         intake has occurred. Predators with no recorded intake are simply
         omitted (no diet line is drawn for them).
+
+        ``tonnes`` (predator -> its intake behind the fractions) weights the
+        rollout means of section 383; without it every call weighs one.
         """
         if not self.enabled:
             return
@@ -1986,9 +2032,11 @@ class LiveVisualizer:
             for pred_id, prey_map in breakdown.items():
                 if not isinstance(prey_map, Mapping):
                     continue
-                self._diet_breakdown[pred_id] = {
-                    str(k): float(v) for k, v in prey_map.items()
-                }
+                row = {str(k): float(v) for k, v in prey_map.items()}
+                self._diet_breakdown[pred_id] = row
+                if self._collecting_stats():
+                    self._accumulate(self._acc_diet, pred_id, row,
+                                     None if tonnes is None else tonnes.get(pred_id))
             self._dirty = True
         except Exception as e:
             self._log_once(f"update_diet_breakdown failed: {e!r}")
@@ -2012,9 +2060,10 @@ class LiveVisualizer:
             for prey_id, pred_map in breakdown.items():
                 if not isinstance(pred_map, Mapping):
                     continue
-                self._predation_breakdown[prey_id] = {
-                    str(k): float(v) for k, v in pred_map.items()
-                }
+                row = {str(k): float(v) for k, v in pred_map.items()}
+                self._predation_breakdown[prey_id] = row
+                if self._collecting_stats():
+                    self._accumulate(self._acc_predation, prey_id, row, 1.0)
             self._dirty = True
         except Exception as e:
             self._log_once(f"update_predation_breakdown failed: {e!r}")
@@ -2058,14 +2107,114 @@ class LiveVisualizer:
         if not self.enabled:
             return
         try:
-            self._action_fracs[str(fid)] = {
+            row = {
                 'move': float(move),
                 'rest': float(rest),
                 'eat':  float(eat),
             }
+            self._action_fracs[str(fid)] = row
+            if self._collecting_stats():
+                self._accumulate(self._acc_actions, str(fid), row, None)
             self._dirty = True
         except Exception as e:
             self._log_once(f"update_action_fracs failed: {e!r}")
+
+    # ---- Rollout means of the header statistics (section 383) ----------
+    def _reset_rollout_stats(self) -> None:
+        """Empty the sums behind the rollout means (a new rollout)."""
+        self._acc_ticks = 0
+        self._acc_biomass: Dict[str, float] = {}
+        self._acc_juvenile: Dict[str, list] = {}
+        # key -> [weighted sums per entry, total weight]
+        self._acc_loss: Dict[str, list] = {}
+        self._acc_diet: Dict[str, list] = {}
+        self._acc_predation: Dict[str, list] = {}
+        self._acc_actions: Dict[str, list] = {}
+
+    def _collecting_stats(self) -> bool:
+        """The inference viewer sums a rollout's own ticks, not a warm-up."""
+        return self._is_inference() and not getattr(self, "_warming", False)
+
+    @staticmethod
+    def _accumulate(book, key, row, weight) -> None:
+        """Add ``row`` x ``weight`` (one without a weight) to ``book[key]``.
+
+        A weight of zero or less (a tick without loss or intake) adds
+        nothing: the means are over the tonnes, not over the ticks.
+        """
+        w = 1.0 if weight is None else float(weight)
+        if not (w > 0.0) or not math.isfinite(w):
+            return
+        sums, total = book.get(key, ({}, 0.0))
+        sums = dict(sums)
+        for k, v in row.items():
+            sums[k] = sums.get(k, 0.0) + float(v) * w
+        book[key] = (sums, total + w)
+
+    def _rollout_means(self) -> dict:
+        """The header statistics as the rollout's means so far.
+
+        Biomass: the mean total over the rollout's ticks; juvenile share:
+        J / B of those means; the loss and diet lines: shares of the tonnes
+        lost and eaten over the rollout; predation tooltip: tonnes per tick
+        by predator; mv/rs/et: the mean of the ticks' fractions. A group
+        without a tick yet keeps its live value.
+        """
+        n = self._acc_ticks
+
+        def shares(book):
+            return {k: {e: v / w for e, v in sums.items()}
+                    for k, (sums, w) in book.items() if w > 0.0}
+
+        totals = dict(self._totals)
+        if n > 0:
+            totals.update({f: v / n for f, v in self._acc_biomass.items()})
+        juvenile = dict(self._juvenile_share)
+        juvenile.update({f: min(1.0, max(0.0, j / b))
+                         for f, (j, b) in self._acc_juvenile.items() if b > 0.0})
+        predation = ({k: {e: v / n for e, v in sums.items()}
+                      for k, (sums, _w) in self._acc_predation.items()}
+                     if n > 0 else {})
+        out = {
+            "totals": totals,
+            "juvenile_share": juvenile,
+            "loss_breakdown": shares(self._acc_loss),
+            "diet_breakdown": shares(self._acc_diet),
+            "predation_breakdown": predation,
+            "action_fracs": shares(self._acc_actions),
+        }
+        # Before a group's first loss / intake / action the live value.
+        for name, live in (("loss_breakdown", self._loss_breakdown),
+                           ("diet_breakdown", self._diet_breakdown),
+                           ("predation_breakdown", self._predation_breakdown),
+                           ("action_fracs", self._action_fracs)):
+            for k, v in live.items():
+                out[name].setdefault(k, v)
+        return out
+
+    def _header_stats(self) -> dict:
+        """What the heatmap headers show: this tick's values, or with
+        the stats button the rollout's means (a replayed frame's own)."""
+        if (self._is_inference() and self._stats_mean
+                and not getattr(self, "_warming", False)):
+            # A warm-up on screen shows its live values (no rollout yet).
+            if self._frame_mean is not None:
+                return self._frame_mean
+            return self._rollout_means()
+        return {"totals": self._totals,
+                "juvenile_share": self._juvenile_share,
+                "loss_breakdown": self._loss_breakdown,
+                "diet_breakdown": self._diet_breakdown,
+                "predation_breakdown": self._predation_breakdown,
+                "action_fracs": self._action_fracs}
+
+    def _toggle_stats_mean(self) -> None:
+        """M and the inference viewer's stats button (section 383)."""
+        if not self._is_inference():
+            return
+        self._stats_mean = not self._stats_mean
+        _save_settings(**{_STATS_SETTING: bool(self._stats_mean)})
+        self._dirty = True
 
     @property
     def _film_locked(self) -> bool:
@@ -2570,6 +2719,8 @@ class LiveVisualizer:
             except Exception as e:
                 self._log_once(
                     f"begin_rollout_recording series-reset failed: {e!r}")
+            # A new rollout's header means start over (section 383).
+            self._reset_rollout_stats()
             # A new rollout scores from its own year 1 (section 369).
             self._score_points = []
             self._score_top = 1.0
@@ -2707,7 +2858,11 @@ class LiveVisualizer:
         predation = {fid: dict(v) for fid, v in self._predation_breakdown.items()}
         juvenile = dict(self._juvenile_share)
         actf = {fid: dict(v) for fid, v in self._action_fracs.items()}
+        # Section 383: the rollout means at this frame, so a replay shows
+        # the means up to its own tick (small dicts, no fields).
+        mean = self._rollout_means() if self._is_inference() else None
         return {
+            "mean": mean,
             "biomass": biomass,
             "totals": totals,
             "b0": b0,
@@ -3349,6 +3504,8 @@ class LiveVisualizer:
             self._rolling_heatmap = not self._rolling_heatmap
         elif key == pg.K_r:
             self._toggle_log_plot()
+        elif key == pg.K_m:
+            self._toggle_stats_mean()
         elif key == pg.K_p:
             self._toggle_plot()
         elif key == pg.K_TAB:
@@ -3776,6 +3933,9 @@ class LiveVisualizer:
             return
         if self._hit_rect(self._log_button_rect, pos):
             self._toggle_log_plot()
+            return
+        if self._hit_rect(self._stats_button_rect, pos):
+            self._toggle_stats_mean()
             return
         # Ticks-slider: kolla först av allt (sitter i status-baren ovanför
         # heatmapsen och får inte routas vidare som heatmap/tab-klick).
@@ -4468,6 +4628,7 @@ class LiveVisualizer:
             "action_fracs": self._action_fracs,
             "tick": self._tick,
             "calendar": self._calendar,
+            "frame_mean": self._frame_mean,
         }
         # Dekomprimera biomass-fält on demand: om ``_capture_frame``
         # lagrat ``_CompressedArray``-wrappers packar vi upp dem här så
@@ -4484,6 +4645,7 @@ class LiveVisualizer:
         self._predation_breakdown = frame.get("predation_breakdown", {})
         self._juvenile_share = frame.get("juvenile_share", {})
         self._action_fracs = frame.get("action_fracs", {})
+        self._frame_mean = frame.get("mean")
         self._tick = int(frame.get("tick", 0))
         self._calendar = frame.get("calendar")
         return saved
@@ -4498,6 +4660,7 @@ class LiveVisualizer:
         self._predation_breakdown = saved["predation_breakdown"]
         self._juvenile_share = saved["juvenile_share"]
         self._action_fracs = saved["action_fracs"]
+        self._frame_mean = saved["frame_mean"]
         self._tick = saved["tick"]
         self._calendar = saved["calendar"]
 
@@ -4855,13 +5018,27 @@ class LiveVisualizer:
             log_x = btn_x - log_w - 6
             self._log_button_rect = (log_x, btn_y, log_w, btn_h)
             left_x = log_x
+        # Section 383: the header statistics button, left of the y button,
+        # as wide as its longest label so a toggle never moves it.
+        self._stats_button_rect = None
+        if inference:
+            stats_on = bool(self._stats_mean)
+            stats_key = "stats: mean [m]" if stats_on else "stats: tick [m]"
+            stats_w = max(self._t_width(self._font, k)
+                          for k in ("stats: mean [m]", "stats: tick [m]")) + 12
+            stats_x = left_x - stats_w - 6
+            self._stats_button_rect = (stats_x, btn_y, stats_w, btn_h)
+            left_x = stats_x
 
         available = left_x - (x + 6) - 12
         while len(parts) > n_fixed and self._font_big.size("  ".join(parts))[0] > available:
             parts.pop()
         text = "  ".join(parts)
         surf = self._font_big.render(text, True, (230, 230, 235))
-        self._screen.blit(surf, (x + 6, y + 3))
+        # The fixed parts are never dropped; in a narrow (folded) window
+        # they are cut at the buttons instead of running under them.
+        self._screen.blit(surf, (x + 6, y + 3),
+                          (0, 0, max(0, left_x - 6 - (x + 6)), surf.get_height()))
 
         pg.draw.rect(self._screen,
                      (55, 90, 60) if rolling else (55, 55, 65),
@@ -4885,6 +5062,19 @@ class LiveVisualizer:
                 (220, 240, 220) if log_on else (210, 220, 230))
             self._screen.blit(log_surf, (lx + (lw - log_surf.get_width()) // 2,
                                          ly + 2))
+        if self._stats_button_rect is not None:
+            sx, sy, sw, sh = self._stats_button_rect
+            pg.draw.rect(self._screen,
+                         (55, 90, 60) if stats_on else (55, 55, 65),
+                         (sx, sy, sw, sh))
+            pg.draw.rect(self._screen,
+                         (110, 180, 130) if stats_on else (120, 130, 145),
+                         (sx, sy, sw, sh), 1)
+            stats_surf = self._font.render(
+                self._t(stats_key), True,
+                (220, 240, 220) if stats_on else (210, 220, 230))
+            self._screen.blit(stats_surf, (sx + (sw - stats_surf.get_width()) // 2,
+                                           sy + 2))
 
         # ---- Rollout-längd-slider (rad 2 i status-baren) -------------
         # Layout: vänster label "rollout ticks = N", track, höger gränser.
@@ -6083,13 +6273,16 @@ class LiveVisualizer:
         title_h = self._title_h
         arr = self._biomass.get(fid)
         legend: list = []
+        # This tick's values or the rollout's means (section 383).
+        stats = self._header_stats()
+        mean_view = stats is not None and self._is_inference() and self._stats_mean
         # Panel background.
         pg.draw.rect(self._screen, (28, 28, 34),
                      (px, py, self._panel_w, self._panel_h))
         # Solo dimming.
         dim = (self._solo is not None and self._solo != fid)
         # Title text (FG id on line 1, biomass info on line 2).
-        total = self._totals.get(fid, 0.0)
+        total = stats["totals"].get(fid, 0.0)
         b0 = self._b0.get(fid, 0.0)
         colour = self._fg_colour[fid]
         tcol = tuple(int(c * (0.35 if dim else 1.0)) for c in colour)
@@ -6116,7 +6309,19 @@ class LiveVisualizer:
         else:
             b0_shown = b0
             b0_marker = ""
-        info_txt = f"B0{b0_marker} = {_fmt_b(b0_shown)}  B = {_fmt_b(total)}"
+        if mean_view:
+            # Section 383: the rollout mean, by name where it fits, else as
+            # <B> (six-digit groups such as the infauna on a narrow panel).
+            avail_b = self._panel_w - 2 * pad
+            named = self._t("B0{marker} = {b0}  mean B = {b}", marker=b0_marker,
+                            b0=_fmt_b(b0_shown), b=_fmt_b(total))
+            tight = named.replace(" = ", "=").replace("  ", " ")
+            info_txt = next((t for t in (named, tight)
+                             if self._font.size(t)[0] <= avail_b),
+                            f"B0{b0_marker}={_fmt_b(b0_shown)} "
+                            f"\u27e8B\u27e9={_fmt_b(total)}")
+        else:
+            info_txt = f"B0{b0_marker} = {_fmt_b(b0_shown)}  B = {_fmt_b(total)}"
         info_col = (180, 180, 190) if not dim else (90, 90, 95)
         info_surf = self._font.render(info_txt, True, info_col)
         info_y = py + 1 + name_surf.get_height()
@@ -6126,7 +6331,7 @@ class LiveVisualizer:
         act_y = info_y + info_surf.get_height()
         is_ndm = fid in self._ndm_ids
         if is_ndm:
-            lb = self._loss_breakdown.get(fid)
+            lb = stats["loss_breakdown"].get(fid)
             if lb is not None:
                 pr = float(lb.get('predation', 0.0)) * 100.0
                 im = float(lb.get('impact', 0.0)) * 100.0
@@ -6146,7 +6351,7 @@ class LiveVisualizer:
             # serie-buffrarna. Det gör att plot-flikarna kan matas med en
             # annan x-skala (t.ex. end-of-probe med ``viz_step``) utan att
             # headern slutar uppdateras per tick.
-            _af = self._action_fracs.get(fid)
+            _af = stats["action_fracs"].get(fid)
             if _af is not None:
                 mv = float(_af.get('move', 0.0))
                 rs = float(_af.get('rest', 0.0))
@@ -6163,7 +6368,7 @@ class LiveVisualizer:
                 # percentages. Only rendered when a loss-breakdown record
                 # exists for this FG (probe rollout or inference tick has
                 # pushed it). NDMs always skip this line.
-                lb = self._loss_breakdown.get(fid)
+                lb = stats["loss_breakdown"].get(fid)
                 if lb is not None:
                     pr = float(lb.get('predation', 0.0)) * 100.0
                     st = float(lb.get('starvation', 0.0)) * 100.0
@@ -6185,7 +6390,7 @@ class LiveVisualizer:
                     # här DM-FG:n har ätit under rollouten, normaliserat
                     # till procentandelar. Formateras dynamiskt utifrån
                     # antalet byten med >0 intake: '<a1>/<a2>/… = X/Y/…%'.
-                    diet = self._diet_breakdown.get(fid)
+                    diet = stats["diet_breakdown"].get(fid)
                     if diet:
                         items = [(pid, float(v)) for pid, v in diet.items()
                                  if float(v) > 0.0]
@@ -6214,7 +6419,7 @@ class LiveVisualizer:
         # Sixth info line: the juvenile share of a group with a juvenile
         # stage (section 223.32), at a fixed position so every panel's
         # heatmap stays aligned whichever lines above are blank.
-        juv = self._juvenile_share.get(fid)
+        juv = stats["juvenile_share"].get(fid)
         if juv is not None:
             line_h = self._font.get_linesize()
             juv_surf = self._font.render(
@@ -6236,7 +6441,7 @@ class LiveVisualizer:
         self._panel_legend[fid] = legend
         # Who eats this group: its predation loss by predator (largest
         # first), for the same tooltip.
-        eaten = self._predation_breakdown.get(fid) or {}
+        eaten = stats["predation_breakdown"].get(fid) or {}
         tot = sum(float(v) for v in eaten.values() if float(v) > 0.0)
         predators = (sorted(((pid, float(v) / tot, float(v))
                              for pid, v in eaten.items() if float(v) > 0.0),
