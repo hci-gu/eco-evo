@@ -200,6 +200,14 @@ FIELD_HELP = {
         "generations see different seasons - the policies then learn "
         "behaviour for the whole year rather than one season."
     ),
+    "daylight_inference_start_day": (
+        "Day of year (1-365) at which inference worlds and the training "
+        "tool's long-run probe start. Empty = the Start day field.\n\n"
+        "Training worlds keep the Start day field, so the policies can "
+        "still learn the whole year while inference always starts on "
+        "the same day. The recorded run begins after the warm-up "
+        "(--warmup-days), i.e. on this day plus the warm-up."
+    ),
     "light_climate": (
         "The site's underwater light climate, used only by light-limited "
         "producers (an NDM with Light Saturation > 0) when the Daylight "

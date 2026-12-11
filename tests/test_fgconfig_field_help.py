@@ -29,7 +29,8 @@ MATRIX_KEYS = (
 
 FIXED_KEYS = (
     "project_name", "ref_grid", "daylight_enabled", "daylight_latitude",
-    "daylight_start_day", "light_climate", "daylight_kd",
+    "daylight_start_day", "daylight_inference_start_day", "light_climate",
+    "daylight_kd",
     "daylight_mixed_layer", "daylight_cloud", "temperature_enabled",
     "temperature_group_layers", "temperature_layers",
     "nutrients_enabled", "nutrients_surface_umol_l",

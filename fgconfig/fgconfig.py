@@ -134,7 +134,9 @@ class FGConfigApp:
             self.ref_grid_w_var.trace_add("write", lambda *_: self._mark_dirty())
             self.ref_grid_h_var.trace_add("write", lambda *_: self._mark_dirty())
             for _var in (self.daylight_enabled_var, self.daylight_lat_var,
-                         self.daylight_start_var, self.daylight_kd_var,
+                         self.daylight_start_var,
+                         self.daylight_inference_start_var,
+                         self.daylight_kd_var,
                          self.daylight_zmix_var, self.daylight_cloud_var,
                          self.temperature_enabled_var,
                          self.temperature_groups_var,
@@ -578,6 +580,7 @@ class FGConfigApp:
         self.daylight_enabled_var = tk.BooleanVar(value=False)
         self.daylight_lat_var = tk.StringVar(value="")
         self.daylight_start_var = tk.StringVar(value="random")
+        self.daylight_inference_start_var = tk.StringVar(value="")
         daylight_cb = ttk.Checkbutton(info_frame, text="on",
                                       variable=self.daylight_enabled_var)
         daylight_cb.grid(row=2, column=1, sticky="w", padx=(0, 8), pady=(4, 0))
@@ -598,6 +601,17 @@ class FGConfigApp:
                               textvariable=self.daylight_start_var, width=8)
         start_ent.pack(side="left", padx=(2, 0))
         attach_help([start_lbl, start_ent], "daylight_start_day")
+        # Inference worlds and the long-run probe (section 232.6): empty
+        # = the start day above.
+        inf_start_lbl = ttk.Label(daylight_frame,
+                                  text="Inference start day:")
+        inf_start_lbl.pack(side="left", padx=(10, 0))
+        inf_start_ent = ttk.Entry(
+            daylight_frame, textvariable=self.daylight_inference_start_var,
+            width=8)
+        inf_start_ent.pack(side="left", padx=(2, 0))
+        attach_help([inf_start_lbl, inf_start_ent],
+                    "daylight_inference_start_day")
 
         # Site light climate for light-limited producers (section 138):
         # Kd(PAR) and 12 monthly values (Jan..Dec, comma separated) of the
@@ -7836,6 +7850,9 @@ class FGConfigApp:
                 _start = _day.get("start_day_of_year", "random")
                 self.daylight_start_var.set(
                     "random" if _start in (None, "") else str(_start))
+                _inf = _day.get("inference_start_day_of_year")
+                self.daylight_inference_start_var.set(
+                    "" if _inf in (None, "") else str(_inf))
                 _kd = _day.get("light_attenuation_per_m")
                 self.daylight_kd_var.set("" if _kd is None else str(_kd))
                 for _key, _var in (("mixed_layer_depth_m", self.daylight_zmix_var),
@@ -8158,6 +8175,16 @@ class FGConfigApp:
         if start_str != "random":
             try:
                 block["start_day_of_year"] = int(start_str)
+            except ValueError:
+                pass   # rejected by parse_settings below
+        inf_str = self.daylight_inference_start_var.get().strip().lower()
+        if inf_str in ("", "random"):
+            # 'random' would fall back to the Start day: same as empty.
+            block.pop("inference_start_day_of_year", None)
+        else:
+            block["inference_start_day_of_year"] = inf_str
+            try:
+                block["inference_start_day_of_year"] = int(inf_str)
             except ValueError:
                 pass   # rejected by parse_settings below
         try:

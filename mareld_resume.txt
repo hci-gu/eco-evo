@@ -30702,3 +30702,12 @@ remain open exactly as described in 71.9 / 71.11.
       at +50 ms, 0.48 s in 4 at +100 ms. tests/test_viz_heatmap_scroll.py: a fold with 60 ms
       steps ends within 1 s in 2-6 steps (fails on the old code). The group fold (_fold_anim_s
       on the heatmap groups) never discounted time and is unchanged.
+
+381 FG editor field for the inference start day (user, 2026-12-10)
+      The Project Info Daylight row has an "Inference start day" entry beside "Start day":
+      simulation_settings.daylight.inference_start_day_of_year (232.6). Empty (or 'random', which
+      would fall back to the Start day anyway) removes the key; a number 1-365 is stored as an int;
+      anything else is refused by daylight.parse_settings before the block is written. Help text
+      daylight_inference_start_day (fgconfig/field_help.py). The editor already kept a hand-written
+      key on save (the block is copied); now it shows and edits it. Training worlds keep
+      start_day_of_year; the recorded inference run starts on this day plus the warm-up.
