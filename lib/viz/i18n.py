@@ -371,20 +371,20 @@ CATALOG = {
             "Ingen sammanställning än: den skrivs när körningen når sin längd.",
         "The rollout is running: the analysis opens at its end.":
             "Körningen pågår: analysen öppnas vid dess slut.",
-        "Writing the analysis with claude -p ... {s} s": "Skriver analysen med claude -p ... {s} s",
+        "Writing the analysis ... {s} s": "Skriver analysen ... {s} s",
         "The analysis failed: {error}": "Analysen misslyckades: {error}",
-        "Analysis written in {s} s (claude -p)": "Analysen skrevs på {s} s (claude -p)",
+        "Analysis written in {s} s": "Analysen skrevs på {s} s",
         "Analysis (saved earlier for this rollout)": "Analys (sparad tidigare för den här körningen)",
         "Copy": "Kopiera",
         "Copied to the clipboard.": "Kopierat till urklipp.",
         "Copying failed: no clipboard.": "Kopieringen misslyckades: inget urklipp.",
-        "Translating the analysis from {language} with claude -p ... {s} s":
-            "Översätter analysen från {language} med claude -p ... {s} s",
+        "Translating the analysis from {language} ... {s} s":
+            "Översätter analysen från {language} ... {s} s",
         "The translation failed: {error}": "Översättningen misslyckades: {error}",
-        "Analysis translated from {language} in {s} s (claude -p)":
-            "Analysen översatt från {language} på {s} s (claude -p)",
-        "Click Analyse to have claude -p write an analysis of this rollout.":
-            "Klicka Analysera så skriver claude -p en analys av körningen.",
+        "Analysis translated from {language} in {s} s":
+            "Analysen översatt från {language} på {s} s",
+        "Click Analyse to have an analysis of this rollout written.":
+            "Klicka Analysera så skrivs en analys av körningen.",
         # Scenarios (section 377).
         "analysis of the rollout and comparison of scenarios":
             "analys av körningen och jämförelse av scenarier",
@@ -398,15 +398,15 @@ CATALOG = {
         "Tick two scenarios to compare them.": "Kryssa i två scenarier för att jämföra dem.",
         "Remove from the list (Del).": "Ta bort ur listan (Del).",
         "Click the marked name to rename it (F2).": "Klicka på det markerade namnet för att byta namn (F2).",
-        "Comparing A and B with claude -p ... {s} s": "Jämför A och B med claude -p ... {s} s",
+        "Comparing A with B ... {s} s": "Jämför A med B ... {s} s",
         "The comparison failed: {error}": "Jämförelsen misslyckades: {error}",
         "Comparison (saved earlier for these two scenarios)":
             "Jämförelse (sparad tidigare för de här två scenarierna)",
-        "Comparison written in {s} s (claude -p)": "Jämförelsen skrevs på {s} s (claude -p)",
-        "Comparison translated from {language} in {s} s (claude -p)":
-            "Jämförelsen översatt från {language} på {s} s (claude -p)",
-        "Translating the comparison from {language} with claude -p ... {s} s":
-            "Översätter jämförelsen från {language} med claude -p ... {s} s",
+        "Comparison written in {s} s": "Jämförelsen skrevs på {s} s",
+        "Comparison translated from {language} in {s} s":
+            "Jämförelsen översatt från {language} på {s} s",
+        "Translating the comparison from {language} ... {s} s":
+            "Översätter jämförelsen från {language} ... {s} s",
         "all": "alla",
         "Long run of the current policies (biomass, % of start)":
             "Långkörning med de aktuella policyerna (biomassa, % av start)",
@@ -667,20 +667,20 @@ CATALOG = {
             "Ancora nessun riepilogo: viene scritto quando la simulazione raggiunge la sua durata.",
         "The rollout is running: the analysis opens at its end.":
             "La simulazione è in corso: l'analisi si apre alla fine.",
-        "Writing the analysis with claude -p ... {s} s": "Scrittura dell'analisi con claude -p ... {s} s",
+        "Writing the analysis ... {s} s": "Scrittura dell'analisi ... {s} s",
         "The analysis failed: {error}": "L'analisi non è riuscita: {error}",
-        "Analysis written in {s} s (claude -p)": "Analisi scritta in {s} s (claude -p)",
+        "Analysis written in {s} s": "Analisi scritta in {s} s",
         "Analysis (saved earlier for this rollout)": "Analisi (salvata in precedenza per questa simulazione)",
         "Copy": "Copia",
         "Copied to the clipboard.": "Copiato negli appunti.",
         "Copying failed: no clipboard.": "Copia non riuscita: appunti non disponibili.",
-        "Translating the analysis from {language} with claude -p ... {s} s":
-            "Traduzione dell'analisi (da: {language}) con claude -p ... {s} s",
+        "Translating the analysis from {language} ... {s} s":
+            "Traduzione dell'analisi (da: {language}) ... {s} s",
         "The translation failed: {error}": "La traduzione non è riuscita: {error}",
-        "Analysis translated from {language} in {s} s (claude -p)":
-            "Analisi tradotta (da: {language}) in {s} s (claude -p)",
-        "Click Analyse to have claude -p write an analysis of this rollout.":
-            "Clicca Analizza perché claude -p scriva un'analisi di questa simulazione.",
+        "Analysis translated from {language} in {s} s":
+            "Analisi tradotta (da: {language}) in {s} s",
+        "Click Analyse to have an analysis of this rollout written.":
+            "Clicca Analizza per far scrivere un'analisi di questa simulazione.",
         # Scenarios (section 377).
         "analysis of the rollout and comparison of scenarios":
             "analisi della simulazione e confronto degli scenari",
@@ -694,15 +694,15 @@ CATALOG = {
         "Tick two scenarios to compare them.": "Seleziona due scenari per confrontarli.",
         "Remove from the list (Del).": "Rimuovi dall'elenco (Canc).",
         "Click the marked name to rename it (F2).": "Clicca il nome selezionato per rinominarlo (F2).",
-        "Comparing A and B with claude -p ... {s} s": "Confronto di A e B con claude -p ... {s} s",
+        "Comparing A with B ... {s} s": "Confronto di A con B ... {s} s",
         "The comparison failed: {error}": "Il confronto non è riuscito: {error}",
         "Comparison (saved earlier for these two scenarios)":
             "Confronto (salvato in precedenza per questi due scenari)",
-        "Comparison written in {s} s (claude -p)": "Confronto scritto in {s} s (claude -p)",
-        "Comparison translated from {language} in {s} s (claude -p)":
-            "Confronto tradotto (da: {language}) in {s} s (claude -p)",
-        "Translating the comparison from {language} with claude -p ... {s} s":
-            "Traduzione del confronto (da: {language}) con claude -p ... {s} s",
+        "Comparison written in {s} s": "Confronto scritto in {s} s",
+        "Comparison translated from {language} in {s} s":
+            "Confronto tradotto (da: {language}) in {s} s",
+        "Translating the comparison from {language} ... {s} s":
+            "Traduzione del confronto (da: {language}) ... {s} s",
         "all": "tutti",
         "Long run of the current policies (biomass, % of start)":
             "Lungo periodo delle politiche attuali (biomassa, % dell'inizio)",

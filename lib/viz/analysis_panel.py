@@ -715,46 +715,46 @@ class AnalysisPanel:
         if self.view is not None:
             a, b = self.pair_names()
             if running:
-                return viz._t("Comparing A and B with claude -p ... {s} s", s=int(job.elapsed()))
+                return viz._t("Comparing A with B ... {s} s", s=int(job.elapsed()))
             if matches and job.state == "error":
                 return viz._t("The comparison failed: {error}", error=job.error[:160])
             if matches and job.state == "done" and job.cached:
                 return viz._t("Comparison (saved earlier for these two scenarios)")
             if matches and job.state == "done" and job.translate is not None:
-                return viz._t("Comparison translated from {language} in {s} s (claude -p)",
+                return viz._t("Comparison translated from {language} in {s} s",
                               language=language_name(viz._lang, job.source_lang),
                               s=int(job.elapsed()))
             if matches and job.state == "done":
-                return viz._t("Comparison written in {s} s (claude -p)", s=int(job.elapsed()))
+                return viz._t("Comparison written in {s} s", s=int(job.elapsed()))
             if other and self.translation() is not None and self.translation().state == "running":
-                return viz._t("Translating the comparison from {language} with claude -p ... {s} s",
+                return viz._t("Translating the comparison from {language} ... {s} s",
                               language=language_name(viz._lang, job.lang),
                               s=int(self.translation().elapsed()))
             if other and self.translation() is not None:
                 return viz._t("The translation failed: {error}", error=self.translation().error[:160])
-            return viz._t("Comparing A and B with claude -p ... {s} s", s=0)
+            return viz._t("Comparing A with B ... {s} s", s=0)
         if self.digest is None:
             return viz._t("No digest yet: it is written when the rollout reaches its length.")
         if self.path is None:
             return viz._t("The rollout is running: the analysis opens at its end.")
         if running:
-            return viz._t("Writing the analysis with claude -p ... {s} s", s=int(job.elapsed()))
+            return viz._t("Writing the analysis ... {s} s", s=int(job.elapsed()))
         if matches and job.state == "error":
             return viz._t("The analysis failed: {error}", error=job.error[:160])
         if matches and job.state == "done" and job.cached:
             return viz._t("Analysis (saved earlier for this rollout)")
         if matches and job.state == "done" and job.translate is not None:
-            return viz._t("Analysis translated from {language} in {s} s (claude -p)",
+            return viz._t("Analysis translated from {language} in {s} s",
                           language=language_name(viz._lang, job.source_lang), s=int(job.elapsed()))
         if matches and job.state == "done":
-            return viz._t("Analysis written in {s} s (claude -p)", s=int(job.elapsed()))
+            return viz._t("Analysis written in {s} s", s=int(job.elapsed()))
         if other and self.translation() is not None and self.translation().state == "running":
-            return viz._t("Translating the analysis from {language} with claude -p ... {s} s",
+            return viz._t("Translating the analysis from {language} ... {s} s",
                           language=language_name(viz._lang, job.lang),
                           s=int(self.translation().elapsed()))
         if other and self.translation() is not None:
             return viz._t("The translation failed: {error}", error=self.translation().error[:160])
-        return viz._t("Click Analyse to have claude -p write an analysis of this rollout.")
+        return viz._t("Click Analyse to have an analysis of this rollout written.")
 
     def _draw_analysis(self, rect):
         viz, pg = self.viz, self.viz._pg
