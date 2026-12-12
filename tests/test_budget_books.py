@@ -34,10 +34,12 @@ TICKS = 12
 RTOL_B = 5e-7
 
 
-# The project's start day (July: recruits arrive, the layers stand still)
-# and early January (the winter pycnocline exchange moves algae between the
-# two phytoplankton layers).
+# The pinned inference start (mid June: recruits arrive, the layers stand
+# still; conftest.PINNED_INFERENCE_START_DAY) and early January (the winter
+# pycnocline exchange moves algae between the two phytoplankton layers).
 WINTER = 10
+
+pytestmark = pytest.mark.usefixtures("pinned_inference_start")
 
 
 def _world(light_start=None):

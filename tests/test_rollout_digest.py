@@ -22,6 +22,10 @@ from test_inference_gpu_engine import _policies  # noqa: E402
 PROJECT = str(ROOT / "mareld2.yaml")
 TPY = 5           # a short "year", so whole periods fit in a few ticks
 
+# A few ticks from the project's inference start: pinned to mid June
+# (conftest.PINNED_INFERENCE_START_DAY), where the planktivores grow.
+pytestmark = pytest.mark.usefixtures("pinned_inference_start")
+
 
 def _world():
     env = inference.build_env(PROJECT, (6, 7), seed=3, verbose=False,

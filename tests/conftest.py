@@ -32,3 +32,28 @@ def _private_viewer_settings(tmp_path, monkeypatch):
     """
     monkeypatch.setenv("MARELD_VIEWER_SETTINGS",
                        str(tmp_path / "viewer_settings.json"))
+
+
+# The day seed 3 drew from mareld2.yaml's random start before the manifest
+# fixed the inference start on day 306 (eea9642): mid June, recruits
+# arriving and planktivores growing within a few ticks.
+PINNED_INFERENCE_START_DAY = 169
+
+
+@pytest.fixture
+def pinned_inference_start(monkeypatch):
+    """Inference worlds built from the project start on
+    ``PINNED_INFERENCE_START_DAY`` whatever the manifest's
+    ``inference_start_day_of_year`` says, so a test of a few ticks does
+    not depend on the season the project picks for its inference runs."""
+    from lib.world import daylight
+    real = daylight.parse_settings
+
+    def pinned(project, mode="train"):
+        out = real(project, mode=mode)
+        if out is not None and mode == "inference":
+            out = dict(out, start_day_of_year=PINNED_INFERENCE_START_DAY)
+        return out
+
+    monkeypatch.setattr(daylight, "parse_settings", pinned)
+    return PINNED_INFERENCE_START_DAY

@@ -30799,3 +30799,168 @@ remain open exactly as described in 71.9 / 71.11.
       unchanged within 2 %. The rest of the porpoises' wall excess is not explained (the other
       off-grid zeros, the masked edge moves); --edge-starts (308.6) includes the porpoises since
       364 and was not used. Scratchpad scripts porpoise_wall.py, porpoise_prey10.py.
+
+385 Trained policies against hand-coded rules (user, 2026-12-12)
+385.0 Question: what does the learned behaviour add over a rule with no learning? Frozen fix130
+      (u778) against the viability rig's arms (lib/diagnostics/viability.py: greedy = climb the
+      reachable intake potential, eat by water-filling; _stay = stop where intake >= the feeding
+      cost; _hide = rest when threatened or sated; _flee = run from predators; eat = never move,
+      always eat; eat_pays = never move, eat only where intake covers the feeding cost) on the
+      inference world: 60x60, start day 306 + 60 d warm-up with the arm's own behaviour
+      (re-anchored as in training), currents, mortality and migration on, unfished, 3 years, seed
+      123, CPU engine for every arm. The rule's actions go through the policy path's
+      post-processing (313 unit draws; 276 foraging while moving with the prey choice the cell
+      would have eaten), which the rig's own rollouts skip. The policy arm reproduces the GPU
+      probe's year 1 (planktivores 12 203 vs 12 055 t, benthivores 5 817 vs 5 868, whiting 1 848 vs
+      1 879). Scratchpad greedy/greedy_compare.py, analyse.py.
+385.1 Every DM on one rule: a food-web collapse from the zooplankton. The rule zooplankton cannot
+      move, so greedy, _stay and eat all eat every tick: in the November warm-up its fill fell
+      0.37 -> 0.02 in 20 ticks and it starved (cumulative starvation 38 500 t of a ~44 000 t start;
+      the policy's fill stayed 0.41-0.56 through the same weeks); it recovers to ~12 000 t by year
+      3 (policy 34 841). Planktivores 7 700 t (9 663), whiting 124-1 280 t (1 886), seals extinct
+      except greedy_flee_stay (9 t vs 19). greedy_hide_stay kills the zooplankton outright.
+385.2 One group on a rule, the rest on fix130 (own group year 3, policy in brackets): the open
+      groups' totals are set largely by their exchange, so fill, ration (t/t/yr) and crowding
+      (Lloyd / mean) carry the comparison. Best rule per group:
+        zooplankton   eat_pays 13 157 t [34 841], fill 0.55 [0.56], ration 93 [58]; no warm-up
+                      crash; planktivores 0.90, whiting 0.80, microzooplankton 2.76 of the policy
+                      world (cause of the lower level not measured; the policy rests ~0.8 of the
+                      time and rest is the hide action against the planktivores)
+        planktivores  eat 9 313 t [9 663], fill 0.50 [0.59], ration 4.8 [6.1], Lloyd 6.0 [2.0]
+                      (greedy_stay 7 841 t, fill 0.29)
+        benthivores   greedy_stay 6 707 t [6 789], fill 0.65 [0.66], ration 5.0 [5.1]
+        water column  eat 2 085 t [2 130], fill 0.60 [0.54], ration 2.4 [2.1] (greedy_stay 1 948)
+        whiting       eat 1 550 t [1 886], fill 0.63 [0.59], ration 3.4 [3.2]: equal intake, lower
+                      level, so the loss side (placement against predators, not measured)
+        mackerel      greedy_stay / eat fill 0.23 / 0.19 [0.61], ration 1.2 / 1.45 [4.0]
+        porpoises     greedy_stay fill 0.92 [0.97], ration 21.4 [21.4]
+        seals         greedy_stay 6 t [19], fill 0.74 [0.98]; eat (never move) extinct
+385.3 Reading: against the best of the rig's rules the learned behaviour is worth a factor 2.6 for
+      the zooplankton's level, 3x for mackerel's ration and fill, 3x for the seals' level, ~1.2 for
+      the planktivores' ration, and 1.2 for whiting's level at equal intake; for the benthivores,
+      the water column and the porpoises a simple rule is as good (within the noise of one seed).
+      The rules are density-blind: greedy moves a whole cell to the same best neighbour and herds a
+      group into a few cells (Lloyd 100s-1000s), eat never moves. A rule that discounts for
+      competitors (an ideal-free distribution) is untested, and it is the comparison that would
+      decide whether learning is needed for the mobile groups. The rules read true prey biomass
+      and a global potential; the policies see the encounter draws. One world seed, one training
+      seed: the 2-3x gaps stand, the 10-20 % ones do not. (Superseded by 385.4-385.6: the rig's
+      rules are pre-242 foragers and density-blind.)
+385.4 The decisive arm (user): an ideal-free rule with optimal diet choice, scratchpad
+      greedy/ifd_rule.py. Diet: the engine's shared-handling response this tick (light, bed-depth
+      access, ingestion Q10, prey energy season); a learned-attack DM attacks prey in falling E/h
+      while each beats the diet's rate (Charnov), a fixed-attack DM every prey it meets, with equal
+      eat shares (p = 1 on the diet). The rig's water-filling gives one prey nearly all the share,
+      so under 242 its learned-attack arms (zooplankton, porpoises, seals) attacked one prey only:
+      every earlier rule arm carried that handicap. Value of a cell over a horizon H (4 ticks):
+      q = sum E take A / (A + H D), D every predator's demand on the prey in the cell, so q falls as
+      consumers crowd it; a share 0.5 (q_n - q_c) / (q_n + q_c) <= 0.25 moves to each neighbour
+      worth more than the move costs over H; a cell with nothing worth eating or moving to climbs
+      the rig's reachable potential. Eat where this tick's intake (harvest-capped) beats the eat
+      action's extra cost over REST (the rig's eat_pays compares with the whole feeding cost),
+      rest when sated (fill >= 0.95). Predators are ignored.
+385.5 Results, IFD on one group, the rest on fix130 (year 3, policy in brackets):
+        planktivores  9 541 t [9 663], fill 0.59 [0.59], ration 5.8 [6.1], Lloyd 2.1 [2.0]
+        benthivores   6 735 t [6 789], fill 0.65 [0.66], ration 5.0 [5.1], Lloyd 1.7 [1.3]
+        water column  2 056 t [2 130], fill 0.53 [0.54], ration 1.9 [2.1], Lloyd 2.1 [1.6]
+        porpoises     fill 0.92 [0.97], ration 20.0 [21.4], Lloyd 8.9 [10.0]
+        mackerel      fill 0.47 [0.61], ration 3.2 [4.0] (field 2.75), Lloyd 8.9 [2.4]
+        seals         12 / 10 / 10 t [16 / 17 / 19], fill 0.92 [0.98], ration 28 [31]
+        whiting       1 465 t [1 886], fill 0.63 [0.59], ration 3.3 [3.2]
+        zooplankton   15 735 t [34 841], fill 0.53 [0.56], ration 98 [58]
+      All groups on IFD: porpoises and water column within 5 % of the policy world, benthivores
+      0.84, planktivores 0.95, whiting 0.43, seals 0.31, zooplankton 0.45; mackerel's level is
+      its exchange's (open pool), its fill 0.35 [0.61] and ration 2.4 [4.0].
+      The rig's water-filling, printed once on the start state: zooplankton 1.0 of its eat share
+      on phytoplankton, porpoises 1.0 on planktivores, seals 0.84 / 0.16 benthivores /
+      planktivores in different cells - one prey attacked per cell (p of the rest 0).
+385.6 Books, one year, the same world (per tonne of mean biomass per year, policy in brackets;
+      loss_swept split out of starvation):
+        whiting      starvation 0.347 [0.000] (swept 0), predation 0.292 [0.259], growth 0.70 [0.74]
+        seals        starvation 0.521 [0.020] (swept 0.039), growth 0.17 [0.20]
+        zooplankton  starvation 15.5 [0.02], predation 1.94 [1.29], M1 22.7 [22.7], growth 40 [24]
+      Whiting's and the seals' gaps are true starvation, not predation and not the sweep: at the
+      same mean fill the rule leaves part of the group in cells where it starves, which the
+      policies avoid (where and when not traced; the rule's take model overestimates the realised
+      intake, 24-60 % for zooplankton and ~1/3 for mackerel in a policy run, which would hold fish
+      on cells that do not pay). Zooplankton (scratchpad zoo_prudence.py, policy world, a year
+      after the warm-up, monthly): the policy rests 0.54-0.80 of its mass from April to December
+      while its own realised energy per eating tonne is 2.5-6.8x the eat action's extra cost over
+      rest (the rule's estimate 4.0-7.6x), and puts 0.03-0.13 of its mass on the surface
+      phytoplankton after March. Hiding does not pay for it: predation is 1.3 /yr of the
+      zooplankton's losses against M1 22.7, and the rule's zooplankton loses 1.9. Eating more
+      would raise each tonne's gain; the policy forgoes it and keeps its food, and the rule that
+      takes it grazes the stock down and starves (15.5 /yr). Restraint that pays the group and not
+      the individual (prudent predation): what a group-biomass reward can teach and an individual
+      copepod would not do. The trained plankton chain's level (zooplankton 34 841 t, 1.43x A17's
+      24 350; the rule 15 735, 0.65x) rests on it.
+385.7 Reading for the method (placement corrected in 386.4, whiting's loss in 386.5: equal level,
+      fill and ration did NOT mean equal maps). Diet and intake: an untrained individual-rational rule
+      reproduces the policies for the planktivores, benthivores, water column and porpoises
+      (level, fill and ration within ~10 %; their crowding 1.3-1.7x the policies'), and comes close
+      for mackerel (ration 0.8). The learning's own contributions are avoiding starvation cells
+      (whiting, seals; a better rule might close them) and the zooplankton's group-level grazing
+      restraint, which is an artefact of the group reward. Caveats: the rule was revised three
+      times on this world and seed's zooplankton trace (constants H = 4 ticks, move shares
+      0.5 / 0.25, SATED 0.95 set once, not tuned); it reads true prey biomass and every
+      predator's demand, the policies the encounter draws; one world seed, one training seed.
+
+386 Does the rule answer scenarios as the trained policies do? (user, 2026-12-12)
+386.0 Setup. Scratchpad scen/ (scen_run.py, scen_run2.py, CRITERION.md written before the runs,
+      RULE_HASH.txt: the 385.4 rule frozen). CPU engine, 60x60, 60 d warm-up, 3 years, seeds 123-125
+      (spawn layouts differ except the water column, benthos and krill; totals equal). Scenarios,
+      set before the warm-up as inference.py does: control (unfished), fished (both trawling maps
+      x1), warm (+3 C, section 376). Arms: policy (fix130 u778); rule4 (IFD on planktivores,
+      benthivores, water column, porpoises); rule7 (+ whiting, mackerel, seals; zooplankton on the
+      policy); rule8 (all); seen7 (rule7's groups on the policies' own encounter readings, own-group
+      crowding only, no whole-grid search; control and fished). 42 runs. The seed 123 policy run
+      reproduces 385's. Response r = ln(year 3 scenario / control), paired by seed and arm; SAME =
+      mean gap to the policy within 0.05 (or within its seed spread, mean |gap| <= 0.10).
+386.1 Totals: rule4 and rule7 are SAME for every group in both scenarios.
+        fished (r)     policy   rule4   rule7   seen7   rule8
+        benthivores    -0.356  -0.378  -0.358  -0.357  -0.374
+        whiting        -0.093  -0.075  -0.060  -0.057  -0.063
+        seals          -0.002  -0.048  -0.048  -0.149  -0.110   (seen7, rule8 DIFFERENT)
+        water column   -0.023  -0.010  -0.012  -0.013  -0.012
+        epifauna       -0.034  -0.053  -0.058  -0.050  -0.058
+        infauna -0.11 and Nephrops -0.16 in every arm (direct mortality).
+      Realised trawl F /yr, policy vs rule7: benthivores 0.101 / 0.111, whiting 0.041 / 0.051, water
+      column 0.336 / 0.356, planktivores 0.087 / 0.088, mackerel 0.021 / 0.015.
+      Warm: whiting -0.094 / -0.107 (rule4 -0.050), benthivores -0.004 / +0.024, epifauna -0.134 /
+      -0.115; the rest of the fish |r| < 0.02.
+      How strong the test is: the planktivore, water column, mackerel and porpoise totals are held
+      by their exchange; much of the fishing response is imposed mortality; and in rule4 / rule7 the
+      plankton's warm response is the policy zooplankton's in every arm by construction. Only
+      benthivores, whiting, seals and epifauna could have disagreed.
+386.2 Zooplankton on the rule (rule8) changes the warm answer: zooplankton x0.49 (policy x0.90),
+      phytoplankton x0.39 (0.59), subsurface phytoplankton x0.19 (0.87), microzooplankton x0.05
+      (0.68). The plankton chain's climate response depends on the 385.6 grazing restraint.
+386.3 Information is not the gap: in the own cell every DM always sees some prey; only planktivores
+      (seen 0.51-0.73 of the time by fish and seals, 0.99 by porpoises) and whiting (0.85-0.93) are
+      missed. seen7's control is close to rule7's (whiting 1 344 vs 1 017 t, benthivores 7 020 vs
+      6 419, seals 8 vs 9).
+386.4 CORRECTION to 385.5-385.7: equal level, fill and ration did not mean equal placement. Year-3
+      mean maps in 5x5 km blocks, correlation rule7 with the policy (in brackets policy between
+      seeds): planktivores 0.85 (0.98), benthivores 0.65 (0.90), water column 0.87 (1.00), whiting
+      0.77 (0.98), mackerel 0.60 (0.98), porpoises 0.15 (0.82), seals 0.17 (0.96). Against the field
+      (GOV bed-depth shares, distance 0-1; Lloyd): benthivores policy 0.08 / rule4 0.08 / rule7 0.11
+      (Lloyd 1.4 / 1.9 / 2.5, field 3.1); water column 0.12 / 0.11 / 0.10 (1.6 / 3.4 / 4.3, field
+      5.0); whiting 0.17 policy, 0.26 rule7 (2.5 / 4.3, field 4.1). So for benthivores and the water
+      column the rule is as near the field as the policy and its crowding nearer; whiting's depth is
+      worse. No field shares in the repository for the others. Rule mackerel stands deep and clumped
+      (Lloyd 12, field 6.3), rule seals deeper (0.55 of them < 100 m against 0.92). The placement
+      matters for spatial scenarios: share of the group in the inactive rotor map's cells relative to even,
+      policy / rule7: whiting 0.11 / 0.34, mackerel 1.18 / 0.43, others within ~0.25.
+386.5 Baselines, year 3 unfished [policy]: rule4 benthivores 6 032 t [6 810], whiting 2 061 [1 879],
+      the rest within 4 %; rule7 whiting 1 017, seals 9 [19], mackerel fill 0.41 [0.60]; water column
+      starvation 0.8 /yr [0.46]. Whiting's gap opens in year 1 by starvation (0.28-0.32 /yr [0.00]),
+      then starvation is ~0.1 and predation carries it (0.66-0.76 [0.36]): about the same tonnes
+      taken (~710 [~690]) from a smaller stock. 385.6's "not predation" holds for year 1 only. The
+      rule ignores predators. Rule porpoises eat ~120 t whiting/yr, the policy's 12 (booked M2 0.030
+      = ~48 t at the start stock).
+386.6 Reading. The formal criterion supports the switch, but the test was weak for most groups (386.1)
+      and the maps differ (386.4), so it does not carry spatial scenarios. Ready for the rule:
+      planktivores, benthivores, water column (caveat: benthivore level -11 %). Not ready: whiting
+      and seals (year-1 starvation, no predation risk), mackerel (clumps, low fill), porpoises
+      (placement unchecked against field), zooplankton (what limits its grazing must come from
+      biology). Still one training seed (fix124-fix130 all seed 0).
