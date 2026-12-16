@@ -30533,7 +30533,7 @@ remain open exactly as described in 71.9 / 71.11.
         whiting   0.94  1.01  1.03  1.03  0.98  0.94  0.88  0.60-0.63
         benth     0.90  0.96  0.99  1.00  1.00  1.00  0.97  0.86
       Mammals, mackerel (their migration targets) and the water column ~1. The phytoplankton annual mean
-      is the May bloom: 51 000 t at 0, 34 800 / 19 200 / 12 100 at +0.25 / +0.5 / +1, 60 300 / 66 000 /
+      is the May bloom (CORRECTION 395.5: 5 Feb - 6 Mar, not May): 51 000 t at 0, 34 800 / 19 200 / 12 100 at +0.25 / +0.5 / +1, 60 300 / 66 000 /
       70 500 at -0.25 / -0.5 / -1 - continuous, the baseline on the steep flank of a race between algal
       growth and the spring grazers; the zooplankton's spring quarter halves at +-1 C either way. Whiting
       was still falling after 3 yr at +3 and +5 (+5: 0.97 / 0.79 / 0.60). The fish's own terms at +5:
@@ -30964,3 +30964,337 @@ remain open exactly as described in 71.9 / 71.11.
       and seals (year-1 starvation, no predation risk), mackerel (clumps, low fill), porpoises
       (placement unchecked against field), zooplankton (what limits its grazing must come from
       biology). Still one training seed (fix124-fix130 all seed 0).
+
+387 What limits copepod grazing (literature, user, 2026-12-12; library unchanged)
+      research_notes/"Djurplanktonets betning" summary.md. Most sources read as abstracts only.
+387.1 Not mainly individual restraint. Field copepods take a minor share of production (global mode 6 %,
+      mean 22.6 %; Skagerrak < 3 % in spring, up to 48-57 % in summer), microzooplankton ~60 %. The
+      model, year 3 unfished: zooplankton 75 % (rule 74 %), microzooplankton 12 % (15 %), production 73
+      g C/m2/yr (55) against 150. Its ration would be ~1/3 of the field's production.
+387.2 The zooplankton pairs on the two producer layers each carry a x 10 m / thickness with no time share
+      per layer: one animal searches both at full time (the in-layer double credit removed for the fish
+      in 269). 78 % of the trained diet is the subsurface producer.
+387.3 Risk of feeding (Kiorboe et al. 2018: mortality mu0 + muf p, equal halves assumed): effort falls at
+      high food, seen in 1 of 3 active feeders. With gut-limited intake it cuts intake ~20-35 %; in the
+      model's form (intake proportional to the eat share) it changes nothing.
+387.4 CORRECTION to 385.6: the trained rest is partly realistic. The policy eats 2-4x more by night than
+      by day April-October (field community grazing 2-5x, Tiselius 1988). The low daily level (June 0.22)
+      stays unexplained. Answers the open diel question of the 2026-11-01 dormancy note.
+387.5 Suggested order: layer time share; microzooplankton share and recycling; then gut-limited intake
+      with feeding-dependent M1.
+
+388 ONE SEARCH BUDGET OVER THE TWO LAYERS: PROPOSAL TESTED IN SCRATCH (2026-12-12; nothing applied)
+      research_notes/"Djurplanktonets betning" design_layer_share.md, layer_share/ (criterion, scripts, tables).
+388.1 Form. Zooplankton even over 0-30 m (269.2's convention): its THREE pairs (both algae layers and the
+      microzooplankton) become a x 10/30 instead of x 10/M or 10/H: library only. The microzooplankton has
+      the same double credit on its own two pairs; fixing that needs both engines.
+388.2 Rule zooplankton, year 3, 3 seeds: today / U (zooplankton only) / UF (+ microzooplankton split by what it
+      can eat in each layer): starvation 14.9 / 12.6 / 11.7 per yr, zooplankton share of production 0.74 / 0.61 /
+      0.69, microzooplankton share 0.15 / 0.29 / 0.21, production 55 / 55 / 59, A17 log-RMSE of zooplankton
+      1.33 / 0.98 / 1.16 and of surface algae 1.11 / 0.70 / 0.72. Fish and mammals hold.
+      The gain depends on the profile: with the zooplankton following the algae (P, Daro 1988) starvation is
+      14.3, the share 0.65, the zooplankton error 1.13; fix130's policy then does worse than under U
+      (zooplankton 0.57 of today, error 2.01 against 1.05 today). Profile choice open (user).
+388.3 An EVEN split of the microzooplankton (UM) collapses it to 0.08 of today: blocked by the criterion.
+      UF and UB (all in the better layer, 2.6x today) were added after that result: post hoc; UF not run
+      with the policy.
+388.4 The winter warm-up crash stays in every arm; the gap to the field (production 150, microzooplankton share
+      ~0.6) stays large. A consistency fix, not the cure. fix130's policy (trained on the old values): U delays the
+      spring to May-June, UB puts it in April-May as at A17; retrain after any change.
+
+389 WHY PRODUCTION IS HALF OF THE FIELD'S: A NITROGEN LEDGER AND LEVERS (2026-12-13; nothing applied)
+      User: "ja" to investigating this before the layer share of 388 is applied. research_notes/"Produktionens
+      kvavebudget" (a-umlaut) summary.md; scripts/CRITERION.md written before the runs; in-memory wrappers, year 3, unfished.
+389.1 New nitrogen is not the gap: 39 (fix130 policy) / 32 (rule) g C/m2/yr, inside the field's 30-60. Returned
+      nitrogen is: 34 / 23, f 0.54 / 0.58 (field 0.2-0.4). Leaks, policy / rule: zooplankton feeding 17 / 14, the
+      unreturned half of M1 11 / 5, sinking algae 10 / 6, starved zooplankton 0 / 6.5 (returned nowhere).
+389.2 A second bound: at A17's own stock and full nutrients the model's growth rates give 121. The yardstick
+      stays 150 (120-200, an estimate, 204). Open: 0.67 /d is a rate realised at ambient nutrients, limited again here.
+389.3 Summer surface layer is the defect: stock 6-10 ug C/l (A17 32-56), growth 0.05 (policy) / 0.21 (rule) per day
+      against 0.39-0.43 measured (Riegman & Noordeloos 1998); the subsurface layer grows 0.12 / 0.22 (0.10-0.17 at 40 m).
+389.4 R, recycling at literature values (grazing_regeneration 0.3 -> 0.545 from pellet retention 0.70 above 30 m, the same
+      on the microzooplankton meal, starved animals 0.5): production policy 73 -> 107, rule (the test arm) 55 -> 60.
+      R over-returns: with the N balance closed (return 0.485) about 97 / 59, interpolated. f is set by the coefficients. In
+      the rule world the algae are grazed too low to use it: nitrate piles up, the reservoir gives 19 instead of 32.
+      T (Q10 1.88 on the algae) and K (24 -> 70 t/km2) move the policy world by -2 and +2.
+389.5 RU (R + UF of 388; post hoc): production 106 / 57, rule starvation 15.0 -> 6.9 per yr, surface carbon log-RMSE
+      1.14 -> 0.67 / 0.51, zooplankton 1.05 -> 0.92 / 1.33 -> 1.03. RU fails the criterion in both worlds, as R does:
+      surface nitrate worse (policy 0.39 -> 0.50, rule 0.82 -> 1.48, limit 0.05; A17's ammonium, at the detection limit 0.2, explains part).
+      Policy zooplankton 13-15 t/km2 against A17's 6.8 (policies trained in the old plankton). Nothing is blocked.
+389.6 Recycling and grazing limit production together; neither R nor RU is a recommendation. The zooplankton takes 70-79 % of production in every arm. Overgrazing is the next limit (387's step c).
+      R needs both engines for the starved and microzooplankton returns; any of it means a retrain.
+
+390 GUT-LIMITED INTAKE AND A FEEDING-DEPENDENT M1 FOR THE ZOOPLANKTON (2026-12-13; scratch test, nothing applied)
+      research_notes/"Djurplanktonets betning" gut_risk/ (summary.md, CRITERION.md, tables, scripts). User approved the test.
+390.1 Forms. Gut: intake T L/(1 + T S h L) instead of T L/(1 + S h L): digestion goes on at rest (gut 43 min against a
+      6 h tick); bit-identical at T = 1. Risk: 139's tactile term with s 0.68 (predation 2/3-3/4 of copepod
+      mortality, minus the fish) and rho 0.24 (risk at rest / feeding, from van Someren Greve 2019, lab [J];
+      the opposite sign of 139.1's hiding at depth), reference time 0.5. The rule zooplankton now maximises its own net
+      rate, risk included. Q = 389's recycling with the N balance closed (0.485) + one search budget (388).
+390.2 Rule zooplankton. The planned package (Q + gut + risk, feeding cost by intake) FAILS: production 57 -> 52, nitrate 1.32 -> 1.85,
+      column 0.84 -> 1.16. With today's cost by time (run after that was read): starvation 7.2 -> 0.3 /yr (weak end of
+      the risk 3.1), share of production 0.70 -> 0.58, microzooplankton 0.21 -> 0.33, zooplankton error 1.04 -> 0.85,
+      nitrate at the limit (1.32 -> 1.37), production 57 -> 57: it fails on production. Not the cure for 389.
+      The starvation goes by the animal's response: a rule that does not know the risk stays at 8.7, a flat M1 at 7.8
+      (the expectation was the reverse). It stops grazing in May when the food no longer pays.
+390.3 OPEN, and it decides: what stops grazing on thin food in the lower layer. The eat action's 3 x RM is charged per time, but
+      its source (Kiorboe 1985) measured saturation-fed animals and puts ~1 % of it on the feeding movements. Charged
+      by intake alone, production falls 55 -> 32, all in the subsurface layer (35 -> 12), whose pair is Type II (202
+      made the mixed-layer pair Type III for the same collapse); microzooplankton 0.25 of today (blocked). Reading, not tested.
+390.4 fix130's policy (trained in the old plankton, INDICATIVE): Q gives production 73 -> 97 with no A17 error worse by more
+      than 0.03; gut + risk on top 92 and nitrate 0.38 -> 0.73. The rule world, the test, fails Q on nitrate (0.82 -> 1.32).
+
+391 A LOW-FOOD REFUGE ON THE ZOOPLANKTON'S LOWER-LAYER ALGAE PAIR (2026-12-13; scratch test, nothing applied)
+      research_notes/"Djurplanktonets betning" low_food/ (summary.md, CRITERION.md, tables, scripts). User approved the
+      test of 390.3. Frozen rule zooplankton (risk-aware), year 3, unfished, 48 runs; the trained policy was not run.
+391.1 The form proposed to the user, the upper pair's Type III copied down (D), is NOT the same protection: a is scaled by
+      10 m / H once where B^2 needs it twice (half-saturation 19 ug C/l below, 37 above in summer), and above 7 ug C/l it
+      clears faster than Type II. Run beside it: 309.9's measured threshold form, clearance x c/(c + B0), B0 1.06 t/km2
+      per 10 m (10.6 ug C/l; bracket 0.46-1.68), on the lower pair (L, form of record) and on both (H).
+391.2 A refuge explains 390.3's collapse. Cost by intake, today's recycling, production (lower layer): none 32 (12), D 41 (22),
+      L 48 (31), H 53 (34); with today's cost by time 55 (35). L is blocked by the microzooplankton in three of four settings (0.21-0.48 of the
+      reference). With the risk on, D gives nothing back (lower layer 15.6 against 20.7 without it; closed 15.2 / 14.6).
+391.3 The cost form then moves production by 1-20 % instead of 73 % (limit < 10 %: not met everywhere), but still the season:
+      H + risk peaks in June with cost by time (zooplankton log error 1.92), in May with cost by intake (0.52; the June arm is the least settled, zooplankton +4-9 % from year 2 to 3). So the cost
+      form is NOT settled; the time-charged cost was standing in for a refuge, and the refuge is measured in one copepod, not in two others.
+391.4 No package passes. With the recycling closed at each arm's own growth (post hoc: return 0.531 for the reference Qc,
+      0.421 with cost by intake), Qc / lower only / both layers: production 56 / 61 / 61, starvation 6.0 / 0.05 / 0.4, zooplankton share
+      0.70 / 0.72 / 0.56, nitrate 1.47 / 1.61 / 1.42, surface carbon 0.52 / 0.80 / 0.62, zooplankton 1.04 / 1.11 / 0.52. Both
+      layers fails only on surface carbon against Qc, but at the planned return it failed on nitrate too (1.32 -> 1.56),
+      and today's nitrate error is 0.86. Its zooplankton season is A17's (Mar / Apr / May 1.1 / 10 / 24 against 1.6 / 19 / 26),
+      as in 309.8; it needs the UPPER pair's change and the risk together (possible double count of restraint).
+391.5 Candidate (tested in 392: F0 and M1 are not the cause, the grazing is): Jun-Aug the zooplankton takes 94-101 % of production and the microzooplankton 0-2 % (field ~60 %, annual). The
+      microzooplankton's threshold F0 (12 ug C/l, 6-12x the only measured community value, 309.6) cuts its feeding by
+      a quarter to two thirds at that food; 177 set it to stop the pair oscillating.
+      Size: x1.3-1.4 on a growth of ~0.11 /d (Qc); M1 0.051 /d and the zooplankton's grazing take the same order.
+
+392 WHY THE MICROZOOPLANKTON VANISHES IN SUMMER (2026-12-14; scratch test, nothing applied)
+      research_notes/Mikrozooplankton/summer_gap/ (summary.md, CRITERION.md, lit.md, tables, scripts). User approved testing 391.5's three
+      candidates. Rule zooplankton, year 3, unfished, 39 arms x 2 seeds on today's engine (A), closed nitrogen (Qc) and 391's
+      both-layer package (QcGHM); the trained policy was not run.
+392.1 The zooplankton's grazing holds it down: not eaten at all (a bound), it takes 97 % of Jun-Aug production and the zooplankton dies out.
+      The threshold F0 (12 -> 1.5 ug C/l) and M1 (0.05 -> 0.02 /d) do almost nothing: share 0.003 -> 0.009 / 0.005 (A),
+      0.02 -> 0.04 / 0.05 (Qc); field 0.5-1. No arm passes; every arm reaching 0.30 has the zooplankton below half of its reference.
+392.2 The first batch was misleading: F0 and the extra lever K (half-saturation 70 -> 30) gave 0.14 and 0.37 in Qc because the zooplankton had
+      fallen to 0.00-0.02 t/km2 in winter (A17 0.2) and came back in May-July. With a floor at A17's winter level (post hoc diagnostic)
+      spring is on time and the gain is 0.04 and 0.10. The model has no overwinterers and no import for this group.
+392.3 F0 as a FEEDING threshold is unsupported (1-2 ug C/l), but it stands in for maintenance, which the model lacks: zero net growth at
+      14 ug C/l today, 9 with 1.5; measured 5-34 (most ciliates), 10-50 (dinoflagellates). 309.6's "6-12x" was the wrong framing.
+392.4 Zooplankton -> microzooplankton: measured clearance is flat down to ~1 ug C/l (Type II; community 2-7 ml/ugC/d); 178's Type III source
+      tested nothing below ~4. Type II at 5 ml/ugC/d: the microzooplankton dies in today's engine; with the winter floor 0.26 (Qc,
+      zooplankton x0.50) and 0.39 (QcGHM, x0.39, blocked), the zooplankton's spring lost. Do not change it on its own.
+392.5 The missing microzooplankton is not why summer production is low: with it on top Jun-Aug gives 115-155 mg C/m2/d, with the zooplankton on
+      top 130-159, the field ~500. The model's copepods eat about what Kattegat's do (122 against ~100); they take everything because
+      production is a third of the field's. Whichever grazer leads, the algae stay at 2-28 ug C/l (A17 32-56) with nitrate left in the
+      closed arms. Next question, not tested: why the summer algae are so few and grow at half the measured rate (389.3).
+
+
+393 THE SUMMER ALGAE: FEW AND SLOW? (2026-12-14; arithmetic on the saved ledgers of 389-392, no new runs, nothing applied)
+----------------------------------------------------------------------------------------------------------------------------
+    research_notes/Sommaralgerna/summary.md. Jun-Aug, mg C/m2/d.
+393.1 The ~500 used in 389-392 does not agree with A17's own stock: stock x measured growth per algae 180-244 (125-370 over the C:chl
+      range), stock x the model's light rates at A17's nitrate 254, with ammonium 299-327; 477 only with nutrients full. Stock-based: ~300,
+      range 200-450. Not a field value (the model's rates are in it); direct measurements 320 / 476 / 740: judge against both. No earlier
+      verdict changes (the packages failed on the A17 errors, nitrate above all).
+393.2 CORRECTS 389.3 / 392.5: "half the measured growth rate" holds for the UPPER layer in today's engine only (rule 0.22, policy 0.05
+      against 0.39-0.43 /d). With the nitrogen closed the rule's algae grow at 0.33-0.39 /d in both layers; only their stock is low.
+393.3 Policy (indicative): production = new N / (1 - returned share), 94 / (1 - 0.46) = 173 (realised 174). Closed nitrogen + shared search: 310
+      (RU 396), but with a lower-layer stock twice A17's, a surface stock half of it (18-23 against 32-56 ug C/l) and the year still 97-106
+      (120-200). Surface layer: 2.6 of new N, 0.67 returned -> 9 produced; the field's needs ~4-12 and ~0.9, both, neither alone.
+393.4 A missing source: atmospheric N (HELCOM / EMEP 2025, Kattegat 17 kt N/yr, ~0.7 g N/m2/yr; open Skagerrak 0.4-0.7 judged) ~ 6-11 mg
+      C/m2/d into the surface layer, a tenth of the column's new N. Arithmetic: surface layer 9 -> 25-40, total +20-35. Not run. The
+      exchange from below (0.05 m/d) would give ~6 at A17's lower-layer nitrate; the model's lower algae strip it to 0.5 umol/l first.
+393.5 Rule: the zooplankton grazes the algae to its own break-even food, 14-17 ug C/l from the library's numbers (+-40 %), 9-17 realised
+      (closed arms only; the arithmetic fails for today's engine); A17 ~34. Faster algae cannot raise it. Literature mortality gives 16-18; 34
+      needs 55-75 % inedible algae (A17 dinoflagellates 33-44 %). The policy does not graze that low: it is the rule's result.
+
+
+394 IS THERE TOO MUCH ZOOPLANKTON? (2026-12-14; 12 scratch runs, nothing applied)
+--------------------------------------------------------------------------------
+    research_notes/"Djurplanktonets niva" (a-ring) summary.md, CRITERION.md. Policy = fix130 u778 (indicative), seeds 123 / 124, year 3.
+394.1 A17 hauls are 25 m, the model layer 30 m: target 8.1 t/km2 (x1.2, a winter factor), not 6.8; today 9.7. April-October within x0.8-1.25;
+      the excess is March, 16-17 against 1.9 (residents) or 5.2 (all taxa). With closed nitrogen (Q) it is June-August, x2.2.
+394.2 Much of the early spring: somatic_production 57.98 is Huntley & Lopez at 11.5 C, growth_q10 applies it with annual mean 1 over
+      mean_0_50m (9.33 C): the ceiling is x1.20 the source every month. Source over the model's temperatures: 48.35 /yr (g 0.09287).
+      A 0-30 m or 0-10 m layer gives 52.4 / 57.3 but needs its own Q10 layer; Jan-Apr is too fast today under every choice.
+394.3 P 48.35: annual mean 9.7 -> 7.5, March 16 -> 3.3, zooplankton log error 1.04 -> 0.72, fish and mammals x0.98-1.01. BLOCKED on
+      nitrate (+0.09 / +0.05, limit 0.05): the microzooplankton, released, takes 86 / 41 % of Feb / March production (today 46 / 24, Skagerrak bloom
+      10-25) and the bloom comes a month late. The early copepods had masked that (reading). April 29 -> 12 (target 23).
+      In Q P is worse: June-August x2.18 -> 2.50, nitrate 0.49 -> 0.76-0.79. Open: Feb-Mar growth still 0.110 / 0.095 against 0.081 / 0.079.
+      Applying P is the user's decision; recommended on its source, not on the March fit (hypersensitive, 394.4).
+394.4 M1 x 2.06^(T/10) (Hirst & Kiorboe 2002) on top: rejected by its own rule (Q's June-August 2.50 -> 2.17 x target, a quarter needed); it also brings
+      March back to 10.5. No engine key built.
+394.5 Q's summer excess is not solved: growth there is food-limited, the zooplankton takes ~90 % of production since the
+      microzooplankton is gone (392).
+394.6 Sizing of the microzooplankton (no runs): its share of the spring bloom is too high but the amount is not, 224 / 123 mg C/m2/d against
+      ~130-260 (Maar 2002); its stock is (3.9 / 3.6 t/km2 against 1.0-2.8), and the bloom itself is weak (260-300 against ~1200 as a March mean). Sourced
+      candidates: both plankton grazers on a 0-30 m temperature layer (Feb 4.7 C, not 5.4; the zooplankton's P is then 52.4, not 48.35: hold 394.3
+      until settled), and an edible share of the diatom bloom (no value found yet).
+394.7 Both tested (14 runs; summary.md 8, edible_lit.md): neither holds, APPLY NOTHING (replaces the recommendation of 394.3). L: 0-30 m layer
+      (SHARK, 5.9 4.8 4.8 5.9 7.8 10.4 13.1 14.9 14.8 13.0 10.5 8.1) for both grazers, zooplankton P 50.54 (not 52.4): microzooplankton UP to
+      4.5 / 4.3 / 5.9 t/km2 in Feb / Mar / Apr, since the cold slows its predator more; nitrate error 0.55 -> 0.84. Edible share of the diatom bloom
+      0.40 (0.17-0.69; Maar 2002 size fractions x prey windows): the outbreak moves to March, 11 t/km2, share 0.92; no value in the range passes.
+      Corrects 394.6: the cruise's protozoan ingestion is 67-178 mg C/m2/d, 3-9 % of production. Fish and mammals x0.97-1.01.
+394.8 Reading: the levers tested change who eats the bloom and when, not that it is eaten. Both grazers take 0.48-0.83 of February-March and
+      0.81-0.88 of February-May production in every policy arm; field 5-17 % in one week of late March (Maar 2002 Fig. 9, checked), the rest sinks.
+      Likely missing, untested: a bloom that ends ungrazed. stress_loss_max (175) acts only on exhausted nitrate, that bloom was light-limited,
+      and it exports nitrogen (389). P itself stands by source; its value depends on the layer (48.35 / 50.54).
+      Arms e 0.17 / 0.69 / all year and closed nitrogen + e have one seed.
+
+395 THE PLANKTON'S ANSWER TO WARMTH AGAINST WARM AND COLD YEARS (2026-12-14; arithmetic on station data, nothing applied)
+================================================================
+
+395.0 User: the plankton matters because warming is an important scenario. 387-394 judged single levers against the mean year only.
+395.1 In the model only the two grazers (zooplankton, microzooplankton) and the fish have temperature terms: algal growth has none,
+      the mixed layer and the nutrient supply stay. A warming therefore speeds up the eaters and not the eaten.
+395.2 Same-month anomalies at A17 (SHARK 2010-2023; temperature 0-30 m, log chlorophyll 0-20 m, bootstrap over years): chlorophyll per +1 C
+      x0.93 (0.84-1.04) over all months (n 151), May x1.06 (0.66-1.34; n 11), Feb-Apr x0.89 (0.62-1.19). Model (376.1): annual mixed-layer
+      phytoplankton x0.56 at +1 C, May x0.24. The model is far more sensitive than the years show. Limits: warm years also differ in mixing and
+      water mass, a monthly anomaly is not a sustained shift, chlorophyll is not biomass, few visits in spring.
+      research_notes/"Planktonets svar pa varme" (Swedish letters) warmyears.txt, scripts/warmyears.py.
+395.3 Correction of 395.2: not like for like (an annual arithmetic mean, bloom-dominated, against monthly log anomalies), and its
+      "May" is wrong (395.5). Redone with one measure (0-20 m algae, log monthly anomaly per +1 C), limits written before the runs
+      (CRITERION.md): frozen fix130 u778, 60x60, CPU, unfished; (1) sustained -1 / +1 / +3 C, year 3, seeds 123-124; (2) the model
+      driven by A17's own monthly temperature anomalies 2010-2023, read in the stations' months. Arms: today; K = algal P_max x
+      1.88^(dT/10) (Bissinger et al. 2008) at a fixed initial slope; E = the whole rate x the same (upper bound). 19 runs.
+395.4 Result:            all months         Feb-Apr            May                Jun-Aug
+        A17              0.93 (0.83-1.03)   0.89 (0.62-1.19)   1.06 (0.67-1.35)   0.97 (0.87-1.03)
+        (2) today        0.93               0.84               1.00               0.98
+        (2) K / E        0.94 / 0.96        0.85 / 0.88        1.00 / 1.00        0.98 / 0.98
+        (1) today +1/-1  0.90 / 0.94        0.70 / 0.85        1.01 / 0.98        1.00 / 0.98
+      Today's model passes by itself: "far more sensitive" (395.2) is withdrawn. The algal term changes next to nothing (year total
+      at +1 C x0.73 with and without K) and is not applied. In amounts (not in the criterion): A17 0.81 (0.51-1.04), model 0.91.
+      Weak test: all arms pass, the spring interval is wide; monthly anomaly sd 0.16 in the model, 0.61 at A17. +3 C sustained is
+      outside what the stations can check. At +3 C: zooplankton x0.90, whiting x0.90, other fish within 1 % (several held by densities
+      outside the box, which the shift does not move; mixed layer and nutrient supply do not move either).
+395.5 Correction of 376.1: its "May bloom" was days 120-150 of the rollout, read as if it began on 1 January. The random start of that
+      time drew day 220.75 for seed 1 (+ 60 d warm-up), so those days are 5 February - 6 March. The mixed layer blooms in
+      February-March, not May, and it is that bloom which sits on the steep flank (at +1 C x0.62 in February, x0.60 in March).
+      Its zooplankton "spring quarter" was also counted from 8 October. NOT explained by the date: the size. The same bloom fell x0.24 at
+      +1 C in 376 (year x0.56), x0.6 here (year x0.73), while baseline and cold side agree; 376 differs in checkpoint (8 December against
+      u778), fishing, engine and seeds, and the warm answer follows the zooplankton's learned behaviour (386.2). 395.4 holds for u778 only.
+      research_notes/"Planktonets svar pa varme" (Swedish letters) summary.md.
+
+396 ALL PLANKTON CORRECTIONS AT ONCE, IN A WATER COLUMN: FAILS (2026-12-14; nothing applied, library and engines unchanged)
+----------------------------------------------------------------------------------------------------------------------------
+396.0 User: the errors hide each other, so correct them together. Plan, values and limits written first; hold-out A17 2000-2009 and 2024
+      (not opened). research_notes/"Samlat planktonpaket" PLAN.md, COLUMN.md, results.md.
+396.1 The frame: the box's currents (0.1-0.3 cm/s) move plankton between cells, and what leaves is put back on the edge, the same tonnes:
+      no outside water enters. In NorKyst-800 (one year) water stays in the box 1.6-1.9 d (median; spring at 25 m 4.7), so the real box's
+      plankton is mostly the inflow's; the fish could lower its zooplankton by 1-3 % only.
+396.2 Gate: today.py copies the engine's plankton tick in one cell; equal to the engine to four digits over half a year with identical
+      cells. The approved gate (the 60x60 run's months) was NOT met (microzooplankton 0.69, log error ~2) and was replaced after it was
+      read: the rest is the box's patchiness, which a column lacks.
+396.3 Package: diatoms + flagellates (ERSEM L4 rates), silicate, sinking, lysis, algal Q10, closed nitrogen, deposition, one search
+      budget, copepod growth at the source, low-food clearance, cost per intake, imposed Calanus, A17's own mixed layer and daily sun.
+      Log error 2010-2023, mean of nitrate, chlorophyll 0-10 and 10-30 m, resident zooplankton: package 3.02, 200 draws 2.10-
+      (median 3.14), today's 60x60 policy run 0.87, limit 0.61. No draw beats today's model.
+396.4 Why: net algal growth before grazing in February / March 0.01-0.05 / 0.07-0.13 per day against today's 0.24 / 0.46 (same sun,
+      rate checked by hand). Winter algae ~5 % of A17's, both grazers starve to the seed, the bloom comes in April. Either the rates are
+      too low for the cold-water spring flora or a closed surface cannot hold winter stocks: not separable here. The diatoms never grew, so the
+      silicate idea (A17 silicate 5.1 -> 1.4 from February to March with nitrate left) is untested.
+396.5 Corrections of earlier statements: residents have no dormancy (diapause note); ERSEM's source lets N and P lack, not silicate, sink cells.
+396.6 Open, user: (A) A17's measured monthly plankton as the outside level (the open-pool rule refuses the algae's g today; the zooplankton's
+      behaviour would no longer set its level), (B) a published 3-D model run, (C) ERSEM in a column with side supply.
+
+397 TRAWL-FREE AREAS: IDEAL-FREE RULE AGAINST THE TRAINED POLICIES (user, 2026-12-15; nothing applied)
+397.0 Does the 385 rule answer a SPATIAL fishing scenario as the policies do (386 tested only uniform switches)? Notes and
+      scripts: research_notes/"Tralfria omraden regel mot policy" (a-ring, a-ring, a-umlaut) summary.md, CRITERION.md (written
+      before the runs), tables.txt. Worlds as 386 (60x60, 60 d warm-up, 3 yr, seeds 123-125, CPU, frozen fix130 u778, rule hash
+      unchanged, zooplankton on the policy). Arms policy, rule4, rule7, older (fix129 u200, fix130's init-from parent: an
+      uncalibrated yardstick of training drift, not a replicate). Closures of both trawl maps: A = park footprint (14 % of area,
+      27 % of bottom effort, 233 m), B = south-west shallows (24 %, 17 %, 101 m), effort removed or moved pro rata to open cells.
+      52 runs; the today/seed 123 rerun equals the 386 run exactly. No group observes trawling (dm_impact_obs empty).
+397.1 c = ln(year-3 B, closure / today). Ranking of closures by benthivores (B rem > B disp > A rem > A disp > today) and
+      whiting: the same in every arm, nothing reversed. Benthivore c policy +0.087 / +0.015 / +0.118 / +0.092 (A rem, A disp,
+      B rem, B disp); gap rule4 +0.017 / +0.014 / -0.012 / -0.025 (B disp fails the 0.023 limit, as forecast from 386.4's
+      placement), rule7 within 0.012 in all four, older within 0.014. Whiting SAME in every closure for both rules.
+397.2 Realised minus the static forecast from the 386 maps (limit 0.02 as written): benthivores +0.045 / +0.089 in A for
+      every arm; rule4 within 0.018, rule7 -0.022 in A disp (DIFFERENT). Inferred from all arms agreeing (not tested): fish
+      pile up inside the closed area (inside x2.9 in A), so displaced effort barely raises the realised F (policy -0.016,
+      forecast +0.21). Forecast vs realised policy c: +0.04 / -0.07 / +0.14 / +0.10 vs +0.087 / +0.015 / +0.118 / +0.092;
+      the "few percent" expected before the runs was wrong for A. Whiting in B: policy -0.03 / -0.04, rules -0.01.
+397.3 Place and catch: rule4's realised benthivore F is DIFFERENT in three closures (-0.089, -0.094, +0.172; older within
+      0.04-0.06). The water column has the largest gap: inside the park the rule's share 0.18 -> 0.30 (policy 0.16 -> 0.18,
+      older 0.17 -> 0.18), inside ln rule4 +0.50 vs policy +0.12 (~5x older's gap, opposite sign), realised F ln -0.56 /
+      -0.28 vs -0.32 / -0.01; total held by exchange. Two readings not separable here: the rule follows its prey (the
+      accumulating benthivores) into the refuge, or the more site-faithful rule group (Lloyd 3.4-4.3 vs 1.6, 386.4) builds up
+      from its own release (highest F, park ~1.9x mean effort). Smaller: benthivores outside B -0.025 to -0.04 more on the
+      rules, planktivores inside B +0.03-0.05; rule7 mackerel and whiting elsewhere; porpoises and seals noisy (seal outside B:
+      older as far from the policy as rule7).
+397.4 Verdict as written: NOT SUPPORTED, as forecast (rule4 benthivores B disp 0.025 vs 0.023). rule7 passing is no rescue
+      (whiting at half the policy level may compensate). What carries over: the ranking of closures and the benthivore and
+      whiting totals (exchange-held totals say nothing). What does not: placement and catch location, the water column above
+      all, so it is no longer "ready" for spatial use (386.6). Open: a second independent training seed; predation risk in
+      the rule; reading (a) vs (b) for the water column.
+
+398 WATER COLUMN IN THE CLOSED PARK: PREY-TRACKING OR OWN RELEASE? (user, 2026-12-16; nothing applied)
+398.0 Follow-up to 397.3's readings (a) follows its prey / (b) own release of a site-faithful group. Notes:
+      research_notes/"Tralfria omraden regel mot policy" (a-ring, a-ring, a-umlaut) vattenpelaren/ (CRITERION.md written
+      before the runs, summary.md, tables.txt, scripts). Park closure with effort removed as a 2x2 on whose bottom-trawl
+      map is closed: 00 all today, 11 all closed, 10 only the water column closed, 01 all but the water column closed
+      (impacts.compute_impact_mortality patched per group in the runner only; trawling has no energy factor and no group
+      observes it). rule4 and policy (fix130 u778), seeds 123-125, 3 years; 00 and 11 equal the stored 386/397 runs
+      exactly (12 of 12). Yardstick declared before: fix131 (from scratch, seed 0, crop 30x30, frame average 8, frozen
+      u550, still training), 00 and 11 only.
+398.1 E = ln(water column year-3 biomass inside the park, cell / 00). rule4: E11 +0.500 = E10 +0.055 + E01 +0.436
+      (interaction +0.008): reading (a) as written; reading (b), own release, rejected as the cause (site fidelity itself,
+      the Lloyd values, not tested). Policy: +0.115 = +0.060 + +0.040. The rule-policy gap (+0.385) is all in 01
+      (+0.396); own release is equal (gap -0.005). fix131 E11 +0.160 with its benthivores inside +0.98, near fix130.
+      Seed spread <= 0.06, every sign stable. The early inside lead in 11 (day 90) is the own release (rule 10: +0.12 at
+      day 90, +0.04 in year 3), which fades; the lasting rise comes from 01.
+398.2 Mechanism: the rule's q of the water column, inside/outside, 0.52 -> 0.69 in 01 and 11, unchanged in 10. Inside the
+      park in 01 only the benthivores rose (+0.93; mackerel +0.05, krill, zooplankton, whiting 0, planktivores -0.04), so
+      the attraction is the benthivores (inferred, q not split by prey). Books 01-00: net relocation inward +2064 t over
+      3 years (policy +100), and 1360 t more lost in the population step inside (11: 1859 t).
+398.3 The move does not pay: rule4's water column eats only +59 t/yr more benthivores (+8 %) in 01 while its starvation
+      rises 3148 -> 3612 t over 3 years (11: 4066, +29 %); the policy's starvation does not rise (2102 -> 2028). Cause
+      found: the rule's reachable prey (viability._reachable_prey, used by ifd_rule._diet) applies accessible_fraction
+      and refuges but NOT stage_access, so it values the benthivores at their whole biomass while the engine gives the
+      water column 0.371 J + 0.0126 A. A fishing release piles up adults, which the rule counts and the engine does not
+      let it eat. This affects every rule pair on a staged prey (planktivores, benthivores, whiting) in 385-398.
+398.4 Reading: the 397 water-column gap points to a defect of the rule (stage access missing; the code fact is certain,
+      that it explains the gap is inferred, not re-run), not to evidence about the field.
+      Two trainings (fix130, fix131 from scratch) land near each other. Rule not edited (criterion); fixing its reachable
+      prey and re-running is the user's decision. Switch not decided.
+      (399: the fix was run in a scratch copy; the water-column gap is gone, the explanation confirmed.)
+
+399 TRAWL-FREE AREAS WITH THE STAGE-CORRECTED RULE (user, 2026-12-16; nothing applied)
+399.0 398.3's defect fixed in a scratch copy of the rule only: ifd_rule2.py = ifd_rule.py + a staged prey (planktivores,
+      benthivores, whiting) reachable per pair as f_J J + f_A (B - J), the engine's predation._stage_visible. At the
+      inference start the old rule had overvalued every fish -> fish pair 3-100x (water column -> benthivores x0.071,
+      whiting -> benthivores x0.012, mackerel -> planktivores x0.010 of the old view). lib/diagnostics/viability.py in
+      the repository is NOT changed. Notes: research_notes/"Tralfria omraden regel mot policy" (a-ring, a-ring, a-umlaut)
+      stage_access/ (CRITERION.md written before the runs, summary.md, tables.txt, scripts with the rule). Arms r4s
+      (rule4 + fix), r7s (rule7 + fix); 397's worlds and closures, plus r4s on 398's 2x2 cells 10 and 01; 42 runs.
+      Not re-run: +3 C (386 warm).
+399.1 Water column (question 4, the reason for the fix): every written test passes. E11 r4s +0.111 vs policy +0.115,
+      gap -0.003 (seeds -0.028 to +0.012; limit 0.029; rule4 +0.385); E01 +0.059 (limit 0.145; rule4 +0.436); starvation
+      rise 11 - 00 +143 t over 3 yr (limit 306; rule4 +918), starvation in 00 1635 t (rule4 3148, policy 2102). Inside
+      and outside ln SAME in every closure for r4s and r7s; realised F still DIFF in A disp (-0.033 / -0.045). 398.4's
+      reading is thereby confirmed by a re-run, no longer only inferred.
+399.2 397's criterion on r4s: NOT SUPPORTED, unchanged. No separated pair reversed in the ranking. Benthivore size SAME in
+      A rem, A disp, B rem, DIFF in B disp (-0.027 vs limit 0.023, one sign in all seeds; rule4 -0.025): the fix did not
+      touch the deciding cell. Benthivore realised F unchanged (-0.092 / -0.093 / +0.181 vs rule4 -0.089 / -0.094 /
+      +0.172), as are benthivores outside B, planktivores in B and whiting's remainder in B: catch location still does
+      not carry over. r7s passes benthivores in all four closures but does not decide; its whiting and mackerel F gaps
+      (B +0.47 to +0.50, -0.20) sit on the pairs where the corrected rule is declared stricter than the engine
+      (harvest cap per pair view): reported, not interpreted.
+399.3 Baseline (385/386 re-checked, year-3 totals ln arm / policy, control / today): no group crossed 0.10 outward.
+      Benthivores rule4 -0.121 / -0.144 -> r4s -0.055 / -0.073; 7-arm whiting -0.615 / -0.582 -> -0.153 / -0.141; water
+      column starvation 1707 / 1215 t -> 935 / 827 (policy 980 / 892). Not moved: 7-arm seals -0.71 / -0.76 (year-3
+      starvation ~0, cause not shown by the year-3 books), the rules' planktivore starvation ~1600 t vs policy ~200
+      (their prey has no stages), r4s whiting +0.10 (on the policy there).
+399.4 Reading: the water-column gap of 397/398 was the rule's defect; the benthivores' closure size in B disp and their
+      catch location are not, and the 397 verdict stands for the corrected rule. Every rule result of 385-398 used the
+      uncorrected rule; those on fish -> fish pairs (385/386 benthivore and whiting gaps) were partly this defect.
+      Correcting viability._reachable_prey in the repository, and any switch, are the user's decisions.
+399.5 Repository fix (user, 2026-12-16): lib/diagnostics/viability.py _reachable_prey now replaces each staged prey's
+      column by the per-pair stage view f_J J + f_A (B - J) (the engine's predation._stage_visible without the hiding),
+      the same block as the scratch ifd_rule2.py; test tests/test_juvenile_stage.py
+      test_viability_reachable_prey_is_the_engines_stage_view. Training, inference and both engines do not call it;
+      only the viability rig's hand-coded arms (eat shares, saturating share) and the scratch rule do. Rig smoke test
+      (20x20, 300 ticks, 1 seed, greedy, colocated): verdict unchanged (NOT VIABLE, subsurface phytoplankton below
+      floor, as before); eq/spawn porpoises 0.97 -> 0.60, whiting 0.81 -> 0.62, seals 0.48 -> 0.41, others within
+      0.03. The scratch ifd_rule.py of 385-398 imports this function, so those runs reproduce only with the
+      pre-399.5 viability.py (git 43b156f).

@@ -330,13 +330,26 @@ def _reachable_prey(env):
     """Prey biomass ``(1 | N_dm, N_all, H, W)`` within each pair's reach:
     the pair's ``accessible_fraction`` (section 208) times the biomass,
     a refuge group's accessible part (section 223.12) in place of its
-    biomass."""
+    biomass, and a staged prey (section 223.32) seen per pair as
+    ``f_J J + f_A (B - J)``, the engine's ``predation._stage_visible``
+    without the hiding (section 399: before it the staged columns counted
+    the whole biomass, 3-100x what a fish -> fish pair can take)."""
     from lib.environments.ecosystem_env import refuge
     prey = refuge.accessible_rows(env, np.stack(
         [env.fgs[fid].biomass for fid in env.global_fg_order],
         axis=0))[None, :, :, :]
     if getattr(env, "_has_pair_access", False):
         prey = (prey * env.access_mat[:, :, None, None]).astype(env.dtype, copy=False)
+    if getattr(env, "_has_stages", False):
+        prey = np.repeat(prey, env.N_dm, axis=0) if prey.shape[0] == 1 else prey.copy()
+        for j in env.stage_rows:
+            j = int(j)
+            fg = env.fgs[env.global_fg_order[j]]
+            juv = np.clip(fg.juvenile, 0.0, fg.biomass)
+            adult = np.maximum(fg.biomass - juv, np.float32(0.0))
+            prey[:, j] = (env.stage_f_j[:, j][:, None, None] * juv[None]
+                          + env.stage_f_a[:, j][:, None, None] * adult[None])
+        prey = prey.astype(env.dtype, copy=False)
     return prey
 
 

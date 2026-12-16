@@ -213,6 +213,23 @@ def test_stage_access_matches_accessible_fraction_when_equal():
     np.testing.assert_allclose(a.fgs["b"].juvenile, b.fgs["b"].juvenile, rtol=1e-6)
 
 
+def test_viability_reachable_prey_is_the_engines_stage_view():
+    """Section 399: the rig's reachable prey of a staged column is the
+    engine's per-pair stage view (no hiding), not the whole biomass."""
+    from lib.diagnostics import viability
+    env = staged_env(stages={"b": block(start=0.3)},
+                     pair_keys={"a_preys_on_b": {"stage_access": [0.6, 0.05]}})
+    acts = actions_for(env, 5)
+    acts.rest[...] = 0.0
+    _, pair_visible, _ = predation._stage_visible(
+        env, acts, env.fgs["b"].biomass[None].repeat(env.N_all, 0), None)
+    prey = viability._reachable_prey(env)
+    j = env.global_fg_order.index("b")
+    i = env.dm_ids.index("a")
+    np.testing.assert_allclose(prey[i, j], pair_visible[i, j], rtol=1e-6)
+    assert prey[i, j].sum() < 0.5 * env.fgs["b"].biomass.sum()
+
+
 def test_adult_only_pair_with_no_adults_takes_nothing():
     env = staged_env(stages={"b": block(start=0.999)},
                      pair_keys={"a_preys_on_b": {"stage_access": [0.0, 1.0]}})
