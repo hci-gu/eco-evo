@@ -31259,7 +31259,7 @@ remain open exactly as described in 71.9 / 71.11.
       prey and re-running is the user's decision. Switch not decided.
       (399: the fix was run in a scratch copy; the water-column gap is gone, the explanation confirmed.)
 
-399 TRAWL-FREE AREAS WITH THE STAGE-CORRECTED RULE (user, 2026-12-16; nothing applied)
+399 TRAWL-FREE AREAS WITH THE STAGE-CORRECTED RULE (user, 2026-12-16; viability.py fixed in 399.5)
 399.0 398.3's defect fixed in a scratch copy of the rule only: ifd_rule2.py = ifd_rule.py + a staged prey (planktivores,
       benthivores, whiting) reachable per pair as f_J J + f_A (B - J), the engine's predation._stage_visible. At the
       inference start the old rule had overvalued every fish -> fish pair 3-100x (water column -> benthivores x0.071,
@@ -31298,3 +31298,122 @@ remain open exactly as described in 71.9 / 71.11.
       floor, as before); eq/spawn porpoises 0.97 -> 0.60, whiting 0.81 -> 0.62, seals 0.48 -> 0.41, others within
       0.03. The scratch ifd_rule.py of 385-398 imports this function, so those runs reproduce only with the
       pre-399.5 viability.py (git 43b156f).
+
+400 PLACEMENT AGAINST THE FIELD: POLICY VS RULE (user, 2026-12-16; nothing applied)
+400.0 Can the field say which placement is right, the rule's or the policy's (397-399: the benthivores' catch
+      location differs)? No new runs: the saved runs with today's fishing (policy, rule4, r4s, rule7, r7s, older; seeds
+      123-125), bed-class shares (< 100, 100-150, 150-250, >= 250 m) and Lloyd crowding over Q1 and Q3 of years 2-3,
+      against GOV values already in the repository (field_diet, crowding.FIELD_CROWDING). Notes:
+      research_notes/"Tralfria omraden regel mot policy" (a-ring, a-ring, a-umlaut) field_placement/ (CRITERION.md
+      written before any number, summary.md, tables.txt, place.py). Measure: total variation d; CLOSER only if d
+      differs by > 0.05 with one sign in all seeds.
+400.1 Benthivores (decide): main reference (0.835 adult GOV + 0.165 recruit shape) d policy 0.083, rule4 0.042, r4s
+      0.050; rule - policy -0.040 / -0.032, one sign but under 0.05: NO DIFFERENCE (older - policy +0.005). Adult-only
+      sensitivity: r4s -0.055 (CLOSER, declared a sensitivity). The arms differ mainly at >= 250 m (policy 0.017, rule
+      0.085, field 0.051; GOV none below 300 m). Crowding: policy 1.77, r4s 1.70, both below the field range
+      2.11-3.80; old rule4 2.32 was inside partly because of the stage defect.
+400.2 Water column: r4s d 0.088 vs policy 0.181 (CLOSER), crowding 3.81 (in range) vs 1.63; old rule4 0.171. Not
+      independent: its start and arrivals use the same saithe GOV bed shares (349) at exchange 12 /yr, so the corrected
+      rule stays nearer the import shape while the policy drifts shallower (298.1). Whiting in its rule arms: the
+      policy is closer (rule7 0.274, r7s 0.331 vs 0.200); every arm is too deep (field 0.77 on < 100 m, arms 0.44-0.63);
+      reported, not interpreted (stricter-than-engine caveat, rule7 whiting at half the level).
+400.3 Reading: bed depth and crowding do not settle the switch. Limits: J/B per arm unknown (maps are whole B);
+      16.5 % of the benthivore reference is the model's own recruit table; the bed class cannot see closure B
+      (~101 m, on the class edge), where the rule failed.
+
+401 PREDATION RISK IN THE IDEAL-FREE RULE: DESIGN (user, 2026-12-16; built and tested in 402)
+401.0 Design: research_notes/"Tralfria omraden regel mot policy" (a-ring, a-ring, a-umlaut) predation_risk/design.md.
+      The rule's cell value minus the energy expected lost to predators, r = mu V: mu from a dry run of the engine's
+      own predation.apply_predation on a snapshot (restored bit for bit), V = energy_content + R/B (the policies'
+      reward is log(B ec + R)); no new parameter. Predators by persistence (the previous tick's distribution; the
+      mammals' group mean, since pi_* is after the unit draws). Exact changes to move worth, move share, eat-or-rest;
+      the search climb unchanged. Checks before runs: identity, size by spatial contrast (stop rule), shell game,
+      cost. Criterion drafted (397's, a narrow-pass rule for B disp, baseline, 400's field measure). Effect size
+      unknown; building it is the user's decision.
+
+402 PREDATION RISK IN THE RULE: BUILT AND TESTED (user, 2026-12-17: "Bygg. Samma perception som policyerna.";
+    nothing applied to the repository)
+402.0 Built in scratch, kept in research_notes/"Tralfria omraden regel mot policy" (a-ring, a-ring, a-umlaut)
+      predation_risk/ (scripts/, CRITERION.md written before any check-2/3 or scenario result, tables.txt,
+      place_tables.txt, summary.md). ifd_rule3.py (5bbe4630) = ifd_rule2 (9461ffb2) + 401's term: r = mu (ec + R/B),
+      mu from dry runs of predation.apply_predation (eat, rest, four neighbour worlds). Predators PERCEIVED through
+      the policies' own encounter draws (met = true, entered not met = 0, never entered = own-cell reading); food
+      still seen exactly. Persistence for predator behaviour (mammals: group mean). Hashes unchanged after the runs.
+402.1 Checks: 1 (identity bit for bit, state hash, perceived slots = observation slots, direction) pass. 2-3 (one
+      fished year): IQR(r)/IQR(q) planktivores 0.24-0.67, benthivores 0.13-0.32, whiting 0.08-1.03; water column
+      ~0 (mammal access 0.054 / 0.029), mackerel and mammals none; oscillating cells <= 0.001. Gate passed. 36 runs:
+      r4p / r7p x 6 cells x seeds 123-125; wall time 1.7-2.4x the r4s / r7s runs.
+402.2 Q1, 397 criterion on r4p: NOT SUPPORTED. Benthivore size B disp -0.026 DIFF outright (r4s -0.027; paired
+      change +0.005 / -0.003 / +0.001: the term does not move it); A disp +0.023 DIFF (r4s +0.015; change +0.010 /
+      +0.007 / +0.008, one sign); ranking reversed as written on A rem vs B rem (+0.001, seeds +0.022 / -0.016 /
+      -0.003; policy -0.031; r4s -0.002 - a tie already, change mixed sign). Benthivore realised F
+      in A further from the policy (-0.118 / -0.132, r4s -0.092 / -0.093). r7p passes size and ranking (does not
+      decide).
+402.3 Q2 baseline (ln arm/policy, control / today): benthivores r4p -0.035 / -0.058 (r4s -0.055 / -0.073);
+      whiting r7p -0.091 / -0.084 (r7s -0.153 / -0.141, back inside 0.10), r4p +0.116 / +0.129 (indirect, whiting
+      on the policy); seals r7p -0.66 / -0.73 (unchanged). Planktivore starvation yr 3 1441 / 1569 t (r4s
+      1591 / 1693, -7-9 %; policy 238 / 152, still 6-10x).
+402.4 Q3 field placement (400's measure): benthivores d 0.045 (r4s 0.050, policy 0.083), NO DIFFERENCE; whiting r7p
+      0.355 (r7s 0.331, policy 0.200); water column 0.100 (r4s 0.088). Lloyd: benthivores 1.72 still out of
+      2.11-3.80; water column 3.17 (r4s 3.81).
+402.5 Q4 attribution: direct where the contrast is large - planktivores inside A (+0.009 / +0.029 -> -0.024 /
+      -0.012), whiting inside A in r7p (+0.134 / +0.149 -> +0.027 / +0.040); benthivores inside A +0.04 toward the
+      policy. Indirect: water column F A disp DIFF -> SAME, whiting remainder B DIFF -> SAME, epifauna inside A
+      -0.06 / -0.09 DIFF (not interpreted). Porpoise Lloyd (no risk of their own): first 90 d r4p 6.3 / r4s 26.2 /
+      policy 10.0, years 2-3 7.7 / 16.9 / 9.4 - the rule's excess clumping goes (consistent with the planktivores
+      spreading; not tested); totals and inside-A placement unchanged. Seal Lloyd r7p 35, r7s 55, policy 18.
+402.6 Reading: the risk term moves what it was predicted to move but not the deciding B disp cell or the rule's named
+      gaps (planktivore starvation, 7-arm seals, benthivore catch location, crowding). Scope: this term (persistence,
+      whole-group mu, food exact, H 4), not risk in a rule in general. The rule stays a yardstick;
+      no group switched. Open (user): +3 C rerun with the corrected rule, plankton route (396), switch.
+
+403 VARIED TRAINING WORLDS: TEMPERATURE AND OUTSIDE DENSITIES (user, 2026-12-17; built in 403.4)
+403.0 User: training worlds should differ in water temperature and outside densities, and the ranges are a scenario
+      envelope that covers hypothetical values, not field spans. Design: research_notes/"Varierade traningsvarldar"
+      (a-umlaut x2) design.md. Today both are fixed in training (376 and 366 are inference only); fix131 trains
+      one world per update, 1460 ticks, so an exchange group meets one level (e-folding 9-30 d).
+403.1 Proposal: per world (shared by all +/- pairs, pure function of seed and world key) a shift s uniform in
+      [-5, +5] C in a share of the worlds (--climate-share, suggested 0.5) and per exchange group (planktivore
+      adults, water column, mackerel, porpoises, krill) k log-uniform in [0.25, 4] (--outside-share 0.5); start
+      totals x k as 366.2. Not in step 1: k = 0 (zero-biomass reward check first), recruit / adult imports.
+      Engine: every Q10 table at shift s is the base table x q10^(s/10) (anchored normalisers; checked to 7e-16),
+      so an [E, G] factor per table kind, no world dimension; the same for the outside targets.
+403.2 Observation (recommended option A): one grid-uniform slot, the group's own layer temperature (deg C / 10)
+      plus s, appended last, for the six groups with a layer; mammals left out (no layer, user's choice); pad tool
+      with a zero column; inference and the viewer slider feed it. Not shift-only: light is equal in March and
+      September, temperature is not, so A is also a season-phase cue at s = 0 (user's call). Scope: a shift changes only the Q10 rates (no
+      phytoplankton, nutrients, stratification, mammals), one shift for all layers, no thermal optimum - the
+      envelope's edges are extrapolated mechanics.
+403.3 Checks before training: build tests; an envelope check with frozen policies at the corners; then today's
+      state (s 0, k 1) against an equal-length control with the same padded slot and shares 0 (+-0.10 named) and the own ledger reward at off-conditions
+      (gain = higher in all seeds), the rule as yardstick. Decisions open (design 9): slot A/B/none, mammals,
+      shares, step 2, base checkpoint and control.
+403.4 Built (user: "Bygg den med temperaturkanalen och dina rekommendationer"; fix131 stopped, fix132 to train
+      from scratch, so no pad tool). lib/world/temperature_observation.py; loader params['temperature_obs'] on every
+      DM with a layer (zooplankton, planktivores, benthivores, water column, whiting, mackerel; not the mammals);
+      env.temperature_obs_table (T, N_dm) deg C / 10 at env.temperature_shift, one slot LAST (state, observations,
+      train.py widths, orientation.direction_slots); GPU bank block after the depth channel, refresh_temperature
+      refreshes it. mareld2.yaml temperature_observation enabled: old checkpoints refused. Per-world climate on the
+      GPU: TensorEcosystem.climate_factors (ln q10 per row for metabolism, ingestion, growth and the grazers) and
+      the outside scale on the open-pool target and the migrating total; step / predation / movement / population
+      / ndm_grazing / _migrate take climate=...; RolloutRunner buffers climate_shift [E], outside_scale [E, G]
+      (0 / 1 unless reset gets them). Trainer: --climate-share/--climate-range, --outside-share/--outside-range
+      (lib/gpu/cli.py), draws keyed by the world (fold_in 95001), start x k on the adults (j0 kept, also passed
+      to the warm-up), metrics climate_shift / outside_scale -> training.jsonl "climate", state_dict "climate"
+      (resume with other flags refused) and the locked worlds' draws. FG editor Project Info: Temperature
+      observation (on, observers; refuses a group without a layer). AGENTS.md map row and flags.
+403.5 Checks: tests/test_world_climate.py (15): observers, slot value with the shift on both engines, the slot
+      not permuted by the frames, s 0 / k 1 bit-identical, a world at (s, k) = a model from an env at
+      set_temperature_shift(s) + set_outside_scale(k) over 6 ticks (rtol 2e-5; without the climate the same
+      comparison differs by orders of magnitude), draws in the envelope and reproducible, start on the adults,
+      candidates share the draw, flags refused out of range and on resume. GPU smoke: train_gpu 2 updates with
+      --crop 30x30 --frame-average 8 --climate-share 0.5 --outside-share 0.5 runs, logs the climate; inference on
+      both engines with --temperature-shift 3 runs the new policies (same end state). Full suite: 2411 passed,
+      12 skipped (a first run caught the locked worlds' climate restore placed between an if and its elif in
+      load_state_dict, which broke the pre-150 start-day fallback; fixed).
+      Also: train_gpu --visual --eval-every 1 (the separate-process long-run probe loads the new layout),
+      train.py one generation (CPU trainer widths), inference on results/fix130 refused with the checkpoint
+      mismatch message. fix130 / fix131 (and the frozen fix130 behind the rule scripts) now need a manifest
+      copy with temperature_observation off. Not run: the envelope check (design 7.2) and any control; with
+      fix132 from scratch an effect of the variation can only be attributed against a second from-scratch run
+      with both shares at 0.

@@ -10,7 +10,7 @@ from lib.gpu.device import default_execution, resolve_device, wide_dtype
 from lib.gpu.ecosystem import TensorEcosystem
 from lib.gpu import orientation as orientation_module
 from lib.gpu.policy import PolicyBank
-from lib.gpu.random import fold_in, normal
+from lib.gpu.random import fold_in, normal, uniform
 from lib.gpu.rollout import RolloutRunner
 from lib.config.config_loader import load_config, spawn_mix_settings
 from lib.gpu.spawn import (WorldSpawner, closed_edge_rows, load_spawn_templates,
@@ -90,7 +90,9 @@ class TensorARSTrainer:
                  execution=None, graph_ticks=32, pairs_per_batch=None,
                  population_stability=None, local_reward=None, warmup_ticks=0,
                  depleted_patches=0.0, edge_starts=0.0, spawn_mix=0.0, spawn_mix_groups=None,
-                 depleted_beds=0.0, edge_dense=0.0, frame_average=1):
+                 depleted_beds=0.0, edge_dense=0.0, frame_average=1,
+                 climate_share=0.0, climate_range=(-5.0, 5.0),
+                 outside_share=0.0, outside_range=(0.25, 4.0)):
         if n_deltas < 1 or worlds < 1:
             raise ValueError("n_deltas and worlds must be positive")
         if sigma <= 0 or not math.isfinite(sigma) or lr < 0 or not math.isfinite(lr):
@@ -144,6 +146,33 @@ class TensorARSTrainer:
         self.edge_dense = float(edge_dense)
         if not 0.0 <= self.edge_dense <= 1.0:
             raise ValueError("edge_dense must be in [0, 1]")
+        # Section 403: share of the training worlds at a drawn water
+        # temperature shift (uniform over ``climate_range`` deg C), and share
+        # in which each group with an outside density draws its own scale
+        # (log-uniform over ``outside_range``); 0 = off, the worlds as
+        # before. Training-world design (a scenario envelope), not biology.
+        self.climate_share = float(climate_share)
+        if not 0.0 <= self.climate_share <= 1.0:
+            raise ValueError("climate_share must be in [0, 1]")
+        self.climate_range = tuple(float(v) for v in climate_range)
+        from lib.world.temperature import SHIFT_LIMIT
+        if (len(self.climate_range) != 2 or not self.climate_range[0] <= self.climate_range[1]
+                or max(abs(v) for v in self.climate_range) > SHIFT_LIMIT + 1e-9):
+            raise ValueError(f"climate_range must be lo <= hi within +-{SHIFT_LIMIT:g} C")
+        self.outside_share = float(outside_share)
+        if not 0.0 <= self.outside_share <= 1.0:
+            raise ValueError("outside_share must be in [0, 1]")
+        self.outside_range = tuple(float(v) for v in outside_range)
+        if (len(self.outside_range) != 2
+                or not 0.0 < self.outside_range[0] <= self.outside_range[1]):
+            raise ValueError("outside_range must satisfy 0 < lo <= hi")
+        from lib.environments.ecosystem_env.open_pool import outside_groups
+        self.outside_ids = tuple(outside_groups(spec.env))
+        if self.climate_share > 0.0 and not (self.model.temp_obs
+                                             or self.model.climate_temperature_on):
+            raise ValueError("--climate-share needs the water temperature (section 403)")
+        if self.outside_share > 0.0 and not self.outside_ids:
+            raise ValueError("--outside-share needs a group with an outside density (section 403)")
         # Section 308.9: share of the training worlds in which each group
         # of the random set draws its start pattern from the project's
         # spawn templates (0 = off). None = the project's
@@ -212,6 +241,11 @@ class TensorARSTrainer:
                                      device=m.device)
         self.world_edge_dense = torch.zeros((self.worlds, len(self.edge_rows)), dtype=torch.bool,
                                             device=m.device)
+        # Section 403: each world's temperature shift and outside scales.
+        self.world_shift = torch.zeros(self.worlds, device=m.device)
+        self.world_outside = torch.ones((self.worlds, m.G), device=m.device)
+        self.world_start_juvenile = (torch.zeros((self.worlds, m.G, m.C), device=m.device)
+                                     if m.stages_on else None)
         if m.has_impacts:
             self.world_impact_loss = torch.zeros((self.worlds, m.impact_rows, m.C), device=m.device)
             self.world_impact_cost = torch.zeros((self.worlds, m.D, m.C), device=m.device)
@@ -348,9 +382,57 @@ class TensorARSTrainer:
             self.world_edge_dense.copy_(self.spawner.last_edge_dense)
             self.world_depletion.mul_(prey)
             self.world_edge.copy_(places)
+        self._draw_climate(keys)
         if self.model.n_obs_imp:
             self._refresh_impacts(self.iterations_completed if epoch is None else epoch)
         self.last_world_epoch = epoch
+
+    @property
+    def climate_varied(self):
+        return self.climate_share > 0.0 or self.outside_share > 0.0
+
+    def _draw_climate(self, keys):
+        """Section 403: each world's temperature shift and outside scales,
+        a pure function of its key (shared by every candidate on the world,
+        as the start day, section 150), and the start of the groups with an
+        outside density x their scale (a staged group's adults only, its
+        juveniles kept; the inference restart's rule, 366.2), so the world
+        opens without the exchange's transient. Off: shift 0, scale 1."""
+        m = self.model
+        k = fold_in(keys, 95001)
+        if self.climate_share > 0.0:
+            on = uniform(k, (), 0, m.wide) < self.climate_share
+            lo, hi = self.climate_range
+            drawn = lo + uniform(k, (), 1, m.wide) * (hi - lo)
+            self.world_shift.copy_(torch.where(on, drawn, torch.zeros_like(drawn)).float())
+        else:
+            self.world_shift.zero_()
+        self.world_outside.fill_(1.0)
+        if m.stages_on:
+            self.world_start_juvenile.copy_(m.initial_juvenile(self.world_biomass,
+                                                               self.world_light_start))
+        if self.outside_share > 0.0 and self.outside_ids:
+            on = uniform(k, (), 2, m.wide) < self.outside_share
+            lo, hi = (math.log(v) for v in self.outside_range)
+            u = uniform(k, (len(self.outside_ids),), 3, m.wide)
+            drawn = torch.exp(lo + u * (hi - lo))
+            scale = torch.where(on[:, None], drawn, torch.ones_like(drawn)).float()
+            rows = torch.as_tensor([m.ids.index(f) for f in self.outside_ids],
+                                   device=m.device, dtype=torch.long)
+            self.world_outside[:, rows] = scale
+            b = self.world_biomass
+            j = self.world_start_juvenile if m.stages_on else torch.zeros_like(b)
+            factor = self.world_outside[:, :, None]
+            self.world_biomass.copy_(torch.where(factor != 1.0, j + factor * (b - j), b))
+
+    def _climate(self, expand=None):
+        """The rollout's ``climate`` argument for the worlds (``expand``
+        maps a [worlds, ...] field onto the runner's rows), or None."""
+        if not self.climate_varied:
+            return None
+        e = (lambda f: f) if expand is None else expand
+        return (e(self.world_shift) if self.climate_share > 0.0 else None,
+                e(self.world_outside) if self.outside_share > 0.0 else None)
 
     def _refresh_impacts(self, epoch_key):
         """Sample the worlds' impact fields on the host (section 161).
@@ -443,7 +525,10 @@ class TensorARSTrainer:
         impacts = (self.world_impact_loss, self.world_impact_cost) if m.has_impacts else None
         impact_obs = self.world_impact_obs if m.n_obs_imp else None
         runner.reset(b, r, keys, self.warmup_ticks, self.obs_mean, self.obs_var, self.temperature,
-                     light_start=self.world_light_start, impacts=impacts, impact_obs=impact_obs)
+                     light_start=self.world_light_start, impacts=impacts, impact_obs=impact_obs,
+                     juvenile=(self.world_start_juvenile
+                               if (m.stages_on and self.outside_share > 0.0) else None),
+                     climate=self._climate())
         reanchoring = bool(m.reanchor_mask.any())
         start_j = runner.juvenile.clone() if (reanchoring and m.stages_on) else None
         runner.run(self.warmup_ticks)
@@ -523,6 +608,9 @@ class TensorARSTrainer:
                 r = m.initial_nutrients(r, light)
                 if self.depletes:
                     b, r = m.deplete(b, r, per_pair(self.world_depletion))
+                if m.stages_on and self.outside_share > 0.0:
+                    # Section 403: the scaled start keeps its juveniles.
+                    juvenile = per_pair(self.world_start_juvenile)
             impacts = impact_obs = None
             if m.has_impacts:
                 impacts = (per_pair(self.world_impact_loss), per_pair(self.world_impact_cost))
@@ -530,7 +618,7 @@ class TensorARSTrainer:
                 impact_obs = per_pair(self.world_impact_obs)
             runner.reset(b, r, keys, n_eval_ticks, self.obs_mean, self.obs_var, self.temperature,
                          light_start=light, impacts=impacts, impact_obs=impact_obs, hidden=hidden,
-                         juvenile=juvenile)
+                         juvenile=juvenile, climate=self._climate(per_pair))
             runner.run(n_eval_ticks)
             rewards, actions = runner.results(n_eval_ticks)
             self.rewards[:, start:start + count].copy_(rewards.reshape(2, self.pairs_per_batch, self.worlds, m.D)[:, :count].mean(2))
@@ -584,6 +672,13 @@ class TensorARSTrainer:
             if self.edge_dense > 0.0:
                 # Section 308.17: 1 = that group's edge start was dense.
                 self.last_metrics.update(edge_start_dense=self.world_edge_dense.to(m.wide))
+        if self.climate_share > 0.0:
+            # Section 403: each world's temperature shift (deg C; 0 = today).
+            self.last_metrics.update(climate_shift=self.world_shift.to(m.wide))
+        if self.outside_share > 0.0:
+            # Section 403: each world's outside scale per group (outside_ids order).
+            rows = [m.ids.index(f) for f in self.outside_ids]
+            self.last_metrics.update(outside_scale=self.world_outside[:, rows].to(m.wide))
         self.iteration.add_(1)
         self.iterations_completed += 1
         return self.last_metrics
@@ -610,9 +705,29 @@ class TensorARSTrainer:
                     iterations_completed=self.iterations_completed, temperature=cpu(self.temperature),
                     worlds=self.worlds, last_world_epoch=self.last_world_epoch,
                     frame_average=self.frame_average,
+                    climate=self.climate_settings(),
                     window=(None if self.window is None else self.window.as_dict()),
                     world_biomass=cpu(self.world_biomass),
-                    world_light_start=cpu(self.world_light_start))
+                    world_light_start=cpu(self.world_light_start),
+                    # Section 403: the locked worlds' climate (their biomass
+                    # above is already scaled).
+                    world_shift=cpu(self.world_shift), world_outside=cpu(self.world_outside),
+                    world_start_juvenile=(None if self.world_start_juvenile is None
+                                          else cpu(self.world_start_juvenile)))
+
+    def climate_settings(self, off=False):
+        """Section 403: the run's world-climate flags (``off``: the values
+        of a run without them)."""
+        if off:
+            return dict(climate_share=0.0, climate_range=[-5.0, 5.0],
+                        outside_share=0.0, outside_range=[0.25, 4.0])
+        off_values = self.climate_settings(off=True)
+        return dict(climate_share=self.climate_share,
+                    climate_range=(list(self.climate_range) if self.climate_share > 0.0
+                                   else off_values["climate_range"]),
+                    outside_share=self.outside_share,
+                    outside_range=(list(self.outside_range) if self.outside_share > 0.0
+                                   else off_values["outside_range"]))
 
     def load_state_dict(self, state):
         for name, expected in (("ids", self.model.ids), ("dm_ids", self.model.dm_ids),
@@ -628,6 +743,12 @@ class TensorARSTrainer:
                              f"{'none' if saved == 1 else saved}, this run asks for "
                              f"{'none' if self.frame_average == 1 else self.frame_average}; "
                              "start a new run with --init-from instead of --resume")
+        saved_climate = state.get("climate") or self.climate_settings(off=True)
+        if saved_climate != self.climate_settings():
+            # Section 403: the training worlds' envelope is part of the run.
+            raise ValueError(f"the checkpoint was trained with the world climate {saved_climate}, "
+                             f"this run asks for {self.climate_settings()}; start a new run "
+                             "with --init-from instead of --resume")
         if len(state["theta"]) != len(self.theta):
             raise ValueError("Checkpoint policy count is incompatible")
         for target, source in zip(self.theta, state["theta"]):
@@ -655,6 +776,11 @@ class TensorARSTrainer:
                 # is a pure function of their keys.
                 self.world_light_start.copy_(self.spawner.light_starts(
                     self._world_keys(self.last_world_epoch)))
+            if state.get("world_shift") is not None:
+                self.world_shift.copy_(state["world_shift"])
+                self.world_outside.copy_(state["world_outside"])
+                if self.world_start_juvenile is not None and state.get("world_start_juvenile") is not None:
+                    self.world_start_juvenile.copy_(state["world_start_juvenile"])
             if self.last_world_epoch is not None and self.model.n_obs_imp:
                 # The locked worlds' observable fields are a pure function
                 # of the seed and the epoch, so they are not stored.

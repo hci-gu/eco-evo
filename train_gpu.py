@@ -216,6 +216,15 @@ def main(argv=None, *, on_step=None):
     if trainer.depleted_beds > 0.0:
         print(f"Depleted beds: {trainer.depleted_beds:g} of the worlds start with the benthic prey "
               "at 0.4-0.8 over the whole box (section 308.11)", flush=True)
+    if trainer.climate_share > 0.0:
+        lo, hi = trainer.climate_range
+        print(f"Climate: {trainer.climate_share:g} of the worlds at a water-temperature shift "
+              f"uniform in [{lo:g}, {hi:g}] C (section 403)", flush=True)
+    if trainer.outside_share > 0.0:
+        lo, hi = trainer.outside_range
+        print(f"Outside densities: {trainer.outside_share:g} of the worlds, each of "
+              f"{', '.join(trainer.outside_ids)} at a scale log-uniform in [{lo:g}, {hi:g}] "
+              "(section 403)", flush=True)
     if trainer.spawn_mix > 0.0:
         groups = ", ".join(trainer.spawn_random_groups) or "none"
         names = ", ".join(n for n, _c in trainer.spawn_menu) or "none"
@@ -308,6 +317,16 @@ def main(argv=None, *, on_step=None):
                                               worlds=count, **metrics)
                                 if trainer.crop is not None:
                                     record["window"] = trainer.window.as_dict()
+                                if trainer.climate_varied:
+                                    # Section 403: each world's shift (deg C) and
+                                    # outside scale per group.
+                                    shifts = record.pop("climate_shift", None)
+                                    scales = record.pop("outside_scale", None)
+                                    record["climate"] = dict(
+                                        shift=shifts,
+                                        outside=(None if scales is None else {
+                                            f: [row[k] for row in scales]
+                                            for k, f in enumerate(trainer.outside_ids)}))
                                 if spawn:
                                     # Absent = the project's spawn.
                                     record["spawn_overrides"] = spawn

@@ -16,6 +16,8 @@ from lib.environments.ecosystem_env.impacts import extract_impact_table, interp_
 from lib.gpu.device import resolve_device, wide_dtype
 from lib.gpu.random import fold_in, uniform_bits_i32
 from lib.world import nutrients
+from lib.world import temperature as _temperature
+from lib.world.temperature_observation import UNIT_C as TEMP_OBS_UNIT
 from lib.world.energy_balance import tonne_price
 
 # Relative harvest cap, imported rather than repeated so the two engines
@@ -259,6 +261,10 @@ class TensorEcosystem:
                          if entry["prey"] in getattr(env, "nutrient_regeneration", {})
                          else 0.0),
                 "temperature": table(entry["temperature"]),
+                # Section 403: ln q10 of the grazing Q10 (0 when inert), the
+                # per-world shift's factor q10**(s/10).
+                "log_q10": (math.log(float(env.fgs[entry["grazer"]].params["grazing_q10"]))
+                            if entry["temperature"] is not None else 0.0),
                 "scale": table(entry["scale"])})
         # Section 202, mirror of ``regeneration``: a share of each group's
         # M1 back to the mixed / subsurface pool, split by where it fed.
@@ -295,6 +301,33 @@ class TensorEcosystem:
             for i, fid in enumerate(env.dm_ids):
                 table[:, self.ids.index(fid)] = env.growth_temp_table[:, i]
             self.growth_temp = tensor(table)[:, :, None]
+        # Section 403: per-world climate (``train_gpu.py --climate-share``).
+        # At a shift s every Q10 table is exactly its table x q10**(s/10)
+        # (anchored normalisers, section 376), so a world's shift is one
+        # factor per group, ``climate_factors``; ln q10 per row here (0 =
+        # no such Q10, factor 1).
+        def _ln(value):
+            return math.log(float(value)) if value not in (None, "", 0, 0.0) else 0.0
+        met_ln, ing_ln = [], []
+        for fid in env.dm_ids:
+            params = env.fgs[fid].params
+            settings = _temperature.species_settings(params) if params.get("temperature") else None
+            met_ln.append(_ln(settings[0]) if settings is not None else 0.0)
+            ing_ln.append(_ln(_temperature.ingestion_q10(params)) if params.get("temperature") else 0.0)
+        growth_ln = [0.0] * self.G
+        for fid in env.dm_ids:
+            params = env.fgs[fid].params
+            if params.get("temperature"):
+                growth_ln[self.ids.index(fid)] = _ln(_temperature.growth_q10(params))
+        self.climate_ln_met = tensor(met_ln) if self.temperature_on else None
+        self.climate_ln_ing = tensor(ing_ln) if self.ingestion_temp is not None else None
+        self.climate_ln_growth = tensor(growth_ln) if self.growth_temp is not None else None
+        # The water-temperature observation (section 403): (T, D) layer
+        # temperature in UNIT_C deg C at env's shift; one bank block of D
+        # channels after the bed depth, read by the observing DMs.
+        self.temp_obs = [int(d) for d in np.flatnonzero(
+            getattr(env, "dm_temp_obs", np.zeros(len(env.dm_ids), dtype=bool)))]
+        self.temp_obs_table = (tensor(env.temperature_obs_table) if self.temp_obs else None)
         self.velocity = tensor(env.dm_v)[None, :, None, None]
         self.metabolism = tensor(env.dm_resting_metabolism)[None, :, None]
         self.cost_rest = tensor(env.dm_cost_rest)[None, :, None]
@@ -679,6 +712,9 @@ class TensorEcosystem:
                 for i, fid in enumerate(env.dm_ids):
                     table[:, self.ids.index(fid)] = env.growth_temp_table[:, i]
                 self.growth_temp.copy_(self.tensor(table)[:, :, None])
+            if self.temp_obs_table is not None:
+                # Section 403: the observed layer temperature follows the shift.
+                self.temp_obs_table.copy_(self.tensor(env.temperature_obs_table))
             for mine, entry in zip(self.ndm_grazers, getattr(env, "ndm_grazers", [])):
                 if mine["temperature"] is not None and entry["temperature"] is not None:
                     mine["temperature"].copy_(self.tensor(
@@ -758,8 +794,10 @@ class TensorEcosystem:
         # Section 271: the set-point room block (D channels) closes the bank.
         set_point_base = juvenile_base + (
             (self.G + (self.D * self.G if pair else self.G)) if self.stages_on else 0)
-        # Section 311: the bed-depth channel closes the bank.
+        # Section 311: the bed-depth channel.
         depth_base = set_point_base + (self.D if self.set_point_obs else 0)
+        # Section 403: the water-temperature block (D channels) closes the bank.
+        temp_base = depth_base + (1 if self.depth_obs else 0)
         for d, own in enumerate(self.dm_positions):
             others = list(env.obs_others_idx[d])
             visible = [visible_base + (d * self.G + j if pair else j)
@@ -811,6 +849,11 @@ class TensorEcosystem:
                     obs_indices[d, :, offset] = depth_base * self.C + neighbors[direction]
                     obs_valid[d, :, offset] = 1.0
                     offset += 1
+            if d in self.temp_obs:
+                # Section 403: the own layer's temperature, the last slot.
+                obs_indices[d, :, offset] = (temp_base + d) * self.C + cells
+                obs_valid[d, :, offset] = 1.0
+                offset += 1
             if offset != self.in_dims[d]:
                 raise AssertionError(f"{self.dm_ids[d]}: compact layout {offset} != in_dim {self.in_dims[d]}")
         self.obs_indices = self.tensor(obs_indices, torch.long)
@@ -1083,8 +1126,14 @@ class TensorEcosystem:
         return torch.remainder(light_start + tick, self.light_period)
 
     def observations(self, biomass, reserve, hidden, light_index=None,
-                     impact_obs=None, juvenile=None, tick=None, keys=None):
+                     impact_obs=None, juvenile=None, tick=None, keys=None,
+                     climate_shift=None):
         """Compact per-DM observations [E, D, C, F].
+
+        ``climate_shift`` [E] (deg C, section 403) is each world's own
+        temperature shift on top of the model's (env's) shift; None = 0.
+        It only moves the water-temperature slot here; ``step`` takes it
+        for the rates.
 
         ``impact_obs`` [E, n_obs_imp, C] holds the observable impact fields
         (``impact_observations``); None reads them as zero, as the
@@ -1140,6 +1189,15 @@ class TensorEcosystem:
             parts.append((target - own).clamp_min(0.0).expand(biomass.shape[0], self.D, self.C))
         if self.depth_obs:
             parts.append(self.depth_obs_field.expand(biomass.shape[0], 1, self.C))
+        if self.temp_obs:
+            # Section 403: each DM's layer temperature this tick, plus the
+            # world's own shift, one block of D channels.
+            if light_index is None:
+                raise ValueError("light_index is required with the temperature observation")
+            temp = self.temp_obs_table[light_index.reshape(-1)]
+            if climate_shift is not None:
+                temp = temp + (climate_shift / TEMP_OBS_UNIT)[:, None]
+            parts.append(temp[:, :, None].expand(biomass.shape[0], self.D, self.C))
         bank = torch.cat(parts, dim=1).flatten(1)
         raw = bank[:, self.obs_indices]
         if self.nbr_blend:
@@ -1347,7 +1405,7 @@ class TensorEcosystem:
         return self.tensor(j).flatten(2)
 
     def predation(self, biomass, reserve, actions, light_index=None, juvenile=None,
-                  forage=None):
+                  forage=None, climate=None):
         b_dm = biomass[:, self.dm_index]
         prey = self.accessible(biomass, reserve) if self.refuge_on else biomass
         # h = min(1, max(0, (1 - s) / (1 - u))), as FunctionalGroup.get_hunger
@@ -1447,6 +1505,8 @@ class TensorEcosystem:
             if light_index is None:
                 raise ValueError("light_index is required with ingestion_q10")
             rate = rate * self.ingestion_temp[light_index.reshape(-1)][:, :, None, None]
+            if climate is not None and "ing" in climate:
+                rate = rate * climate["ing"][:, :, None, None]
         demand = b_dm[:, :, None] * eat * rate * hunger[:, :, None]
         if per_pair_bound:
             # Per-predator bound: no predator may demand more than the
@@ -1547,7 +1607,8 @@ class TensorEcosystem:
         return reserve.index_copy(1, self.dm_index, r - shed), shed.sum(-1)
 
     def movement(self, biomass, reserve, gains, actions, track=False,
-                 light_index=None, impact_cost=None, juvenile=None, record=None):
+                 light_index=None, impact_cost=None, juvenile=None, record=None,
+                 climate=None):
         """Move, split and settle; ``track`` also returns the source flow.
 
         With ``track`` the third return value is
@@ -1570,6 +1631,8 @@ class TensorEcosystem:
                                  "temperature")
             metabolism = (metabolism
                           * self.metabolism_temp[light_index.reshape(-1)][:, :, None])
+            if climate is not None and "met" in climate:
+                metabolism = metabolism * climate["met"][:, :, None]
         # Section 324: the time ashore pays rest at the temperature-scaled
         # metabolism, never the impacts' factor (the animals are on land).
         ashore = metabolism * self.ashore if self.ashore_on else None
@@ -1905,7 +1968,7 @@ class TensorEcosystem:
         keep = 1.0 - (self.m1_rate * factor).clamp(0.0, 1.0)
         return torch.where(self.m1_flag, keep, self.mortality_keep)
 
-    def ndm_grazing(self, biomass, reserve, light_index=None):
+    def ndm_grazing(self, biomass, reserve, light_index=None, climate=None):
         """Section 177: grazing non decision makers, before the rest of
         the population step (mirror of ``apply_ndm_grazing``)."""
         if not self.ndm_grazers:
@@ -1913,7 +1976,8 @@ class TensorEcosystem:
         biomass, reserve = biomass.clone(), reserve.clone()
         t = None if light_index is None else light_index.reshape(-1)
         totals = []
-        for entry in self.ndm_grazers:
+        graze = climate.get("graze") if climate is not None else None
+        for k, entry in enumerate(self.ndm_grazers):
             g, p = entry["g"], entry["p"]
             prey, grazer = biomass[:, p], biomass[:, g]
             a, threshold = entry["a"], entry["threshold"]
@@ -1932,6 +1996,8 @@ class TensorEcosystem:
             rate = a * food / (1.0 + a * entry["h"] * food)
             if entry["temperature"] is not None:
                 rate = rate * entry["temperature"][t]
+                if graze is not None and graze[k] is not None:
+                    rate = rate * graze[k][:, None]
             intake = torch.minimum(grazer * rate, HARVEST_FRACTION * prey
                                    ).clamp_min(0)
             biomass[:, p] = prey - intake
@@ -1995,7 +2061,7 @@ class TensorEcosystem:
         return biomass, reserve
 
     def population(self, biomass, reserve, seed_multiplier, light_index=None,
-                   hidden=None, dm_feed=None, juvenile=None, record=None):
+                   hidden=None, dm_feed=None, juvenile=None, record=None, climate=None):
         """``dm_feed`` [B, D, G]: this tick's intake per pair, for the layer
         split of the regenerated M1 (section 202; None = no DM fed).
 
@@ -2016,7 +2082,7 @@ class TensorEcosystem:
             _book(record, "layer_in", moved.clamp_min(0).sum(-1))
             _book(record, "layer_out", (-moved).clamp_min(0).sum(-1))
         biomass, reserve = self.layer_exchange(biomass, reserve, light_index)
-        biomass, reserve, ndm_totals = self.ndm_grazing(biomass, reserve, light_index)
+        biomass, reserve, ndm_totals = self.ndm_grazing(biomass, reserve, light_index, climate)
         if record is not None:
             record["grazing"] = ndm_totals
             if ndm_totals:
@@ -2072,6 +2138,8 @@ class TensorEcosystem:
             if light_index is None:
                 raise ValueError("light_index is required with growth_q10")
             growth = growth * self.growth_temp[light_index.reshape(-1)]
+            if climate is not None and "growth" in climate:
+                growth = growth * climate["growth"][:, :, None]
         if self.income_on:
             growth = torch.where(self.income_off_growth, 0.0, growth)
         delta = b * torch.where(surplus >= 0, growth, self.starve) * surplus
@@ -2178,6 +2246,9 @@ class TensorEcosystem:
                 if light_index is None:
                     raise ValueError("light_index is required with an open pool's season")
                 target = target * self.open_season[light_index.reshape(-1)]
+            if climate is not None and climate["outside"] is not None:
+                # Section 403: the world's own outside-density scale.
+                target = target * climate["outside"][:, :, None]
             grown = nb * (1.0 + rate)
             open_b = (target + (grown - target) * self.open_keep).clamp_min(0)
             ndm_b = torch.where(self.open_mask, open_b, ndm_b)
@@ -2213,7 +2284,7 @@ class TensorEcosystem:
         # immigrants) are spared by the extinction sweep, as the reference.
         arrived = None
         if self.open_dm_on:
-            b, r, arrived = self._migrate(b, r, light_index, record, juvenile)
+            b, r, arrived = self._migrate(b, r, light_index, record, juvenile, climate)
         if self.stage_exchange_on and juvenile is not None:
             b, r, juvenile, staged_in = self._stage_exchange(b, r, juvenile, light_index, record)
             arrived = staged_in if arrived is None else arrived + staged_in
@@ -2245,7 +2316,7 @@ class TensorEcosystem:
             return b, r, starve_loss, juvenile
         return b, r, starve_loss
 
-    def _migrate(self, b, r, light_index, record, juvenile=None):
+    def _migrate(self, b, r, light_index, record, juvenile=None, climate=None):
         """Section 246, mirror of ``open_pool.migrate`` on the group total;
         a staged group migrates on its adults (section 250)."""
         target = self.open_dm_total64
@@ -2256,6 +2327,9 @@ class TensorEcosystem:
             t = light_index.reshape(-1)
             target = target * self.open_dm_season64[t]
             fill = self.open_dm_fill[t]
+        if climate is not None and climate["outside"] is not None:
+            # Section 403: the world's own outside-density scale.
+            target = target * climate["outside"].to(self.wide)[:, :, None]
         adult = b if juvenile is None else (b - torch.minimum(juvenile.clamp_min(0), b)).clamp_min(0)
         # The group total, the net and the export share in float64, as the
         # reference sums them (section 250: the water column's seasonal
@@ -2413,9 +2487,39 @@ class TensorEcosystem:
         phi = phi.index_copy(1, self.drift_index, fractions)
         return (out_b, out_r, (phi[:, self.dm_index], out_b[:, self.dm_index])) + extra
 
+    @property
+    def climate_temperature_on(self):
+        """Whether a temperature shift moves any rate (section 403)."""
+        return (self.climate_ln_met is not None or self.climate_ln_ing is not None
+                or self.climate_ln_growth is not None
+                or any(e["log_q10"] != 0.0 for e in self.ndm_grazers))
+
+    def climate_factors(self, climate):
+        """Section 403: ``climate`` = (shift [E] deg C or None, outside [E, G]
+        or None), each world's own temperature shift and outside-density
+        scale on top of the model's (env's). Returns None or a dict of the
+        per-world factors q10**(s/10) (``met`` [E, D], ``ing`` [E, D],
+        ``growth`` [E, G], ``graze`` one [E] per grazer entry) and
+        ``outside`` [E, G]. A shift of 0 gives factors of exactly 1."""
+        if climate is None:
+            return None
+        shift, outside = climate
+        out = {"outside": outside}
+        if shift is not None and self.climate_temperature_on:
+            s = (shift / 10.0)[:, None]
+            if self.climate_ln_met is not None:
+                out["met"] = torch.exp(s * self.climate_ln_met[None])
+            if self.climate_ln_ing is not None:
+                out["ing"] = torch.exp(s * self.climate_ln_ing[None])
+            if self.climate_ln_growth is not None:
+                out["growth"] = torch.exp(s * self.climate_ln_growth[None])
+            out["graze"] = [torch.exp(s[:, 0] * e["log_q10"]) if e["log_q10"] != 0.0 else None
+                            for e in self.ndm_grazers]
+        return out
+
     def step(self, biomass, reserve, actions, tick, seed_multiplier,
              current_keys=None, track_source=False, light_index=None,
-             impacts=None, juvenile=None, record=None, forage=None):
+             impacts=None, juvenile=None, record=None, forage=None, climate=None):
         """One tick. ``track_source`` appends the local-reward tracking.
 
         ``record``, a dict or None, receives this tick's diagnostics for the
@@ -2434,7 +2538,12 @@ class TensorEcosystem:
 
         With juvenile compartments ``juvenile`` [E, G, C] is required and
         its updated value is appended as the last return value.
+
+        ``climate`` (section 403) is ``(shift [E], outside [E, G])``, each
+        world's own temperature shift and outside-density scale
+        (``climate_factors``); None = the model's (env's) climate.
         """
+        cf = self.climate_factors(climate)
         if self.stages_on and juvenile is None:
             raise ValueError("juvenile is required with juvenile compartments")
         j = juvenile if self.stages_on else None
@@ -2450,7 +2559,7 @@ class TensorEcosystem:
             if j is not None:
                 j = out[2]
             impact_cost = impacts[1]
-        out = self.predation(biomass, reserve, actions, light_index, j, forage)
+        out = self.predation(biomass, reserve, actions, light_index, j, forage, cf)
         b, r, gains, hidden, intake = out[:5]
         if record is not None:
             record["intake"] = intake.sum(-1)
@@ -2462,7 +2571,7 @@ class TensorEcosystem:
                 record["gamete"] = shed
         out = self.movement(b, r, gains, actions, track=track_source,
                             light_index=light_index, impact_cost=impact_cost, juvenile=j,
-                            record=record)
+                            record=record, climate=cf)
         b, r, flow = out[:3]
         if j is not None:
             j = out[3]
@@ -2477,7 +2586,7 @@ class TensorEcosystem:
         out = self.population(
             b, r, seed_multiplier, light_index, hidden,
             dm_feed=intake.sum(-1) if self.regen_on else None, juvenile=j,
-            record=record)
+            record=record, climate=cf)
         b, r, starve_loss = out[:3]
         extra = () if j is None else (out[3],)
         if not track_source:

@@ -596,7 +596,9 @@ def build_temperature_tables(env):
     decision maker without ``metabolism_q10``, or None when no group
     has one). Off - and the tick bit-identical to before - unless the
     loader put a ``params['temperature']`` on a decision maker. Adds no
-    observation channel. Must run after ``build_daylight_tables``.
+    observation channel itself; the water-temperature observation table
+    (section 403, ``_build_temperature_observation``) is built here too.
+    Must run after ``build_daylight_tables``.
     """
     env._has_temperature = False
     env.metabolism_temp_table = None
@@ -604,6 +606,7 @@ def build_temperature_tables(env):
     env.ingestion_temp_table = None
     env._has_growth_temperature = False
     env.growth_temp_table = None
+    _build_temperature_observation(env)
     configured = [fid for fid in env.global_fg_order
                   if env.fgs[fid].params.get("temperature")]
     if not configured:
@@ -654,6 +657,39 @@ def build_temperature_tables(env):
         env._has_growth_temperature = True
     if env._has_growth_temperature:
         env.growth_temp_table = growth
+
+
+def _build_temperature_observation(env):
+    """Section 403: ``env.temperature_obs_table`` ((T, N_dm), the observed
+    layer temperature per year tick in ``temperature_observation.UNIT_C``
+    deg C at ``env.temperature_shift``; 0 for a DM that does not observe)
+    and ``env.dm_temp_obs`` ((N_dm,) bool), or None / all False."""
+    from lib.world import temperature_observation as _tobs
+    observers = [i for i, fid in enumerate(env.dm_ids)
+                 if env.fgs[fid].params.get("temperature_obs")]
+    env.dm_temp_obs = np.zeros(env.N_dm, dtype=bool)
+    env.temperature_obs_table = None
+    if not observers:
+        return
+    if env.daylight is None:
+        raise ValueError("the temperature observation needs the daylight calendar "
+                         "(section 403)")
+    shift = float(getattr(env, "temperature_shift", 0.0) or 0.0)
+    table = np.zeros((env.light_period, env.N_dm), dtype=env.dtype)
+    for i in observers:
+        cfg = env.fgs[env.dm_ids[i]].params["temperature_obs"]
+        table[:, i] = (temperature.tick_temperatures(
+            cfg["monthly_c"], env.daylight["tick_hours"], shift) / _tobs.UNIT_C)
+        env.dm_temp_obs[i] = True
+    env.temperature_obs_table = table
+
+
+def temperature_observation_now(env):
+    """``(N_dm,)`` observed layer temperature this tick (section 403), or
+    None without the observation."""
+    if getattr(env, "temperature_obs_table", None) is None:
+        return None
+    return env.temperature_obs_table[light_index(env)]
 
 
 def metabolism_temperature(env):

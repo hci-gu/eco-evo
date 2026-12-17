@@ -10,6 +10,7 @@ from lib.world import daylight, nutrients, relocation, temperature
 from lib.spawn import StrategySpec, distribute_with_floor, make_weights
 from lib.world import habitat
 from lib.world import depth_observation
+from lib.world import temperature_observation
 from lib.environments.ecosystem_env import encounter, open_pool
 from lib.config import site_parameters
 
@@ -720,6 +721,8 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
     # Water temperature (section 143): rides on the daylight calendar,
     # so parse_settings refuses an enabled block without it.
     temperature_settings = temperature.parse_settings(project)
+    # Section 403: the decision makers' water-temperature observation.
+    temp_obs_settings = temperature_observation.parse_settings(project)
     # Nutrient pool of light-limited producers (section 172): reads the
     # daylight light climate's mixed-layer depths, so parse_settings
     # refuses an enabled block without it.
@@ -870,6 +873,7 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
     # Section 311: the decision makers' bed-depth observation.
     depth_obs_settings = depth_observation.parse_settings(project)
     depth_observation.check(depth_obs_settings, depth_field, spec_defs, None)
+    temperature_observation.check(temp_obs_settings, temperature_settings, spec_defs)
     depth_obs_field = (depth_observation.observation_field(depth_field)
                        if depth_obs_settings is not None else None)
 
@@ -1041,6 +1045,13 @@ def load_project_config(project_path, library_path='fgconfig/fg_library.yaml', g
                         "simulation_settings.temperature.group_layers "
                         "(section 183)")
                 params['temperature'] = temperature_cfg
+        if temp_obs_settings is not None and params.get('is_decision_maker', False):
+            # Section 403: one slot, the own layer's temperature.
+            observed = temperature_observation.observer_config(
+                temp_obs_settings, sid,
+                temperature.runtime_config(temperature_settings, sid))
+            if observed is not None:
+                params['temperature_obs'] = observed
         if (capacity_loss_rate(params) is not None
                 and not params.get('is_decision_maker', False)):
             raise ValueError(

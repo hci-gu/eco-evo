@@ -12,6 +12,13 @@ simulation_settings:
   # refused (tools/pad_depth_inputs.py pads a run's policies with zero columns).
   depth_observation:
     enabled: true
+  # Section 403: each decision maker with a temperature layer observes its
+  # layer's water temperature this tick (with a scenario's or a training
+  # world's shift), one input LAST (lib/world/temperature_observation.py;
+  # optional observers: [ids], absent = every DM with a layer - not the
+  # mammals). On, checkpoints trained without it are refused.
+  temperature_observation:
+    enabled: true
   # Section 274: after a warm-up (train --warmup-days, the probes and
   # inference.py --warmup-days) these groups are scaled back to their start
   # totals on the settled layout, fill and juvenile share kept. Only groups

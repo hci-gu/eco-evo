@@ -123,6 +123,17 @@ class RolloutRunner:
             buffer("impact_cost", (self.E, model.D, model.C))
         if model.n_obs_imp:
             buffer("impact_obs", (self.E, model.n_obs_imp, model.C))
+        # Section 403: each world's own temperature shift (deg C) and
+        # outside-density scale per group, on top of the model's climate
+        # (``TensorEcosystem.climate_factors``); 0 and 1 unless ``reset``
+        # gets them (training worlds with --climate-share / --outside-share).
+        self.climate_shift_on = bool(model.temp_obs or model.climate_temperature_on)
+        self.outside_scale_on = bool(model.open_on or model.open_dm_on)
+        if self.climate_shift_on:
+            buffer("climate_shift", (self.E,))
+        if self.outside_scale_on:
+            buffer("outside_scale", (self.E, model.G))
+            self.outside_scale.fill_(1.0)
         # ``diagnostics`` (the inference viewer, section 234): cumulative
         # tonnes per world, as the reference env's accumulators -
         # ``loss_book`` [E, 5, G] by cause (LOSS_ORDER) and ``diet_book``
@@ -186,14 +197,16 @@ class RolloutRunner:
 
     def reset(self, biomass, reserve, keys, ticks, mean, var, temperature,
               light_start=None, impacts=None, impact_obs=None, hidden=None,
-              juvenile=None):
+              juvenile=None, climate=None):
         """Load a batch of worlds; ``impacts`` is ``(loss_rate, cost)``
         ([E, G, C], [E, D, C]) from ``TensorEcosystem.impact_fields`` and ``impact_obs``
         [E, n_obs_imp, C] from ``impact_observations`` (zero if None).
         ``hidden`` [E, G, C] carries the last tick's hide fractions over
         from a warm-up (section 200); None starts with nothing hidden.
         ``juvenile`` [E, G, C] is the juvenile state of a warmed-up world;
-        None starts every staged group at its start share (stages.py)."""
+        None starts every staged group at its start share (stages.py).
+        ``climate`` (section 403) is ``(shift [E], outside [E, G])``, either
+        None; None = shift 0 and scale 1 (the model's climate)."""
         if ticks < 1:
             raise ValueError("Rollouts must contain at least one tick")
         if self.model.has_impacts:
@@ -212,6 +225,21 @@ class RolloutRunner:
                 self.impact_obs.copy_(impact_obs)
         elif impact_obs is not None:
             raise ValueError("impact_obs given but no impact is observable")
+        shift, outside = climate if climate is not None else (None, None)
+        if self.climate_shift_on:
+            if shift is None:
+                self.climate_shift.zero_()
+            else:
+                self.climate_shift.copy_(shift)
+        elif shift is not None and bool((shift != 0).any()):
+            raise ValueError("a temperature shift given but nothing in the model depends on it")
+        if self.outside_scale_on:
+            if outside is None:
+                self.outside_scale.fill_(1.0)
+            else:
+                self.outside_scale.copy_(outside)
+        elif outside is not None:
+            raise ValueError("an outside scale given but no group has an outside density")
         if light_start is None:
             self.light_start.fill_(self.model.light_fixed_start)
         else:
@@ -290,7 +318,8 @@ class RolloutRunner:
         obs = m.observations(self.biomass, self.reserve, self.hidden, light,
                              self.impact_obs if m.n_obs_imp else None,
                              self.juvenile if m.stages_on else None,
-                             tick=self.tick, keys=self.keys)
+                             tick=self.tick, keys=self.keys,
+                             climate_shift=self.climate_shift if self.climate_shift_on else None)
         if self.normalize:
             raw = obs.to(self.wide)
             if self.population_stability is not None:
@@ -333,6 +362,10 @@ class RolloutRunner:
         if forage is not None:
             # Section 276: the moving share's foraging shares.
             current_args["forage"] = forage
+        if self.climate_shift_on or self.outside_scale_on:
+            # Section 403: this world's own climate.
+            current_args["climate"] = (self.climate_shift if self.climate_shift_on else None,
+                                       self.outside_scale if self.outside_scale_on else None)
         record = {} if (self.diagnostics or m.ledger_on) else None
         if record is not None:
             current_args["record"] = record

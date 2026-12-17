@@ -132,13 +132,14 @@ def direction_slots(env):
     """Per DM: the [N, E, S, W] slot quadruples of its compact layout, read
     off the reference environment's layout contract (``state.py``):
     [own block] [4 neighbour blocks] [light] [set-point room] [bed depth:
-    own, N, E, S, W]. The tensor engine's ``neighbour_slots`` finds the same
+    own, N, E, S, W] [water temperature]. The tensor engine's ``neighbour_slots`` finds the same
     slots by cell offset (tests/test_frame_average.py)."""
     out = []
     n_imp = int(getattr(env, "n_obs_imp", 0))
     daylight = bool(getattr(env, "_has_daylight", False))
     set_point = getattr(env, "dm_set_point_obs", np.zeros(env.N_dm, dtype=bool))
     depth = getattr(env, "dm_depth_obs", np.zeros(env.N_dm, dtype=bool))
+    temp = getattr(env, "dm_temp_obs", np.zeros(env.N_dm, dtype=bool))
     for d in range(env.N_dm):
         k = int(env.obs_others_idx[d].shape[0]) + int(env.obs_juvenile_idx[d].shape[0])
         centre, nbr = 2 + k + n_imp, 1 + k + n_imp
@@ -147,6 +148,9 @@ def direction_slots(env):
         if depth[d]:
             quads.append([tail + 1, tail + 2, tail + 3, tail + 4])
             tail += 5
+        if temp[d]:
+            # Section 403: one grid-uniform slot, read alike in every frame.
+            tail += 1
         if tail != int(env.per_dm_in_dim[d]):
             raise AssertionError(f"{env.dm_ids[d]}: slot layout {tail} != in_dim {int(env.per_dm_in_dim[d])}")
         out.append(quads)

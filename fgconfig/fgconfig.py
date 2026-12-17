@@ -796,6 +796,25 @@ class FGConfigApp:
         attach_help([dob_lbl, dob_cb], "depth_observation")
         attach_help([dob_obs_lbl, dob_ent], "depth_observation_observers")
 
+        # Section 403: the water-temperature observation
+        # (simulation_settings.temperature_observation; needs the Water
+        # temperature block). One input per observing DM: checkpoints
+        # without it are refused.
+        self.temp_obs_enabled_var = tk.BooleanVar(value=False)
+        self.temp_obs_observers_var = tk.StringVar(value="")
+        tob_lbl = ttk.Label(info_frame, text="Temperature observation:")
+        tob_lbl.grid(row=18, column=0, sticky="w", padx=5, pady=(4, 0))
+        tob_cb = ttk.Checkbutton(info_frame, text="on", variable=self.temp_obs_enabled_var)
+        tob_cb.grid(row=18, column=1, sticky="w", padx=(0, 8), pady=(4, 0))
+        tob_frame = ttk.Frame(info_frame)
+        tob_frame.grid(row=18, column=2, columnspan=3, sticky="w", pady=(4, 0))
+        tob_obs_lbl = ttk.Label(tob_frame, text="Observers (ids, comma; empty = every DM with a layer):")
+        tob_obs_lbl.pack(side="left")
+        tob_ent = ttk.Entry(tob_frame, textvariable=self.temp_obs_observers_var, width=40)
+        tob_ent.pack(side="left", padx=(2, 0))
+        attach_help([tob_lbl, tob_cb], "temperature_observation")
+        attach_help([tob_obs_lbl, tob_ent], "temperature_observation_observers")
+
         # tk.Entry supports a 'background' option that ttk.Entry does not.
         # We toggle a ttk style instead.
         try:
@@ -2041,6 +2060,54 @@ class FGConfigApp:
         if observers:
             block["observers"] = observers
         sim["depth_observation"] = block
+        return True
+
+    def _load_temperature_observation(self):
+        if not hasattr(self, "temp_obs_enabled_var"):
+            return
+        sim = (self.project_data or {}).get("simulation_settings") or {}
+        block = sim.get("temperature_observation") or {}
+        self.temp_obs_enabled_var.set(bool(block.get("enabled", False)))
+        observers = block.get("observers")
+        self.temp_obs_observers_var.set(", ".join(observers) if isinstance(observers, list) else "")
+
+    def _store_temperature_observation(self):
+        """Write Project Info's temperature observation (section 403); off
+        with no observers removes the block. Returns False (after an error
+        box) when it is on without the water temperature, names an unknown
+        group, or a group without a temperature layer."""
+        if not hasattr(self, "temp_obs_enabled_var"):
+            return True
+        sim = self.project_data.setdefault("simulation_settings", {})
+        enabled = bool(self.temp_obs_enabled_var.get())
+        text = self.temp_obs_observers_var.get().strip()
+        observers = [x.strip() for x in text.split(",") if x.strip()]
+        if not enabled and not observers:
+            sim.pop("temperature_observation", None)
+            return True
+        temp = sim.get("temperature") or {}
+        if enabled and not temp.get("enabled", False):
+            messagebox.showerror("Invalid value",
+                                 "Temperature observation needs the Water temperature block on. "
+                                 "The project was not saved.")
+            return False
+        known = {fg.get("group_id", fg.get("id")) for key in ("decision_makers",)
+                 for fg in (self.project_data.get(key) or []) if isinstance(fg, dict)}
+        known.discard(None)
+        unknown = [x for x in observers if known and x not in known]
+        layered = set((temp.get("group_layers") or {}))
+        no_layer = [x for x in observers if x not in unknown and layered and x not in layered]
+        if unknown or no_layer:
+            what = (f"unknown groups {unknown}" if unknown
+                    else f"groups without a temperature layer {no_layer}")
+            messagebox.showerror("Invalid value",
+                                 f"Temperature observation observers: {what}. "
+                                 "The project was not saved.")
+            return False
+        block = {"enabled": enabled}
+        if observers:
+            block["observers"] = observers
+        sim["temperature_observation"] = block
         return True
 
     def _store_spawn_mix_share(self):
@@ -7867,6 +7934,7 @@ class FGConfigApp:
                 self._load_nutrient_settings()
             self._load_spawn_mix_share()
             self._load_depth_observation()
+            self._load_temperature_observation()
             self._update_depth_map_view()
             # Tick length. Out-of-range / missing falls back to the
             # historical 6 h, so projects predating the field load
@@ -8233,6 +8301,8 @@ class FGConfigApp:
             if not self._store_spawn_mix_share():
                 return False
             if not self._store_depth_observation():
+                return False
+            if not self._store_temperature_observation():
                 return False
             self.save_yaml(self.project_data, self.project_path)
             self.add_to_recent(self.project_path)

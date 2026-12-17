@@ -112,6 +112,34 @@ def add_common_arguments(parser):
               "which fix110's benthivores drift to the wall (default 0.5; "
               "0 = the drawn total kept). Section 308.17."))
     parser.add_argument(
+        "--climate-share", "--climate_share", dest="climate_share",
+        type=float, default=0.0,
+        help=("Share of the training worlds run at a drawn water-temperature "
+              "shift, uniform over --climate-range, the same for every layer "
+              "(the Q10 rates; anchored normalisers as --temperature-shift); "
+              "the rest at today's temperatures. A pure function of the world's "
+              "key, shared by every candidate on it. Training-world design (a "
+              "scenario envelope), checkpoints stay valid (default 0 = off; 0.5 "
+              "suggested). Section 403."))
+    parser.add_argument(
+        "--climate-range", "--climate_range", dest="climate_range",
+        type=float, nargs=2, default=(-5.0, 5.0), metavar=("LO", "HI"),
+        help="The drawn shift's range in deg C, within +-5 (default -5 5). Section 403.")
+    parser.add_argument(
+        "--outside-share", "--outside_share", dest="outside_share",
+        type=float, default=0.0,
+        help=("Share of the training worlds in which every group with an "
+              "outside density (planktivore adults, water column, mackerel, "
+              "porpoises, krill) draws its own scale of it, log-uniform over "
+              "--outside-range and independent of the others (season, arrival "
+              "fill and exchange rate unchanged; start biomass x the scale, a "
+              "staged group's adults only); the rest at today's densities "
+              "(default 0 = off; 0.5 suggested). Section 403."))
+    parser.add_argument(
+        "--outside-range", "--outside_range", dest="outside_range",
+        type=float, nargs=2, default=(0.25, 4.0), metavar=("LO", "HI"),
+        help="The drawn outside scale's range (default 0.25 4). Section 403.")
+    parser.add_argument(
         "--frame-average", dest="frame_average",
         choices=("none", "8", "4"), default="none",
         help=("Each tick a decision maker's action distribution is the mean of "
@@ -192,6 +220,10 @@ def trainer_options(args):
                 depleted_beds=float(getattr(args, "depleted_beds", 0.0)),
                 edge_dense=float(getattr(args, "edge_dense", 0.0)),
                 frame_average=getattr(args, "frame_average", "none") or "none",
+                climate_share=float(getattr(args, "climate_share", 0.0)),
+                climate_range=tuple(getattr(args, "climate_range", (-5.0, 5.0))),
+                outside_share=float(getattr(args, "outside_share", 0.0)),
+                outside_range=tuple(getattr(args, "outside_range", (0.25, 4.0))),
                 spawn_mix=(None if getattr(args, "spawn_mix", None) is None
                            else float(args.spawn_mix)),
                 spawn_mix_groups=getattr(args, "spawn_mix_groups", None))

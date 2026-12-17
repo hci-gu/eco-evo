@@ -113,6 +113,8 @@ def build_observation_batch(env):
     # grid the edge cell's own depth (section 384).
     depth_obs = getattr(env, "depth_obs_field", None)
     depth_slots = (neighbour_fields(depth_obs) if depth_obs is not None else None)
+    # Section 403: this tick's observed layer temperatures, (N_dm,) or None.
+    temp_now = interactions.temperature_observation_now(env)
     light = (interactions.light_level(env) if env._has_daylight
              else None)
     obs = np.zeros((env.N_dm, max_dim, H, W), dtype=env.dtype)
@@ -201,7 +203,9 @@ def build_observation_batch(env):
                              and env.dm_set_point_obs[i])
         depth_n = (DEPTH_SLOTS if getattr(env, "dm_depth_obs", None) is not None
                    and env.dm_depth_obs[i] else 0)
-        end = int(env.per_dm_in_dim[i]) - depth_n
+        temp_n = (1 if getattr(env, "dm_temp_obs", None) is not None
+                  and env.dm_temp_obs[i] else 0)
+        end = int(env.per_dm_in_dim[i]) - depth_n - temp_n
         if env._has_daylight:
             # Light level of this tick, uniform over the grid; the last
             # slot before the set-point room (section 271) and the depth
@@ -218,5 +222,9 @@ def build_observation_batch(env):
             # edge cell's depth, section 384).
             for k, layer in enumerate(depth_slots):
                 obs[i, end + k] = layer
+        if temp_n:
+            # Section 403: the own layer's water temperature this tick (with
+            # the scenario's shift), the same in every cell; the last slot.
+            obs[i, end + depth_n] = temp_now[i]
 
     return obs.transpose(0, 2, 3, 1).reshape(env.N_dm, H * W, max_dim)

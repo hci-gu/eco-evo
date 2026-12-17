@@ -447,7 +447,8 @@ def build_static_caches(env):
     # everything before it is unchanged. A DM with an observed reserve set
     # point (section 271) has one more after that: its own room to the
     # target, max(s_T - s, 0) per cell. A DM with the bed-depth observation
-    # (section 311) has five more LAST: own cell, then N, E, S, W.
+    # (section 311) has five more: own cell, then N, E, S, W. A DM with the
+    # water-temperature observation (section 403) has one more LAST.
     # Section 311: an observing DM has five bed-depth inputs LAST, its own
     # cell and its N, E, S, W neighbours (lib/world/depth_observation.py).
     env.dm_depth_obs = np.zeros(env.N_dm, dtype=bool)
@@ -471,7 +472,8 @@ def build_static_caches(env):
         env.per_dm_in_dim[i] = (center_dim_i + 4 * nbr_dim_i
                                 + (1 if env._has_daylight else 0)
                                 + (1 if env.dm_set_point_obs[i] else 0)
-                                + (DEPTH_SLOTS if env.dm_depth_obs[i] else 0))
+                                + (DEPTH_SLOTS if env.dm_depth_obs[i] else 0)
+                                + (1 if env.dm_temp_obs[i] else 0))
     env.max_in_dim = int(env.per_dm_in_dim.max()) if env.N_dm > 0 else 0
     env.n_obs_imp = n_obs_imp
 

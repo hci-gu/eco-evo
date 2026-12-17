@@ -769,6 +769,28 @@ FIELD_HELP = {
         "The decision makers that observe the bed depth, comma-separated ids. "
         "Empty = every decision maker."
     ),
+    "temperature_observation": (
+        "Temperature observation (project setting, section 403; stored in the "
+        "manifest's simulation_settings.temperature_observation.enabled, written "
+        "with Save Project).\n\n"
+        "On: every observing decision maker gets one more input, the water "
+        "temperature of its own layer this tick (deg C / 10, the same in every "
+        "cell), with a scenario's shift (inference --temperature-shift, the "
+        "viewer's slider) or a training world's (train_gpu --climate-share). "
+        "Fish and copepods sense temperature; without it a policy can learn only "
+        "one behaviour for every temperature. It also tells March from "
+        "September, which the light does not. Needs the Water temperature block. "
+        "Changes the observation layout: checkpoints trained without it are "
+        "refused."
+    ),
+    "temperature_observation_observers": (
+        "Temperature observation observers (section 403; "
+        "simulation_settings.temperature_observation.observers).\n\n"
+        "The decision makers that observe the water temperature, comma-separated "
+        "ids. Empty = every decision maker with a layer in the Water temperature "
+        "block (not the mammals, which have none). A listed group without a "
+        "layer is refused."
+    ),
     "warmup_reanchor": (
         "Re-anchor after warm-up (project setting, section 274; stored in "
         "the manifest's simulation_settings.warmup.reanchor, written with "

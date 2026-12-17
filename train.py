@@ -1687,6 +1687,10 @@ def get_dynamic_policy_params(fgs, n_observable_impacts=0):
         if getattr(fg, "depth_obs_map", None) is not None:
             from lib.world.depth_observation import SLOTS as _depth_slots
             in_dim_i += _depth_slots
+        # Section 403: the water-temperature observation, one slot LAST.
+        # Mirrors state.build_static_caches (dm_temp_obs).
+        if fg.params.get('temperature_obs'):
+            in_dim_i += 1
         params[fg_id] = (in_dim_i, out_dim)
     return params
 
