@@ -1,0 +1,317 @@
+YEAR 3. B t; share of B over beds <100 / 100-150 / 150-250 / >=250 m; mean bed depth m; actions move / rest / eat
+
+benthivorous_fish
+  f131_p0_s12           4641.8  0.351 0.404 0.186 0.059   133.3 | 0.019 0.001 0.981
+  f131_p0_s13           4692.5  0.347 0.412 0.178 0.062   133.2 | 0.020 0.001 0.980
+  f131_p4_s12           4471.3  0.355 0.390 0.200 0.056   132.6 | 0.030 0.000 0.970
+  f131_pm4_s12          4374.2  0.318 0.442 0.173 0.066   136.1 | 0.012 0.001 0.987
+  f132_p0_o0_s12        4526.9  0.315 0.423 0.207 0.055   134.0 | 0.014 0.001 0.986
+  f132_p0_o0_s13        4539.9  0.307 0.431 0.207 0.055   134.8 | 0.013 0.001 0.986
+  f132_p0_o4_s12        4415.0  0.337 0.379 0.225 0.059   135.0 | 0.012 0.001 0.987
+  f132_p0_om4_s12       4645.0  0.301 0.468 0.190 0.041   130.3 | 0.022 0.001 0.977
+  f132_p4_o0_s12        4468.3  0.357 0.393 0.203 0.048   130.5 | 0.023 0.001 0.976
+  f132_p4_o4_s12        4313.1  0.358 0.366 0.223 0.053   132.7 | 0.021 0.003 0.977
+  f132_pm4_o0_s12       4270.9  0.293 0.432 0.214 0.061   137.2 | 0.009 0.000 0.991
+  f132_pm4_om4_s12      4320.9  0.280 0.480 0.194 0.046   132.9 | 0.013 0.000 0.987
+  fish_o4               4406.1  0.336 0.379 0.226 0.059   135.2 | 0.012 0.001 0.987
+  fish_om4              4597.5  0.300 0.468 0.190 0.042   130.5 | 0.021 0.000 0.978
+  zoo_o0_p4             4354.3  0.363 0.363 0.221 0.053   132.3 | 0.021 0.003 0.976
+  zoo_o4                4515.7  0.317 0.421 0.207 0.055   133.9 | 0.014 0.001 0.986
+
+mackerel
+  f131_p0_s12           3064.8  0.178 0.178 0.298 0.347   221.0 | 0.785 0.001 0.214
+  f131_p0_s13           3064.8  0.175 0.181 0.300 0.344   220.6 | 0.786 0.001 0.213
+  f131_p4_s12           3064.8  0.175 0.177 0.302 0.347   221.8 | 0.828 0.001 0.171
+  f131_pm4_s12          3064.8  0.176 0.184 0.293 0.347   221.3 | 0.806 0.001 0.193
+  f132_p0_o0_s12        3064.8  0.226 0.143 0.239 0.392   229.8 | 0.785 0.005 0.210
+  f132_p0_o0_s13        3064.9  0.225 0.142 0.240 0.393   230.2 | 0.785 0.005 0.210
+  f132_p0_o4_s12        3064.8  0.225 0.141 0.239 0.396   231.3 | 0.814 0.005 0.182
+  f132_p0_om4_s12       3064.9  0.235 0.145 0.236 0.384   226.5 | 0.749 0.006 0.245
+  f132_p4_o0_s12        3065.1  0.226 0.143 0.238 0.392   229.9 | 0.755 0.004 0.240
+  f132_p4_o4_s12        3064.0  0.227 0.144 0.243 0.387   228.9 | 0.806 0.004 0.189
+  f132_pm4_o0_s12       3064.7  0.229 0.141 0.237 0.392   229.6 | 0.798 0.005 0.197
+  f132_pm4_om4_s12      3064.8  0.237 0.144 0.233 0.387   227.0 | 0.766 0.005 0.229
+  fish_o4               3064.9  0.225 0.141 0.240 0.395   231.0 | 0.814 0.004 0.181
+  fish_om4              3064.8  0.235 0.145 0.236 0.384   226.5 | 0.756 0.005 0.239
+  zoo_o0_p4             3065.1  0.225 0.142 0.238 0.396   231.3 | 0.790 0.004 0.205
+  zoo_o4                3064.8  0.226 0.143 0.238 0.393   230.1 | 0.784 0.005 0.211
+
+planktivorous_fish
+  f131_p0_s12           9506.2  0.364 0.418 0.109 0.109   142.0 | 0.129 0.077 0.794
+  f131_p0_s13           9478.9  0.360 0.423 0.110 0.108   141.9 | 0.131 0.077 0.792
+  f131_p4_s12           9341.3  0.378 0.432 0.096 0.094   137.2 | 0.136 0.070 0.793
+  f131_pm4_s12          9167.0  0.397 0.369 0.104 0.130   146.1 | 0.172 0.082 0.746
+  f132_p0_o0_s12        9526.7  0.358 0.422 0.123 0.097   139.1 | 0.148 0.113 0.740
+  f132_p0_o0_s13        9488.6  0.357 0.421 0.124 0.098   139.2 | 0.147 0.113 0.739
+  f132_p0_o4_s12        9538.9  0.355 0.430 0.116 0.099   139.2 | 0.124 0.103 0.773
+  f132_p0_om4_s12       9554.4  0.385 0.399 0.118 0.097   137.7 | 0.201 0.149 0.650
+  f132_p4_o0_s12        9391.5  0.367 0.420 0.120 0.093   137.3 | 0.152 0.117 0.731
+  f132_p4_o4_s12        9299.1  0.368 0.444 0.118 0.070   131.1 | 0.129 0.109 0.762
+  f132_pm4_o0_s12       9226.5  0.396 0.359 0.120 0.125   144.4 | 0.161 0.154 0.685
+  f132_pm4_om4_s12      9191.0  0.411 0.345 0.118 0.126   144.1 | 0.211 0.196 0.593
+  fish_o4               9562.1  0.337 0.440 0.122 0.101   140.6 | 0.117 0.091 0.791
+  fish_om4              9457.3  0.380 0.401 0.119 0.099   138.7 | 0.195 0.145 0.660
+  zoo_o0_p4             9414.9  0.345 0.434 0.124 0.098   139.3 | 0.121 0.097 0.781
+  zoo_o4                9506.9  0.374 0.412 0.117 0.097   138.1 | 0.156 0.125 0.719
+
+porpoises
+  f131_p0_s12             83.6  0.790 0.210 0.000 0.000    88.8 | 0.173 0.001 0.826
+  f131_p0_s13             83.5  0.826 0.174 0.000 0.000    87.5 | 0.173 0.001 0.826
+  f131_p4_s12             83.7  0.805 0.195 0.000 0.000    88.1 | 0.176 0.001 0.823
+  f131_pm4_s12            83.6  0.829 0.171 0.000 0.000    87.9 | 0.199 0.001 0.800
+  f132_p0_o0_s12          83.6  0.641 0.358 0.001 0.000    93.5 | 0.213 0.008 0.779
+  f132_p0_o0_s13          83.4  0.692 0.308 0.001 0.000    91.2 | 0.219 0.008 0.773
+  f132_p0_o4_s12          83.6  0.595 0.404 0.001 0.000    96.2 | 0.220 0.009 0.771
+  f132_p0_om4_s12         83.8  0.754 0.246 0.000 0.000    87.6 | 0.212 0.008 0.780
+  f132_p4_o0_s12          83.6  0.650 0.350 0.000 0.000    92.5 | 0.213 0.008 0.779
+  f132_p4_o4_s12          83.7  0.605 0.394 0.001 0.000    95.2 | 0.219 0.008 0.773
+  f132_pm4_o0_s12         83.6  0.686 0.313 0.001 0.000    91.7 | 0.245 0.008 0.747
+  f132_pm4_om4_s12        83.6  0.739 0.260 0.001 0.000    88.7 | 0.242 0.008 0.750
+  fish_o4                 83.6  0.585 0.414 0.001 0.000    97.1 | 0.224 0.009 0.767
+  fish_om4                83.6  0.737 0.263 0.000 0.000    88.6 | 0.217 0.008 0.776
+  zoo_o0_p4               83.7  0.603 0.396 0.001 0.000    95.5 | 0.225 0.009 0.766
+  zoo_o4                  83.6  0.662 0.337 0.001 0.000    92.1 | 0.210 0.008 0.781
+
+predatory_fish
+  f131_p0_s12           2095.5  0.066 0.213 0.687 0.035   173.1 | 0.008 0.215 0.777
+  f131_p0_s13           2095.8  0.066 0.212 0.687 0.035   173.0 | 0.008 0.216 0.777
+  f131_p4_s12           2051.4  0.076 0.252 0.644 0.028   168.1 | 0.008 0.211 0.781
+  f131_pm4_s12          2125.3  0.061 0.184 0.714 0.041   176.1 | 0.007 0.216 0.778
+  f132_p0_o0_s12        2096.7  0.071 0.208 0.688 0.033   174.3 | 0.003 0.167 0.830
+  f132_p0_o0_s13        2096.4  0.071 0.208 0.687 0.033   174.3 | 0.003 0.167 0.830
+  f132_p0_o4_s12        2097.1  0.071 0.213 0.684 0.032   173.8 | 0.002 0.150 0.848
+  f132_p0_om4_s12       2094.1  0.068 0.198 0.699 0.036   174.5 | 0.007 0.193 0.801
+  f132_p4_o0_s12        2057.6  0.080 0.237 0.656 0.027   170.1 | 0.005 0.175 0.821
+  f132_p4_o4_s12        2058.6  0.081 0.244 0.652 0.023   169.0 | 0.003 0.154 0.844
+  f132_pm4_o0_s12       2126.1  0.063 0.182 0.714 0.041   178.0 | 0.004 0.177 0.819
+  f132_pm4_om4_s12      2123.5  0.060 0.173 0.724 0.043   178.1 | 0.008 0.197 0.795
+  fish_o4               2099.2  0.070 0.211 0.687 0.032   174.0 | 0.002 0.148 0.850
+  fish_om4              2092.5  0.068 0.199 0.696 0.036   174.5 | 0.007 0.188 0.805
+  zoo_o0_p4             2063.1  0.080 0.241 0.653 0.026   169.8 | 0.002 0.154 0.844
+  zoo_o4                2094.9  0.071 0.209 0.686 0.033   174.1 | 0.003 0.167 0.829
+
+seals
+  f131_p0_s12             12.4  0.775 0.222 0.001 0.001    89.3 | 0.132 0.001 0.867
+  f131_p0_s13             10.4  0.761 0.237 0.001 0.001    89.7 | 0.116 0.002 0.882
+  f131_p4_s12             14.1  0.769 0.229 0.001 0.001    89.5 | 0.137 0.001 0.862
+  f131_pm4_s12            12.8  0.836 0.163 0.000 0.001    84.3 | 0.166 0.002 0.832
+  f132_p0_o0_s12          18.1  0.864 0.134 0.001 0.001    84.3 | 0.194 0.005 0.801
+  f132_p0_o0_s13          15.0  0.869 0.129 0.001 0.001    86.3 | 0.200 0.005 0.795
+  f132_p0_o4_s12          17.5  0.879 0.119 0.002 0.001    83.4 | 0.178 0.005 0.818
+  f132_p0_om4_s12         18.1  0.877 0.122 0.001 0.001    84.0 | 0.187 0.005 0.808
+  f132_p4_o0_s12          18.3  0.896 0.101 0.002 0.001    83.9 | 0.199 0.004 0.797
+  f132_p4_o4_s12          18.4  0.920 0.078 0.002 0.001    82.5 | 0.207 0.004 0.788
+  f132_pm4_o0_s12         14.5  0.878 0.118 0.002 0.001    83.9 | 0.265 0.005 0.730
+  f132_pm4_om4_s12        13.7  0.855 0.142 0.002 0.001    84.9 | 0.256 0.005 0.738
+  fish_o4                 17.8  0.875 0.123 0.001 0.001    83.4 | 0.191 0.005 0.805
+  fish_om4                18.2  0.888 0.110 0.001 0.001    83.3 | 0.199 0.005 0.796
+  zoo_o0_p4               18.1  0.893 0.104 0.002 0.001    83.0 | 0.200 0.004 0.795
+  zoo_o4                  17.9  0.867 0.129 0.002 0.001    84.7 | 0.187 0.005 0.808
+
+whiting
+  f131_p0_s12           1966.3  0.677 0.313 0.006 0.003    94.9 | 0.468 0.019 0.513
+  f131_p0_s13           1968.9  0.690 0.300 0.006 0.003    94.2 | 0.467 0.019 0.513
+  f131_p4_s12           1779.5  0.644 0.345 0.007 0.003    97.1 | 0.459 0.024 0.517
+  f131_pm4_s12          1728.8  0.794 0.193 0.009 0.004    91.3 | 0.493 0.019 0.488
+  f132_p0_o0_s12        1963.1  0.572 0.414 0.008 0.006    99.1 | 0.429 0.011 0.559
+  f132_p0_o0_s13        1987.2  0.573 0.413 0.008 0.006    99.0 | 0.427 0.011 0.561
+  f132_p0_o4_s12        1962.5  0.494 0.492 0.009 0.005   103.2 | 0.408 0.012 0.580
+  f132_p0_om4_s12       1997.4  0.617 0.371 0.006 0.006    97.1 | 0.473 0.008 0.519
+  f132_p4_o0_s12        1783.4  0.580 0.407 0.008 0.006    98.8 | 0.438 0.012 0.550
+  f132_p4_o4_s12        1778.7  0.505 0.481 0.008 0.006   102.9 | 0.416 0.014 0.571
+  f132_pm4_o0_s12       1762.3  0.568 0.419 0.008 0.006    99.1 | 0.447 0.009 0.544
+  f132_pm4_om4_s12      1744.3  0.600 0.386 0.007 0.007    98.1 | 0.481 0.007 0.512
+  fish_o4               1986.3  0.492 0.493 0.009 0.005   103.4 | 0.398 0.012 0.589
+  fish_om4              1946.5  0.611 0.376 0.007 0.006    97.5 | 0.471 0.008 0.521
+  zoo_o0_p4             1820.8  0.506 0.480 0.008 0.005   102.8 | 0.415 0.014 0.571
+  zoo_o4                1940.4  0.577 0.410 0.007 0.006    98.8 | 0.438 0.011 0.551
+
+zooplankton
+  f131_p0_s12          35089.8  0.233 0.307 0.336 0.124   162.1 | 0.000 0.471 0.529
+  f131_p0_s13          34993.0  0.235 0.307 0.337 0.121   161.3 | 0.000 0.471 0.529
+  f131_p4_s12          24895.8  0.232 0.345 0.335 0.087   154.3 | 0.000 0.522 0.478
+  f131_pm4_s12         22656.8  0.222 0.301 0.346 0.132   165.0 | 0.000 0.284 0.716
+  f132_p0_o0_s12       33770.5  0.232 0.310 0.323 0.135   164.6 | 0.000 0.484 0.516
+  f132_p0_o0_s13       33774.2  0.232 0.310 0.323 0.135   164.5 | 0.000 0.484 0.516
+  f132_p0_o4_s12       28918.8  0.223 0.306 0.328 0.143   166.9 | 0.000 0.407 0.593
+  f132_p0_om4_s12      32246.6  0.232 0.299 0.326 0.143   166.4 | 0.000 0.476 0.524
+  f132_p4_o0_s12       30291.9  0.228 0.296 0.336 0.141   166.7 | 0.000 0.574 0.426
+  f132_p4_o4_s12       26771.2  0.243 0.329 0.352 0.076   149.2 | 0.000 0.501 0.499
+  f132_pm4_o0_s12      22754.8  0.216 0.299 0.341 0.144   168.7 | 0.000 0.301 0.699
+  f132_pm4_om4_s12     23215.7  0.219 0.300 0.337 0.144   168.2 | 0.000 0.317 0.683
+  fish_o4              33768.9  0.233 0.309 0.323 0.135   164.5 | 0.000 0.484 0.516
+  fish_om4             33777.3  0.231 0.310 0.323 0.135   164.7 | 0.000 0.484 0.516
+  zoo_o0_p4            30281.9  0.228 0.296 0.336 0.140   166.5 | 0.000 0.574 0.426
+  zoo_o4               28942.0  0.222 0.307 0.328 0.143   167.0 | 0.000 0.407 0.593
+
+Totals, microzooplankton and the two algae layers
+  f131_p0_s12        microzooplan       902 phytoplankto     10147 subsurface_p     36710
+  f131_p0_s13        microzooplan       974 phytoplankto     10125 subsurface_p     36618
+  f131_p4_s12        microzooplan      1294 phytoplankto      6714 subsurface_p     25411
+  f131_pm4_s12       microzooplan     10767 phytoplankto     13361 subsurface_p     38794
+  f132_p0_o0_s12     microzooplan       958 phytoplankto     10831 subsurface_p     39074
+  f132_p0_o0_s13     microzooplan       957 phytoplankto     10817 subsurface_p     39072
+  f132_p0_o4_s12     microzooplan      2568 phytoplankto     11595 subsurface_p     41484
+  f132_p0_om4_s12    microzooplan       888 phytoplankto      8058 subsurface_p     35235
+  f132_p4_o0_s12     microzooplan      1032 phytoplankto      7547 subsurface_p     29736
+  f132_p4_o4_s12     microzooplan      2211 phytoplankto      7642 subsurface_p     33069
+  f132_pm4_o0_s12    microzooplan      9453 phytoplankto     13996 subsurface_p     40672
+  f132_pm4_om4_s12   microzooplan      9046 phytoplankto     13604 subsurface_p     38831
+  fish_o4            microzooplan       959 phytoplankto     10847 subsurface_p     39080
+  fish_om4           microzooplan       955 phytoplankto     10796 subsurface_p     39068
+  zoo_o0_p4          microzooplan      1032 phytoplankto      7546 subsurface_p     29740
+  zoo_o4             microzooplan      2572 phytoplankto     11606 subsurface_p     41472
+
+Share of the year-3 distribution that sits elsewhere, 0.5 sum |p1 - p2|
+                                    benthiv mackere plankti porpois predato   seals whiting zooplan
+f132_p0_o0_s12    f132_p0_o0_s13      0.086   0.007   0.042   0.115   0.017   0.195   0.068   0.002
+f131_p0_s12       f131_p0_s13         0.079   0.022   0.045   0.118   0.031   0.345   0.078   0.005
+f132_p0_o0_s12    f132_p0_o4_s12      0.069   0.012   0.045   0.092   0.025   0.158   0.091   0.016
+f132_p0_o0_s12    f132_p0_om4_s12     0.068   0.021   0.049   0.163   0.035   0.165   0.070   0.013
+f132_p0_o0_s12    fish_o4             0.069   0.012   0.054   0.114   0.024   0.157   0.092   0.002
+f132_p0_o4_s12    fish_o4             0.024   0.004   0.029   0.067   0.008   0.148   0.019   0.016
+f132_p0_o0_s12    zoo_o4              0.021   0.004   0.025   0.068   0.008   0.142   0.022   0.016
+f132_p4_o4_s12    f132_p4_o0_s12      0.059   0.020   0.054   0.087   0.032   0.158   0.091   0.070
+f132_pm4_om4_s12  f132_pm4_o0_s12     0.073   0.015   0.040   0.093   0.032   0.156   0.056   0.006
+f132_p0_o0_s12    f132_p4_o0_s12      0.070   0.011   0.036   0.084   0.042   0.167   0.048   0.022
+f132_p0_o0_s12    f132_pm4_o0_s12     0.065   0.016   0.083   0.127   0.041   0.186   0.063   0.028
+f131_p0_s12       f131_p4_s12         0.063   0.023   0.064   0.120   0.058   0.322   0.084   0.074
+f131_p0_s12       f132_p0_o0_s12      0.123   0.119   0.106   0.252   0.068   0.353   0.145   0.017
+
+Year-3 intake, t (and diet shares above 2 %)
+benthivorous_fish
+  f131_p0_s12             23302  benthic_i 0.617 mobile_ep 0.274 planktivo 0.058 krill 0.023
+  f131_p0_s13             23565  benthic_i 0.617 mobile_ep 0.275 planktivo 0.057 krill 0.023
+  f131_p4_s12             26456  benthic_i 0.652 mobile_ep 0.233 planktivo 0.062 krill 0.023
+  f131_pm4_s12            18476  benthic_i 0.586 mobile_ep 0.319 planktivo 0.048 krill 0.022
+  f132_p0_o0_s12          22794  benthic_i 0.618 mobile_ep 0.276 planktivo 0.057 krill 0.022
+  f132_p0_o0_s13          22834  benthic_i 0.618 mobile_ep 0.279 planktivo 0.054 krill 0.022
+  f132_p0_o4_s12          22219  benthic_i 0.612 mobile_ep 0.285 planktivo 0.056 krill 0.021
+  f132_p0_om4_s12         23367  benthic_i 0.626 mobile_ep 0.264 planktivo 0.060 krill 0.023
+  f132_p4_o0_s12          26573  benthic_i 0.657 mobile_ep 0.227 planktivo 0.064 krill 0.023
+  f132_p4_o4_s12          25627  benthic_i 0.649 mobile_ep 0.239 planktivo 0.061 krill 0.022
+  f132_pm4_o0_s12         18067  benthic_i 0.586 mobile_ep 0.323 planktivo 0.046 krill 0.021
+  f132_pm4_om4_s12        18318  benthic_i 0.592 mobile_ep 0.315 planktivo 0.047 krill 0.022
+  fish_o4                 22160  benthic_i 0.612 mobile_ep 0.284 planktivo 0.055 krill 0.021
+  fish_om4                23141  benthic_i 0.626 mobile_ep 0.266 planktivo 0.059 krill 0.023
+  zoo_o0_p4               25850  benthic_i 0.651 mobile_ep 0.237 planktivo 0.061 krill 0.022
+  zoo_o4                  22743  benthic_i 0.618 mobile_ep 0.276 planktivo 0.057 krill 0.022
+mackerel
+  f131_p0_s12             11864  zooplankt 0.501 krill 0.469 planktivo 0.030
+  f131_p0_s13             11835  zooplankt 0.498 krill 0.472 planktivo 0.029
+  f131_p4_s12             15017  krill 0.496 zooplankt 0.473 planktivo 0.031
+  f131_pm4_s12            10435  zooplankt 0.585 krill 0.392 planktivo 0.023
+  f132_p0_o0_s12          11668  zooplankt 0.525 krill 0.444 planktivo 0.031
+  f132_p0_o0_s13          11694  zooplankt 0.525 krill 0.445 planktivo 0.030
+  f132_p0_o4_s12          11760  zooplankt 0.528 krill 0.441 planktivo 0.031
+  f132_p0_om4_s12         11876  zooplankt 0.536 krill 0.432 planktivo 0.032
+  f132_p4_o0_s12          14987  zooplankt 0.508 krill 0.459 planktivo 0.033
+  f132_p4_o4_s12          13015  krill 0.543 zooplankt 0.421 planktivo 0.036
+  f132_pm4_o0_s12         10043  zooplankt 0.596 krill 0.379 planktivo 0.026
+  f132_pm4_om4_s12        10091  zooplankt 0.600 krill 0.374 planktivo 0.026
+  fish_o4                 11677  zooplankt 0.525 krill 0.444 planktivo 0.031
+  fish_om4                11648  zooplankt 0.527 krill 0.441 planktivo 0.032
+  zoo_o0_p4               14989  zooplankt 0.507 krill 0.460 planktivo 0.033
+  zoo_o4                  11747  zooplankt 0.528 krill 0.441 planktivo 0.031
+planktivorous_fish
+  f131_p0_s12             55115  zooplankt 0.568 krill 0.432
+  f131_p0_s13             54687  zooplankt 0.568 krill 0.432
+  f131_p4_s12             66256  zooplankt 0.557 krill 0.443
+  f131_pm4_s12            40908  zooplankt 0.554 krill 0.446
+  f132_p0_o0_s12          55079  zooplankt 0.578 krill 0.422
+  f132_p0_o0_s13          54482  zooplankt 0.580 krill 0.420
+  f132_p0_o4_s12          55039  zooplankt 0.568 krill 0.432
+  f132_p0_om4_s12         55618  zooplankt 0.585 krill 0.415
+  f132_p4_o0_s12          66753  zooplankt 0.577 krill 0.423
+  f132_p4_o4_s12          64226  zooplankt 0.549 krill 0.451
+  f132_pm4_o0_s12         40561  zooplankt 0.565 krill 0.435
+  f132_pm4_om4_s12        40134  zooplankt 0.573 krill 0.427
+  fish_o4                 55465  zooplankt 0.578 krill 0.422
+  fish_om4                54112  zooplankt 0.580 krill 0.420
+  zoo_o0_p4               67111  zooplankt 0.578 krill 0.422
+  zoo_o4                  54666  zooplankt 0.569 krill 0.431
+porpoises
+  f131_p0_s12              1836  planktivo 0.888 benthivor 0.067 whiting 0.045
+  f131_p0_s13              1863  planktivo 0.893 benthivor 0.060 whiting 0.047
+  f131_p4_s12              1746  planktivo 0.886 benthivor 0.075 whiting 0.039
+  f131_pm4_s12             2029  planktivo 0.904 benthivor 0.054 whiting 0.042
+  f132_p0_o0_s12           1807  planktivo 0.875 benthivor 0.103 whiting 0.021
+  f132_p0_o0_s13           1811  planktivo 0.881 benthivor 0.095 whiting 0.024
+  f132_p0_o4_s12           1829  planktivo 0.880 benthivor 0.103
+  f132_p0_om4_s12          1809  planktivo 0.859 benthivor 0.109 whiting 0.031
+  f132_p4_o0_s12           1719  planktivo 0.873 benthivor 0.107
+  f132_p4_o4_s12           1742  planktivo 0.886 benthivor 0.098
+  f132_pm4_o0_s12          2011  planktivo 0.892 benthivor 0.089
+  f132_pm4_om4_s12         2006  planktivo 0.884 benthivor 0.093 whiting 0.023
+  fish_o4                  1815  planktivo 0.882 benthivor 0.102
+  fish_om4                 1818  planktivo 0.863 benthivor 0.108 whiting 0.028
+  zoo_o0_p4                1721  planktivo 0.881 benthivor 0.102
+  zoo_o4                   1825  planktivo 0.874 benthivor 0.104 whiting 0.021
+predatory_fish
+  f131_p0_s12              4387  krill 0.575 planktivo 0.282 benthivor 0.069 whiting 0.068
+  f131_p0_s13              4385  krill 0.576 planktivo 0.282 benthivor 0.070 whiting 0.067
+  f131_p4_s12              5792  krill 0.570 planktivo 0.286 benthivor 0.070 whiting 0.068
+  f131_pm4_s12             3240  krill 0.609 planktivo 0.258 benthivor 0.070 whiting 0.055
+  f132_p0_o0_s12           4493  krill 0.560 planktivo 0.289 whiting 0.078 benthivor 0.068
+  f132_p0_o0_s13           4507  krill 0.561 planktivo 0.286 whiting 0.079 benthivor 0.069
+  f132_p0_o4_s12           4609  krill 0.558 planktivo 0.288 whiting 0.082 benthivor 0.067
+  f132_p0_om4_s12          4321  krill 0.567 planktivo 0.283 whiting 0.075 benthivor 0.070
+  f132_p4_o0_s12           5925  krill 0.558 planktivo 0.296 whiting 0.075 benthivor 0.067
+  f132_p4_o4_s12           6103  krill 0.554 planktivo 0.298 whiting 0.077 benthivor 0.066
+  f132_pm4_o0_s12          3344  krill 0.586 planktivo 0.263 whiting 0.073 benthivor 0.070
+  f132_pm4_om4_s12         3245  krill 0.594 planktivo 0.256 benthivor 0.072 whiting 0.070
+  fish_o4                  4617  krill 0.555 planktivo 0.291 whiting 0.082 benthivor 0.066
+  fish_om4                 4344  krill 0.569 planktivo 0.280 whiting 0.075 benthivor 0.070
+  zoo_o0_p4                6111  krill 0.552 planktivo 0.300 whiting 0.078 benthivor 0.065
+  zoo_o4                   4480  krill 0.564 planktivo 0.285 whiting 0.077 benthivor 0.069
+seals
+  f131_p0_s12               367  benthivor 0.808 planktivo 0.171 whiting 0.021
+  f131_p0_s13               312  benthivor 0.831 planktivo 0.151
+  f131_p4_s12               404  benthivor 0.804 planktivo 0.182
+  f131_pm4_s12              386  benthivor 0.751 planktivo 0.221 whiting 0.027
+  f132_p0_o0_s12            511  benthivor 0.718 planktivo 0.248 whiting 0.034
+  f132_p0_o0_s13            425  benthivor 0.714 planktivo 0.245 whiting 0.041
+  f132_p0_o4_s12            504  benthivor 0.759 planktivo 0.221
+  f132_p0_om4_s12           505  benthivor 0.693 planktivo 0.255 whiting 0.052
+  f132_p4_o0_s12            519  benthivor 0.758 planktivo 0.215 whiting 0.027
+  f132_p4_o4_s12            527  benthivor 0.784 planktivo 0.197
+  f132_pm4_o0_s12           417  benthivor 0.652 planktivo 0.315 whiting 0.032
+  f132_pm4_om4_s12          395  benthivor 0.660 planktivo 0.307 whiting 0.034
+  fish_o4                   512  benthivor 0.766 planktivo 0.212 whiting 0.022
+  fish_om4                  510  benthivor 0.695 planktivo 0.259 whiting 0.046
+  zoo_o0_p4                 520  benthivor 0.793 planktivo 0.187
+  zoo_o4                    507  benthivor 0.718 planktivo 0.251 whiting 0.031
+whiting
+  f131_p0_s12              6402  krill 0.632 mobile_ep 0.189 planktivo 0.133 zooplankt 0.028
+  f131_p0_s13              6392  krill 0.630 mobile_ep 0.191 planktivo 0.132 zooplankt 0.028
+  f131_p4_s12              7281  krill 0.664 mobile_ep 0.151 planktivo 0.144 zooplankt 0.022
+  f131_pm4_s12             4323  krill 0.619 mobile_ep 0.231 planktivo 0.116
+  f132_p0_o0_s12           6499  krill 0.625 mobile_ep 0.204 planktivo 0.128 zooplankt 0.027
+  f132_p0_o0_s13           6612  krill 0.618 mobile_ep 0.213 planktivo 0.127 zooplankt 0.027
+  f132_p0_o4_s12           6565  krill 0.623 mobile_ep 0.214 planktivo 0.125 zooplankt 0.023
+  f132_p0_om4_s12          6578  krill 0.620 mobile_ep 0.199 planktivo 0.139 zooplankt 0.026
+  f132_p4_o0_s12           7373  krill 0.662 mobile_ep 0.158 planktivo 0.139 zooplankt 0.022
+  f132_p4_o4_s12           7455  krill 0.658 mobile_ep 0.172 planktivo 0.131 zooplankt 0.022
+  f132_pm4_o0_s12          4512  krill 0.609 mobile_ep 0.252 planktivo 0.108
+  f132_pm4_om4_s12         4464  krill 0.608 mobile_ep 0.247 planktivo 0.112
+  fish_o4                  6664  krill 0.623 mobile_ep 0.213 planktivo 0.123 zooplankt 0.027
+  fish_om4                 6412  krill 0.624 mobile_ep 0.201 planktivo 0.133 zooplankt 0.027
+  zoo_o0_p4                7644  krill 0.660 mobile_ep 0.168 planktivo 0.133 zooplankt 0.022
+  zoo_o4                   6409  krill 0.623 mobile_ep 0.206 planktivo 0.131 zooplankt 0.023
+zooplankton
+  f131_p0_s12           2084997  subsurfac 0.780 phytoplan 0.194 microzoop 0.026
+  f131_p0_s13           2077548  subsurfac 0.780 phytoplan 0.194 microzoop 0.026
+  f131_p4_s12           1651935  subsurfac 0.760 phytoplan 0.224
+  f131_pm4_s12          1337336  subsurfac 0.728 phytoplan 0.148 microzoop 0.124
+  f132_p0_o0_s12        1970478  subsurfac 0.803 phytoplan 0.174 microzoop 0.024
+  f132_p0_o0_s13        1970365  subsurfac 0.803 phytoplan 0.173 microzoop 0.024
+  f132_p0_o4_s12        1722838  subsurfac 0.815 phytoplan 0.117 microzoop 0.068
+  f132_p0_om4_s12       1891771  subsurfac 0.819 phytoplan 0.163
+  f132_p4_o0_s12        1841313  subsurfac 0.827 phytoplan 0.152 microzoop 0.021
+  f132_p4_o4_s12        1658809  subsurfac 0.844 phytoplan 0.127 microzoop 0.029
+  f132_pm4_o0_s12       1318878  subsurfac 0.738 phytoplan 0.138 microzoop 0.123
+  f132_pm4_om4_s12      1336359  subsurfac 0.739 phytoplan 0.138 microzoop 0.122
+  fish_o4               1970681  subsurfac 0.802 phytoplan 0.174 microzoop 0.024
+  fish_om4              1970167  subsurfac 0.803 phytoplan 0.173 microzoop 0.024
+  zoo_o0_p4             1841207  subsurfac 0.827 phytoplan 0.152 microzoop 0.021
+  zoo_o4                1723822  subsurfac 0.814 phytoplan 0.117 microzoop 0.068

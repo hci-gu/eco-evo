@@ -1,0 +1,175 @@
+D = V - C, G = D - D(today), floor; + gain, - loss
+
+benthivorous_fish
+  today          V +0.118 C +0.122 Y131 +0.118 Y130 +0.133 | D -0.004
+  T-3            V +0.102 C +0.100 Y131 +0.101 Y130 +0.113 | D +0.003  G +0.007  spread 0.005  floor 0.020  
+  T+3            V +0.121 C +0.121 Y131 +0.128 Y130 +0.142 | D +0.000  G +0.004  spread 0.011  floor 0.020  
+  T+5            V +0.115 C +0.109 Y131 +0.125 Y130 +0.138 | D +0.006  G +0.010  spread 0.020  floor 0.020  
+  plankt x0.5    V +0.100 C +0.100 Y131 +0.103 Y130 +0.117 | D +0.000  G +0.004  spread 0.006  floor 0.020  
+  plankt x2      V +0.142 C +0.147 Y131 +0.143 Y130 +0.154 | D -0.005  G -0.001  spread 0.004  floor 0.020  
+  mackerel x0.5  V +0.119 C +0.124 Y131 +0.120 Y130 +0.135 | D -0.005  G -0.000  spread 0.001  floor 0.020  
+  mackerel x2    V +0.114 C +0.119 Y131 +0.116 Y130 +0.130 | D -0.005  G -0.001  spread 0.001  floor 0.020  
+
+mackerel
+  today          V +0.161 C +0.159 Y131 +0.176 Y130 +0.188 | D +0.002
+  T-3            V +0.117 C +0.109 Y131 +0.131 Y130 +0.142 | D +0.008  G +0.006  spread 0.005  floor 0.020  
+  T+3            V +0.187 C +0.154 Y131 +0.195 Y130 +0.220 | D +0.033  G +0.031  spread 0.037  floor 0.037  
+  T+5            V +0.199 C +0.141 Y131 +0.203 Y130 +0.227 | D +0.058  G +0.056  spread 0.057  floor 0.057  
+  plankt x0.5    V +0.166 C +0.165 Y131 +0.181 Y130 +0.193 | D +0.001  G -0.000  spread 0.001  floor 0.020  
+  plankt x2      V +0.153 C +0.150 Y131 +0.168 Y130 +0.177 | D +0.003  G +0.001  spread 0.003  floor 0.020  
+  mackerel x0.5  V +0.183 C +0.180 Y131 +0.198 Y130 +0.208 | D +0.003  G +0.001  spread 0.001  floor 0.020  
+  mackerel x2    V +0.123 C +0.124 Y131 +0.137 Y130 +0.152 | D -0.001  G -0.002  spread 0.004  floor 0.020  
+
+planktivorous_fish
+  today          V -0.237 C -0.244 Y131 -0.238 Y130 -0.241 | D +0.007
+  T-3            V -0.296 C -0.368 Y131 -0.311 Y130 -0.316 | D +0.072  G +0.066  spread 0.052  floor 0.052 +
+  T+3            V -0.241 C -0.303 Y131 -0.221 Y130 -0.225 | D +0.062  G +0.056  spread 0.077  floor 0.077  
+  T+5            V -0.271 C -0.374 Y131 -0.241 Y130 -0.250 | D +0.104  G +0.097  spread 0.129  floor 0.129  
+  plankt x0.5    V -0.254 C -0.257 Y131 -0.258 Y130 -0.270 | D +0.003  G -0.004  spread 0.016  floor 0.020  
+  plankt x2      V -0.303 C -0.318 Y131 -0.311 Y130 -0.322 | D +0.015  G +0.008  spread 0.009  floor 0.020  
+  mackerel x0.5  V -0.224 C -0.230 Y131 -0.227 Y130 -0.226 | D +0.005  G -0.001  spread 0.004  floor 0.020  
+  mackerel x2    V -0.261 C -0.269 Y131 -0.262 Y130 -0.268 | D +0.008  G +0.001  spread 0.004  floor 0.020  
+
+porpoises
+  today          V +0.032 C +0.049 Y131 +0.029 Y130 +0.053 | D -0.017
+  T-3            V +0.039 C +0.055 Y131 +0.048 Y130 +0.061 | D -0.017  G +0.001  spread 0.013  floor 0.020  
+  T+3            V +0.026 C +0.011 Y131 +0.025 Y130 +0.044 | D +0.015  G +0.032  spread 0.035  floor 0.035  
+  T+5            V +0.022 C -0.027 Y131 +0.022 Y130 +0.043 | D +0.048  G +0.066  spread 0.069  floor 0.069  
+  plankt x0.5    V +0.084 C +0.002 Y131 +0.080 Y130 +0.033 | D +0.082  G +0.100  spread 0.099  floor 0.099 +
+  plankt x2      V +0.003 C +0.005 Y131 +0.002 Y130 -0.011 | D -0.002  G +0.015  spread 0.037  floor 0.037  
+  mackerel x0.5  V +0.032 C +0.048 Y131 +0.028 Y130 +0.053 | D -0.016  G +0.001  spread 0.001  floor 0.020  
+  mackerel x2    V +0.031 C +0.047 Y131 +0.033 Y130 +0.053 | D -0.016  G +0.002  spread 0.007  floor 0.020  
+
+predatory_fish
+  today          V -0.118 C -0.161 Y131 -0.147 Y130 -0.135 | D +0.043
+  T-3            V -0.124 C -0.149 Y131 -0.138 Y130 -0.125 | D +0.025  G -0.018  spread 0.003  floor 0.043  
+  T+3            V -0.145 C -0.211 Y131 -0.222 Y130 -0.179 | D +0.065  G +0.022  spread 0.031  floor 0.043  
+  T+5            V -0.193 C -0.287 Y131 -0.321 Y130 -0.259 | D +0.094  G +0.051  spread 0.049  floor 0.049  
+  plankt x0.5    V -0.141 C -0.201 Y131 -0.175 Y130 -0.152 | D +0.061  G +0.018  spread 0.023  floor 0.043  
+  plankt x2      V -0.079 C -0.106 Y131 -0.104 Y130 -0.119 | D +0.027  G -0.016  spread 0.040  floor 0.043  
+  mackerel x0.5  V -0.114 C -0.157 Y131 -0.143 Y130 -0.129 | D +0.043  G -0.000  spread 0.002  floor 0.043  
+  mackerel x2    V -0.127 C -0.171 Y131 -0.156 Y130 -0.147 | D +0.044  G +0.000  spread 0.003  floor 0.043  
+
+seals
+  today          V +0.070 C +0.053 Y131 +0.071 Y130 +0.077 | D +0.017
+  T-3            V +0.048 C +0.055 Y131 +0.066 Y130 +0.079 | D -0.007  G -0.024  spread 0.007  floor 0.020  
+  T+3            V +0.066 C +0.048 Y131 +0.059 Y130 +0.073 | D +0.018  G +0.000  spread 0.007  floor 0.020  
+  T+5            V +0.064 C +0.045 Y131 +0.064 Y130 +0.069 | D +0.019  G +0.002  spread 0.002  floor 0.020  
+  plankt x0.5    V -0.183 C +0.066 Y131 -0.106 Y130 +0.006 | D -0.249  G -0.266  spread 0.190  floor 0.190 -
+  plankt x2      V +0.045 C +0.041 Y131 +0.048 Y130 +0.051 | D +0.004  G -0.013  spread 0.013  floor 0.020  
+  mackerel x0.5  V +0.063 C +0.044 Y131 +0.070 Y130 +0.075 | D +0.020  G +0.002  spread 0.008  floor 0.020  
+  mackerel x2    V +0.069 C +0.054 Y131 +0.059 Y130 +0.077 | D +0.015  G -0.003  spread 0.013  floor 0.020  
+
+whiting
+  today          V +0.132 C +0.100 Y131 +0.140 Y130 +0.125 | D +0.032
+  T-3            V +0.080 C +0.024 Y131 +0.087 Y130 +0.077 | D +0.056  G +0.024  spread 0.028  floor 0.032  
+  T+3            V +0.156 C +0.082 Y131 +0.163 Y130 +0.146 | D +0.074  G +0.042  spread 0.041  floor 0.041 +
+  T+5            V +0.155 C +0.022 Y131 +0.158 Y130 +0.139 | D +0.133  G +0.101  spread 0.095  floor 0.095 +
+  plankt x0.5    V +0.135 C +0.105 Y131 +0.136 Y130 +0.120 | D +0.030  G -0.002  spread 0.010  floor 0.032  
+  plankt x2      V +0.104 C +0.075 Y131 +0.119 Y130 +0.099 | D +0.029  G -0.003  spread 0.004  floor 0.032  
+  mackerel x0.5  V +0.138 C +0.105 Y131 +0.145 Y130 +0.131 | D +0.032  G +0.000  spread 0.001  floor 0.032  
+  mackerel x2    V +0.121 C +0.091 Y131 +0.131 Y130 +0.115 | D +0.030  G -0.002  spread 0.001  floor 0.032  
+
+zooplankton
+  today          V -0.095 C +0.097 Y131 -0.016 Y130 -0.022 | D -0.192
+  T-3            V -0.465 C -0.110 Y131 -0.572 Y130 -0.555 | D -0.356  G -0.164  spread 0.349  floor 0.349  
+  T+3            V -0.377 C -0.812 Y131 +0.068 Y130 -0.074 | D +0.434  G +0.627  spread 0.993  floor 0.993  
+  T+5            V -0.735 C -1.526 Y131 -0.029 Y130 -0.333 | D +0.791  G +0.983  spread 1.611  floor 1.611  
+  plankt x0.5    V -0.090 C +0.101 Y131 -0.011 Y130 -0.018 | D -0.191  G +0.001  spread 0.002  floor 0.192  
+  plankt x2      V -0.102 C +0.092 Y131 -0.024 Y130 -0.023 | D -0.194  G -0.002  spread 0.006  floor 0.192  
+  mackerel x0.5  V -0.095 C +0.097 Y131 -0.016 Y130 -0.022 | D -0.192  G +0.000  spread 0.000  floor 0.192  
+  mackerel x2    V -0.096 C +0.097 Y131 -0.016 Y130 -0.022 | D -0.193  G -0.001  spread 0.000  floor 0.192  
+
+temperature: NOT SHOWN  gains ['whiting']  losses -
+outside density: NOT SHOWN  gains -  losses ['seals']
+
+Cost today: ln(V / C) of the year-mean biomass, * beyond 0.10
+  benthic_infauna            +0.000
+  benthivorous_fish          -0.003
+  krill                      +0.001
+  mackerel                   +0.000
+  microzooplankton           -0.035
+  mobile_epifauna            -0.007
+  norway_lobster             -0.000
+  phytoplankton              -0.037
+  planktivorous_fish         +0.004
+  porpoises                  -0.000
+  predatory_fish             +0.004
+  seals                      +0.005
+  subsurface_phytoplankton   -0.040
+  whiting                    +0.024
+  zooplankton                -0.014
+
+Beside it: ln(V / C) of E_0, of the year-mean energy, and of the year's starved tonnes
+  benthivorous_fish
+    today          E0 -0.001  mean E -0.005  starved t V 0.0 C 0.0
+    T-3            E0 -0.000  mean E +0.003  starved t V 0.0 C 0.0
+    T+3            E0 -0.000  mean E -0.000  starved t V 0.0 C 0.0
+    T+5            E0 +0.000  mean E +0.007  starved t V 0.0 C 0.0
+    plankt x0.5    E0 -0.001  mean E -0.000  starved t V 0.0 C 0.0
+    plankt x2      E0 -0.001  mean E -0.006  starved t V 0.0 C 0.0
+    mackerel x0.5  E0 -0.001  mean E -0.005  starved t V 0.0 C 0.0
+    mackerel x2    E0 -0.001  mean E -0.006  starved t V 0.0 C 0.0
+  mackerel
+    today          E0 -0.000  mean E +0.007  starved t V 0.0 C 0.0
+    T-3            E0 -0.008  mean E -0.003  starved t V 0.0 C 0.0
+    T+3            E0 +0.011  mean E +0.044  starved t V 0.0 C 0.0
+    T+5            E0 +0.024  mean E +0.086  starved t V 0.0 C 0.0
+    plankt x0.5    E0 -0.000  mean E +0.007  starved t V 0.0 C 0.0
+    plankt x2      E0 +0.000  mean E +0.008  starved t V 0.0 C 0.0
+    mackerel x0.5  E0 +0.000  mean E +0.009  starved t V 0.0 C 0.0
+    mackerel x2    E0 -0.000  mean E +0.003  starved t V 0.0 C 0.0
+  planktivorous_fish
+    today          E0 +0.013  mean E +0.022  starved t V 651.4 C 794.5
+    T-3            E0 -0.002  mean E +0.056  starved t V 892.5 C 1561.3
+    T+3            E0 +0.010  mean E +0.066  starved t V 775.5 C 1087.7
+    T+5            E0 +0.021  mean E +0.111  starved t V 982.4 C 1396.2
+    plankt x0.5    E0 +0.009  mean E +0.015  starved t V 328.0 C 432.3
+    plankt x2      E0 +0.018  mean E +0.031  starved t V 2473.1 C 2737.3
+    mackerel x0.5  E0 +0.012  mean E +0.020  starved t V 624.7 C 748.4
+    mackerel x2    E0 +0.013  mean E +0.023  starved t V 740.3 C 895.1
+  porpoises
+    today          E0 +0.019  mean E +0.002  starved t V 0.1 C 0.1
+    T-3            E0 +0.019  mean E +0.004  starved t V 0.5 C 0.2
+    T+3            E0 +0.005  mean E +0.020  starved t V 0.1 C 0.5
+    T+5            E0 -0.001  mean E +0.046  starved t V 0.1 C 8.9
+    plankt x0.5    E0 +0.034  mean E +0.116  starved t V 1.9 C 15.0
+    plankt x2      E0 -0.003  mean E -0.005  starved t V 0.2 C 0.0
+    mackerel x0.5  E0 +0.018  mean E +0.003  starved t V 0.1 C 0.2
+    mackerel x2    E0 +0.017  mean E +0.002  starved t V 0.3 C 0.2
+  predatory_fish
+    today          E0 +0.009  mean E +0.044  starved t V 174.8 C 235.1
+    T-3            E0 +0.005  mean E +0.029  starved t V 113.1 C 105.7
+    T+3            E0 +0.012  mean E +0.069  starved t V 297.5 C 452.2
+    T+5            E0 +0.013  mean E +0.107  starved t V 499.4 C 755.6
+    plankt x0.5    E0 +0.010  mean E +0.058  starved t V 209.3 C 321.3
+    plankt x2      E0 +0.008  mean E +0.031  starved t V 123.8 C 136.1
+    mackerel x0.5  E0 +0.010  mean E +0.045  starved t V 168.4 C 221.9
+    mackerel x2    E0 +0.008  mean E +0.043  starved t V 189.4 C 263.2
+  seals
+    today          E0 -0.018  mean E -0.001  starved t V 0.4 C 0.6
+    T-3            E0 -0.012  mean E -0.019  starved t V 0.9 C 0.7
+    T+3            E0 -0.009  mean E +0.008  starved t V 0.4 C 0.7
+    T+5            E0 -0.013  mean E +0.006  starved t V 0.4 C 0.6
+    plankt x0.5    E0 -0.052  mean E -0.259  starved t V 4.7 C 0.8
+    plankt x2      E0 -0.001  mean E +0.003  starved t V 0.3 C 0.3
+    mackerel x0.5  E0 -0.018  mean E +0.001  starved t V 0.6 C 0.7
+    mackerel x2    E0 -0.020  mean E -0.006  starved t V 0.5 C 0.6
+  whiting
+    today          E0 -0.001  mean E +0.032  starved t V 2.7 C 0.0
+    T-3            E0 +0.003  mean E +0.060  starved t V 0.8 C 8.7
+    T+3            E0 +0.007  mean E +0.083  starved t V 9.3 C 55.0
+    T+5            E0 +0.013  mean E +0.148  starved t V 19.1 C 178.6
+    plankt x0.5    E0 -0.003  mean E +0.028  starved t V 3.8 C 0.2
+    plankt x2      E0 -0.000  mean E +0.029  starved t V 1.5 C 0.8
+    mackerel x0.5  E0 -0.001  mean E +0.033  starved t V 2.7 C 0.0
+    mackerel x2    E0 -0.001  mean E +0.031  starved t V 2.8 C 0.0
+  zooplankton
+    today          E0 +0.400  mean E -0.015  starved t V 757.6 C 245.8
+    T-3            E0 -0.032  mean E +0.065  starved t V 347.8 C 168.3
+    T+3            E0 +0.244  mean E +0.116  starved t V 1070.2 C 1461.8
+    T+5            E0 +0.185  mean E +0.116  starved t V 1717.3 C 1689.7
+    plankt x0.5    E0 +0.394  mean E -0.014  starved t V 931.0 C 284.4
+    plankt x2      E0 +0.410  mean E -0.016  starved t V 546.1 C 198.3
+    mackerel x0.5  E0 +0.398  mean E -0.015  starved t V 791.6 C 259.4
+    mackerel x2    E0 +0.404  mean E -0.015  starved t V 704.4 C 222.8

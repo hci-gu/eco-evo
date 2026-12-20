@@ -31417,3 +31417,107 @@ remain open exactly as described in 71.9 / 71.11.
       copy with temperature_observation off. Not run: the envelope check (design 7.2) and any control; with
       fix132 from scratch an effect of the variation can only be attributed against a second from-scratch run
       with both shares at 0.
+
+404 DO THE POLICIES USE THE TEMPERATURE INPUT? FROZEN TESTS ON FIX132 (user, 2026-12-18; written up 2026-12-19;
+    nothing applied)
+404.0 fix132 = train_gpu from scratch with 403 (--climate-share 0.5, --outside-share 0.5), otherwise as fix131.
+      Question: is the new input read, by whom, and what does it change? Tested copy: the generation boundary u550.
+      Comparison: fix131 u1260 (no temperature slot, on a manifest copy with temperature_observation off).
+      Inference world (day 306, 60 d warm-up, 60x60, today's fishing), 3 years, tensor engine; numbers are year 3.
+      Arms separate the PHYSICS shift (Q10 rates) from the shift the groups SEE: scratch wrappers hold the
+      observation table at a fixed shift for every group with the slot, for the fish only or for the zooplankton
+      only. No pass criterion was written beforehand; this is a description, not a verdict. Seeds 12 and 13 for the
+      matched arms at 0 and +-4; the decoupled arms seed 12 only. Scripts, tables, u550 policies:
+      research_notes/"Varierade traningsvarldar" (a-umlaut x2) temperature_test/ (summary.md; scripts/run_arms.sh;
+      the relocated scripts reproduce two original arms bit for bit over 200 ticks). data/ is not in git.
+404.1 Today's climate: long-run probes as fix131 at the same update count (u640-780, y3/y1: planktivores 0.77 /
+      0.79, benthivores 1.17 / 1.16, whiting 1.13 / 1.09, seals 1.21 / 1.16).
+404.2 Shift, observation following (year-3 biomass / same run at 0, seed 12, fix131 | fix132):
+        shift   zoopl.       microzoopl.   planktiv.    benthiv.     whiting      epifauna
+        -4      0.65 | 0.69  11.9 | 9.4    0.96 | 0.96  0.94 | 0.95  0.88 | 0.89  1.17 | 1.17
+        -2      0.80 | 0.84   3.7 | 3.7    1.00 | 1.00  0.99 | 0.99  0.98 | 0.99  1.08 | 1.08
+        +2      0.87 | 0.96   0.7 | 1.0    1.00 | 1.00  1.00 | 0.99  0.99 | 0.98  0.91 | 0.92
+        +4      0.71 | 0.79   1.4 | 2.3    0.98 | 0.98  0.96 | 0.95  0.91 | 0.91  0.84 | 0.85
+      Seed 13 agrees (within 0.03; fix131 micro 11.0 and 1.25). The fish totals answer a shift alike with and without
+      403. The microzooplankton's x9-12 at -4 C is in both runs and does not depend on the signal (404.3): mechanics
+      at the envelope's edge, not a learned response.
+404.3 Zooplankton READ the input. Signal +4 on today's physics: zooplankton x0.86, microzooplankton x2.7, eat share
+      0.52 -> 0.59 but intake -13 % (from the mixed layer -41 %, of microzooplankton x2.5); the mechanism is not
+      shown. At +4 C physics the signal costs zooplankton 12 % and doubles the microzooplankton (x2.1). Signal -4 on
+      today's physics: zooplankton x0.95, mixed-layer phytoplankton x0.75. At -4 C physics the signal does almost
+      nothing (zooplankton +2 %, micro -4 %).
+404.4 The fish READ it too, in behaviour. Today's physics, signal 0 -> +4 / -4 (seed difference in fix132 < 0.01):
+      whiting over beds < 100 m 0.57 -> 0.49 / 0.62; benthivores over 100-150 m 0.42 -> 0.38 / 0.47; planktivores eat
+      0.74 -> 0.77 / 0.65 and move 0.15 -> 0.12 / 0.20; water column rest 0.17 -> 0.15 / 0.19; mackerel move 0.79 ->
+      0.81 / 0.75. Their own reading: holding the fish's signal alone gives the same change (whiting 0.49, planktivores
+      eat 0.79), holding the zooplankton's alone leaves it (0.58; planktivores eat 0.72, the other way). Cell by cell
+      the fish maps differ no more than between seeds; the shift is in the depth classes.
+      Effect on totals is small: the fish's own reading at +4 C benthivores -2.6 %, whiting +2.1 %, planktivores
+      +0.2 %, water column +0.3 % (one seed; seeds differ by up to 1.2 %).
+404.5 Mammals have no slot; their placement follows the prey (porpoises over < 100 m 0.60-0.75, seeds differ by
+      0.05). Seals stand 1.43-1.46x fix131 at 0 C in both seeds but not through the signal (decoupled arms 0.97-1.06):
+      a difference between the two trainings. So is the whiting's depth at 0 (0.57 against fix131's 0.68).
+404.6 Reading: the input is used. NOT shown: that using it, or the varied worlds, makes the policies BETTER at a
+      shift - biomass is not the reward and fix131 differs in seed path and length too. That needs 403.5's control
+      (from scratch, both shares 0, same slot) and the own ledger reward at off-conditions. A constant signal offset
+      also reads as a season (403.2), so part of the response to a decoupled signal may be season, not warmth.
+      Not tested: the outside densities (--outside-share).
+
+405 DOES TRAINING IN VARIED CLIMATES HELP OFF TODAY'S CLIMATE? CONTROL RUN FIX133: NOT SHOWN (user, 2026-12-19/20;
+    nothing applied)
+405.0 fix133 = fix132's flags and seed with both climate shares 0, stopped by itself at u550. Criterion written and
+      hashed while it was in its first updates (one amendment before any result: currents on, as in training):
+      research_notes/"Varierade traningsvarldar" (a-umlaut x2) control_test/ CRITERION.md, HASHES.txt; it replaces
+      design.md 7.4-7.5 ("one sign in all seeds" decides nothing: world noise < 1 %). Measure: the training's own
+      reward (year mean of ln E_t/E_0, migration out), 60x60, unfished, currents on, four start days, 60 d warm-up
+      under the condition. G = (V - C) at a condition minus (V - C) today, V = fix132 u550, C = fix133 u550; it must
+      beat a floor: 0.02, the difference today, and the largest G between any two of the runs without variation (C,
+      fix131 u1260, fix130 u1133; the last two have no temperature slot and are longer). One training per arm: an
+      indication.
+405.1 VERDICT (verdict.txt). Temperature (-3, +3, +5 C): NOT SHOWN, only whiting gains (+3: G 0.042 against floor
+      0.041; +5: 0.101 against 0.095; two groups were required). Outside density (planktivores and mackerel x0.5, x2):
+      NOT SHOWN, nobody gains, the seals lose at planktivores x0.5 (G -0.27, floor 0.19; one start day carries -0.74;
+      fix131 falls there too, -0.18, fix133 does not; the criterion said in advance that little can be shown for
+      seals). Cost of the variation today: none (year-mean biomass within 4 % for every group; zooplankton's
+      reward -0.19 is a different start energy, E_0 +0.40 in ln, mean energy -0.015).
+405.2 The odd run is the CONTROL. Change of reward from today, +3 / +5 C (fix132 | fix133 | fix131 | fix130):
+        whiting        +0.024/+0.023 | -0.018/-0.078 | +0.023/+0.017 | +0.021/+0.014
+        planktivores   -0.004/-0.033 | -0.060/-0.131 | +0.018/-0.002 | +0.016/-0.009
+        porpoises      -0.006/-0.010 | -0.038/-0.076 | -0.004/-0.007 | -0.009/-0.011
+        mackerel       +0.026/+0.038 | -0.005/-0.018 | +0.019/+0.027 | +0.032/+0.039
+      So whiting's gain means level with the old runs without slot and variation, not better than them.
+405.3 Follow-up, decided AFTER the verdict, expectation written before the runs (AFTER.md; exploratory, temperature
+      conditions only; after_tables.txt; scripts/blind_shift.py: rates shifted, the INPUT shows today's sea;
+      bit-identical to the plain run at no shift).
+      a) fix133 blind: whiting +0.019/-0.012 (as expected at +3, most of the fall gone at +5), porpoises
+         -0.012/-0.025, planktivores +0.003/-0.089 (a third of the fall at +5), zooplankton -0.28/-0.21 against
+         -0.91/-1.62 seeing it. Mackerel at +5 -0.013 (no recovery), the water column worse at +5 (-0.171 against
+         -0.126). The input explains the fall at +3 for whiting, planktivores and porpoises; at +5 only part of it.
+      b) fix132 blind does as well or BETTER than fix132 reading the shift: reading costs at +5 whiting 0.020,
+         planktivores 0.037, benthivores 0.010, mackerel 0.008, zooplankton 0.52 (first three and zooplankton with
+         one sign on all four start days; year-mean zooplankton 0.79 against 0.85 of today); only the water column
+         gains (0.018 at +5, 0.016 at +3). At -3 C about even. The worlds' variation taught the policies to bear
+         the input, not to profit from it.
+      c) Swaps (required by the criterion): fix132's whiting alone in fix133 recovers ~60 % of whiting's gain at +3
+         and +5, fix132's zooplankton alone about a third of it and all of the planktivores' and mackerel's (C + zooplankton
+         at +5: planktivores -0.025, mackerel +0.038). The control's weak spot is first its zooplankton's reading.
+405.4 3 years from day 306, fix132 / fix133, year 3: whiting 1.13 today, 1.20 at +3, 1.35 at +5, 1.22 at -3;
+      planktivores 0.99-1.03; seals 0.88 at planktivores x0.5; every other group above the plankton 0.93-1.03.
+405.5 Reading. With the slot, varied worlds are needed: a run with temperature_observation on and --climate-share 0
+      should not be used at a shifted climate. But slot + variation is not shown to be better there than no slot at
+      all (fix130, fix131), and at u550 the policies lose by reading the shift. Not shown: whether that changes with
+      longer training (fix132 stands at u1653, untested here), with another training seed, or under fishing.
+      The physics of a shift is the Q10 rates only (403); nothing here is tested against field data.
+405.6 fix132 at u1653, reading against blind (user, 2026-12-20; rule hashed before the runs, LONG.md; result
+      long.txt; same worlds as 405.0, temperature only). B = reward reading - blind; benefit / harm at 0.02 with
+      the sign on 3 of 4 start days. Rule on u550: READING COSTS (planktivores, whiting, zooplankton harmed).
+      On u1653: READING COSTS again, but narrowly: planktivores -0.021 at +5 C (all four days), porpoises -0.041 at
+      +5 (no slot of their own, so indirect; -0.125 of it on one start day); no group benefits in two conditions.
+      Whiting's cost shrank (-0.020 -> -0.014), the zooplankton's turned (-0.52 -> +0.22 at +5; at +3 +0.06 with
+      two of four days negative). Year-mean biomass reading / blind within 1-2 % for every group except the algae
+      and microzooplankton (up to 11 %). So three times the training removed most of the cost and gave no general
+      benefit.
+      Beside it: fix132 at u1653 loses less in the water column at +5 C than the runs without variation (-0.020,
+      blind -0.030, against fix131 -0.173 and fix130 -0.124): not the reading; variation, training length and chance
+      are not separated. Consequence agreed beforehand: propose the slot off before the next from-scratch training
+      (user decides). Not changed in mareld2.yaml: with it off fix132 and fix133 are refused.
