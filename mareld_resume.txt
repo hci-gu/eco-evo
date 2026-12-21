@@ -31521,3 +31521,31 @@ remain open exactly as described in 71.9 / 71.11.
       blind -0.030, against fix131 -0.173 and fix130 -0.124): not the reading; variation, training length and chance
       are not separated. Consequence agreed beforehand: propose the slot off before the next from-scratch training
       (user decides). Not changed in mareld2.yaml: with it off fix132 and fix133 are refused.
+
+406 WARMING SCENARIOS WITH THREE TRAININGS (user, 2026-12-21; a description, no criterion; nothing applied)
+406.0 Frozen policies of fix132 u1653 (varied climates, temperature input), fix131 u1260 and fix130 u1133 (neither),
+      inference only. Inference world (60x60, day 306, 60 d warm-up, currents on), 10 years, the water shifted 0, +1
+      ... +5 C for the whole run (a step; the shift moves the Q10 rates only, 376/403; outside densities, krill
+      inflow and mackerel/porpoise windows unchanged), today's fishing and unfished. One world seed. Value = a group's
+      year-mean biomass over the same training's run at 0 C with the same fishing; the three trainings' range is the
+      uncertainty shown (fix133 not used, 405). research_notes/"Varierade traningsvarldar" (a-umlaut x2) warming/
+      (README.md, tables.txt; scripts/warming.py puts all 12 worlds in one batch, equal to single runs within 3e-6,
+      scripts/check.py).
+406.1 Year 10, middle of the three trainings at +1 / +2 / +3 / +4 / +5 C (fished; unfished where it differs):
+        phytoplankton (mixed layer)  0.77 / 0.64 / 0.63 / 0.57 / 0.52   (from year 1 on: the bloom's timing, 376)
+        zooplankton                  0.99 / 0.96 / 0.93 / 0.85 / 0.77   (range at +5 0.72-0.85)
+        mobile epifauna              0.96 / 0.94 / 0.92 / 0.92 / 0.91   (unfished down to 0.86-0.88)
+        whiting                      0.97 / 0.95 / 0.92 / 0.87 / 0.82   (unfished 0.97 / 0.90 / 0.86 / 0.82 / 0.77;
+                                                                         range at +5 0.71-0.87 / 0.62-0.84)
+        benthivores                  1.01 / 0.99 / 0.96 / 0.92 / 0.88   (unfished 0.98 / 0.96 / 0.92 / 0.87 / 0.81:
+                                                                         warming takes back part of the unfished growth)
+        planktivores, water column, krill, infauna, Nephrops: within 0.97-1.01.
+      Mackerel and porpoises 1.00: their box totals are set by the outside windows, which a shift does not move here.
+      The fish answers build over years 3-5 (year 1 within 1-4 %); every training gives the same direction.
+406.2 Seals are not readable: fished they fall to 0.33-0.54 of year 1 by year 10 already at 0 C (5-8 t), so the
+      ratios are ratios of a few tonnes; fix132's seals vanish at +5 C fished (1 t in year 5, 0 in year 10), the other
+      two keep 3-5 t. Unfished: 0.79 at +5 (0.63-0.82).
+406.3 Starvation (10 years, fished, 0 -> +5 C): zooplankton x2-21, water column x2-2.4, whiting x1.7-4.1,
+      planktivores x1.1-1.2.
+406.4 Limits: a step, not a trend; only the Q10 rates move (no change in recruitment, stratification, outside
+      stocks or species ranges); three trainings, one world seed; not tested against field data.
