@@ -6,7 +6,9 @@ Contracts asserted:
 
 1. The key is a boolean, needs ``outside_density`` on the group, and is a
    site value (project entry, merged over the library; the repository
-   library and ``mareld2.yaml`` carry none).
+   library carries none). ``mareld2.yaml`` sets it on the planktivores
+   since 409.7; the tests here force it on or off in a manifest copy, so
+   they hold whatever the manifest carries.
 2. Without the key nothing runs: no ids, the step is a no-op, the tensor
    model's flag is off.
 3. One step is exact. Target T_J = T_A(t) s / (1 - s) at the group's rate;
@@ -324,16 +326,23 @@ def test_gpu_ticks_match_on_the_calendar(device):
 
 # ---- 6. the trainer and the crop window ----------------------------------------
 
-def manifest_with_the_key(tmp_path):
-    """mareld2.yaml with the planktivores' key on and absolute map paths."""
+KEY_LINE = "      outside_exchange: true\n"
+
+
+def manifest_with_the_key(tmp_path, key=True):
+    """mareld2.yaml with the planktivores' key forced on (or, ``key=False``,
+    off) whatever the repository manifest carries, and absolute map paths."""
     text = open(PROJECT, encoding="utf-8-sig").read()
+    assert text.count(KEY_LINE) <= 1
+    text = text.replace(KEY_LINE, "")
     old = "      recruit_import: 0.527\n"
     assert text.count(old) == 1
-    text = text.replace(old, old + "      outside_exchange: true\n")
+    if key:
+        text = text.replace(old, old + KEY_LINE)
     root = str(ROOT).replace(os.sep, "/") + "/"
     for rel in ("maps/", "vindparker.npz"):
         text = text.replace(": " + rel, ": " + root + rel)
-    path = tmp_path / "window.yaml"
+    path = tmp_path / ("window.yaml" if key else "closed.yaml")
     path.write_text(text, encoding="utf-8")
     return str(path)
 
@@ -348,9 +357,10 @@ def test_the_project_key_reaches_both_engines(tmp_path):
     assert model.stage_outside_on
     assert bool(model.stage_outside_mask[0, model.ids.index("planktivorous_fish"), 0])
     assert int(model.stage_outside_mask.sum()) == 1
-    plain = build_env(str(PROJECT), (8, 8), seed=3, verbose=False,
+    plain = build_env(manifest_with_the_key(tmp_path, key=False), (8, 8), seed=3, verbose=False,
                       apply_natural_mortality=True, migration=True, mass_balance=True, tick_hours=6)
-    assert plain.stage_outside_ids == []            # mareld2.yaml does not set it
+    assert plain.stage_outside_ids == []
+    assert not TensorEcosystem(plain, "cpu").stage_outside_on
 
 
 @pytest.mark.usefixtures("pinned_inference_start")

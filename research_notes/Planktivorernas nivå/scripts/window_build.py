@@ -3,9 +3,10 @@
     window_build.py POLICY_DIR OUT.npz --key on|off [--years 10] [--block 20]
 
 The inference world of 406 / 407 (day 306, 60 d warm-up, currents on, today's
-climate). Worlds in one batch: (fishing, seed) in WORLDS. ``--key on`` runs a
-manifest copy with the planktivores' ``juvenile_stage.outside_exchange: true``
-(mareld2.yaml is never touched); ``off`` is today's manifest.
+climate). Worlds in one batch: (fishing, seed) in WORLDS. ``--key on`` / ``off``
+forces the planktivores' ``juvenile_stage.outside_exchange`` on or off in a
+manifest copy, whatever mareld2.yaml carries (it sets the key since 409.7; the
+recorded runs were made before, when ``off`` was the manifest as it stood).
 After every block: every group's total, the planktivores' J, reserve and
 design level; at every year end the cumulative books. See ../closure/BUILD_CHECK.md.
 """
@@ -27,6 +28,7 @@ DAY = 306
 WORLDS = ((1.0, 12), (0.0, 12), (1.0, 13), (0.0, 13))      # (fishing, seed)
 PLANK = "planktivorous_fish"
 RECRUIT = "      recruit_import: 0.527\n"
+KEY = "      outside_exchange: true\n"
 
 
 def main():
@@ -42,10 +44,10 @@ def main():
 
     def manifest(folder, day, slot):
         path = base_manifest(folder, day, slot)
-        if a.key == "on":
-            text = open(path).read()
-            assert text.count(RECRUIT) == 1, "mareld2.yaml changed layout"
-            open(path, "w").write(text.replace(RECRUIT, RECRUIT + "      outside_exchange: true\n"))
+        text = open(path).read()
+        assert text.count(RECRUIT) == 1 and text.count(KEY) <= 1, "mareld2.yaml changed layout"
+        text = text.replace(KEY, "")
+        open(path, "w").write(text.replace(RECRUIT, RECRUIT + KEY) if a.key == "on" else text)
         return path
 
     CR.manifest = manifest

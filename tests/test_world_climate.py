@@ -236,17 +236,27 @@ def test_draws_are_in_the_envelope_and_a_pure_function_of_the_world():
 
 
 def test_start_is_scaled_on_the_adults_of_an_outside_group():
+    """The adults only, the juveniles kept - except a group whose juveniles
+    exchange with the outside too (section 409; the planktivores in
+    mareld2.yaml since 409.7): its target covers both stages, so both are
+    scaled."""
     plain, scaled = _trainer(worlds=8), _trainer(0.0, 1.0, worlds=8)
     plain.refresh_worlds(epoch=1)
     scaled.refresh_worlds(epoch=1)
     m = scaled.model
+    both = m.stage_outside_mask[0, :, 0] if m.stage_outside_on else None
     for f in scaled.outside_ids:
         g = m.ids.index(f)
-        k = scaled.world_outside[:, g]
+        k = scaled.world_outside[:, g].double()
         b0 = plain.world_biomass[:, g].sum(-1).double()
-        j0 = scaled.world_start_juvenile[:, g].sum(-1).double()
+        j1 = scaled.world_start_juvenile[:, g].sum(-1).double()
         b1 = scaled.world_biomass[:, g].sum(-1).double()
-        torch.testing.assert_close(b1, j0 + k.double() * (b0 - j0), rtol=1e-5, atol=1e-3)
+        if both is not None and bool(both[g]):
+            j0 = plain.world_start_juvenile[:, g].sum(-1).double()
+            torch.testing.assert_close(b1, k * b0, rtol=1e-5, atol=1e-3)
+            torch.testing.assert_close(j1, k * j0, rtol=1e-5, atol=1e-3)
+        else:
+            torch.testing.assert_close(b1, j1 + k * (b0 - j1), rtol=1e-5, atol=1e-3)
     for g, f in enumerate(m.ids):
         if f not in scaled.outside_ids:
             assert torch.equal(scaled.world_biomass[:, g], plain.world_biomass[:, g])

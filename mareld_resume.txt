@@ -31797,3 +31797,15 @@ remain open exactly as described in 71.9 / 71.11.
       not). Open after it: the seals' growth at r_max with their food restored (407's options; no K unless the
       user says so), whiting's ~1.5x, the unfished benthivores on the epifauna, the planktivores' growth at
       0.61-0.66 P and starvation (394-396's plankton side). Nothing committed (407.5-409).
+409.7 The key set in mareld2.yaml (user, 2026-12-22: "Sla pa nyckeln i mareld2.yaml", after the commit of 407-409,
+      e2a095f): outside_exchange: true under the planktivores' juvenile_stage, with a comment. The loader reads
+      it (env.stage_outside_ids = [planktivorous_fish]); one train_gpu.py update with --init-from results/fix132
+      on the manifest gives the rewards of 409.3's key-on copy. Checkpoints keep their shapes and are not
+      refused, but every earlier run's numbers are for the closed juveniles: inference, the probes and the
+      viewer now run the frozen policies in the world of 409.4-409.5 (planktivores at ~0.98 of design, seals
+      +9-10 %/yr, whiting ~1.5x fished, unfished benthivores ~1.9-2.0x). Retrain. The tests force the key on or
+      off in a manifest copy (tests/test_juvenile_outside_exchange.py manifest_with_the_key(key=)), as does
+      scripts/window_build.py, so both hold whatever the manifest carries. Full suite on the manifest: 2444
+      passed, 12 skipped, 1 failed - tests/test_world_climate.py's start-scaling test expected the adults-only
+      rule for every outside group; it now expects both stages for a group whose juveniles exchange (409.2's
+      trainer rule) and the adults-only rule otherwise, and passes (rerun with its file, not the whole suite).

@@ -367,6 +367,10 @@ decision_makers:
       # window of the migration. research_notes/"Oppen population" (O-umlaut) summary.md.
       recruit_import: 0.527
       emigration: [0.1, 0.0]
+      # Section 409: the juveniles exchange with the outside as the adults do (the group's rate,
+      # towards the adults' target x s / (1 - s)); the recruit import alone cannot pay the box's
+      # predation on them. research_notes/"Planktivorernas niva" (a-ring) summary.md.
+      outside_exchange: true
   - group_id: porpoises
     # Section 272: SCANS-IV 2022 block NS-L 0.519 /km2 x 45 kg = 84 t
     # (95 % 33-191 t; Gilles et al. 2023); the old 12 t had no source

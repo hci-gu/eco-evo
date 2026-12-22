@@ -788,8 +788,11 @@ Year 10 over the first scored day (W, seed 12, in brackets):
   t/yr).
 - Frozen policies that never met juveniles at design; the retrained long-run probe is the judge.
 
-### Not done
+### State (2026-12-22)
 
-- The key is not set in `mareld2.yaml`: the user turns it on (FG editor, or `outside_exchange: true` under the
-  planktivores' `recruit_import`) and retrains (`--init-from` works; shapes are unchanged, payoffs are not).
-- Nothing committed.
+- Committed with 407-408 (e2a095f).
+- The key is set in `mareld2.yaml` (user, after the commit; resume 409.7): `outside_exchange: true` under the
+  planktivores' `juvenile_stage`. Checkpoints keep their shapes and still load, but inference, the probes and the
+  viewer now run them in the world of the table above. Retrain (`--init-from` works).
+- `scripts/window_build.py` forces the key on or off in a manifest copy, so `--key off` still gives the closed
+  juveniles.
