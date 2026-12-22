@@ -37,6 +37,7 @@ INFLOWS = (
     ("growth", "growth", (90, 180, 110)),
     ("recruit", "recruits", (150, 210, 120)),
     ("adult_import", "adult import", (120, 200, 200)),
+    ("juvenile_import", "juvenile exchange import", (100, 175, 205)),
     ("other_import", "exchange import", (90, 150, 210)),
     ("layer_in", "layer in", (170, 170, 220)),
 )

@@ -13,8 +13,9 @@ group's entry in the project manifest (``decision_makers`` /
   ``outside_depth_table``, ``outside_depth_season``,
   ``descend_only_bed_depths``, ``spawning``;
 - inside ``juvenile_stage``: ``recruit_import``, ``recruit_depth_table``,
-  ``adult_import``, ``emigration`` (the rest of the block - graduation,
-  stage growth, stage M1, start share, selectivity - stays biology).
+  ``adult_import``, ``emigration``, ``outside_exchange`` (the rest of the
+  block - graduation, stage growth, stage M1, start share, selectivity -
+  stays biology).
 
 ``merge_library`` lays a project's site values over the library: a key on
 the project entry wins, a key only in the library is kept (an older library
@@ -52,6 +53,7 @@ SITE_STAGE_KEYS = (
     "recruit_depth_table",
     "adult_import",
     "emigration",
+    "outside_exchange",     # section 409: the juveniles' leg of the migration
 )
 _GROUP_LISTS = ("decision_makers", "non_decision_makers", "functional_groups")
 

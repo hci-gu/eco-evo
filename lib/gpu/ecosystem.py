@@ -600,6 +600,18 @@ class TensorEcosystem:
                 self.open_dm_season = None
                 self.open_dm_fill = tensor([float(env.open_dm_fill.get(fid, 0.0))
                                             for fid in self.ids])[None, :, None]
+        # Section 409: staged, migrating groups whose juveniles exchange with
+        # the outside too, mirror of ``stages.outside_exchange``: the J total
+        # relaxes at the group's rate towards the adults' target x s / (1 - s);
+        # arrivals join the cells holding a unit (``stages.outside_unit``).
+        outside_ids = tuple(getattr(env, "stage_outside_ids", ()) or ()) if self.stages_on else ()
+        self.stage_outside_on = bool(outside_ids)
+        if self.stage_outside_on:
+            from lib.environments.ecosystem_env import stages as _stages
+            self.stage_outside_mask = tensor([fid in outside_ids for fid in self.ids],
+                                             torch.bool)[None, :, None]
+            self.stage_outside_unit = tensor([_stages.outside_unit(env.fgs[fid])
+                                              for fid in self.ids])[None, :, None]
         # The reward ledger (energy_ledger.py) covers every DM that exchanges
         # with the outside: the migrating ones and the open-population
         # groups (section 250). [1, D].
@@ -2288,6 +2300,10 @@ class TensorEcosystem:
         if self.stage_exchange_on and juvenile is not None:
             b, r, juvenile, staged_in = self._stage_exchange(b, r, juvenile, light_index, record)
             arrived = staged_in if arrived is None else arrived + staged_in
+        if self.stage_outside_on and juvenile is not None:
+            b, r, juvenile, joined_in = self._stage_outside_exchange(
+                b, r, juvenile, light_index, record, climate)
+            arrived = joined_in if arrived is None else arrived + joined_in
         sweep = b < self.threshold
         if arrived is not None:
             sweep = sweep & ~(arrived > 0)
@@ -2422,6 +2438,72 @@ class TensorEcosystem:
             record["exchange_energy"] = (record.get("exchange_energy", zero)
                                          + (inn - out) * ec + energy_in - leaving)
         return new_b + imported, kept + arriving, new_j + recruits, imported
+
+    def _stage_outside_exchange(self, b, r, juvenile, light_index, record, climate=None):
+        """Section 409, mirror of ``stages.outside_exchange``: the juveniles'
+        exchange with the outside on their group total, at the group's
+        rate, towards the adults' target of the tick x s / (1 - s). Returns
+        last the arrivals on the entry cells (only when no cell holds a
+        unit), which the sweep spares; arrivals that join residents are not
+        marked."""
+        target = self.open_dm_total64
+        fill = self.open_dm_fill
+        if self.open_dm_tables:
+            if light_index is None:
+                raise ValueError("light_index is required with a migrating decision maker")
+            t = light_index.reshape(-1)
+            target = target * self.open_dm_season64[t]
+            fill = self.open_dm_fill[t]
+        if climate is not None and climate["outside"] is not None:
+            # Section 403: the world's own outside-density scale.
+            target = target * climate["outside"].to(self.wide)[:, :, None]
+        if light_index is None or self.stage_start.shape[0] == 1:
+            share = self.stage_start[:1]
+        else:
+            share = self.stage_start[light_index.reshape(-1)]
+        share64 = share.to(self.wide)
+        mask = self.stage_outside_mask
+        j = torch.minimum(juvenile.clamp_min(0), b)
+        total64 = j.to(self.wide).sum(-1, keepdim=True)
+        net64 = torch.where(mask, (target * share64 / (1.0 - share64) - total64)
+                            * self.open_dm_flux64, 0.0)
+        part64 = torch.where(total64 > 0, (-net64).clamp_min(0) / total64.clamp_min(1e-30),
+                             0.0).clamp(max=1.0)
+        gone = j * part64.to(b.dtype)
+        new_b = b - gone
+        kept = torch.where(b > 0, r * (new_b / b.clamp_min(1e-30)), r)
+        # An import joins the residents at each cell's own fill; the entry
+        # cells at the arrival fill only when no cell holds a unit.
+        unit = self.stage_outside_unit
+        held = torch.where(torch.where(unit > 0, b >= unit, b > 0), b, 0.0).to(self.wide)
+        held_sum = held.sum(-1, keepdim=True)
+        resident = held_sum > 0
+        weights = torch.where(resident, (held / held_sum.clamp_min(1e-30)).to(b.dtype),
+                              self.open_dm_entry)
+        arrivals = net64.clamp_min(0).to(b.dtype) * weights
+        energy = torch.where(resident,
+                             arrivals * torch.where(b > 0, r / b.clamp_min(1e-30), 0.0),
+                             arrivals * (fill * self.max_reserve))
+        if record is not None:
+            ec = self.energy_content
+            out = (part64 * total64)[..., 0].to(b.dtype)
+            inn = net64.clamp_min(0)[..., 0].to(b.dtype)
+            leaving = torch.where(mask, r - kept, 0.0).sum(-1)
+            energy_in = energy.sum(-1)
+            zero = torch.zeros_like(out)
+            record["exchange"] = record.get("exchange", zero) + out
+            record["import"] = record.get("import", zero) + inn
+            _book(record, "juvenile_import", inn)
+            _book(record, "juvenile_export", out)
+            record["exchange_biomass"] = record.get("exchange_biomass", zero) + inn - out
+            record["exchange_reserve"] = record.get("exchange_reserve", zero) + energy_in - leaving
+            record["exchange_energy"] = (record.get("exchange_energy", zero)
+                                         + (inn - out) * ec + energy_in - leaving)
+        # Every other row keeps its tensors untouched.
+        b = torch.where(mask, new_b + arrivals, b)
+        r = torch.where(mask, kept + energy, r)
+        juvenile = torch.where(mask, j - gone + arrivals, juvenile)
+        return b, r, juvenile, torch.where(resident, 0.0, arrivals)
 
     def advect(self, biomass, reserve, tick, keys=None, track=False, juvenile=None):
         """Drift every responding group; ``track`` also returns the shares.

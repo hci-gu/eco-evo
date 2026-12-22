@@ -1103,6 +1103,18 @@ class FGConfigApp:
         attach_help(stage_growth_box, "juvenile_stage_growth")
         self.juvenile_vars["juvenile_stage_growth"] = stage_growth_var
         grow += 1
+        # Section 409: the juveniles' leg of the group's migration
+        # (stages.outside_exchange); a site value, written to the project.
+        self._make_prop_label(self.editor_frame,
+                              "  Juveniles exchange with the outside (needs Outside Density) [project]",
+                              help_key="juvenile_outside_exchange").grid(
+            row=grow, column=0, sticky="w", padx=5, pady=2)
+        outside_exchange_var = tk.BooleanVar(value=False)
+        outside_exchange_box = ttk.Checkbutton(self.editor_frame, variable=outside_exchange_var)
+        outside_exchange_box.grid(row=grow, column=1, sticky="w", padx=5, pady=2)
+        attach_help(outside_exchange_box, "juvenile_outside_exchange")
+        self.juvenile_vars["juvenile_outside_exchange"] = outside_exchange_var
+        grow += 1
         ttk.Separator(self.editor_frame, orient="horizontal").grid(
             row=grow, column=0, columnspan=2, sticky="ew", padx=4, pady=(0, 2))
         grow += 1
@@ -5682,6 +5694,7 @@ class FGConfigApp:
         self.juvenile_vars["juvenile_emigration"].set(fmt(block.get("emigration")))
         self.juvenile_vars["juvenile_natural_mortality"].set(fmt(block.get("natural_mortality")))
         self.juvenile_vars["juvenile_stage_growth"].set(bool(block.get("stage_growth", False)))
+        self.juvenile_vars["juvenile_outside_exchange"].set(bool(block.get("outside_exchange", False)))
         rows = block.get("recruit_depth_table") or []
         self.juvenile_vars["juvenile_recruit_depth_table"].set(", ".join(
             f"{float(r['depth_m']):g}: {float(r['weight']):g}" for r in rows
@@ -5841,6 +5854,8 @@ class FGConfigApp:
                 block["natural_mortality"] = stage_m1
             if bool(values.get("juvenile_stage_growth", False)):
                 block["stage_growth"] = True
+            if bool(values.get("juvenile_outside_exchange", False)):
+                block["outside_exchange"] = True     # section 409
             depth_rows = []
             for part in str(values.get("juvenile_recruit_depth_table", "") or "").split(","):
                 if not part.strip():

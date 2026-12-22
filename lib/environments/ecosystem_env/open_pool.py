@@ -100,7 +100,10 @@ mobile stocks) migrates on its ADULTS: ``outside_density`` is the adults'
 box mean, the net is (T - A_tot)(1 - exp(-k)) with A = B - J, the export
 scales A only (each cell's reserve pro rata with its biomass, J and A
 sharing one fill) and the import enters A. The juveniles' own exchange is
-``stages.exchange`` (recruit import and emigration).
+``stages.exchange`` (recruit import and emigration) and, with
+``juvenile_stage.outside_exchange`` (section 409), ``stages.outside_exchange``:
+their box total relaxes at the same rate towards T x s / (1 - s), s the
+``start_share`` of the tick.
 """
 import math
 
@@ -493,14 +496,20 @@ def outside_groups(env):
 def outside_info(env):
     """{fid: {"density": t/km2, "total": box tonnes}} at scale 1 and season
     1 - an open pool's target summed over the cells, a migrating group's
-    total (a staged group's adults). For the inference viewer's sliders."""
+    total (a staged group's adults; both stages, at the annual-mean start
+    share, when its juveniles exchange too, section 409). For the inference
+    viewer's sliders."""
     out = {}
+    both = set(getattr(env, "stage_outside_ids", ()) or ())
     for f in outside_groups(env):
         fg = env.fgs[f]
         total = (env.open_base_dm_total[f] if f in env.open_base_dm_total
                  else float(np.asarray(env.open_base_target[f], dtype=np.float64).sum()))
-        out[f] = {"density": float(fg.open_pool["density"]),
-                  "total": float(total)}
+        density = float(fg.open_pool["density"])
+        if f in both:
+            share = float(np.mean(env.stage_start[:, env.global_fg_order.index(f)]))
+            total, density = total / (1.0 - share), density / (1.0 - share)
+        out[f] = {"density": density, "total": float(total)}
     return out
 
 

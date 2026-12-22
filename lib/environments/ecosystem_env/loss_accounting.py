@@ -31,6 +31,8 @@ LOSS_CAUSES = (
 #   recruit          of which ``gain_exchange``: imported recruits into J
 #   adult_import     of which ``gain_exchange``: section 305's adult import
 #   emigration       of which ``loss_exchange``: a staged group's emigration
+#   juvenile_import  of which ``gain_exchange``: section 409's juvenile leg
+#   juvenile_export  of which ``loss_exchange``: the same leg's export
 #   swept            of which ``loss_starvation``: the extinction sweep
 #   layer_in/out     algae moved between the two phytoplankton layers
 # An NDM's loss above K (logistic above K, the clip at K) is booked as
@@ -46,6 +48,8 @@ FLOW_BOOKS = (
     ("swept", "loss_swept"),
     ("layer_in", "gain_layer"),
     ("layer_out", "loss_layer"),
+    ("juvenile_import", "gain_juvenile_exchange"),
+    ("juvenile_export", "loss_juvenile_exchange"),
 )
 
 

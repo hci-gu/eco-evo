@@ -233,11 +233,13 @@ def _group_block(f, d, b_start, b_end, b_mean, years, state, start):
     get = lambda attr: float(d.get(attr, 0.0))
     imported = get("gain_exchange")
     recruit, adult = get("gain_recruit"), get("gain_adult_import")
+    juvenile_in = get("gain_juvenile_exchange")      # section 409
     budget = {
         "b_start": b_start, "b_end": b_end, "b_mean": b_mean,
         "growth": get("gain_growth"), "growth_juvenile": get("gain_growth_juvenile"),
         "import": imported, "recruit": recruit, "adult_import": adult,
-        "other_import": imported - recruit - adult,
+        "juvenile_import": juvenile_in, "juvenile_export": get("loss_juvenile_exchange"),
+        "other_import": imported - recruit - adult - juvenile_in,
         "starvation": get("loss_starvation"), "swept": get("loss_swept"),
         "predation": get("loss_predation"), "impact": get("loss_impact"),
         "natural": get("loss_natural"), "exchange": get("loss_exchange"),
@@ -341,7 +343,9 @@ def _flows(group):
     b = group["budget"]
     floor = FLOW_FLOOR * max(b["b_mean"], 0.0)
     rows = [("growth", b["growth"]), ("recruits", b["recruit"]),
-            ("adult import", b["adult_import"]), ("exchange import", b["other_import"]),
+            ("adult import", b["adult_import"]),
+            ("juvenile exchange import", b.get("juvenile_import", 0.0)),
+            ("exchange import", b["other_import"]),
             ("layer in", b["layer_in"])]
     rows += [(name, -b[key]) for name, key in
              (("predation", "predation"), ("natural", "natural"), ("impact", "impact"),

@@ -67,6 +67,28 @@ the group's own growth:
 - The flows are booked as the exchange (``loss_exchange`` /
   ``gain_exchange``) and in the tick's net exchange that the reward ledger
   takes out (``lib/runners/energy_ledger.py``), as a migration.
+- Section 409: ``outside_exchange: true`` on a group that migrates
+  (``outside_density``; ``open_pool.migrate`` moves its ADULTS) lets the
+  juveniles exchange with the water around the box too
+  (``outside_exchange``, after ``exchange``). Per tick, on the group's J
+  total:
+      net = (T_J - J_tot)(1 - exp(-k)),  T_J = T_A(t) s(t) / (1 - s(t)),
+  T_A the adults' target of the tick (season and outside scale included),
+  s the ``start_share`` of the tick (the J/B the box's level was read
+  at) and k the group's ``outside_exchange_rate``: the rate is the
+  group's (how fast its fish cross the box), not a stage's. An export
+  leaves pro rata with each cell's J (the reserve pro rata with the
+  biomass, as an emigration). An import JOINS THE RESIDENTS: pro rata
+  with the biomass of the cells holding at least one unit, at each
+  cell's own fill, so it carries no energy the residents do not have
+  (the group's entry cells at ``outside_fill`` only when no cell holds a
+  unit). The box is a sample of a nursery two orders of magnitude larger,
+  so what its predators eat is replaced by mixing, not by the box's own
+  production; without the key the juveniles are supplied by the recruit
+  import alone and the box's predators can eat them down
+  (research_notes/"Planktivorernas niva", a-ring, summary.md). Booked as
+  the exchange, of which ``gain_juvenile_exchange`` /
+  ``loss_juvenile_exchange``, and in the tick's net exchange.
 
 Stage package (section 321; research_notes/"Stadieberoende tillvaxt"
 design.md, Swedish letters: a-umlaut). Two optional keys make the stage
@@ -117,6 +139,7 @@ RECRUIT_DEPTH_KEY = "recruit_depth_table"
 ADULT_IMPORT_KEY = "adult_import"   # section 305: immigrants into A
 STAGE_M1_KEY = "natural_mortality"  # section 321: [M1_J, M1_A] per year
 STAGE_GROWTH_KEY = "stage_growth"   # section 321: growth ceiling g_A (kappa J + A)
+OUTSIDE_KEY = "outside_exchange"    # section 409: the juveniles exchange with the outside too
 
 
 def settings(fg):
@@ -193,7 +216,6 @@ def settings(fg):
         # weight}; the loader renormalises it to an equal-cell mean of 1).
         if recruit_import is None:
             raise ValueError(f"'{gid}': {KEY}.{RECRUIT_DEPTH_KEY} needs recruit_import")
-        from lib.environments.ecosystem_env import open_pool
         depth_table = open_pool._parse_rows(depth_table, "weight",
                                             f"'{gid}': {KEY}.{RECRUIT_DEPTH_KEY}")
     emigration = block.get("emigration")
@@ -242,7 +264,17 @@ def settings(fg):
             f"'{gid}': {KEY}.{STAGE_GROWTH_KEY} needs {KEY}.{STAGE_M1_KEY} "
             "[M1_J, M1_A]: juveniles growing x kappa faster but dying no "
             "faster pile up above the field J/B (section 321)")
+    outside = block.get(OUTSIDE_KEY, False)
+    if outside in (None, ""):
+        outside = False
+    if not isinstance(outside, bool):
+        raise ValueError(f"'{gid}': {KEY}.{OUTSIDE_KEY} must be true or false")
+    if outside and not open_pool.is_open(params):
+        raise ValueError(
+            f"'{gid}': {KEY}.{OUTSIDE_KEY} needs {open_pool.DENSITY_KEY}: it is the "
+            "juveniles' leg of the group's migration (section 409)")
     return {
+        "outside": bool(outside),
         "stage_m1": stage_m1,
         "stage_growth": bool(stage_growth),
         "import": recruit_import,
@@ -319,6 +351,9 @@ def build_tables(env):
     """
     env.stage_rows = []
     env.stage_exchange_ids = []
+    # Section 409: the staged, migrating groups whose juveniles exchange
+    # with the outside too (``outside_exchange``).
+    env.stage_outside_ids = []
     env.stage_import = None
     env.stage_adult_import = None
     env.stage_import_map = None
@@ -394,6 +429,8 @@ def build_tables(env):
         if spec["stage_growth"]:
             env.stage_growth_mask[j] = True
             env.stage_growth_ref[j] = float(np.mean(env.stage_start[:, j]))
+        if spec["outside"]:
+            env.stage_outside_ids.append(fid)
         if (spec["import"] is not None or spec["emigration"] is not None
                 or spec["adult_import"] is not None):
             _open_population_tables(env, j, spec, per_year, months if calendar else None,
@@ -495,6 +532,87 @@ def exchange(env):
         env.tick_exchange_reserve[fid] = base("tick_exchange_reserve") + arriving - leaving
         env.tick_exchange_energy[fid] = (base("tick_exchange_energy")
                                          + (imported - export) * ec + arriving - leaving)
+
+
+def outside_unit(fg):
+    """The biomass a cell must hold for the juveniles' arrivals to join it
+    (section 409): one unit, and no less than the extinction sweep's
+    threshold, so no arrival is swept in the tick it arrives."""
+    unit = float(getattr(fg, "min_split_biomass", 0.0) or 0.0)
+    factor = float(getattr(fg, "extinction_threshold_factor", 0.0) or 0.0)
+    return max(unit, unit * factor, 0.0)
+
+
+def outside_exchange(env):
+    """Section 409: the juveniles' exchange with the outside of every
+    staged, migrating group with ``outside_exchange`` (after ``exchange``,
+    before the extinction sweep). The module docstring has the rule."""
+    ids = getattr(env, "stage_outside_ids", None)
+    if not ids:
+        return
+    from lib.environments.ecosystem_env import interactions
+    t = interactions.light_index(env) if getattr(env, "_has_daylight", False) else None
+    row = year_tick(env)
+    for fid in ids:
+        fg = env.fgs[fid]
+        j = env.global_fg_order.index(fid)
+        season = env.open_dm_season.get(fid)
+        adults = env.open_dm_total[fid] * (float(season[t]) if season is not None else 1.0)
+        share = float(env.stage_start[row, j])
+        target = adults * share / (1.0 - share)
+        juvenile = np.minimum(fg.juvenile, fg.biomass)
+        total = float(juvenile.astype(np.float64).sum())
+        net = (target - total) * (1.0 - math.exp(-float(fg.open_pool["rate"])))
+        if net < 0.0:
+            part = min(-net / total, 1.0) if total > 0.0 else 0.0
+            gone = juvenile * np.float32(part)
+            new_b = fg.biomass - gone
+            ratio = np.where(fg.biomass > 0.0, new_b / np.where(
+                fg.biomass > 0.0, fg.biomass, np.float32(1.0)), np.float32(0.0))
+            reserve_before = float(fg.energy_reserve.astype(np.float64).sum())
+            fg.juvenile = (juvenile - gone).astype(env.dtype, copy=False)
+            fg.biomass = new_b.astype(env.dtype, copy=False)
+            fg.energy_reserve = (fg.energy_reserve * ratio).astype(env.dtype, copy=False)
+            export, imported = part * total, 0.0
+            reserve_flow = float(fg.energy_reserve.astype(np.float64).sum()) - reserve_before
+        else:
+            unit = outside_unit(fg)
+            held = np.where((fg.biomass >= unit) if unit > 0.0 else (fg.biomass > 0.0),
+                            fg.biomass, np.float32(0.0)).astype(np.float64)
+            held_total = float(held.sum())
+            if held_total > 0.0:
+                # The arrivals join the residents at each cell's own fill.
+                arrivals = (np.float32(net) * (held / held_total).astype(env.dtype)).astype(
+                    env.dtype, copy=False)
+                energy = arrivals * np.where(fg.biomass > 0.0, fg.energy_reserve / np.where(
+                    fg.biomass > 0.0, fg.biomass, np.float32(1.0)), np.float32(0.0))
+            else:
+                # No cell holds a unit: the group's entry cells, at the
+                # arrival fill of the month (spared by the sweep, 304).
+                fill = env.open_dm_fill[fid]
+                fill = float(fill[t]) if t is not None and not np.isscalar(fill) else float(fill)
+                arrivals = (np.float32(net) * env.open_dm_entry[fid]).astype(env.dtype, copy=False)
+                energy = arrivals * np.float32(fill * float(fg.max_energy_reserve))
+                open_pool.note_import_cells(env, fid, arrivals, energy)
+            energy = energy.astype(env.dtype, copy=False)
+            fg.juvenile = (juvenile + arrivals).astype(env.dtype, copy=False)
+            fg.biomass = (fg.biomass + arrivals).astype(env.dtype, copy=False)
+            fg.energy_reserve = (fg.energy_reserve + energy).astype(env.dtype, copy=False)
+            export, imported = 0.0, net
+            reserve_flow = float(energy.astype(np.float64).sum())
+        for book, amount in (("loss_exchange", export), ("gain_exchange", imported),
+                             ("loss_juvenile_exchange", export),
+                             ("gain_juvenile_exchange", imported)):
+            books = getattr(env, book, None)
+            if books is not None:
+                books[fid] = float(books.get(fid, 0.0)) + float(amount)
+        # Added to the tick's net exchange of the adults' migration and the
+        # stage exchange (the reward ledger, energy_ledger).
+        ec = float(fg.params.get("energy_content", 0.0) or 0.0)
+        env.tick_exchange_biomass[fid] = float(env.tick_exchange_biomass.get(fid, 0.0)) + imported - export
+        env.tick_exchange_reserve[fid] = float(env.tick_exchange_reserve.get(fid, 0.0)) + reserve_flow
+        env.tick_exchange_energy[fid] = (float(env.tick_exchange_energy.get(fid, 0.0))
+                                         + (imported - export) * ec + reserve_flow)
 
 
 def is_staged(env, fg_id):

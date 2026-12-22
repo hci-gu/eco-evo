@@ -1158,6 +1158,28 @@ FIELD_HELP = {
         "the harbour-seal pair. Library: benthivores 0.643 / 0.303, whiting "
         "0.626 / 0.227."
     ),
+    "juvenile_outside_exchange": (
+        "Juveniles exchange with the outside (section 409; a site value, "
+        "written to the project). Needs Outside Density on the group.\n\n"
+        "A staged group with an Outside Density migrates on its ADULTS. "
+        "Ticked, its juveniles exchange with the water around the box too: "
+        "each tick their box total moves towards T_A x s / (1 - s) at the "
+        "group's Outside Exchange Rate, T_A the adults' target of the tick "
+        "(season and outside scale included) and s the Start Share J/B of "
+        "the tick. An export leaves pro rata with each cell's juveniles; an "
+        "import joins the residents, pro rata with the biomass of the cells "
+        "holding at least one unit and at each cell's own fill, so it brings "
+        "no energy the residents do not have (the entry cells at the Arrival "
+        "Fill only when no cell holds a unit). Booked as the exchange and "
+        "taken out of the reward.\n\n"
+        "Why: the box is a sample of a nursery far larger than itself, so "
+        "what its predators eat is replaced by mixing. Unticked, the "
+        "juveniles are supplied by the Recruit Import alone and the box's "
+        "predators can eat them down (the planktivores sat at 0.71 of their "
+        "design level, all of it juveniles). Ticked, the group's level is "
+        "set outside the box: nothing in the box moves it. Not set in "
+        "mareld2.yaml; payoffs change, so retrain."
+    ),
     "juvenile_stage_growth": (
         "Stage growth (section 321). The growth ceiling of the material / "
         "income law, B g (s - u) p, becomes g_A (kappa J + A) (s - u) p with "

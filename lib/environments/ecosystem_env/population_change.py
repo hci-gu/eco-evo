@@ -600,6 +600,8 @@ def apply_population_change(env, clip_nonviable=True):
     # Section 250: the open-population groups' recruit import and
     # emigration (stages.py), after the migration.
     stages.exchange(env)
+    # Section 409: the juveniles' own exchange of a migrating staged group.
+    stages.outside_exchange(env)
     if clip_nonviable:
         _clip_biomass_based_on_min_thresholds(env)
     _zero_energy_in_empty_cells(env)

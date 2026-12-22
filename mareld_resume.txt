@@ -31549,3 +31549,251 @@ remain open exactly as described in 71.9 / 71.11.
       planktivores x1.1-1.2.
 406.4 Limits: a step, not a trend; only the Q10 rates move (no change in recruitment, stratification, outside
       stocks or species ranges); three trainings, one world seed; not tested against field data.
+
+407 WHY THE SEALS DECLINE UNDER TODAY'S FISHING (user, 2026-12-21; diagnosis, nothing applied)
+407.0 In every fished warming run (406) the seals fall to 0.33-0.54 of year 1 in 10 years at today's climate,
+      unfished they grow to 1.4-1.8x. No fishing impact acts on seals (library: none), so it is food. User: can they
+      not switch prey? research_notes/"Salarnas nedgang med fiske" (a-umlaut x2) - scripts/seal_months.py (fix132
+      u1653, inference world, fished and unfished in one batch, books every 30 days), month_table.txt; the potential
+      runs reuse research_notes/"Motestakt ur magar" (o-umlaut) scripts/potential_mammals_monthly.py (budget_gate 298
+      machinery: T = 1, every prey attacked, equal cells, no depletion) with each prey at its realised monthly
+      density / manifest start, data/factors_*.json.
+407.1 Upper bound of the seals' intake / their need (157 330 MJ/t/yr): design prey 1.00 (0.91-1.14 by month: the copy-P
+      calibration of 348 leaves no margin); realised prey years 6-10 unfished 0.99 (0.93-1.07), FISHED 0.82 (0.73 Mar
+      - 0.93 Aug). Fished, no policy can eat the need. Prey there / start: benthivores 0.73 (unfished 1.31),
+      planktivores 0.55 in both (the known planktivore level, 359-363), whiting 0.96, water column 0.95. Fished with
+      one prey put back at start: planktivores 1.05, benthivores 0.90, whiting 0.82 - the missing planktivores are
+      the larger part; the seals -> planktivores pair is Type III, so their contribution falls with the square.
+407.2 What the seals do (fished, month blocks from 1 January): they eat ~29-33 t per t per year in every month, full
+      or starving; they stand on 1.5-2.5x the box's benthivore density; they DO switch - planktivores 0.04-0.06 of
+      the diet in winter, 0.14-0.22 in May-July when the planktivores arrive; rest share 0, moving 0.3-0.6 (more when
+      hungry; a move costs them 0.033 of the tick's foraging). The fill falls every January-May; from year 4-5 it
+      reaches the starvation line in April-June (fill 0.37-0.42, 9-15 % of the tonnes starving), at the benthivores'
+      annual low (box 1.03-1.06 t/km2 fished, 1.9 unfished) before the planktivores' summer peak: the seals step down
+      15-30 % each such spring and the r_max growth (0.11 /yr) does not recover it.
+407.3 Reading: not the seals' policy. Three known defects stack: the planktivores' level in the box (0.55 of start,
+      ~0.7 of design), the fished benthivores' decline (0.73 of start by years 6-10; 406 context, placement on trawl
+      grounds, fix110-116), and the seals' zero margin over design prey (348). The unfished seals live on the
+      benthivores' surplus. (The unfished 27.7 -> 24.6 t step of year 10 in 406 did not recur in this 2-world batch:
+      a chance event.)
+407.4 Options, user decides (none tested): A) the planktivore level (the largest lever here and an open problem
+      since 359; 394-396 failed for the plankton); B) seals as an open window on the Skagerrak-Kattegat population
+      like the porpoises (364): the box total then follows an outside level and the seals say little in scenarios;
+      C) leave it and treat the seals as unreadable in fished scenarios. Not to do: raise a seal a or add a K.
+407.5 Is the fished decline a real cascade? (user's question, 2026-12-21). The field does decline: Kattegat-Skagerrak
+      harbour seals have fallen ~3.3 %/yr since the 2016-17 peak, likely food limitation through fewer births
+      (Carroll et al. 2025; 353.7 and the "Barformaga for sal och tumlare" notes) - under today's fishing. So the
+      direction agrees. The model's decline does not stand as evidence for it: (a) size and shape - fished seals
+      15.1 t grow +5-6 %/yr for three years, then fall 17-31 %/yr in years 4-7 and ~10 %/yr after (4.4 t in year
+      10), 5-10x the field rate, by adult starvation each spring rather than a slow fall; (b) the path - with the
+      planktivores at their start level, today's fishing leaves the seals 1.05 of their need (407.1), so the decline
+      needs the planktivores' drop to 0.55, which is in the unfished run too and has no field counterpart (start =
+      the HERAS level); fishing's own part, the benthivores' 0.73, was not checked here against the box's GOV trend;
+      (c) the response is a knife edge by construction (348's zero margin): unfished the same seals grow +5-10 %/yr
+      to 1.7x, which the field does not show either. A test of the cascade: today's fishing with the planktivores at
+      their field level should give a slow fall near -3 %/yr; the static projection says it gives none.
+407.6 Cascade test (user: "Kor testet", 2026-12-21; research_notes/"Salarnas nedgang med fiske" (a-umlaut, a-ring)
+      CASCADE_CRITERION.md written before the run, scripts/cascade.py, cascade_table.py, cascade_table.txt).
+      Frozen fix132 u1653, the 407 inference world, 10 yr, one batch: today's fishing with the planktivores'
+      outside density x1.0 / 1.4 / 1.8 / 2.2 (403's per-world outside scale on the migration target; start, library
+      and manifest unchanged) and unfished x1.0. Shared the GPU with the user's fix132 training (~45 min).
+      Planktivores years 6-10 / design (13 030 t): 0.71 / 0.95 / 1.17 / 1.39; benthivores / start 0.74 / 0.73 /
+      0.78 / 0.80 (unfished 1.32). Seals on 1 January, years 1..10: x1.0 15.0 -> 5.5 t (-10.6 %/yr, worst year
+      -30.6 %); x1.4 15.0 -> 20.0 (year 5) -> 13.2 (-1.4 %/yr, worst -14.1 %); x1.8 peak 18.4 -> 15.3 (+0.2, worst
+      -9.1); x2.2 18.2 -> 15.2 (+0.1, worst -14.2); unfished x1.0 15.0 -> 26.0 (+6.3, worst -2.1).
+      Verdict by the criterion, interpolated at the design level: trend -1.0 %/yr, worst year -13.0 % -> STILL A
+      CRASH, on the worst-year clause alone (the trend sits on the -1 % edge between NO DECLINE and the field band).
+      Reading: (a) the crash of 406/407 is the planktivores' level: at design it is gone; (b) what is left is an
+      overshoot and return, not a steady fall - the seals grow at r_max (no K) for 3-4 years to 1.2-1.3x and step
+      back 9-14 % in single springs to ~0.9-1.0x start; (c) fishing does hold the seals down in the model: with
+      the same planktivores they grow +6 %/yr unfished, and with design planktivores they end near today's level
+      fished - the benthivores' 0.73-0.80 against 1.32 is the path. So the model carries a fishing -> benthivores ->
+      seals link of the right sign, the field's near-K food limitation is compatible with it, but the size of the
+      field's -3.3 %/yr is not reproduced (about -1 %/yr here, one seed, frozen policies, imported planktivores).
+      The single-year steps come from the zero margin (348) and the r_max growth without K: a population above
+      its food meets the spring minimum at once.
+407.7 Corrections to 407.6 (same day, before the report; no new run):
+      - The pre-written verdict stands: STILL A CRASH. The table first counted 1 January of years 1..11 (-1.7 %/yr
+        at the design level) and was aligned to the criterion's years 1..10 (-1.0 %/yr) after the numbers were seen;
+        the verdict is the same in both.
+      - "Overshoot and return to about today's level" is withdrawn: every lifted world is still falling in year 11
+        (x1.4 13.2 -> 12.3, x1.8 15.3 -> 13.5, x2.2 15.2 -> 14.5). From each peak (years 3-5) the seals fall -7.7 /
+        -4.4 / -2.8 %/yr to year 11 (x1.4 / 1.8 / 2.2), with no sign of levelling, while the fished benthivores
+        level off from year 6-7 (yearly means 0.72-0.80 of start, flat or +0.01 /yr). The endpoint trends of 407.6
+        average an r_max rise and a later fall, so "-1 %/yr, field size not reproduced" does not hold: from the peak
+        the fall is the field's size or larger. Ten years cannot say where it ends.
+      - Noise: the x1.0 worlds against the 407 run (same world, other batch) differ by up to ~1 t (5-7 %) in single
+        years (fished year 11 4.4 vs 4.7, unfished 26.0 vs 27.5); the lifted worlds' worst years (-9.1, -14.1, -14.2)
+        are not ordered by the planktivore level. The worst-year clause and differences of ~1 %/yr are within one
+        seed's noise.
+      - Levels: the manifest start is 17 000 t = 1.30x design; after the warm-up the planktivores stand at 11 956 t
+        (0.92 of design). 407.1's "planktivores at start -> 1.05 of need" is at 1.30x design, i.e. near the x2.2
+        world (1.39), not at the design level; 407.5 called it the field level, which conflated the two.
+      - What holds: with the same (low) planktivores the fished seals end at 5.5 t, the unfished at 26.0 t, so the
+        model carries a fishing -> benthivores -> seals link of the right sign; there is no unfished world with
+        lifted planktivores, so the fishing effect at design planktivores is not measured. The 10-yr crash of
+        406/407 needs the low planktivores. Deciding steps (not run): a second seed and a 20-yr horizon.
+407.8 Follow-up batch (user: "Kor batchen", 2026-12-21; criterion appended to CASCADE_CRITERION.md before the run;
+      scripts/cascade.py --set long, cascade_long_table.py, cascade_long_table.txt). Seeds 12 and 13, 20 years, each:
+      fished x1.0, fished x1.5, unfished x1.5 (planktivores 1.00-1.01 of design over years 6-20 in the x1.5 worlds:
+      the level condition holds). Shared the GPU with the user's fix132 training (~1 h 50 min).
+      - Seals, yearly means, fished x1.5: seed 12 15.7 -> 20.3 (year 5) -> 14.1 (year 8) -> 13.3-14.3 in years
+        11-20; seed 13 15.8 -> 17.3 (year 2) -> 13.2 (year 7) -> 12.3-13.8 in years 11-20. Unfished x1.5: both
+        seeds grow to ~28-30 t by years 11-12 and stay there (28.1-30.7). Fished x1.0: 2.5 / 1.7 t in year 20.
+      - Benthivores / start, years 10-20: fished x1.5 0.73-0.77, unfished x1.5 1.39-1.49.
+      - Q1 fishing effect: fished / unfished in year 20 0.48 / 0.43 -> held down, both seeds.
+      - Q2 where it ends: years 16-20 -0.1 %/yr (seed 12, levelled) and -1.4 %/yr (seed 13, still falling by the
+        rule, years 11-20 within 12.3-13.8 t) -> the seeds disagree: not settled by the criterion.
+      - Q3 field size: peak -> year 20 -2.4 / -1.7 %/yr -> field-compatible by the rule in both seeds. But the
+        shape is a fall from an r_max peak (seed 12 -11 %/yr over 3 years, seed 13 ~-5 %/yr over 5), then years
+        11-20 levelled or slowly falling (0 to -1.4 %/yr); the -2 %/yr averages the two, not a sustained decline
+        like the field's.
+      Reading: at the design planktivore level the fished seals end levelled or slowly falling (0 to -1.4 %/yr in
+      years 11-20) at 12.5-14 t (0.8-0.9 of the 15 t start), about half the unfished level (28-30 t); the sign of a
+      fishing -> benthivores -> seals link holds in both seeds. Its size (0.43-0.48) is not validated: BOTH legs
+      are unchecked against GOV - the fished benthivores' 0.75 is a drift under today's fishing from a start that
+      is today's fished state (407.3 calls it a defect), the unfished 1.4x eats the epifauna down (fix131). That
+      the fished seals end near the start is partly by construction (348 sets intake = need at design prey) and
+      the 15 t start is itself uncertain (12-30 t, 199): consistent with the field's near-K, food-limited reading
+      (Carroll et al. 2025), not support for it. The 10-yr crash of 406/407 and the fall to 2-3 t by year 20 need
+      the low planktivores (0.71 of design). This indicates that option A (the planktivore level) would remove the
+      seal crash in fished scenarios, but the planktivores were forced through the outside scale, not fixed in
+      the box (394-396 failed), years 1-8 remain an r_max rise and fall (single years to -13 %), so a 10-yr fished
+      seal curve is still a start transient; 407.6's STILL A CRASH is not overturned.
+408 The planktivores' level: the library cannot hold the juveniles; a juvenile window test (user, 2026-12-22:
+    "Ratta planktivorernas niva. Sok orsaken varfor de konsekvent ligger under startbiomassan."; research_notes/
+    "Planktivorernas niva" (a-ring) summary.md, closure/; nothing in fgconfig/, lib/, the manifest or tests changed:
+    the fix is the user's decision. fix132's last checkpoint is u1927, 2026-12-21 13:19; it was not running during
+    these runs)
+408.0 Two parts of "below the start". By design: 17 000 t is the July level, the design level by month is 10 300 -
+      17 800 t, annual mean 13 043 t = 0.77 of the start (1.53x the design of the inference start day 306). Real:
+      every run settles at ~0.71 of the design, all of it juveniles (J/B 0.19 against 0.417; adults 0.99 of their
+      migration target), as 358-363 found.
+408.1 Policy-free (scripts/j_closure.py -> closure/j_closure.txt). Predators' side: budget_gate's 298 block at the
+      design densities (what copy P calibrates on) carries 9 695 t/yr of planktivores, 1.249 /yr per t J (1.156 on
+      the 359 library): water column 0.524, benthivores 0.266, whiting 0.195, mackerel 0.129, porpoises 0.127, seals
+      0.010. Juveniles' side, paper budget with the adults on their target: import 1 897 t/yr (0.35 per t design J)
+      + growth into J at P 1.24 against graduation 0.48, M1 0.21, emigration 0.10, F 0.05 pays a predation of 0.76
+      /yr per t J. Against it, per tonne of design J: the booked diets' flow 0.95 (the library's 0.730 is a rate
+      per tonne of the 17 000 t July start), the SMS source rate 1.03 (before 243.3's x12000/17000), the attack
+      rates 1.25 (the coverage lift, x1.3: copy P gives the uncovered part of a ration to the booked prey; mackerel
+      x3.5), realised 1.11-1.22 today. So the supply is short even of the field diets. Paper steady states at full
+      growth, B / design: booked flow 0.91, source rate 0.89, attack rates 0.84; with growth 0.64-0.7 P 0.75; with
+      the realised year-10 rates (predation on J 1.11, growth 0.64 P, starvation 0.2 /yr) J 1 802 t, B / design
+      0.72, J/B 0.19 - consistent with the engine's 1 799 t, 0.71, 0.19 (the three rates are that run's own). No
+      policy can hold the design.
+408.2 Why the supply is short: 250's closure ("Oppen population" summary, section 2) had the recruits cover 12-37 %
+      of the planktivores' net losses, the rest "arrives as older fish through the seasonal presence"; the engine's
+      window (open_pool.migrate) acts on the ADULTS only, so the juveniles (0.42 of the design biomass) get the
+      recruit import alone. The adults' rate (36.5 /yr [J]) rests on the box's exchange time (4-18 d); no rate for
+      juveniles at the box scale has a field source yet (the 1.5-2.5 years of "Bestandsreglering" migration.md is
+      residence in the whole nursery, not in the box).
+408.3 Fresh budget (scripts/stage_budget_inf.py: 358's books in the inference world of 406 / 407 - day 306, seed 12,
+      60 d warm-up, frozen fix132 u1653, CPU, 10 yr). Today's library, year 10: B / design 0.71 fished and
+      unfished, J/B 0.19, fill 0.57, growth 0.64 P, starvation 0.20-0.22 /yr per t B, predation on J 1.11 / 1.22
+      (fished / unfished); the predators eat 4 900-5 250 t/yr of planktivores, half of the calibrated 9 695.
+408.4 Two supply-side levers, emulated in the script only, criterion written first (closure/CRITERION.md: B / design
+      0.90-1.10 and J/B 0.35-0.48 in every year 3-10, no trend beyond +-1 %/yr in years 6-10, fished and unfished).
+      W, a juvenile window (J relaxes to A_target x s / (1 - s) at the adults' 36.5 /yr, the recruit import kept):
+      B / design 0.98, J/B 0.41 in every year, fished and unfished. It meets the criterion, but BY CONSTRUCTION: a
+      pull of 36.5 /yr against a net loss of ~1.2 /yr pins J at ~0.97 of its target whatever the predators do; the
+      criterion could not fail it. The level is a function of the rate (paper model, realised growth and
+      starvation; B / design at k = 0 / 1 / 2 / 5 / 10 / 36.5 per year: 0.71 / 0.83 / 0.88 / 0.93 / 0.96 / 0.99),
+      and 36.5 is the adults' rate, borrowed. R, recruit import x2.4 (the paper closure at P): 0.84 / 0.82-0.85, J/B
+      0.31 -> does not hold (growth is 0.63 P and starvation 0.2). Today: 0.71-0.73.
+408.5 What W does to the others (year 10 / start, one seed, frozen policies that never met J at design; today ->
+      W): fished whiting 0.93 -> 1.53 (flat from year 4), benthivores 0.76 -> 0.84, seals 0.31 -> 2.40 (+10 %/yr,
+      still rising), epifauna 1.14 -> 1.02; unfished whiting 0.95 -> 1.18 (peak 1.64 in year 4), benthivores 1.31
+      -> 1.89, seals 1.82 -> 2.57, epifauna 0.86 -> 0.58; zooplankton -2 %. With J at design the predators take
+      9 400 t/yr (fished), the calibrated flow, and predation on J is 1.26 fished / 1.53 unfished. The window
+      supplies 5 700-6 200 t/yr fished, up to 7 400 unfished: 3-4x the recruits (1 897; the adults' migration
+      already 3 400-4 100). It pays for three things at once: predation above the field diets, growth at 0.63 P
+      and starvation at 0.25 /yr (fill 0.55) - the lean fish are a defect W hides, not one it mends. And it
+      contradicts 407.8: under W the fished seals (2.40) grow at r_max like the unfished (2.57), so the "held to
+      half by fishing" of the adults-x1.5 runs is not seen within 10 years (fished benthivores 0.84-0.94 against
+      0.73-0.77 there, whiting 1.5x: the J-rich planktivores feed the seals' prey).
+408.6 Reading. Cause: juveniles closed at the box scale and supplied by recruits only; that supply pays 0.76 /yr of
+      predation where the field diets need 0.95-1.03 and the attack rates take 1.25; lean growth and starvation
+      on top. Set by the library, not by training. Two sides, the user's call (360.1's anchor question): the
+      SUPPLY (a juvenile window at a sourced rate; tested only as W at the borrowed 36.5) and the predators' TAKE
+      (the coverage lift on the planktivore pairs, mackerel x3.5; untested). Nothing applied, nothing built: either
+      is a library or engine change and a retrain.
+409 The juveniles' exchange with the outside, built in both engines (user, 2026-12-22: "Sa, vad gora?" -> the
+    recommendation below -> "Ja, bygg det."; off unless the key is set; mareld2.yaml and fg_library.yaml unchanged)
+409.0 Why the supply side, and why no new parameter. The adults' rate 36.5 /yr is how fast herring schools cross
+      the 60 km box (directed 1.4 d; feeding-mode dispersal 4-18 d; "Den pelagiska poolens reglering"
+      migration_scale.md 3.5), nothing adult-specific, and 250's planned window covered the whole group ("export
+      pro rata over J and A"). 408's k table: the level is >= 0.93 of design for any k >= 5 /yr, so the rate is
+      not the deciding question (408.2's "no field source for a juvenile rate" withdrawn as a blocker). The take
+      side (attack rates down to the booked diets) reaches 0.91 at best and is a convention change for every
+      group: not pursued. Price, told to the user: the planktivores become a boundary condition; the predators
+      get their designed food, so the seals (no K), whiting and the unfished benthivores are the next open
+      items; the lean growth and starvation remain.
+409.1 The rule. Key juvenile_stage.outside_exchange: true, a SITE value (site_parameters.SITE_STAGE_KEYS; the
+      group's project entry), a boolean; needs outside_density on the group, refused otherwise. Per tick, after
+      open_pool.migrate (adults) and stages.exchange (emigration, recruits), before the extinction sweep, on the
+      group's J total:  net = (T_J - J_tot)(1 - exp(-k)),  T_J = T_A(t) s(t) / (1 - s(t)),  T_A the adults'
+      target of the tick (season and outside scale included), s the start_share of the tick, k the group's
+      outside_exchange_rate. Export: pro rata with each cell's J, the reserve pro rata with the biomass (an
+      emigration). Import: JOINS THE RESIDENTS - pro rata with the biomass of the cells holding at least one unit
+      (stages.outside_unit: min_split_biomass, never below the sweep's threshold), at each cell's own fill, so it
+      brings no energy the residents lack and no cell is marked for the sweep; the group's entry cells at
+      outside_fill (marked, 304) only when no cell holds a unit. This is the form 408's emulation W ran (not the
+      adults' edge entry at outside_fill: that would make a juvenile-rich strip on the west / north edges and
+      import fat). Booked in gain_exchange / loss_exchange, of which the new FLOW_BOOKS rows juvenile_import /
+      juvenile_export (gain_juvenile_exchange, loss_juvenile_exchange), and ADDED to the tick's net exchange,
+      so the reward ledger takes it out. The recruit import and emigration are kept beside it.
+409.2 Where. CPU: stages.py (settings, build_tables' env.stage_outside_ids, outside_exchange, outside_unit),
+      population_change (the call), loss_accounting (two books), open_pool (docstring; outside_info: the
+      viewer's slider box shows both stages' target for such a group). GPU: ecosystem.py (stage_outside_on /
+      _mask / _unit, _stage_outside_exchange after _stage_exchange; float64 sums as the adults' leg; every other
+      row's tensors returned untouched), trainer._draw_climate (403: a drawn outside scale scales such a group's
+      start on BOTH stages, the adults only otherwise). Crop window (354): the target derives from
+      open_dm_total, new attributes are tensors, window_swap.adopt takes them. Digest (371): budget keys
+      juvenile_import / juvenile_export, other_import net of it; analysis_panel: an inflow bar. FG editor: a
+      checkbox "Juveniles exchange with the outside [project]" in the Juvenile Stage rows, help text, Apply
+      refuses it without an Outside Density. lib/viz/i18n.py: the bar's Swedish and Italian label.
+      lib/viz/pygame_viz.py NOT touched (it carries another uncommitted change); a group with the key has an
+      outside density, so its loss line already shows 'ex'. outside_info feeds only the slider's hover text
+      and which groups get a slider (the multiplier is what reaches the env).
+409.3 Tests. tests/test_juvenile_outside_exchange.py (34): key and site merge; off = no ids, a no-op, flag off;
+      one exact CPU step for an export, an import (no cell's fill moves) and the entry-cell fallback, books and
+      ledger totals added; an outside scale moves T_J; GPU: the step alone (state, books, marked cells, other
+      rows bit-equal) and whole ticks with recruits and emigration beside it, both directions for each stage,
+      on the calendar, with the ledger; the project key reaches both engines; section 370's closure per tick
+      with the key on, both engines; the trainer's start scaling; the crop swap equals a fresh model; the
+      editor row. Full suite 2445 passed, 12 skipped. With the key OFF one train_gpu.py update (60x60, crop
+      30x30, frame average 8, cuda graphs, climate and outside shares 0.5) gives policies bit-identical to
+      HEAD's code (48 tensors; run before the outside_info edit, which is on no step or trainer path). With
+      the key on: two updates with --init-from results/fix132 complete; a headless CPU inference.py (30x30,
+      2 yr, frozen u1653) writes a digest whose planktivore budget closes (residual 0.1 t/yr of ~4 100 t/yr
+      in), juvenile_import / juvenile_export rows present, other_import positive; the long-run probe's own
+      path (training_progress.build_inference_env + run_probe, one year, CPU) builds the leg and runs. The
+      viewer itself was not opened.
+409.4 Check against 408's emulation W (closure/BUILD_CHECK.md, written before the runs; scripts/window_build.py on
+      the TENSOR engine with a manifest copy that sets the key; frozen fix132 u1653, day 306, 60 d warm-up, 10 yr,
+      fished and unfished, seeds 12 and 13; closure/build_check_10y.txt). A confirmation run: same place in the
+      tick, target, rate, export and import form as W; the engine differs. Key on, years 3-10: B / design
+      0.975-0.982 in all four worlds (W 0.976-0.982), J/B 0.411-0.413 (W 0.411-0.413); seed 12's net juvenile
+      import within -0.4 % to +0.2 % of W's year by year (fished 5 760-6 180 t/yr, unfished 5 770-7 410); seed
+      13: 5 760-6 330 / 5 810-7 560. Every world as expected - by construction: the run confirms that the build is
+      the rule W emulated, and seed 13 adds nothing about the level. Year 1 differs from W (net import 4 043
+      against 2 675 t fished, 3 747 against 2 306 unfished) because W's warm-up ran without the window: J at the
+      first scored tick is 1 450 / 1 500 t higher after a warm-up without the leg (the key-off run: 5 835
+      against 4 385 t; the start total is the July level, above November's design), and W's year-1 import is
+      1 368 / 1 441 t lower. Key off on the same script: B / design 0.705-0.732 (CPU 0.71-0.73), fished seals 0.32 /
+      0.30 at year 10 (the 407 crash), unfished 1.85 / 1.72.
+409.5 What the key does to the others (year 10 over the first scored day; fished 12 / 13, unfished 12 / 13; W's
+      seed 12 in brackets): whiting 1.51 (1.53) / 1.50, 1.15 (1.18) / 1.07; benthivores 0.83 (0.84) / 0.86, 1.89
+      (1.89) / 2.00; seals 2.46 (2.40) / 2.38, 2.70 (2.57) / 2.31, growing 9.4-10.4 %/yr in years 6-10 in all
+      four worlds; epifauna 1.02 (1.02) / 1.01, 0.57 (0.58) / 0.56. In years 3-10 the predators eat 9 000-9 500
+      t/yr of planktivores fished and 9 700-11 900 unfished (calibrated 9 695; 4 900-5 600 with the key off). The
+      leanness is not cured and slightly worse (growth book and loss book, years 3-10, key on / off): growth
+      0.61-0.66 / 0.62-0.69 of P, fill 0.52-0.56 / 0.55-0.59, starvation 0.17-0.26 / 0.15-0.22 /yr per tonne
+      (2 200-3 400 against 1 400-2 100 t/yr: more tonnes at a slightly higher rate). Frozen policies that never
+      met juveniles at design: the retrained long-run probe is the judge.
+409.6 State. The key is NOT set in mareld2.yaml: the user turns it on (FG editor checkbox, or outside_exchange:
+      true under the planktivores' recruit_import) and retrains (--init-from works: shapes unchanged, payoffs
+      not). Open after it: the seals' growth at r_max with their food restored (407's options; no K unless the
+      user says so), whiting's ~1.5x, the unfished benthivores on the epifauna, the planktivores' growth at
+      0.61-0.66 P and starvation (394-396's plankton side). Nothing committed (407.5-409).

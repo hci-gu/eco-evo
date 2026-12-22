@@ -1,0 +1,13 @@
+world (fishing, plankt scale) | plankt y6-10 / design | benth y6-10 / start | seals 1 Jan y1..y10 (t)
+(1, 1.0) | 0.71 | 0.74 | 15.0 15.2 16.3 16.4 14.7 10.7 7.4 6.4 5.9 5.5
+      trend -10.6 %/yr, worst year -30.6 %, fill min 0.35, starving max 0.19
+(1, 1.4) | 0.95 | 0.73 | 15.0 16.5 18.2 18.8 20.0 18.3 16.5 14.2 13.0 13.2
+      trend -1.4 %/yr, worst year -14.1 %, fill min 0.62, starving max 0.09
+(1, 1.8) | 1.17 | 0.78 | 15.0 16.5 17.9 18.4 16.8 17.4 16.3 14.9 14.8 15.3
+      trend +0.2 %/yr, worst year -9.1 %, fill min 0.68, starving max 0.10
+(1, 2.2) | 1.39 | 0.80 | 15.0 16.6 18.2 18.0 16.8 17.4 15.0 16.1 14.1 15.2
+      trend +0.1 %/yr, worst year -14.2 %, fill min 0.69, starving max 0.13
+(0, 1.0) | 0.71 | 1.32 | 15.0 15.8 17.3 19.0 20.7 22.5 23.7 24.8 24.2 26.0
+      trend +6.3 %/yr, worst year -2.1 %, fill min 0.67, starving max 0.06
+
+interpolated at plankt 1.00 of design: trend -1.0 %/yr, worst year -13.0 % -> STILL A CRASH

@@ -1,0 +1,37 @@
+planktivores: start 17000 t; design B by month (t): 10407 10265 10313 11178 13358 15668 16992 17771 15671 13073 11077 10746
+  design annual mean B 13043 t (0.77 of the start), J 5444 t, A 7599 t, J/B 0.417
+
+=== part 1: predation on the planktivores that copy P builds in, at the design densities ===
+predator            B design take t/t/yr  flow t/yr  M2 on B  booked    f_J    f_A  M2 on J booked J  M2 on A
+benthivorous_fish       5500       0.370       2036    0.156  0.1138  0.620 0.1800    0.266    0.194    0.078
+mackerel                3060       0.192        843    0.065  0.0186  0.020 0.0029    0.129    0.037    0.019
+porpoises                 84      19.672       1659    0.127  0.0662  1.000 1.0000    0.127    0.066    0.127
+predatory_fish          2221       1.547       3911    0.300  0.1740  0.648 0.1733    0.524    0.304    0.140
+seals                     15       8.270        124    0.010  0.0050  1.000 1.0000    0.010    0.005    0.010
+whiting                 1605       0.699       1122    0.086  0.0545  0.180 0.0073    0.195    0.124    0.008
+sum                                            9695    0.743  0.4321                  1.249    0.730
+M2 on J by month (/yr): 0.57 0.58 0.66 0.95 1.38 1.84 1.89 1.74 1.51 1.19 0.89 0.68
+
+=== part 2: the juveniles' paper budget on the library ===
+import I 1897 t/yr (0.349 per t design J); P 0.66 /yr paid over 138 d; kappa 4.5, graduation 0.48, M1 0.211, e_J 0.1, F_J 0.053 /yr
+predation on J the design budget can pay (J at design, growth at P): 0.760 /yr per t J
+  booked 0.730; built into the attack rates at design 1.249 (1.64 x what the budget pays)
+booked M2 on J (a rate per t of the July start), growth at P J   5661 t (1.04 of design)  B / design 1.02  J/B 0.43  growth into J 1.24, import 0.34, predation 0.73 /t J
+  the same booked flow per tonne of design J: 0.950 /yr; the SMS source rate (before 243.3's x12000/17000): 1.034 /yr
+booked flow per t design J, growth at P                    J   4326 t (0.79 of design)  B / design 0.91  J/B 0.36  growth into J 1.36, import 0.44, predation 0.95 /t J
+SMS source rate on J, growth at P                          J   3949 t (0.73 of design)  B / design 0.89  J/B 0.34  growth into J 1.41, import 0.48, predation 1.03 /t J
+copy-P design M2 on J (annual mean), growth at P           J   3185 t (0.59 of design)  B / design 0.83  J/B 0.30  growth into J 1.51, import 0.60, predation 1.25 /t J
+copy-P design M2 on J (by month), growth at P              J   3376 t (0.62 of design)  B / design 0.84  J/B 0.31  growth into J 1.52, import 0.56, predation 1.23 /t J
+copy-P design M2 on J (by month), growth 0.85 P            J   2716 t (0.50 of design)  B / design 0.79  J/B 0.26  growth into J 1.38, import 0.70, predation 1.23 /t J
+copy-P design M2 on J (by month), growth 0.7 P             J   2186 t (0.40 of design)  B / design 0.75  J/B 0.22  growth into J 1.20, import 0.87, predation 1.22 /t J
+realised: M2 on J 1.114, growth 0.64 P, extra loss 0.2     J   1802 t (0.33 of design)  B / design 0.72  J/B 0.19  growth into J 1.11, import 1.05, predation 1.11 /t J
+
+=== part 3: a juvenile window, J relaxing to its design level at k per year (paper model) ===
+k /yr     J / design at: built-in predation, growth P | built-in, growth 0.64 P, starvation 0.2 | predation 1.5 (W unfished), 0.64 P, 0.2
+  0.0     0.62 (B / design 0.84)   |   0.31 (B / design 0.71)   |   0.25 (B / design 0.69)
+  1.0     0.81 (B / design 0.92)   |   0.59 (B / design 0.83)   |   0.53 (B / design 0.80)
+  2.0     0.87 (B / design 0.95)   |   0.71 (B / design 0.88)   |   0.66 (B / design 0.86)
+  5.0     0.94 (B / design 0.97)   |   0.84 (B / design 0.93)   |   0.81 (B / design 0.92)
+ 10.0     0.97 (B / design 0.99)   |   0.91 (B / design 0.96)   |   0.89 (B / design 0.95)
+ 20.0     0.98 (B / design 0.99)   |   0.95 (B / design 0.98)   |   0.94 (B / design 0.98)
+ 36.5     0.99 (B / design 1.00)   |   0.97 (B / design 0.99)   |   0.97 (B / design 0.99)

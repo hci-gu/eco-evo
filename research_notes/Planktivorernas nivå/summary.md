@@ -601,3 +601,195 @@ and more J to eat).
 - The test factors from `optionB/perpair/factors.json`.
 - Booked M2 untouched.
 - fix128 must be restarted with --init-from.
+
+## Why the level cannot hold, policy-free, and a juvenile window test (2026-12-22)
+
+User: "Rätta planktivorernas nivå. Sök orsaken varför de konsekvent ligger under startbiomassan." Nothing in
+fgconfig/, lib/, the manifest or tests changed (the fix is the user's decision; fix132's last checkpoint is u1927, 2026-12-21 13:19, so no training
+was running during these runs). Files: `scripts/j_closure.py` -> `closure/j_closure.txt`; `scripts/stage_budget_inf.py` (the 358 books
+in the inference world of 406 / 407, with two test levers) -> `closure/{base,W,R}_{fished,unfished}_10y.{json,log}`;
+`scripts/closure_evaluate.py` -> `closure/evaluate_10y.txt`; `closure/CRITERION.md` (written before the runs).
+
+### Two parts of "below the start"
+
+- By design: the start (17 000 t) is the July level. The design level by month is 10 300-17 800 t, annual mean
+  13 043 t = 0.77 of the start. On the inference start day (306) the start is 1.53x that day's design.
+- Real: every run settles at ~0.71 of the design, and all of the deficit is juveniles (J/B 0.19 against 0.417;
+  the adults sit on their migration target, 0.99).
+
+### The juveniles' supply against what is taken from them (`j_closure.py`, seconds, no policy)
+
+Paper budget of J with the adults on their target: recruit import 1 897 t/yr (0.35 per t design J) and growth
+into J at P (1.24), against graduation 0.48, M1 0.21, emigration 0.10 and F 0.05. It can pay a predation of
+**0.76 /yr per t J**. Against that, per tonne of design J:
+
+| predation on J | /yr | paper steady state, B / design (growth at P) |
+|---|---|---|
+| what the budget pays | 0.76 | 1.00 |
+| the booked diets' flow (the library's 0.730 is a rate per tonne of the 17 000 t July start) | 0.95 | 0.91 |
+| the SMS source rate (before 243.3's x12000/17000) | 1.03 | 0.89 |
+| built into the attack rates at the design densities (copy P) | 1.25 | 0.84 |
+| realised today, fished / unfished | 1.11 / 1.22 | |
+
+- The supply is short even of the field diets; the coverage lift (copy P gives the uncovered part of each
+  ration to the booked prey) adds x1.3 on top.
+- Attack rates per predator (booked rate in brackets): water column 0.524 (0.304), benthivores 0.266 (0.194),
+  whiting 0.195 (0.124), mackerel 0.129 (0.037, x3.5), porpoises 0.127 (0.066), seals 0.010 (0.005); 9 695 t/yr.
+- With growth at 0.64-0.7 P the paper level is 0.75; with the realised year-10 rates (predation on J 1.11, growth
+  0.64 P, starvation 0.2 /yr) it is J 1 802 t, B / design 0.72, J/B 0.19, consistent with the engine's 1 799 t,
+  0.71, 0.19 (the three rates are that run's own). No policy can hold the design.
+- Why the supply is short: 250's closure (`../Öppen population/summary.md` section 2) found that the recruits
+  cover 12-37 % of the planktivores' net losses and that the rest "arrives as older fish through the seasonal
+  presence". The engine's window (`open_pool.migrate`) acts on the ADULTS only. The juveniles, 0.42 of the design
+  biomass, get the recruit import alone.
+
+### Fresh budget, frozen fix132 u1653, inference world, 10 years (CPU, seed 12)
+
+Today's library, year 10: B / design 0.71 fished and unfished, J/B 0.19, fill 0.57, growth 0.64 P, starvation
+0.20-0.22 /yr per t B, predation on J 1.11 fished / 1.22 unfished. The predators eat 4 900-5 250 t/yr of
+planktivores, half of the 9 695 t/yr their attack rates were calibrated for.
+
+### Two supply-side levers (criterion in `closure/CRITERION.md`)
+
+- **W, juvenile window**: J relaxes to its design level A_target x s / (1 - s) at the adults' rate 36.5 /yr
+  (emulated in the script after each tick's stage exchange; the recruit import kept).
+- **R, recruit import x2.4** (the paper closure at P).
+
+| run | B / design years 3-10 | J/B | criterion |
+|---|---|---|---|
+| today, fished / unfished | 0.71-0.72 / 0.71-0.73 | 0.19-0.21 | not met |
+| W, fished / unfished | 0.98 / 0.98 | 0.41 | met, by construction |
+| R, fished / unfished | 0.84-0.85 / 0.82-0.85 | 0.31-0.32 | not met |
+
+- **W pins the level; it was not a test it could fail.** A pull of 36.5 /yr against a net juvenile loss of ~1.2
+  /yr holds J at ~0.97 of its target whatever the predators do.
+- The level is a function of the rate (paper model, realised growth and starvation):
+
+  | window rate k, /yr | 0 | 1 | 2 | 5 | 10 | 36.5 |
+  |---|---|---|---|---|---|---|
+  | B / design | 0.71 | 0.83 | 0.88 | 0.93 | 0.96 | 0.99 |
+
+- 36.5 /yr is the adults' rate, borrowed. A juvenile rate at the box scale has no field source yet: the 1.5-2.5
+  years in `../Beståndsreglering/migration.md` is residence in the whole nursery, not in the box.
+- R fails as the paper model says it must: the closure assumed growth at P and no starvation.
+
+What W does to the others (year 10 / start; one seed; frozen policies that never met J at design):
+
+| group | today fished | W fished | today unfished | W unfished |
+|---|---|---|---|---|
+| whiting | 0.93 | 1.53 (flat from year 4) | 0.95 | 1.18 (peak 1.64 in year 4) |
+| benthivores | 0.76 | 0.84 | 1.31 | 1.89 |
+| seals | 0.31 | 2.40 (+10 %/yr, still rising) | 1.82 | 2.57 |
+| epifauna | 1.14 | 1.02 | 0.86 | 0.58 |
+| zooplankton | - | -2 % | - | -2 % |
+
+- With J at design the predators take 9 400 t/yr (fished), the flow their attack rates were calibrated for;
+  predation on J is 1.26 fished, 1.53 unfished.
+- The window supplies 5 700-6 200 t/yr fished and up to 7 400 unfished: 3-4x the recruits (the adults' migration
+  already supplies 3 400-4 100).
+- **W pays for three things at once**: predation above the field diets, growth at 0.63 P and starvation at 0.25
+  /yr (fill 0.55). The lean fish are a defect W hides, not one it mends.
+- **W contradicts 407.8.** Under W the fished seals (2.40) grow at r_max like the unfished (2.57), so the "held
+  to half by fishing" of the adults-x1.5 runs is not seen within 10 years: fished benthivores 0.84-0.94 against
+  0.73-0.77 there, whiting 1.5x - the J-rich planktivores feed the seals' prey.
+- Unfished, the benthivores grow to 1.9x on the undepletable J and eat the epifauna down to 0.58.
+
+### Reading
+
+- Cause: the juveniles are closed at the box scale and supplied by recruits only. That supply pays 0.76 /yr of
+  predation where the field diets need 0.95-1.03 and the attack rates take 1.25; lean growth and starvation come
+  on top. The level is set by the library, not by training.
+- Two sides, the user's call (360.1's anchor question): the SUPPLY (a juvenile window at a sourced rate; tested
+  only as W at the borrowed 36.5) and the predators' TAKE (the coverage lift on the planktivore pairs, mackerel
+  x3.5; untested).
+- Nothing applied, nothing built. Either side is a library or engine change and a retrain.
+
+## The juveniles' exchange with the outside, built (2026-12-22, resume 409)
+
+User: "Så, vad göra?" -> the recommendation below -> "Ja, bygg det." Built in both engines, off unless the key
+is set; `mareld2.yaml` and `fg_library.yaml` are unchanged. Files here: `closure/BUILD_CHECK.md` (expected
+result, written before the runs), `scripts/window_build.py`, `scripts/window_build_table.py`,
+`closure/build_{on,off}_10y.npz`, `closure/build_check_10y.txt`.
+
+### The recommendation
+
+- Supply side: let the juveniles exchange with the water around the box as the adults do, then retrain.
+- No new parameter. The adults' 36.5 /yr is how fast herring schools cross the 60 km box (directed 1.4 d,
+  feeding-mode dispersal 4-18 d; `../Den pelagiska poolens reglering/migration_scale.md` 3.5), nothing
+  adult-specific, and 250 planned the window for the whole group. By the k table above the level is >= 0.93 of
+  design for any k >= 5 /yr, so the rate is not the deciding question.
+- The take side (attack rates down to the booked diets) reaches 0.91 at best and is a convention change for
+  every group: not pursued.
+- Price: the planktivores become a boundary condition; the predators get their designed food, so the seals
+  (no K), whiting and the unfished benthivores are the next open items; the lean growth and starvation remain.
+
+### The rule
+
+Key `juvenile_stage.outside_exchange: true` on the group's project entry (a site value; needs
+`outside_density`). Per tick, after the adults' migration and the stage exchange, on the group's J total:
+
+    net = (T_J - J_tot)(1 - exp(-k)),   T_J = T_A(t) s(t) / (1 - s(t))
+
+T_A is the adults' target of the tick (season and outside scale included), s the `start_share` of the tick, k
+the group's `outside_exchange_rate`.
+
+- Export: pro rata with each cell's J; the reserve leaves pro rata with the biomass.
+- Import: joins the residents, pro rata with the biomass of the cells holding at least one unit, at each cell's
+  own fill. It brings no energy the residents lack. (The adults' form, the west / north edges at `outside_fill`,
+  would make a juvenile-rich strip the emulation never had and would import fat.) Only when no cell holds a
+  unit do the arrivals take the group's entry cells at `outside_fill`.
+- Booked as the exchange, of which the new books `gain_juvenile_exchange` / `loss_juvenile_exchange`, and taken
+  out of the reward with the rest of the exchange. The recruit import and emigration stay beside it.
+- `train_gpu.py --outside-share`: a drawn outside scale now scales such a group's start on both stages.
+
+Code: `lib/environments/ecosystem_env/stages.py` (`outside_exchange`), `lib/gpu/ecosystem.py`
+(`_stage_outside_exchange`), `lib/gpu/trainer.py`, `lib/config/site_parameters.py`, the digest, the FG editor
+(a checkbox in the Juvenile Stage rows). Tests: `tests/test_juvenile_outside_exchange.py` (34); full suite
+2445 passed, 12 skipped. With the key off one `train_gpu.py` update gives policies bit-identical to the code before. With the
+key on: two updates with `--init-from results/fix132`, a headless CPU `inference.py` (its digest's planktivore
+budget closes, the juvenile rows present) and the long-run probe's own code path all run. The viewer itself
+was not opened.
+
+### Check against the emulation W (tensor engine, frozen fix132 u1653, 10 years, seeds 12 and 13)
+
+A confirmation run: same place in the tick, same target, rate, export and import form as W; the engine differs.
+
+| world | B / design, years 3-10 | J/B | net J import against W, years 3-10 |
+|---|---|---|---|
+| fished, seed 12 | 0.978-0.980 | 0.413 | -0.4 % to +0.2 % |
+| unfished, seed 12 | 0.976-0.982 | 0.411-0.412 | -0.2 % to 0.0 % |
+| fished, seed 13 | 0.977-0.980 | 0.413 | (no W twin; 5 760-6 330 t/yr) |
+| unfished, seed 13 | 0.975-0.982 | 0.411-0.412 | (no W twin; 5 810-7 560 t/yr) |
+
+Every world as expected. With the key off the same script gives B / design 0.705-0.732 in years 3-10 (CPU:
+0.71-0.73), fished seals 0.32 / 0.30 at year 10 and unfished 1.85 / 1.72: the tensor engine reproduces the
+baseline too. The match is by construction: it confirms that the build is the rule W emulated, and seed 13
+adds nothing about the level.
+
+Year 1 differs from W (net import 4 043 against 2 675 t fished, 3 747 against 2 306 unfished) because W's
+warm-up ran without the window. J at the first scored tick is 1 450 / 1 500 t higher after a warm-up without
+the leg (the key-off run: 5 835 against 4 385 t; the start total is the July level, above November's design),
+and W's year-1 import is 1 368 / 1 441 t lower.
+
+Year 10 over the first scored day (W, seed 12, in brackets):
+
+| group | fished 12 | fished 13 | unfished 12 | unfished 13 |
+|---|---|---|---|---|
+| whiting | 1.51 (1.53) | 1.50 | 1.15 (1.18) | 1.07 |
+| benthivores | 0.83 (0.84) | 0.86 | 1.89 (1.89) | 2.00 |
+| seals | 2.46 (2.40) | 2.38 | 2.70 (2.57) | 2.31 |
+| epifauna | 1.02 (1.02) | 1.01 | 0.57 (0.58) | 0.56 |
+
+- The seals grow 9.4-10.4 %/yr in years 6-10 in all four worlds, fished and unfished.
+- In years 3-10 the predators eat 9 000-9 500 t/yr of planktivores fished and 9 700-11 900 unfished
+  (calibrated 9 695; 4 900-5 600 with the key off).
+- The leanness is not cured and slightly worse (years 3-10, key on / off): growth 0.61-0.66 / 0.62-0.69 of P,
+  fill 0.52-0.56 / 0.55-0.59, starvation 0.17-0.26 / 0.15-0.22 /yr per tonne (2 200-3 400 against 1 400-2 100
+  t/yr).
+- Frozen policies that never met juveniles at design; the retrained long-run probe is the judge.
+
+### Not done
+
+- The key is not set in `mareld2.yaml`: the user turns it on (FG editor, or `outside_exchange: true` under the
+  planktivores' `recruit_import`) and retrains (`--init-from` works; shapes are unchanged, payoffs are not).
+- Nothing committed.

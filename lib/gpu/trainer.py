@@ -396,8 +396,10 @@ class TensorARSTrainer:
         a pure function of its key (shared by every candidate on the world,
         as the start day, section 150), and the start of the groups with an
         outside density x their scale (a staged group's adults only, its
-        juveniles kept; the inference restart's rule, 366.2), so the world
-        opens without the exchange's transient. Off: shift 0, scale 1."""
+        juveniles kept; the inference restart's rule, 366.2; its juveniles
+        too when they exchange with the outside, section 409: their target
+        scales with the adults'), so the world opens without the exchange's
+        transient. Off: shift 0, scale 1."""
         m = self.model
         k = fold_in(keys, 95001)
         if self.climate_share > 0.0:
@@ -423,7 +425,12 @@ class TensorARSTrainer:
             b = self.world_biomass
             j = self.world_start_juvenile if m.stages_on else torch.zeros_like(b)
             factor = self.world_outside[:, :, None]
-            self.world_biomass.copy_(torch.where(factor != 1.0, j + factor * (b - j), b))
+            scaled = j + factor * (b - j)
+            if m.stage_outside_on:
+                both = m.stage_outside_mask
+                scaled = torch.where(both, factor * b, scaled)
+                self.world_start_juvenile.copy_(torch.where(both & (factor != 1.0), factor * j, j))
+            self.world_biomass.copy_(torch.where(factor != 1.0, scaled, b))
 
     def _climate(self, expand=None):
         """The rollout's ``climate`` argument for the worlds (``expand``
